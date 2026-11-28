@@ -52,9 +52,18 @@ function attachChatMiddleware(middlewares, env) {
       return;
     }
 
-    const apiKey = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+    const geminiApiKey =
+      env.GEMINI_API_KEY ||
+      env.VITE_GEMINI_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      process.env.VITE_GEMINI_API_KEY;
+    const groqApiKey =
+      env.GROQ_API_KEY ||
+      env.VITE_GROQ_API_KEY ||
+      process.env.GROQ_API_KEY ||
+      process.env.VITE_GROQ_API_KEY;
     try {
-      const result = await handleChatRequest(body, apiKey);
+      const result = await handleChatRequest(body, { geminiApiKey, groqApiKey });
       res.statusCode = result.status;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify(result.data));

@@ -8,6 +8,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { findExerciseByCode, getExercisePreview } from '../utils/exerciseLookup';
+import { callGroqFallback } from '../utils/seonghyeonPrompt';
 
 const AVATAR_SOURCES = ['/seonghyeon.jpg', '/seohyon.jpg'];
 
@@ -219,41 +220,77 @@ export default function SeonghyeonChatbox({
     setApiError('');
     setIsLoading(true);
 
+    const exercisePayload = exerciseEntry
+      ? {
+          code: exerciseEntry.code,
+          partKey: exerciseEntry.partKey,
+          partLabel: exerciseEntry.partLabel,
+          item: exerciseEntry.item,
+        }
+      : null;
+
+    const mappedMessages = nextMessages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
+
     try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        signal: controller.signal,
-        body: JSON.stringify({
-          mode,
-          exercise: exerciseEntry
-            ? {
-                code: exerciseEntry.code,
-                partKey: exerciseEntry.partKey,
-                partLabel: exerciseEntry.partLabel,
-                item: exerciseEntry.item,
-              }
-            : null,
-          messages: nextMessages.map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-        }),
-      });
+      let replyText = '';
 
-      const data = await response.json().catch(() => ({}));
+      try {
+        const response = await fetch('/api/chat', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          signal: controller.signal,
+          body: JSON.stringify({
+            mode,
+            exercise: exercisePayload,
+            messages: mappedMessages,
+          }),
+        });
 
-      if (!response.ok) {
-        throw new Error(
-          data?.error || 'Anh Seonghyeon chưa thể phản hồi lúc này. Em thử lại giúp anh nhé.'
-        );
+        const data = await response.json().catch(() => ({}));
+        if (response.ok) {
+          const candidateReply = String(data?.reply || '').trim();
+          if (candidateReply) {
+            replyText = candidateReply;
+            console.debug(
+              '[Seonghyeon Chat] Reply received via',
+              data?.provider || 'gemini',
+              data?.model || ''
+            );
+          }
+        } else {
+          console.debug('[Seonghyeon Chat] /api/chat failed:', response.status, data?.error);
+        }
+      } catch (primaryErr) {
+        if (primaryErr?.name === 'AbortError') throw primaryErr;
+        console.debug('[Seonghyeon Chat] /api/chat network error:', primaryErr?.message);
       }
 
-      const replyText = String(data?.reply || '').trim();
       if (!replyText) {
-        throw new Error('Anh chưa nhận được nội dung phản hồi phù hợp. Em thử hỏi lại nha.');
+        const clientGroqKey = import.meta.env.VITE_GROQ_API_KEY;
+        if (clientGroqKey && String(clientGroqKey).trim()) {
+          console.debug('[Seonghyeon Chat] Switching to direct Groq fallback...');
+          const groqResult = await callGroqFallback({
+            messages: mappedMessages,
+            exercise: exercisePayload,
+            mode,
+            apiKey: clientGroqKey,
+            signal: controller.signal,
+          });
+          if (groqResult.ok && groqResult.reply) {
+            replyText = groqResult.reply;
+          }
+        }
+      }
+
+      if (!replyText) {
+        throw new Error(
+          'Anh Seonghyeon chưa thể phản hồi lúc này. Em thử gửi lại sau vài giây giúp anh nha.'
+        );
       }
 
       setMessages((prev) => [
