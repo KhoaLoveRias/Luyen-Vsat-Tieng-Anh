@@ -15,6 +15,7 @@ export default function Part4View({
   embedded = false,
 }) {
   const inputRefs = useRef({});
+  const desktopInputRefs = useRef({});
   const blankMap = new Map(item.blanks.map((b) => [b.id, b]));
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
 
@@ -26,18 +27,21 @@ export default function Part4View({
     });
   };
 
-  const handleKeyDown = (e, blankId) => {
+  const handleKeyDown = (e, blankId, refMap = inputRefs) => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      const nextInput = inputRefs.current[blankId + 1];
+      const nextInput = refMap.current[blankId + 1];
       if (nextInput) nextInput.focus();
     }
   };
 
   const tokens = item.text.split(/(\{\{\d+\}\})/g);
+  const stickyPassageCls = embedded
+    ? 'lg:sticky lg:top-24 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto custom-scrollbar'
+    : 'lg:sticky lg:top-44 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto custom-scrollbar';
 
   const content = (
-    <div className="space-y-3.5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
         <div className="flex items-center gap-2">
           <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
@@ -54,98 +58,231 @@ export default function Part4View({
         </span>
       </div>
 
-      {/* Passage with inline input fields (strictly 16px / text-base to block Safari iPhone zoom) */}
-      <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px]">
-        {tokens.map((token, idx) => {
-          const match = token.match(/^\{\{(\d+)\}\}$/);
-          if (!match) {
-            return <span key={idx}>{token}</span>;
-          }
+      {/* Split-Screen 2 Columns on PC/Laptop (1 Column inline inputs on Mobile/iPhone) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Left Column: Cloze Passage (Sticky on Desktop) */}
+        <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+          {/* Passage with inline input fields on mobile & interactive blank chips on PC */}
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px]">
+            {tokens.map((token, idx) => {
+              const match = token.match(/^\{\{(\d+)\}\}$/);
+              if (!match) {
+                return <span key={idx}>{token}</span>;
+              }
 
-          const blankId = Number(match[1]);
-          const displayNum = startNumber + blankId - 1;
-          const blank = blankMap.get(blankId);
-          const val = answers?.[blankId] ?? '';
-          const hasSpace = /\s/.test(val.trim());
-          const res = resultMap.get(blankId);
+              const blankId = Number(match[1]);
+              const displayNum = startNumber + blankId - 1;
+              const blank = blankMap.get(blankId);
+              const val = answers?.[blankId] ?? '';
+              const trimmed = val.trim();
+              const hasSpace = /\s/.test(trimmed);
+              const res = resultMap.get(blankId);
 
-          let inputCls =
-            'border-[#CE82FF] bg-white text-[#3C3C3C] focus:border-[#1CB0F6] focus:ring-2 focus:ring-[#DDF4FF]';
-          if (isRevealed && res) {
-            inputCls = res.isCorrect
-              ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
-              : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
-          } else if (hasSpace) {
-            inputCls =
-              'border-[#FF9600] bg-[#FFF0CC] text-[#7A4400] focus:border-[#FF9600] focus:ring-2 focus:ring-[#FFF0CC]';
-          }
+              let inputCls =
+                'border-[#CE82FF] bg-white text-[#3C3C3C] focus:border-[#1CB0F6] focus:ring-2 focus:ring-[#DDF4FF]';
+              if (isRevealed && res) {
+                inputCls = res.isCorrect
+                  ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
+                  : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
+              } else if (hasSpace) {
+                inputCls =
+                  'border-[#FF9600] bg-[#FFF0CC] text-[#7A4400] focus:border-[#FF9600] focus:ring-2 focus:ring-[#FFF0CC]';
+              }
 
-          return (
-            <span
-              key={idx}
-              id={anchorPrefix ? `${anchorPrefix}${displayNum}` : undefined}
-              className="mx-0.5 inline-flex flex-wrap items-center gap-1 align-baseline scroll-mt-36"
-            >
-              <span className="text-xs font-black text-[#7D43C7]">({displayNum})</span>
-              <input
-                ref={(el) => {
-                  inputRefs.current[blankId] = el;
-                }}
-                type="text"
-                autoComplete="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                disabled={isRevealed}
-                aria-label={`Chỗ trống số ${displayNum}`}
-                placeholder="..."
-                value={val}
-                onChange={(e) => handleInputChange(blankId, e.target.value)}
-                onKeyDown={(e) => handleKeyDown(e, blankId)}
-                className={`h-8 w-28 rounded-xl border-2 px-2 py-0.5 text-center text-base font-extrabold leading-normal transition focus:outline-none sm:w-32 ${inputCls}`}
-              />
+              let chipCls = 'border-[#CE82FF] bg-white text-[#7D43C7] hover:border-[#A55EEA]';
+              if (isRevealed && res) {
+                chipCls = res.isCorrect
+                  ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
+                  : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
+              } else if (hasSpace) {
+                chipCls = 'border-[#FF9600] bg-[#FFF0CC] text-[#7A4400]';
+              } else if (trimmed) {
+                chipCls = 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]';
+              }
 
-              {isRevealed &&
-                res &&
-                (res.isCorrect ? (
-                  <span
-                    title="Chính xác"
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#58CC02] text-white"
+              return (
+                <span
+                  key={idx}
+                  id={anchorPrefix ? `${anchorPrefix}${displayNum}` : undefined}
+                  className="mx-0.5 inline-flex flex-wrap items-center gap-1 align-baseline scroll-mt-36"
+                >
+                  {/* Mobile Inline Input */}
+                  <span className="inline-flex flex-wrap items-center gap-1 lg:hidden">
+                    <span className="text-xs font-black text-[#7D43C7]">({displayNum})</span>
+                    <input
+                      ref={(el) => {
+                        inputRefs.current[blankId] = el;
+                      }}
+                      type="text"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      disabled={isRevealed}
+                      aria-label={`Chỗ trống số ${displayNum}`}
+                      placeholder="..."
+                      value={val}
+                      onChange={(e) => handleInputChange(blankId, e.target.value)}
+                      onKeyDown={(e) => handleKeyDown(e, blankId, inputRefs)}
+                      className={`h-8 w-28 rounded-xl border-2 px-2 py-0.5 text-center text-base font-extrabold leading-normal transition focus:outline-none sm:w-32 ${inputCls}`}
+                    />
+
+                    {isRevealed &&
+                      res &&
+                      (res.isCorrect ? (
+                        <span
+                          title="Chính xác"
+                          className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#58CC02] text-white"
+                        >
+                          <Check className="h-3 w-3" />
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-0.5 rounded-lg border-2 border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-xs font-extrabold text-[#46A302]">
+                          <X className="h-3 w-3 text-[#EA2B2B]" />
+                          {blank?.answer}
+                        </span>
+                      ))}
+                  </span>
+
+                  {/* Desktop Synced Blank Badge (click focuses right-column input) */}
+                  <button
+                    type="button"
+                    onClick={() => desktopInputRefs.current[blankId]?.focus()}
+                    title={`Đi tới ô (${displayNum}) ở cột bên phải`}
+                    className={`hidden lg:inline-flex items-center gap-1 rounded-lg border-2 px-2 py-0.5 text-xs font-black leading-normal transition cursor-pointer ${chipCls}`}
                   >
-                    <Check className="h-3 w-3" />
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-0.5 rounded-lg border-2 border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-xs font-extrabold text-[#46A302]">
-                    <X className="h-3 w-3 text-[#EA2B2B]" />
-                    {blank?.answer}
-                  </span>
-                ))}
-            </span>
-          );
-        })}
-      </div>
+                    <span>({displayNum})</span>
+                    <span className="min-w-[3.2rem] text-center">
+                      {trimmed || '______'}
+                    </span>
+                    {isRevealed && res && !res.isCorrect && (
+                      <span className="ml-1 rounded bg-[#D7FFB8] px-1.5 py-0 text-[11px] font-black text-[#46A302]">
+                        → {blank?.answer}
+                      </span>
+                    )}
+                  </button>
+                </span>
+              );
+            })}
+          </div>
 
-      {!isRevealed &&
-        item.blanks.some((b) => /\s/.test((answers?.[b.id] || '').trim())) && (
-          <p className="text-xs font-extrabold text-[#CC7700]">
-            Lưu ý: Chỉ điền <strong>duy nhất 1 từ</strong> (không có khoảng trắng) vào mỗi ô trống.
-          </p>
-        )}
+          {!isRevealed &&
+            item.blanks.some((b) => /\s/.test((answers?.[b.id] || '').trim())) && (
+              <p className="text-xs font-extrabold text-[#CC7700]">
+                Lưu ý: Chỉ điền <strong>duy nhất 1 từ</strong> (không có khoảng trắng) vào mỗi ô trống.
+              </p>
+            )}
 
-      {/* Compact Per-blank Hint Pills */}
-      {showHints && !isRevealed && (
-        <div className="flex flex-wrap items-start gap-2">
+          {/* Compact Per-blank Hint Pills on Mobile */}
+          {showHints && !isRevealed && (
+            <div className="flex flex-wrap items-start gap-2 lg:hidden">
+              {item.blanks.map((b) => {
+                const displayNum = startNumber + b.id - 1;
+                return (
+                  <HintBox
+                    key={`${item.id}-${b.id}`}
+                    hint={b.hint}
+                    label={`Gợi ý (${displayNum})`}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Right Column (Desktop PC/Laptop): Numbered Answer Inputs & Hints */}
+        <div className="hidden space-y-2.5 lg:block lg:col-span-6">
+          <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
+            Câu trả lời ({startNumber})–({startNumber + item.blanks.length - 1}) • 1 từ mỗi ô
+          </h3>
+
           {item.blanks.map((b) => {
             const displayNum = startNumber + b.id - 1;
+            const val = answers?.[b.id] ?? '';
+            const hasSpace = /\s/.test(val.trim());
+            const res = resultMap.get(b.id);
+
+            let cardCls = 'border-[#E5E5E5] bg-white';
+            let inputCls =
+              'border-[#CE82FF] bg-white text-[#3C3C3C] focus:border-[#1CB0F6] focus:ring-2 focus:ring-[#DDF4FF]';
+            if (isRevealed && res) {
+              cardCls = res.isCorrect
+                ? 'border-[#89E219] bg-[#F1FBE8]'
+                : 'border-[#FF9E9E] bg-[#FFF5F5]';
+              inputCls = res.isCorrect
+                ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
+                : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
+            } else if (hasSpace) {
+              inputCls =
+                'border-[#FF9600] bg-[#FFF0CC] text-[#7A4400] focus:border-[#FF9600] focus:ring-2 focus:ring-[#FFF0CC]';
+            }
+
             return (
-              <HintBox
-                key={`${item.id}-${b.id}`}
-                hint={b.hint}
-                label={`Gợi ý (${displayNum})`}
-              />
+              <div key={b.id} className={`rounded-2xl border-2 p-3.5 transition-colors ${cardCls}`}>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CE82FF] bg-[#F0DEFF] text-xs font-black text-[#7D43C7]">
+                      {displayNum}
+                    </span>
+                    <span className="text-xs font-extrabold text-[#3C3C3C]">
+                      Ô trống ({displayNum})
+                    </span>
+                  </div>
+
+                  <input
+                    ref={(el) => {
+                      desktopInputRefs.current[b.id] = el;
+                    }}
+                    type="text"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    disabled={isRevealed}
+                    aria-label={`Đáp án ô trống số ${displayNum}`}
+                    placeholder="Nhập 1 từ..."
+                    value={val}
+                    onChange={(e) => handleInputChange(b.id, e.target.value)}
+                    onKeyDown={(e) => handleKeyDown(e, b.id, desktopInputRefs)}
+                    className={`h-9 w-48 rounded-xl border-2 px-3 text-center text-sm font-extrabold transition focus:outline-none ${inputCls}`}
+                  />
+                </div>
+
+                {!isRevealed && hasSpace && (
+                  <p className="mt-2 text-[11px] font-extrabold text-[#CC7700]">
+                    Chỉ điền duy nhất 1 từ (không chứa khoảng trắng).
+                  </p>
+                )}
+
+                {showHints && !isRevealed && (
+                  <HintBox
+                    key={`desktop-${item.id}-${b.id}`}
+                    hint={b.hint}
+                    label={`Gợi ý (${displayNum})`}
+                    className="mt-2"
+                  />
+                )}
+
+                {isRevealed && res && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    {res.isCorrect ? (
+                      <span className="inline-flex items-center gap-1 text-[#46A302]">
+                        <Check className="h-4 w-4" /> Chính xác
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                        <X className="h-4 w-4" />
+                        {res.userAnswer ? `Bạn điền “${res.userAnswer}”` : 'Chưa điền'} — Đáp án đúng:{' '}
+                        <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
+                          {b.answer}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
-      )}
+      </div>
 
       {/* Detailed Vietnamese Explanations */}
       {isRevealed && (

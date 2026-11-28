@@ -74,7 +74,7 @@ export default function ExerciseToolbar({
   };
 
   return (
-    <div className="border-b-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-2.5 sm:px-4">
+    <div className="rounded-t-[14px] border-b-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-2.5 sm:px-4 lg:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Code Pill (click to copy) + Form Label + Completed icon */}
         <div className="flex min-w-0 items-center gap-2">

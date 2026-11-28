@@ -603,7 +603,7 @@ export default function App() {
         onToggleDailyItem={handleToggleDailyItem}
       />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4">
+      <main className="mx-auto w-full max-w-7xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-10">
         {isMockTab ? (
           <MockExamView
             status={mockStatus}
@@ -656,7 +656,7 @@ export default function App() {
           <>
             {/* Single Unified Exercise Frame immediately beneath slim Top Bar */}
             <section
-              className={`overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white ${activeTheme.headerStripe}`}
+              className={`overflow-x-clip rounded-2xl border-2 border-[#E5E5E5] bg-white ${activeTheme.headerStripe}`}
             >
               <ExerciseToolbar
                 partKey={activePart}

@@ -76,8 +76,12 @@ export default function Part1View({
     });
   };
 
+  const stickyPassageCls = embedded
+    ? 'lg:sticky lg:top-24 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto custom-scrollbar'
+    : 'lg:sticky lg:top-44 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto custom-scrollbar';
+
   const innerContent = (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {questionNumber !== null && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#84D8FF] bg-[#DDF4FF]/70 px-3 py-2">
           <div className="flex items-center gap-2">
@@ -92,117 +96,126 @@ export default function Part1View({
         </div>
       )}
 
-      {/* Notice / Email / Ad Card */}
-      <div className="overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
-        <div
-          className={`flex flex-wrap items-center justify-between gap-2 border-b-2 px-3.5 py-2.5 ${kindMeta.headerBg}`}
-        >
-          <h2 className="text-sm font-black tracking-tight sm:text-[15px]">{item.title}</h2>
-          <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
-          >
-            <KindIcon className="h-3 w-3" />
-            {kindMeta.label}
-          </span>
-        </div>
+      {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Left Column: Instruction + Notice / Email / Ad Passage (Sticky on Desktop) */}
+        <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+          <p className="rounded-xl border border-[#BAE6FD] bg-[#F2FAFF] px-3 py-2 text-xs font-bold leading-relaxed text-[#0F4C75]">
+            Read the notice/message/advertisement and decide if the statements (1–4) are TRUE or FALSE.
+          </p>
 
-        <div className="whitespace-pre-line bg-[#F7F7F7]/80 p-3.5 text-sm font-semibold leading-relaxed text-[#3C3C3C]">
-          {item.text}
-        </div>
-      </div>
-
-      {/* 4 Statements T / F */}
-      <div className="space-y-2.5">
-        {item.statements.map((st) => {
-          const selected = answers?.[st.id] ?? null;
-          const res = resultMap.get(st.id);
-
-          let rowStyle = 'border-[#E5E5E5] bg-white';
-          if (isRevealed && res) {
-            rowStyle = res.isCorrect
-              ? 'border-[#89E219] bg-[#F1FBE8]'
-              : 'border-[#FF9E9E] bg-[#FFF5F5]';
-          }
-
-          return (
+          <div className="overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
             <div
-              key={st.id}
-              className={`rounded-2xl border-2 p-3 transition-colors sm:p-3.5 ${rowStyle}`}
+              className={`flex flex-wrap items-center justify-between gap-2 border-b-2 px-3.5 py-2.5 ${kindMeta.headerBg}`}
             >
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
-                  <span
-                    className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
-                  >
-                    {st.id}
-                  </span>
-                  {st.text}
-                </div>
-
-                <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
-                  {['T', 'F'].map((val) => {
-                    const isChosen = selected === val;
-                    const label = val === 'T' ? 'True' : 'False';
-
-                    let btnCls =
-                      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
-                    if (!isRevealed && isChosen) {
-                      btnCls =
-                        'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
-                    } else if (isRevealed && res) {
-                      if (val === res.correctAnswer && isChosen) {
-                        btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
-                      } else if (isChosen && !res.isCorrect) {
-                        btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
-                      } else if (val === res.correctAnswer && !res.isCorrect) {
-                        btnCls =
-                          'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
-                      } else {
-                        btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={val}
-                        type="button"
-                        disabled={isRevealed}
-                        onClick={() => handleSelect(st.id, val)}
-                        className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
-                          isRevealed ? 'cursor-default' : 'cursor-pointer'
-                        } ${btnCls}`}
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {showHints && !isRevealed && (
-                <HintBox key={`${item.id}-${st.id}`} hint={st.hint} className="mt-2" />
-              )}
-
-              {isRevealed && res && (
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                  {res.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 text-[#46A302]">
-                      <Check className="h-4 w-4" /> Chính xác
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
-                      <X className="h-4 w-4" />
-                      {res.userAnswer ? 'Chưa đúng' : 'Chưa chọn'} — Đáp án:{' '}
-                      <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
-                        {res.correctAnswer === 'T' ? 'TRUE' : 'FALSE'}
-                      </strong>
-                    </span>
-                  )}
-                </div>
-              )}
+              <h2 className="text-sm font-black tracking-tight sm:text-[15px]">{item.title}</h2>
+              <span
+                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
+              >
+                <KindIcon className="h-3 w-3" />
+                {kindMeta.label}
+              </span>
             </div>
-          );
-        })}
+
+            <div className="whitespace-pre-line bg-[#F7F7F7]/80 p-3.5 text-sm font-semibold leading-relaxed text-[#3C3C3C] lg:p-4 lg:text-[15px]">
+              {item.text}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: 4 Statements T / F */}
+        <div className="space-y-2.5 lg:col-span-6">
+          {item.statements.map((st) => {
+            const selected = answers?.[st.id] ?? null;
+            const res = resultMap.get(st.id);
+
+            let rowStyle = 'border-[#E5E5E5] bg-white';
+            if (isRevealed && res) {
+              rowStyle = res.isCorrect
+                ? 'border-[#89E219] bg-[#F1FBE8]'
+                : 'border-[#FF9E9E] bg-[#FFF5F5]';
+            }
+
+            return (
+              <div
+                key={st.id}
+                className={`rounded-2xl border-2 p-3 transition-colors sm:p-3.5 ${rowStyle}`}
+              >
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
+                    <span
+                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
+                    >
+                      {st.id}
+                    </span>
+                    {st.text}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
+                    {['T', 'F'].map((val) => {
+                      const isChosen = selected === val;
+                      const label = val === 'T' ? 'True' : 'False';
+
+                      let btnCls =
+                        'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+                      if (!isRevealed && isChosen) {
+                        btnCls =
+                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
+                      } else if (isRevealed && res) {
+                        if (val === res.correctAnswer && isChosen) {
+                          btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
+                        } else if (isChosen && !res.isCorrect) {
+                          btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
+                        } else if (val === res.correctAnswer && !res.isCorrect) {
+                          btnCls =
+                            'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
+                        } else {
+                          btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={val}
+                          type="button"
+                          disabled={isRevealed}
+                          onClick={() => handleSelect(st.id, val)}
+                          className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
+                            isRevealed ? 'cursor-default' : 'cursor-pointer'
+                          } ${btnCls}`}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {showHints && !isRevealed && (
+                  <HintBox key={`${item.id}-${st.id}`} hint={st.hint} className="mt-2" />
+                )}
+
+                {isRevealed && res && (
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                    {res.isCorrect ? (
+                      <span className="inline-flex items-center gap-1 text-[#46A302]">
+                        <Check className="h-4 w-4" /> Chính xác
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                        <X className="h-4 w-4" />
+                        {res.userAnswer ? 'Chưa đúng' : 'Chưa chọn'} — Đáp án:{' '}
+                        <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
+                          {res.correctAnswer === 'T' ? 'TRUE' : 'FALSE'}
+                        </strong>
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
 
       {/* Vietnamese Explanation Section */}

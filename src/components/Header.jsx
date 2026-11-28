@@ -268,9 +268,9 @@ export default function Header({
   return (
     <>
       <header className="sticky top-0 z-30 safe-area-top border-b-2 border-[#E5E5E5] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex h-12 max-w-3xl items-center justify-between gap-2 px-2.5 sm:px-4">
-          {/* Left: Hamburger Menu (hidden/locked during active exam) + Compact Brand */}
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex h-12 w-full items-center justify-between gap-2 px-2.5 sm:px-4 md:h-14 md:px-6 lg:px-10">
+          {/* Left: Hamburger Menu (hidden/locked during active exam) + Brand + Seonghyeon */}
+          <div className="flex min-w-0 items-center gap-2 md:gap-3">
             {!isExamLocked ? (
               <button
                 type="button"
@@ -289,11 +289,11 @@ export default function Header({
               </span>
             )}
 
-            <div className="flex min-w-0 items-center gap-1.5">
-              <span className="shrink-0 whitespace-nowrap text-sm font-black tracking-tight text-[#3C3C3C]">
+            <div className="flex min-w-0 items-center gap-1.5 md:gap-3">
+              <span className="shrink-0 whitespace-nowrap text-sm font-black tracking-tight text-[#3C3C3C] md:text-base">
                 V-SAT English
               </span>
-              <span className="truncate text-[10px] font-bold italic text-rose-500 sm:text-[11px]">
+              <span className="truncate text-[10px] font-bold italic text-rose-500 sm:text-[11px] md:text-xs">
                 - JiKhoa With Love -
               </span>
               <button
@@ -309,7 +309,7 @@ export default function Header({
                       ? 'Đóng chatbox anh Seonghyeon'
                       : 'Hỏi anh Seonghyeon'
                 }
-                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition ${
+                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition md:h-8 md:w-8 ${
                   isExamLocked
                     ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
                     : chatOpen
@@ -325,200 +325,200 @@ export default function Header({
                   />
                 )}
               </button>
-
-              {/* Daily Task Mini Checklist Button & Popover */}
-              <div ref={dailyPopoverContainerRef} className="relative shrink-0">
-                <button
-                  type="button"
-                  disabled={isExamLocked}
-                  onClick={() => !isExamLocked && onToggleDailyPopover?.()}
-                  aria-label="Mở hoặc đóng danh sách Daily Task"
-                  aria-expanded={dailyPopoverOpen && !isExamLocked}
-                  title={
-                    isExamLocked
-                      ? 'Daily Task tạm khóa trong giờ thi thử'
-                      : 'Daily Task hôm nay'
-                  }
-                  className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 transition-all ${
-                    isExamLocked
-                      ? 'border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
-                      : dailyTask
-                        ? `border-[#E58600] bg-[#FF9600] text-white hover:bg-[#F08D00] active:translate-y-[2px] active:border-b-2 cursor-pointer ${
-                            dailyPopoverOpen ? 'ring-2 ring-[#FFD89C]' : ''
-                          }`
-                        : `border-[#FF9600] border-b-[#E58600] bg-[#FFF4E0] text-[#FF9600] hover:bg-[#FFE9C2] active:translate-y-[2px] active:border-b-2 cursor-pointer ${
-                            dailyPopoverOpen ? 'ring-2 ring-[#FFD89C]' : ''
-                          }`
-                  }`}
-                >
-                  <ListChecks className="h-[18px] w-[18px] stroke-[2.5]" />
-                  {!isExamLocked && dailyTask && (
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -right-2 -top-1.5 rounded-full border-2 border-white bg-[#58CC02] px-1.5 py-0.5 text-[9px] font-black leading-none text-white shadow-sm"
-                    >
-                      {dailyProgress.checkedCount}/{dailyProgress.totalCount}
-                    </span>
-                  )}
-                </button>
-
-                {dailyPopoverOpen && !isExamLocked && (
-                  <div
-                    role="dialog"
-                    aria-label="Mini Checklist Daily Task"
-                    className="fixed left-2.5 right-2.5 top-[calc(3.4rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-96"
-                  >
-                    {!dailyTask ? (
-                      <div className="py-2 text-center">
-                        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
-                          <ListChecks className="h-5 w-5" />
-                        </div>
-                        <p className="text-xs font-extrabold text-[#777777]">
-                          Chưa có Daily Task nào được ghim
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onCloseDailyPopover?.();
-                            onSelectPart('daily');
-                          }}
-                          className="mt-3 inline-flex items-center justify-center rounded-xl btn-3d btn-3d-orange px-3.5 py-1.5 text-xs cursor-pointer"
-                        >
-                          Chọn Daily Task
-                        </button>
-                      </div>
-                    ) : (
-                      <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
-                              <ListChecks className="h-4 w-4" strokeWidth={2.5} />
-                            </span>
-                            <div className="min-w-0">
-                              <p className="truncate text-xs font-black text-[#3C3C3C]">
-                                Daily Task • {dailyTask.title}
-                              </p>
-                              <p className="text-[11px] font-bold text-[#777777]">
-                                {dailyProgress.checkedCount}/{dailyProgress.totalCount} mục hoàn thành
-                              </p>
-                            </div>
-                          </div>
-                          <span className="shrink-0 rounded-lg border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[11px] font-black text-[#FF9600]">
-                            {dailyProgress.percent}/100%
-                          </span>
-                        </div>
-
-                        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E5E5E5] p-[1px]">
-                          <div
-                            className="daily-progress-flow h-full rounded-full transition-all duration-300 ease-out"
-                            style={{ width: `${dailyProgress.percent}%` }}
-                          />
-                        </div>
-
-                        {isDailyCompleting && (
-                          <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8] px-3 py-1.5 text-xs font-black text-[#46A302]">
-                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#46A302]" strokeWidth={2.5} />
-                            <span>Hoàn thành 100/100%! Đang làm mới...</span>
-                          </div>
-                        )}
-
-                        <div className="custom-scrollbar mt-2.5 max-h-[60vh] space-y-2 overflow-y-auto pr-0.5">
-                          {dailyTask.items.map((item) => {
-                            const isChecked = dailyTask.checkedIds.includes(item.id);
-                            return (
-                              <label
-                                key={item.id}
-                                className={`flex items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 transition cursor-pointer ${
-                                  isChecked
-                                    ? 'border-[#F0F0F0] bg-[#FAFAFA]'
-                                    : 'border-[#E5E5E5] bg-white hover:border-[#FFCF80] hover:bg-[#FFFDF8]'
-                                } ${isDailyCompleting ? 'pointer-events-none opacity-80' : ''}`}
-                              >
-                                <input
-                                  type="checkbox"
-                                  checked={isChecked}
-                                  disabled={isDailyCompleting}
-                                  onChange={() => onToggleDailyItem?.(item.id)}
-                                  className="sr-only"
-                                />
-                                <span
-                                  aria-hidden="true"
-                                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition ${
-                                    isChecked
-                                      ? 'border-[#E58600] bg-[#FF9600] text-white'
-                                      : 'border-[#D4D4D4] bg-white text-transparent'
-                                  }`}
-                                >
-                                  <Check className="h-3 w-3 stroke-[3]" />
-                                </span>
-
-                                <div
-                                  className={`min-w-0 flex-1 space-y-0.5 transition ${
-                                    isChecked ? 'line-through text-gray-400' : 'text-[#3C3C3C]'
-                                  }`}
-                                >
-                                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs leading-snug">
-                                    <strong className="font-black">{item.term}</strong>
-                                    {item.pos && (
-                                      <span
-                                        className={`rounded px-1 py-0 text-[10px] font-extrabold ${
-                                          isChecked
-                                            ? 'bg-gray-100 text-gray-400'
-                                            : 'bg-[#FFF4E0] text-[#CC7700]'
-                                        }`}
-                                      >
-                                        {item.pos}
-                                      </span>
-                                    )}
-                                    {item.ipa && (
-                                      <span
-                                        className={`font-mono text-[11px] ${
-                                          isChecked ? 'text-gray-400' : 'text-[#777777]'
-                                        }`}
-                                      >
-                                        {item.ipa}
-                                      </span>
-                                    )}
-                                  </div>
-
-                                  <p
-                                    className={`text-xs font-bold leading-snug ${
-                                      isChecked ? 'text-gray-400' : 'text-[#3C3C3C]'
-                                    }`}
-                                  >
-                                    {item.meaning}
-                                  </p>
-
-                                  {item.usage && (
-                                    <p
-                                      className={`text-[11px] font-medium leading-relaxed ${
-                                        isChecked ? 'text-gray-400' : 'text-[#777777]'
-                                      }`}
-                                    >
-                                      {item.usage}
-                                    </p>
-                                  )}
-                                </div>
-                              </label>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
             </div>
           </div>
 
-          {/* Right: Live Timer (if mock running) OR Compact Location Pill */}
-          <div className="flex shrink-0 items-center gap-1.5">
+          {/* Right: Daily Task Checklist Button + Live Timer / Location Pill */}
+          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            {/* Daily Task Mini Checklist Button & Popover */}
+            <div ref={dailyPopoverContainerRef} className="relative shrink-0">
+              <button
+                type="button"
+                disabled={isExamLocked}
+                onClick={() => !isExamLocked && onToggleDailyPopover?.()}
+                aria-label="Mở hoặc đóng danh sách Daily Task"
+                aria-expanded={dailyPopoverOpen && !isExamLocked}
+                title={
+                  isExamLocked
+                    ? 'Daily Task tạm khóa trong giờ thi thử'
+                    : 'Daily Task hôm nay'
+                }
+                className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 transition-all ${
+                  isExamLocked
+                    ? 'border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
+                    : dailyTask
+                      ? `border-[#E58600] bg-[#FF9600] text-white hover:bg-[#F08D00] active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+                          dailyPopoverOpen ? 'ring-2 ring-[#FFD89C]' : ''
+                        }`
+                      : `border-[#FF9600] border-b-[#E58600] bg-[#FFF4E0] text-[#FF9600] hover:bg-[#FFE9C2] active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+                          dailyPopoverOpen ? 'ring-2 ring-[#FFD89C]' : ''
+                        }`
+                }`}
+              >
+                <ListChecks className="h-[18px] w-[18px] stroke-[2.5]" />
+                {!isExamLocked && dailyTask && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-2 -top-1.5 rounded-full border-2 border-white bg-[#58CC02] px-1.5 py-0.5 text-[9px] font-black leading-none text-white shadow-sm"
+                  >
+                    {dailyProgress.checkedCount}/{dailyProgress.totalCount}
+                  </span>
+                )}
+              </button>
+
+              {dailyPopoverOpen && !isExamLocked && (
+                <div
+                  role="dialog"
+                  aria-label="Mini Checklist Daily Task"
+                  className="fixed left-2.5 right-2.5 top-[calc(3.4rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+                >
+                  {!dailyTask ? (
+                    <div className="py-2 text-center">
+                      <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+                        <ListChecks className="h-5 w-5" />
+                      </div>
+                      <p className="text-xs font-extrabold text-[#777777]">
+                        Chưa có Daily Task nào được ghim
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onCloseDailyPopover?.();
+                          onSelectPart('daily');
+                        }}
+                        className="mt-3 inline-flex items-center justify-center rounded-xl btn-3d btn-3d-orange px-3.5 py-1.5 text-xs cursor-pointer"
+                      >
+                        Chọn Daily Task
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+                            <ListChecks className="h-4 w-4" strokeWidth={2.5} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-black text-[#3C3C3C]">
+                              Daily Task • {dailyTask.title}
+                            </p>
+                            <p className="text-[11px] font-bold text-[#777777]">
+                              {dailyProgress.checkedCount}/{dailyProgress.totalCount} mục hoàn thành
+                            </p>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-lg border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[11px] font-black text-[#FF9600]">
+                          {dailyProgress.percent}/100%
+                        </span>
+                      </div>
+
+                      <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E5E5E5] p-[1px]">
+                        <div
+                          className="daily-progress-flow h-full rounded-full transition-all duration-300 ease-out"
+                          style={{ width: `${dailyProgress.percent}%` }}
+                        />
+                      </div>
+
+                      {isDailyCompleting && (
+                        <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8] px-3 py-1.5 text-xs font-black text-[#46A302]">
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#46A302]" strokeWidth={2.5} />
+                          <span>Hoàn thành 100/100%! Đang làm mới...</span>
+                        </div>
+                      )}
+
+                      <div className="custom-scrollbar mt-2.5 max-h-[60vh] space-y-2 overflow-y-auto pr-0.5">
+                        {dailyTask.items.map((item) => {
+                          const isChecked = dailyTask.checkedIds.includes(item.id);
+                          return (
+                            <label
+                              key={item.id}
+                              className={`flex items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 transition cursor-pointer ${
+                                isChecked
+                                  ? 'border-[#F0F0F0] bg-[#FAFAFA]'
+                                  : 'border-[#E5E5E5] bg-white hover:border-[#FFCF80] hover:bg-[#FFFDF8]'
+                              } ${isDailyCompleting ? 'pointer-events-none opacity-80' : ''}`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                disabled={isDailyCompleting}
+                                onChange={() => onToggleDailyItem?.(item.id)}
+                                className="sr-only"
+                              />
+                              <span
+                                aria-hidden="true"
+                                className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition ${
+                                  isChecked
+                                    ? 'border-[#E58600] bg-[#FF9600] text-white'
+                                    : 'border-[#D4D4D4] bg-white text-transparent'
+                                }`}
+                              >
+                                <Check className="h-3 w-3 stroke-[3]" />
+                              </span>
+
+                              <div
+                                className={`min-w-0 flex-1 space-y-0.5 transition ${
+                                  isChecked ? 'line-through text-gray-400' : 'text-[#3C3C3C]'
+                                }`}
+                              >
+                                <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs leading-snug">
+                                  <strong className="font-black">{item.term}</strong>
+                                  {item.pos && (
+                                    <span
+                                      className={`rounded px-1 py-0 text-[10px] font-extrabold ${
+                                        isChecked
+                                          ? 'bg-gray-100 text-gray-400'
+                                          : 'bg-[#FFF4E0] text-[#CC7700]'
+                                      }`}
+                                    >
+                                      {item.pos}
+                                    </span>
+                                  )}
+                                  {item.ipa && (
+                                    <span
+                                      className={`font-mono text-[11px] ${
+                                        isChecked ? 'text-gray-400' : 'text-[#777777]'
+                                      }`}
+                                    >
+                                      {item.ipa}
+                                    </span>
+                                  )}
+                                </div>
+
+                                <p
+                                  className={`text-xs font-bold leading-snug ${
+                                    isChecked ? 'text-gray-400' : 'text-[#3C3C3C]'
+                                  }`}
+                                >
+                                  {item.meaning}
+                                </p>
+
+                                {item.usage && (
+                                  <p
+                                    className={`text-[11px] font-medium leading-relaxed ${
+                                      isChecked ? 'text-gray-400' : 'text-[#777777]'
+                                    }`}
+                                  >
+                                    {item.usage}
+                                  </p>
+                                )}
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {mockStatus === 'running' ? (
               <button
                 type="button"
                 onClick={() => onSelectPart('mock')}
                 title="Đồng hồ đếm ngược bài thi thử"
-                className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border-2 px-2.5 text-xs font-extrabold transition ${
+                className={`inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border-2 px-3 text-xs font-extrabold transition ${
                   isExamLocked ? 'cursor-default' : 'cursor-pointer'
                 } ${
                   isLowTime
@@ -535,7 +535,7 @@ export default function Header({
               </button>
             ) : (
               <span
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-extrabold ${activeTheme.pillBadge}`}
+                className={`inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-[11px] font-extrabold md:text-xs ${activeTheme.pillBadge}`}
               >
                 {statusPillLabel}
               </span>

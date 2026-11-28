@@ -66,8 +66,12 @@ export default function Part3View({
     });
   };
 
+  const stickyPassageCls = embedded
+    ? 'lg:sticky lg:top-24 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto custom-scrollbar'
+    : 'lg:sticky lg:top-44 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto custom-scrollbar';
+
   const content = (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Compact Header Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
@@ -87,171 +91,176 @@ export default function Part3View({
         {scoreBadge}
       </div>
 
-      <p className="text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
-        {item.instruction}
-      </p>
+      {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+        {/* Left Column: Instruction + Options A–F Reference Pool (Sticky on Desktop) */}
+        <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+          <p className="rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px]">
+            {item.instruction}
+          </p>
 
-      {/* Options A–F Reference Grid on top */}
-      <div>
-        <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
-          Lựa chọn A–F (dư 2 câu nhiễu)
-        </h3>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {OPTION_KEYS.map((key) => {
-            const isSelectedSomewhere = Boolean(chosenCounts[key]);
-            const isDistractor = isRevealed && !usedAnswersSet.has(key);
+          <div>
+            <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
+              Lựa chọn A–F (dư 2 câu nhiễu)
+            </h3>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+              {OPTION_KEYS.map((key) => {
+                const isSelectedSomewhere = Boolean(chosenCounts[key]);
+                const isDistractor = isRevealed && !usedAnswersSet.has(key);
+
+                return (
+                  <div
+                    key={key}
+                    className={`flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-semibold transition sm:text-[13px] ${
+                      isDistractor
+                        ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
+                        : isSelectedSomewhere && !isRevealed
+                          ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]'
+                          : 'border-[#E5E5E5] bg-[#F7F7F7]/70 text-[#3C3C3C]'
+                    }`}
+                  >
+                    <span
+                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black ${
+                        isDistractor
+                          ? 'bg-[#FFC800] text-[#78350F]'
+                          : isSelectedSomewhere && !isRevealed
+                            ? 'bg-[#1CB0F6] text-white'
+                            : 'border border-[#E5E5E5] bg-white text-[#555555]'
+                      }`}
+                    >
+                      {key}
+                    </span>
+                    <div className="min-w-0 flex-1 leading-snug">
+                      <span>{item.options[key]}</span>
+                      {isDistractor && (
+                        <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#B86800]">
+                          Nhiễu
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Prompts 1–4 with Tactile 3D Letter Pills [A]–[F] */}
+        <div className="space-y-2.5 lg:col-span-6">
+          <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
+            Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
+          </h3>
+
+          {item.prompts.map((p) => {
+            const selected = answers?.[p.id] || '';
+            const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
+            const res = resultMap.get(p.id);
+
+            let rowCls = 'border-[#E5E5E5] bg-white';
+            if (isRevealed && res) {
+              rowCls = res.isCorrect
+                ? 'border-[#89E219] bg-[#F1FBE8]'
+                : 'border-[#FF9E9E] bg-[#FFF5F5]';
+            }
 
             return (
-              <div
-                key={key}
-                className={`flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-semibold transition sm:text-[13px] ${
-                  isDistractor
-                    ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
-                    : isSelectedSomewhere && !isRevealed
-                      ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]'
-                      : 'border-[#E5E5E5] bg-[#F7F7F7]/70 text-[#3C3C3C]'
-                }`}
-              >
-                <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black ${
-                    isDistractor
-                      ? 'bg-[#FFC800] text-[#78350F]'
-                      : isSelectedSomewhere && !isRevealed
-                        ? 'bg-[#1CB0F6] text-white'
-                        : 'border border-[#E5E5E5] bg-white text-[#555555]'
-                  }`}
-                >
-                  {key}
-                </span>
-                <div className="min-w-0 flex-1 leading-snug">
-                  <span>{item.options[key]}</span>
-                  {isDistractor && (
-                    <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#B86800]">
-                      Nhiễu
+              <div key={p.id} className={`rounded-2xl border-2 p-3 transition-colors ${rowCls}`}>
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
+                    <span
+                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
+                    >
+                      {p.id}
                     </span>
-                  )}
+                    {p.text}
+                  </p>
+
+                  <div
+                    role="group"
+                    aria-label={`Chọn đáp án A–F cho ý ${p.id}`}
+                    className="flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center"
+                  >
+                    {OPTION_KEYS.map((letter) => {
+                      const isChosen = selected === letter;
+                      let btnCls =
+                        'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+
+                      if (!isRevealed && isChosen) {
+                        btnCls =
+                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
+                      } else if (isRevealed && res) {
+                        if (letter === res.correctAnswer && isChosen) {
+                          btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
+                        } else if (isChosen && !res.isCorrect) {
+                          btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
+                        } else if (letter === res.correctAnswer && !res.isCorrect) {
+                          btnCls =
+                            'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
+                        } else {
+                          btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
+                        }
+                      }
+
+                      return (
+                        <button
+                          key={letter}
+                          type="button"
+                          disabled={isRevealed}
+                          onClick={() => handleToggleOption(p.id, letter)}
+                          className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition ${
+                            isRevealed ? 'cursor-default' : 'cursor-pointer'
+                          } ${btnCls}`}
+                        >
+                          {letter}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
+
+                {selected && !isRevealed && (
+                  <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
+                    <strong className="text-[#1899D6]">{selected}.</strong> {item.options[selected]}
+                  </p>
+                )}
+
+                {isDuplicate && (
+                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#CC7700]">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    Đang chọn trùng {selected} cho nhiều vế.
+                  </p>
+                )}
+
+                {showHints && !isRevealed && (
+                  <HintBox key={`${item.id}-${p.id}`} hint={p.hint} className="mt-2" />
+                )}
+
+                {isRevealed && res && (
+                  <div className="mt-2 text-xs font-extrabold">
+                    {res.isCorrect ? (
+                      <span className="inline-flex items-center gap-1 text-[#46A302]">
+                        <Check className="h-4 w-4" /> Chính xác ({res.correctAnswer})
+                      </span>
+                    ) : (
+                      <div className="space-y-1">
+                        <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                          <X className="h-4 w-4" />
+                          {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
+                          <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
+                            {res.correctAnswer}
+                          </strong>
+                        </span>
+                        <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
+                          <strong>{res.correctAnswer}.</strong> {item.options[res.correctAnswer]}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
-      </div>
-
-      {/* Prompts 1–4 with Tactile 3D Letter Pills [A][B][C][D][E][F] */}
-      <div className="space-y-2">
-        <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
-          Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
-        </h3>
-
-        {item.prompts.map((p) => {
-          const selected = answers?.[p.id] || '';
-          const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
-          const res = resultMap.get(p.id);
-
-          let rowCls = 'border-[#E5E5E5] bg-white';
-          if (isRevealed && res) {
-            rowCls = res.isCorrect
-              ? 'border-[#89E219] bg-[#F1FBE8]'
-              : 'border-[#FF9E9E] bg-[#FFF5F5]';
-          }
-
-          return (
-            <div key={p.id} className={`rounded-2xl border-2 p-3 transition-colors ${rowCls}`}>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
-                  <span
-                    className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
-                  >
-                    {p.id}
-                  </span>
-                  {p.text}
-                </p>
-
-                <div
-                  role="group"
-                  aria-label={`Chọn đáp án A–F cho ý ${p.id}`}
-                  className="flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center"
-                >
-                  {OPTION_KEYS.map((letter) => {
-                    const isChosen = selected === letter;
-                    let btnCls =
-                      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
-
-                    if (!isRevealed && isChosen) {
-                      btnCls =
-                        'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
-                    } else if (isRevealed && res) {
-                      if (letter === res.correctAnswer && isChosen) {
-                        btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
-                      } else if (isChosen && !res.isCorrect) {
-                        btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
-                      } else if (letter === res.correctAnswer && !res.isCorrect) {
-                        btnCls =
-                          'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
-                      } else {
-                        btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
-                      }
-                    }
-
-                    return (
-                      <button
-                        key={letter}
-                        type="button"
-                        disabled={isRevealed}
-                        onClick={() => handleToggleOption(p.id, letter)}
-                        className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition ${
-                          isRevealed ? 'cursor-default' : 'cursor-pointer'
-                        } ${btnCls}`}
-                      >
-                        {letter}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {selected && !isRevealed && (
-                <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
-                  <strong className="text-[#1899D6]">{selected}.</strong> {item.options[selected]}
-                </p>
-              )}
-
-              {isDuplicate && (
-                <p className="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#CC7700]">
-                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                  Đang chọn trùng {selected} cho nhiều vế.
-                </p>
-              )}
-
-              {showHints && !isRevealed && (
-                <HintBox key={`${item.id}-${p.id}`} hint={p.hint} className="mt-2" />
-              )}
-
-              {isRevealed && res && (
-                <div className="mt-2 text-xs font-extrabold">
-                  {res.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 text-[#46A302]">
-                      <Check className="h-4 w-4" /> Chính xác ({res.correctAnswer})
-                    </span>
-                  ) : (
-                    <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
-                        <X className="h-4 w-4" />
-                        {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
-                        <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
-                          {res.correctAnswer}
-                        </strong>
-                      </span>
-                      <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
-                        <strong>{res.correctAnswer}.</strong> {item.options[res.correctAnswer]}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-          );
-        })}
       </div>
 
       {/* Vietnamese Explanations */}

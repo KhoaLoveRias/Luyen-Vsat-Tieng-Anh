@@ -188,7 +188,7 @@ export default function MockExamView({
   return (
     <div className="space-y-4">
       {/* Gamified Sticky Exam Control Bar */}
-      <div className="sticky top-[52px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
+      <div className="sticky top-[52px] md:top-[60px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
         {/* Top Metrics Strip: Điểm số, Tiến độ, Thời gian + Nút Nộp bài */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid flex-1 grid-cols-3 gap-2">
