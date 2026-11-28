@@ -252,6 +252,17 @@ export default function App() {
     [dailyTask, isDailyCompleting]
   );
 
+  const handleCancelDailyTask = useCallback(() => {
+    if (isDailyCompleting) return;
+    if (dailyClearTimerRef.current) {
+      clearTimeout(dailyClearTimerRef.current);
+      dailyClearTimerRef.current = null;
+    }
+    setIsDailyCompleting(false);
+    setDailyTask(null);
+    saveDailyTask(null);
+  }, [isDailyCompleting]);
+
   const counts = vsatBank.meta.counts;
   const totalBankCount =
     (counts.part1 || 0) + (counts.part2 || 0) + (counts.part3 || 0) + (counts.part4 || 0);
@@ -625,10 +636,8 @@ export default function App() {
             dailyStats={dailyStats}
             isCompleting={isDailyCompleting}
             onPinTask={handlePinDailyTask}
-            onOpenChecklist={() => {
-              setChatOpen(false);
-              setDailyPopoverOpen(true);
-            }}
+            onToggleItem={handleToggleDailyItem}
+            onCancelTask={handleCancelDailyTask}
           />
         ) : isStatsTab ? (
           <StatsView
