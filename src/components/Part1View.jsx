@@ -78,7 +78,7 @@ export default function Part1View({
 
   const stickyPassageCls = embedded
     ? 'lg:sticky lg:top-24 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto custom-scrollbar'
-    : 'lg:sticky lg:top-44 lg:max-h-[calc(100vh-200px)] lg:overflow-y-auto custom-scrollbar';
+    : 'lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto custom-scrollbar';
 
   const innerContent = (
     <div className="space-y-4">

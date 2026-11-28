@@ -467,7 +467,7 @@ export default function SeonghyeonChatbox({
           <section
             role="dialog"
             aria-label="Chat cùng anh Seonghyeon"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t-2 border-[#E5E5E5] bg-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 lg:bottom-24 lg:right-6 sm:h-[600px] sm:max-h-[82vh] sm:w-[400px] sm:rounded-2xl sm:border-2"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t-2 border-[#E5E5E5] bg-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[400px] sm:rounded-2xl sm:border-2"
           >
             {/* Chat Header (#1CB0F6 Fresh Blue) */}
             <header className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#1899D6] bg-[#1CB0F6] px-3.5 py-2.5 text-white">
@@ -648,26 +648,6 @@ export default function SeonghyeonChatbox({
           </section>
         </>
       )}
-
-      {/* Floating Desktop/Laptop Bottom-Right Avatar Button (hidden on < lg mobile) */}
-      <button
-        type="button"
-        onClick={() => (isOpen ? onClose?.() : onOpen?.())}
-        aria-label={isOpen ? 'Đóng chatbox anh Seonghyeon' : 'Mở chat cùng anh Seonghyeon'}
-        aria-pressed={isOpen}
-        title={isOpen ? 'Đóng chatbox anh Seonghyeon' : 'Hỏi anh Seonghyeon'}
-        className={`hidden lg:flex fixed bottom-6 right-6 z-40 h-16 w-16 items-center justify-center rounded-full border-[3px] border-white bg-white p-0.5 transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer ${
-          isOpen
-            ? 'ring-4 ring-[#1CB0F6] shadow-[0_10px_28px_rgba(28,176,246,0.45)]'
-            : 'ring-2 ring-[#1CB0F6] hover:ring-[#1899D6] shadow-[0_8px_24px_rgba(28,176,246,0.35)]'
-        }`}
-      >
-        <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-base" />
-        <span
-          aria-hidden="true"
-          className="absolute bottom-0.5 right-0.5 h-4 w-4 rounded-full border-2 border-white bg-[#58CC02]"
-        />
-      </button>
     </>
   );
 }

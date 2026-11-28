@@ -129,6 +129,7 @@ export default function Header({
 
   const isLowTime = mockStatus === 'running' && mockSecondsLeft < 300;
   const isExamLocked = activePart === 'mock' && mockStatus === 'running';
+  const showDesktopSidebar = activePart !== 'mock' && !isExamLocked;
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
   const activeMeta = PARTS.find((p) => p.key === activePart) || PARTS[0];
   const dailyProgress = getDailyTaskProgress(dailyTask);
@@ -265,18 +266,179 @@ export default function Header({
     setDrawerOpen(false);
   };
 
+  const renderNavItems = (closeOnSelect = false) =>
+    PARTS.map((part) => {
+      const Icon = part.icon;
+      const theme = PART_THEMES[part.key] || PART_THEMES.part1;
+      const isActive = activePart === part.key;
+      const isMock = part.key === 'mock';
+      const isSaved = part.key === 'saved';
+      const isDaily = part.key === 'daily';
+      const isStats = part.key === 'stats';
+      const doneCount = completedMap[part.key]?.length || 0;
+      const totalCount = counts[part.key] || 0;
+
+      const badgeText = isMock
+        ? mockStatus === 'running'
+          ? formatTimeMMSS(mockSecondsLeft)
+          : '60p'
+        : isSaved
+          ? `${savedCount}`
+          : isDaily
+            ? `${dailyProgress.percent}%`
+            : isStats
+              ? '7 mục'
+              : `${doneCount}/${totalCount}`;
+
+      return (
+        <button
+          key={part.key}
+          type="button"
+          onClick={() => {
+            onSelectPart(part.key);
+            if (closeOnSelect) setDrawerOpen(false);
+          }}
+          className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all cursor-pointer ${
+            isActive ? theme.navActive : theme.navIdle
+          }`}
+        >
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+                isActive ? theme.navIconActive : theme.navIconIdle
+              }`}
+            >
+              <Icon className="h-4 w-4" strokeWidth={2.5} />
+            </span>
+            <span className="truncate text-[13px] font-extrabold">{part.label}</span>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+              isActive ? theme.navBadgeActive : theme.navBadgeIdle
+            }`}
+          >
+            {badgeText}
+          </span>
+        </button>
+      );
+    });
+
+  const renderFooterActions = ({ includeInstallApp = false } = {}) => (
+    <>
+      {includeInstallApp && !isStandalone && (
+        <button
+          type="button"
+          onClick={handleInstallAppClick}
+          className="flex h-10 w-full items-center justify-center gap-2 rounded-xl btn-3d btn-3d-blue px-3 text-xs cursor-pointer"
+        >
+          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20 p-1">
+            <Smartphone className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+          </span>
+          <span>Cài thành App</span>
+        </button>
+      )}
+
+      {confirmReset ? (
+        <div className="flex items-center justify-between gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-2">
+          <span className="text-[11px] font-extrabold text-[#EA2B2B]">
+            Xóa tiến độ {activeMeta.shortTitle}?
+          </span>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setConfirmReset(false);
+                onResetCurrentPart?.();
+                setDrawerOpen(false);
+              }}
+              className="rounded-lg btn-3d btn-3d-coral px-2.5 py-1 text-[11px] cursor-pointer"
+            >
+              Xóa
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirmReset(false)}
+              className="rounded-lg btn-3d btn-3d-white px-2.5 py-1 text-[11px] cursor-pointer"
+            >
+              Hủy
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={!canResetCurrentPart}
+          onClick={() => setConfirmReset(true)}
+          className="flex h-9 w-full items-center gap-2 rounded-xl btn-3d btn-3d-white px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+        >
+          <RotateCcw className="h-3.5 w-3.5 text-[#777777]" />
+          <span>Reset lịch sử phần này</span>
+        </button>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            onExportDatabase?.();
+            setDrawerOpen(false);
+          }}
+          className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] text-[#00897B] cursor-pointer"
+        >
+          <Download className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Sao lưu (.json)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => importInputRef.current?.click()}
+          className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] cursor-pointer"
+        >
+          <Upload className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">Khôi phục</span>
+        </button>
+      </div>
+    </>
+  );
+
   return (
     <>
-      <header className="sticky top-0 z-30 safe-area-top border-b-2 border-[#E5E5E5] bg-white/95 backdrop-blur-md">
-        <div className="flex h-12 w-full items-center justify-between gap-2 px-2.5 sm:px-4 md:h-14 md:px-6 lg:px-10">
-          {/* Left: Hamburger Menu (hidden/locked during active exam) + Brand + Seonghyeon */}
-          <div className="flex min-w-0 items-center gap-2 md:gap-3">
+      <input
+        ref={importInputRef}
+        type="file"
+        accept=".json,application/json"
+        onChange={handleImportChange}
+        className="hidden"
+      />
+
+      {/* Persistent Fixed Left Sidebar on PC / Laptop (lg+, docked beneath Header, hidden during MockExamView) */}
+      {showDesktopSidebar && (
+        <aside
+          aria-label="Thanh điều hướng V-SAT English"
+          className="hidden lg:fixed lg:top-16 lg:bottom-0 lg:left-0 lg:z-30 lg:flex lg:w-72 lg:flex-col border-r-2 border-[#E5E5E5] bg-white"
+        >
+          <nav aria-label="Danh sách phần thi" className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
+            {renderNavItems(false)}
+          </nav>
+
+          <div className="mt-auto space-y-2 border-t-2 border-[#E5E5E5] bg-[#F7F7F7] p-3">
+            {renderFooterActions({ includeInstallApp: false })}
+          </div>
+        </aside>
+      )}
+
+      <header className="sticky top-0 z-40 safe-area-top w-full border-b-2 border-[#E5E5E5] bg-white/95 backdrop-blur-md">
+        <div className="flex h-16 w-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
+          {/* Left: Hamburger Menu (hidden on lg+ when Desktop Sidebar active) + Brand + Seonghyeon Avatar */}
+          <div className="flex min-w-0 items-center gap-2 lg:gap-3">
             {!isExamLocked ? (
               <button
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Mở menu điều hướng"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white cursor-pointer"
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white cursor-pointer ${
+                  showDesktopSidebar ? 'lg:hidden' : ''
+                }`}
               >
                 <Menu className="h-4 w-4" />
               </button>
@@ -289,11 +451,11 @@ export default function Header({
               </span>
             )}
 
-            <div className="flex min-w-0 items-center gap-1.5 md:gap-3">
-              <span className="shrink-0 whitespace-nowrap text-sm font-black tracking-tight text-[#3C3C3C] md:text-base">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
+              <span className="shrink-0 whitespace-nowrap text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl">
                 V-SAT English
               </span>
-              <span className="truncate text-[10px] font-bold italic text-rose-500 sm:text-[11px] md:text-xs">
+              <span className="truncate text-[10px] font-semibold italic text-[#FF4B4B] sm:text-xs lg:text-sm">
                 - JiKhoa With Love -
               </span>
               <button
@@ -309,7 +471,7 @@ export default function Header({
                       ? 'Đóng chatbox anh Seonghyeon'
                       : 'Hỏi anh Seonghyeon'
                 }
-                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition lg:hidden ${
+                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition lg:h-9 lg:w-9 ${
                   isExamLocked
                     ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
                     : chatOpen
@@ -329,7 +491,7 @@ export default function Header({
           </div>
 
           {/* Right: Daily Task Checklist Button + Live Timer / Location Pill */}
-          <div className="flex shrink-0 items-center gap-2 md:gap-3">
+          <div className="flex shrink-0 items-center gap-2 lg:gap-3">
             {/* Daily Task Mini Checklist Button & Popover */}
             <div ref={dailyPopoverContainerRef} className="relative shrink-0">
               <button
@@ -370,7 +532,7 @@ export default function Header({
                 <div
                   role="dialog"
                   aria-label="Mini Checklist Daily Task"
-                  className="fixed left-2.5 right-2.5 top-[calc(3.4rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+                  className="fixed left-2.5 right-2.5 top-[calc(4.15rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
                 >
                   {!dailyTask ? (
                     <div className="py-2 text-center">
@@ -544,17 +706,19 @@ export default function Header({
         </div>
       </header>
 
-      {/* Slide-over Navigation Drawer */}
+      {/* Slide-over Navigation Drawer (always available on mobile; also available on desktop in MockExamView) */}
       {drawerOpen && !isExamLocked && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Menu điều hướng V-SAT English"
-          className="fixed inset-0 z-50 flex"
+          className={`fixed inset-0 z-50 flex ${showDesktopSidebar ? 'lg:hidden' : ''}`}
         >
           <div
             onClick={() => setDrawerOpen(false)}
-            className="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px]"
+            className={`fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] ${
+              showDesktopSidebar ? 'lg:hidden' : ''
+            }`}
           />
 
           <aside className="relative z-10 flex h-full w-[290px] max-w-[84vw] flex-col safe-area-top safe-area-bottom border-r-2 border-[#E5E5E5] bg-white shadow-2xl">
@@ -574,145 +738,11 @@ export default function Header({
             </div>
 
             <nav aria-label="Danh sách phần thi" className="flex-1 space-y-2 overflow-y-auto p-3">
-              {PARTS.map((part) => {
-                const Icon = part.icon;
-                const theme = PART_THEMES[part.key] || PART_THEMES.part1;
-                const isActive = activePart === part.key;
-                const isMock = part.key === 'mock';
-                const isSaved = part.key === 'saved';
-                const isDaily = part.key === 'daily';
-                const isStats = part.key === 'stats';
-                const doneCount = completedMap[part.key]?.length || 0;
-                const totalCount = counts[part.key] || 0;
-
-                const badgeText = isMock
-                  ? mockStatus === 'running'
-                    ? formatTimeMMSS(mockSecondsLeft)
-                    : '60p'
-                  : isSaved
-                    ? `${savedCount}`
-                    : isDaily
-                      ? `${dailyProgress.percent}%`
-                      : isStats
-                        ? '7 mục'
-                        : `${doneCount}/${totalCount}`;
-
-                return (
-                  <button
-                    key={part.key}
-                    type="button"
-                    onClick={() => {
-                      onSelectPart(part.key);
-                      setDrawerOpen(false);
-                    }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all cursor-pointer ${
-                      isActive ? theme.navActive : theme.navIdle
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                          isActive ? theme.navIconActive : theme.navIconIdle
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" strokeWidth={2.5} />
-                      </span>
-                      <span className="truncate text-[13px] font-extrabold">{part.label}</span>
-                    </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
-                        isActive ? theme.navBadgeActive : theme.navBadgeIdle
-                      }`}
-                    >
-                      {badgeText}
-                    </span>
-                  </button>
-                );
-              })}
+              {renderNavItems(true)}
             </nav>
 
-            <div className="space-y-2 border-t-2 border-[#E5E5E5] bg-[#F7F7F7] p-3">
-              {!isStandalone && (
-                <button
-                  type="button"
-                  onClick={handleInstallAppClick}
-                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl btn-3d btn-3d-blue px-3 text-xs cursor-pointer"
-                >
-                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20 p-1">
-                    <Smartphone className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-                  </span>
-                  <span>Cài thành App</span>
-                </button>
-              )}
-
-              {confirmReset ? (
-                <div className="flex items-center justify-between gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-2">
-                  <span className="text-[11px] font-extrabold text-[#EA2B2B]">
-                    Xóa tiến độ {activeMeta.shortTitle}?
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConfirmReset(false);
-                        onResetCurrentPart?.();
-                        setDrawerOpen(false);
-                      }}
-                      className="rounded-lg btn-3d btn-3d-coral px-2.5 py-1 text-[11px] cursor-pointer"
-                    >
-                      Xóa
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmReset(false)}
-                      className="rounded-lg btn-3d btn-3d-white px-2.5 py-1 text-[11px] cursor-pointer"
-                    >
-                      Hủy
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  disabled={!canResetCurrentPart}
-                  onClick={() => setConfirmReset(true)}
-                  className="flex h-9 w-full items-center gap-2 rounded-xl btn-3d btn-3d-white px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5 text-[#777777]" />
-                  <span>Reset lịch sử phần này</span>
-                </button>
-              )}
-
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onExportDatabase?.();
-                    setDrawerOpen(false);
-                  }}
-                  className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] text-[#00897B] cursor-pointer"
-                >
-                  <Download className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">Sao lưu (.json)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => importInputRef.current?.click()}
-                  className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] cursor-pointer"
-                >
-                  <Upload className="h-3.5 w-3.5 shrink-0" />
-                  <span className="truncate">Khôi phục</span>
-                </button>
-              </div>
-
-              <input
-                ref={importInputRef}
-                type="file"
-                accept=".json,application/json"
-                onChange={handleImportChange}
-                className="hidden"
-              />
+            <div className="mt-auto space-y-2 border-t-2 border-[#E5E5E5] bg-[#F7F7F7] p-3">
+              {renderFooterActions({ includeInstallApp: true })}
             </div>
           </aside>
         </div>

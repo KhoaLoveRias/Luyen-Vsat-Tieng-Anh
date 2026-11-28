@@ -290,6 +290,7 @@ export default function App() {
   const isSoloPart = SOLO_PART_KEYS.includes(activePart);
   const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = isMockTab && mockStatus === 'running';
+  const showDesktopSidebar = !isMockTab && !isExamLocked;
 
   const currentState = isSoloPart ? partStates[activePart] : null;
   const currentItem = currentState?.item || null;
@@ -614,7 +615,14 @@ export default function App() {
         onToggleDailyItem={handleToggleDailyItem}
       />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-10">
+      <div className={`flex flex-1 flex-col ${showDesktopSidebar ? 'lg:pl-72' : ''}`}>
+        <main
+          className={
+            isMockTab
+              ? 'mx-auto w-full max-w-[1600px] flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 lg:py-6'
+              : 'mx-auto w-full max-w-7xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-10'
+          }
+        >
         {isMockTab ? (
           <MockExamView
             status={mockStatus}
@@ -769,7 +777,8 @@ export default function App() {
             )}
           </>
         )}
-      </main>
+        </main>
+      </div>
 
       {toast && (
         <div

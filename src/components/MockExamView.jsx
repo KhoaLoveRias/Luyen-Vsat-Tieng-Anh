@@ -123,7 +123,7 @@ export default function MockExamView({
   // Waiting Screen before starting exam
   if (status === 'idle' || !exam) {
     return (
-      <div className="overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
+      <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
         <div className="border-b-2 border-[#E5E5E5] bg-[#FFF5F5] p-4 sm:p-5">
           <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-white px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
             <Timer className="h-3.5 w-3.5" />
@@ -185,10 +185,40 @@ export default function MockExamView({
 
   const isSubmitted = status === 'submitted';
 
+  const getQuestionBtnVisual = (qNum) => {
+    const isActive = qNum === activeQuestion;
+    let btnCls =
+      'border-[#E5E5E5] bg-white text-[#777777] hover:border-[#84D8FF] hover:bg-[#EAF7FF]';
+    let badgeType = null;
+
+    if (!isSubmitted) {
+      if (isActive) {
+        btnCls = 'border-[#1CB0F6] bg-[#DDF4FF] text-[#1899D6]';
+      } else if (statuses[qNum] === 'done') {
+        btnCls = 'border-[#1899D6] bg-[#1CB0F6] text-white';
+      } else if (statuses[qNum] === 'partial') {
+        btnCls = 'border-[#E58600] bg-[#FFF0CC] text-[#B86800]';
+      }
+    } else if (result) {
+      const pts = result.questionScores[qNum] ?? 0;
+      if (pts === 6) {
+        btnCls = 'border-[#46A302] bg-[#58CC02] text-white';
+        badgeType = 'check';
+      } else if (pts > 0) {
+        btnCls = 'border-[#E58600] bg-[#FF9600] text-white';
+      } else {
+        btnCls = 'border-[#EA2B2B] bg-[#FF4B4B] text-white';
+        badgeType = 'cross';
+      }
+    }
+
+    return { btnCls, badgeType };
+  };
+
   return (
     <div className="space-y-4">
-      {/* Gamified Sticky Exam Control Bar */}
-      <div className="sticky top-[52px] md:top-[60px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
+      {/* Mobile (< lg) Sticky Top Exam Control Bar */}
+      <div className="lg:hidden sticky top-[68px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
         {/* Top Metrics Strip: Điểm số, Tiến độ, Thời gian + Nút Nộp bài */}
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid flex-1 grid-cols-3 gap-2">
@@ -308,34 +338,10 @@ export default function MockExamView({
           )}
         </div>
 
-        {/* 25-Question Tactile 3D Grid (1–25) */}
+        {/* 25-Question Tactile 3D Strip (Mobile) */}
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t-2 border-[#F0F0F0] pt-2.5">
           {QUESTION_NUMBERS.map((qNum) => {
-            const isActive = qNum === activeQuestion;
-            let btnCls =
-              'border-[#E5E5E5] bg-white text-[#777777] hover:border-[#84D8FF] hover:bg-[#EAF7FF]';
-            let badgeType = null; // 'check' | 'cross'
-
-            if (!isSubmitted) {
-              if (isActive) {
-                btnCls = 'border-[#1CB0F6] bg-[#DDF4FF] text-[#1899D6]';
-              } else if (statuses[qNum] === 'done') {
-                btnCls = 'border-[#1899D6] bg-[#1CB0F6] text-white';
-              } else if (statuses[qNum] === 'partial') {
-                btnCls = 'border-[#E58600] bg-[#FFF0CC] text-[#B86800]';
-              }
-            } else if (result) {
-              const pts = result.questionScores[qNum] ?? 0;
-              if (pts === 6) {
-                btnCls = 'border-[#46A302] bg-[#58CC02] text-white';
-                badgeType = 'check';
-              } else if (pts > 0) {
-                btnCls = 'border-[#E58600] bg-[#FF9600] text-white';
-              } else {
-                btnCls = 'border-[#EA2B2B] bg-[#FF4B4B] text-white';
-                badgeType = 'cross';
-              }
-            }
+            const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
 
             return (
               <button
@@ -367,6 +373,10 @@ export default function MockExamView({
           })}
         </div>
       </div>
+
+      {/* Main 2-Area Grid on PC/Laptop: Left = Full Exam, Right = Sticky Control Card */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-4 lg:col-span-8 xl:col-span-9">
 
       {/* Post-submission Summary Dashboard */}
       {isSubmitted && result && (
@@ -675,6 +685,224 @@ export default function MockExamView({
           showHints={false}
         />
       </section>
+        </div>
+
+        {/* Right Area (PC/Laptop lg+): Sticky Gamified 3D Stats + 5×5 Question Grid + Actions */}
+        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
+          <div className="rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-5 space-y-5">
+            <div className="flex items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-3">
+              <span className="text-sm font-black text-[#3C3C3C]">
+                {isSubmitted ? 'Tổng quan kết quả' : 'Bảng điều khiển thi'}
+              </span>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${
+                  isSubmitted
+                    ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
+                    : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+                }`}
+              >
+                {isSubmitted ? 'Đã nộp bài' : 'Đang làm bài'}
+              </span>
+            </div>
+
+            {/* Metrics Grid: Thời gian full-width + Điểm số & Tiến độ side-by-side */}
+            <div className="grid grid-cols-2 gap-3">
+              <div
+                className={`col-span-2 rounded-2xl border-2 p-3.5 ${
+                  isLowTime
+                    ? 'border-[#FF4B4B] bg-[#FFF5F5] animate-pulse'
+                    : 'border-[#84D8FF] bg-[#F2FAFF]'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase ${
+                      isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
+                    }`}
+                  >
+                    <Clock className="h-4 w-4" strokeWidth={2.5} />
+                    Thời gian
+                  </span>
+                  <span
+                    className={`text-2xl font-black tabular-nums tracking-tight ${
+                      isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
+                    }`}
+                  >
+                    {isSubmitted ? 'Đã nộp' : formatTimeMMSS(secondsLeft)}
+                  </span>
+                </div>
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/80 p-0.5">
+                  <div
+                    className={`h-full rounded-full transition-all duration-500 ${
+                      isLowTime ? 'bg-[#FF4B4B]' : 'bg-[#1CB0F6]'
+                    }`}
+                    style={{ width: `${isSubmitted ? 100 : timeLeftPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9EB] p-3">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#CC7700]">
+                    <Trophy className="h-3.5 w-3.5 text-[#FF9600]" strokeWidth={2.5} />
+                    Điểm số
+                  </span>
+                </div>
+                <p className="mt-1 text-lg font-black text-[#3C3C3C] tabular-nums">
+                  {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
+                </p>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                  <div
+                    className="h-full rounded-full bg-[#FF9600] transition-all duration-500"
+                    style={{ width: `${isSubmitted ? result?.overallPct ?? 0 : 0}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-3">
+                <span className="text-[11px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
+                <p className="mt-1 text-lg font-black text-[#3C3C3C] tabular-nums">
+                  {answeredQuestions}/25
+                </p>
+                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
+                  <div
+                    className="h-full rounded-full bg-[#58CC02] transition-all duration-300"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* 5×5 Question Palette */}
+            <div>
+              <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
+                Bảng câu hỏi (1–25)
+              </p>
+              <div className="grid grid-cols-5 gap-2">
+                {QUESTION_NUMBERS.map((qNum) => {
+                  const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
+
+                  return (
+                    <button
+                      key={`desktop-q-${qNum}`}
+                      type="button"
+                      onClick={() => jumpToQuestion(qNum)}
+                      title={`Đi tới Câu ${qNum}`}
+                      className={`relative flex aspect-square w-full items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
+                    >
+                      <span>{qNum}</span>
+                      {badgeType === 'check' && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#46A302] text-white"
+                        >
+                          <Check className="h-2.5 w-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                      {badgeType === 'cross' && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#EA2B2B] text-white"
+                        >
+                          <X className="h-2.5 w-2.5 stroke-[3]" />
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Bottom Primary Action Area */}
+            {!isSubmitted ? (
+              <div className="border-t-2 border-[#F0F0F0] pt-4">
+                {confirmSubmit ? (
+                  <div className="space-y-2.5 rounded-2xl border-2 border-[#FF9E9E] bg-[#FFDFE0] p-3 text-center">
+                    <p className="text-xs font-extrabold text-[#EA2B2B]">
+                      Còn {25 - answeredQuestions} câu chưa làm. Nộp bài ngay?
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmSubmit(false)}
+                        className="h-10 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
+                      >
+                        Hủy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmSubmit(false);
+                          onSubmit(false);
+                        }}
+                        className="h-10 rounded-xl btn-3d btn-3d-coral px-3 text-xs cursor-pointer"
+                      >
+                        Nộp ngay
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (answeredQuestions < 25) {
+                        setConfirmSubmit(true);
+                      } else {
+                        onSubmit(false);
+                      }
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green py-3.5 text-base font-extrabold cursor-pointer"
+                  >
+                    <Send className="h-4 w-4" strokeWidth={2.5} />
+                    <span>Nộp bài</span>
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-2.5 border-t-2 border-[#F0F0F0] pt-4">
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowConvertModal(true)}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-2.5 text-xs cursor-pointer"
+                  >
+                    <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    <span>Xem quy đổi</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isExportingPdf}
+                    onClick={handleExportPdf}
+                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-2.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+                  >
+                    {isExportingPdf ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
+                        <span>Đang xuất...</span>
+                      </>
+                    ) : (
+                      <>
+                        <FileText className="h-3.5 w-3.5" strokeWidth={2.5} />
+                        <span>Xuất PDF</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={onNewExam}
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green py-3 text-sm font-extrabold cursor-pointer"
+                >
+                  <Sparkles className="h-4 w-4" strokeWidth={2.5} />
+                  <span>Làm đề mới</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </aside>
+      </div>
 
       {showConvertModal && status === 'submitted' && result && (() => {
         const converted = convertVsatToScale30(result.totalScore);
