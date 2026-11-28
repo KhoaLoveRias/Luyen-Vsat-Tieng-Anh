@@ -103,13 +103,6 @@ export default function DailyTaskView({
               <span className="mt-2 text-sm font-bold text-[#777777] lg:text-base">
                 10 từ vựng ngẫu nhiên
               </span>
-              {dailyStats && (
-                <span className="mt-3 rounded-full border border-[#FFE0A6] bg-[#FFF9EB] px-3.5 py-1 text-xs font-extrabold text-[#CC7700] lg:text-sm">
-                  {dailyStats.vocabLearned > 0
-                    ? `Đã học ${dailyStats.vocabLearned}/${dailyStats.vocabTotal} từ`
-                    : `Kho ${dailyStats.vocabTotal} từ V-SAT`}
-                </span>
-              )}
             </button>
 
             <button
@@ -126,13 +119,6 @@ export default function DailyTaskView({
               <span className="mt-2 text-sm font-bold text-[#777777] lg:text-base">
                 5 cụm động từ ngẫu nhiên
               </span>
-              {dailyStats && (
-                <span className="mt-3 rounded-full border border-[#B8E6FE] bg-[#F2FAFF] px-3.5 py-1 text-xs font-extrabold text-[#1899D6] lg:text-sm">
-                  {dailyStats.phrasalLearned > 0
-                    ? `Đã học ${dailyStats.phrasalLearned}/${dailyStats.phrasalTotal} cụm`
-                    : `Kho ${dailyStats.phrasalTotal} cụm V-SAT`}
-                </span>
-              )}
             </button>
           </div>
         </div>

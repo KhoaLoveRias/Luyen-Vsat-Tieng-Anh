@@ -8,19 +8,13 @@ import {
   Timer,
   Trophy,
 } from 'lucide-react';
-import {
-  formatStudyTimeDigital,
-  formatStudyTimeVietnamese,
-} from '../utils/stats';
+import { formatStudyTimeDigital } from '../utils/stats';
 
 export default function StatsView({
   vocabLearnedCount = 0,
-  vocabTotal = 120,
   pvLearnedCount = 0,
-  pvTotal = 120,
   mockCount = 0,
   mockAverageLabel = 'Chưa có dữ liệu',
-  mockBestScore = null,
   dailyStudySeconds = 0,
   totalStudySeconds = 0,
   completedExercisesCount = 0,
@@ -30,7 +24,6 @@ export default function StatsView({
       id: 'vocab',
       label: 'Từ vựng đã học',
       value: `${vocabLearnedCount} từ`,
-      caption: 'Tổng từ vựng tích lũy vĩnh viễn từ Daily Task',
       icon: BookOpen,
       stripeColor: '#58CC02',
       iconBg: 'bg-[#E8FBD6] border-[#89E219]',
@@ -43,7 +36,6 @@ export default function StatsView({
       id: 'phrasal',
       label: 'Phrasal verb đã học',
       value: `${pvLearnedCount} cụm`,
-      caption: 'Tổng cụm động từ tích lũy vĩnh viễn từ Daily Task',
       icon: Layers,
       stripeColor: '#1CB0F6',
       iconBg: 'bg-[#DDF4FF] border-[#84D8FF]',
@@ -56,7 +48,6 @@ export default function StatsView({
       id: 'mock-count',
       label: 'Lượt thi thử',
       value: `${mockCount} lượt`,
-      caption: 'Tổng số đề thi thử 60 phút đã nộp',
       icon: Trophy,
       stripeColor: '#FF9600',
       iconBg: 'bg-[#FFF4E0] border-[#FFCF80]',
@@ -69,7 +60,6 @@ export default function StatsView({
       id: 'daily-time',
       label: 'Thời gian học hôm nay',
       value: formatStudyTimeDigital(dailyStudySeconds),
-      caption: `${formatStudyTimeVietnamese(dailyStudySeconds)} • Tự reset qua ngày mới`,
       icon: Clock,
       stripeColor: '#FF4B4B',
       iconBg: 'bg-[#FFDFE0] border-[#FF9E9E]',
@@ -83,7 +73,6 @@ export default function StatsView({
       id: 'total-time',
       label: 'Thời gian học',
       value: formatStudyTimeDigital(totalStudySeconds),
-      caption: `${formatStudyTimeVietnamese(totalStudySeconds)} • Tổng tích lũy`,
       icon: Timer,
       stripeColor: '#00CD9C',
       iconBg: 'bg-[#D6FAF0] border-[#6BE5C7]',
@@ -97,7 +86,6 @@ export default function StatsView({
       id: 'exercises',
       label: 'Số bài tập đã làm',
       value: `${completedExercisesCount} bài`,
-      caption: 'Cộng dồn vĩnh viễn qua Part 1, 2, 3 & 4',
       icon: CheckCircle2,
       stripeColor: '#CE82FF',
       iconBg: 'bg-[#F3E5FF] border-[#DFB5FF]',
@@ -110,10 +98,6 @@ export default function StatsView({
       id: 'mock-avg',
       label: 'Điểm thi trung bình',
       value: mockAverageLabel,
-      caption:
-        mockCount > 0 && mockBestScore !== null
-          ? `Điểm cao nhất: ${mockBestScore} / 150`
-          : 'Hoàn thành 1 lượt thi thử để xem điểm',
       icon: Award,
       stripeColor: '#FFC800',
       iconBg: 'bg-[#FFF6CC] border-[#FFE066]',
@@ -133,14 +117,9 @@ export default function StatsView({
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-[#6BE5C7] bg-[#D6FAF0] text-[#00A880]">
               <BarChart3 className="h-5 w-5" strokeWidth={2.5} />
             </div>
-            <div>
-              <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-                Thông Số Học Tập
-              </h1>
-              <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
-                Ghi nhận tự động theo thời gian thực và lưu trữ bền vững trên thiết bị của bạn
-              </p>
-            </div>
+            <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+              Thông Số Học Tập
+            </h1>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6BE5C7] bg-[#D6FAF0] px-3 py-1 text-[11px] font-black text-[#009973]">
             <span className="h-2 w-2 rounded-full bg-[#00CD9C] animate-pulse" />
@@ -184,10 +163,6 @@ export default function StatsView({
                   {card.value}
                 </p>
               </div>
-
-              <p className="mt-3 border-t border-[#F0F0F0] pt-2.5 text-xs font-bold leading-snug text-[#777777]">
-                {card.caption}
-              </p>
             </article>
           );
         })}

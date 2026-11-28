@@ -792,7 +792,10 @@ export default function App() {
 
       <SeonghyeonChatbox
         isOpen={chatOpen}
-        onOpen={() => setChatOpen(true)}
+        onOpen={() => {
+          setDailyPopoverOpen(false);
+          setChatOpen(true);
+        }}
         onClose={() => setChatOpen(false)}
         isExamLocked={isExamLocked}
         requestedExercise={chatRequest}

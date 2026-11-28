@@ -309,7 +309,7 @@ export default function Header({
                       ? 'Đóng chatbox anh Seonghyeon'
                       : 'Hỏi anh Seonghyeon'
                 }
-                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition md:h-8 md:w-8 ${
+                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition lg:hidden ${
                   isExamLocked
                     ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
                     : chatOpen
