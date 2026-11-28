@@ -549,7 +549,7 @@ export default function SeonghyeonChatbox({
             {/* Input Bar (strictly font-size 16px / text-base to block Safari iOS zoom) */}
             <form
               onSubmit={handleSubmit}
-              className="shrink-0 border-t border-slate-200/80 bg-white px-2.5 pt-2 pb-[max(0.625rem,env(safe-area-inset-bottom))]"
+              className="shrink-0 border-t border-slate-200/80 bg-white px-2.5 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
             >
               <div className="flex items-end gap-1.5">
                 <textarea

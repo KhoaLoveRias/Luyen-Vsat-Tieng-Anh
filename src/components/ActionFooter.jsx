@@ -19,7 +19,7 @@ export default function ActionFooter({
       : 0;
 
   return (
-    <div className="sticky bottom-2 z-20 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-md shadow-slate-200/50 backdrop-blur-md">
+    <div className="sticky bottom-2 z-20 rounded-xl border border-slate-200/90 bg-white/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-md shadow-slate-200/50 backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!isRevealed ? (
           <>
