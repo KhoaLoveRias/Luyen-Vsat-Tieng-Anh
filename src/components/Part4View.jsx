@@ -38,40 +38,40 @@ export default function Part4View({
 
   const tokens = item.text.split(/(\{\{\d+\}\})/g);
   const stickyPassageCls =
-    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto custom-scrollbar';
+    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
-        <div className="flex items-center gap-2">
-          <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
-          <div>
-            <h2
-              className={`text-sm font-black text-[#3C3C3C] sm:text-base ${
-                examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
-              }`}
-            >
-              {item.title}
-            </h2>
-            <p className={`text-xs font-semibold text-[#777777] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
-              Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
-              {startNumber + item.blanks.length - 1}).
-            </p>
-          </div>
-        </div>
-        <span className="rounded-full border-2 border-[#CE82FF] bg-[#F0DEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
-          Open Cloze • 5 ô
-        </span>
-      </div>
-
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column inline inputs on Mobile/iPhone) */}
       <div
         className={`grid grid-cols-1 gap-4 items-start lg:grid-cols-12 lg:items-start lg:gap-6 ${
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
-        {/* Left Column: Cloze Passage (Sticky on Desktop) */}
+        {/* Left Column: Title Header + Cloze Passage (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
+            <div className="flex items-center gap-2">
+              <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
+              <div>
+                <h2
+                  className={`text-sm font-black text-[#3C3C3C] sm:text-base ${
+                    examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
+                  }`}
+                >
+                  {item.title}
+                </h2>
+                <p className={`text-xs font-semibold text-[#777777] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
+                  Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
+                  {startNumber + item.blanks.length - 1}).
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full border-2 border-[#CE82FF] bg-[#F0DEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
+              Open Cloze • 5 ô
+            </span>
+          </div>
+
           {/* Passage with inline input fields on mobile & interactive blank chips on PC */}
           <div
             className={`rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px] ${

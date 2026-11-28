@@ -68,47 +68,46 @@ export default function Part3View({
   };
 
   const stickyPassageCls =
-    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto custom-scrollbar';
+    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
-      {/* Compact Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {questionNumber !== null && (
-            <span
-              className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
-                examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
-              }`}
-            >
-              Câu {questionNumber}
-            </span>
-          )}
-          <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
-          <h2
-            className={`text-sm font-black text-[#3C3C3C] ${
-              examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
-            }`}
-          >
-            Nối cột 4×6
-          </h2>
-          <span
-            className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
-          >
-            {cat.label}
-          </span>
-        </div>
-        {scoreBadge}
-      </div>
-
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
       <div
         className={`grid grid-cols-1 gap-4 items-start lg:grid-cols-12 lg:items-start lg:gap-6 ${
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
-        {/* Left Column: Instruction + Options A–F Reference Pool (Sticky on Desktop) */}
+        {/* Left Column: Header Strip + Instruction + Options A–F Reference Pool (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {questionNumber !== null && (
+                <span
+                  className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+                    examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
+                  }`}
+                >
+                  Câu {questionNumber}
+                </span>
+              )}
+              <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
+              <h2
+                className={`text-sm font-black text-[#3C3C3C] ${
+                  examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+                }`}
+              >
+                Nối cột 4×6
+              </h2>
+              <span
+                className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
+              >
+                {cat.label}
+              </span>
+            </div>
+            {scoreBadge}
+          </div>
+
           <p
             className={`rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
               examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''

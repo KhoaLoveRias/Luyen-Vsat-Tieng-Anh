@@ -32,7 +32,7 @@ export default function DailyTaskView({
       : 'Bạn có muốn chọn Phrasal verb để ghim vào daily task?';
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col gap-6">
+    <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col gap-6 lg:min-h-0 lg:gap-0">
       {/* Top Daily Task Progress Card */}
       <section className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -89,8 +89,8 @@ export default function DailyTaskView({
 
       {!hasPinnedTask ? (
         /* Unpinned State: Enlarged 2 Square Tactile 3D Cards */
-        <div className="flex flex-1 flex-col justify-center py-2 sm:py-4">
-          <div className="my-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:gap-8">
+        <div className="flex flex-1 flex-col justify-center py-2 sm:py-4 lg:mt-6 lg:block lg:flex-none lg:justify-start lg:py-0">
+          <div className="my-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:my-0 lg:gap-8">
             <button
               type="button"
               onClick={() => setPendingType('vocab')}
@@ -124,7 +124,7 @@ export default function DailyTaskView({
         </div>
       ) : (
         /* Pinned State: Full Enlarged Gamified 3D Checklist Board */
-        <section className="w-full rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-5 sm:p-6 lg:p-8">
+        <section className="w-full rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-5 sm:p-6 lg:mt-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#F0F0F0] pb-4">
             <div className="flex min-w-0 items-center gap-3">
               <div

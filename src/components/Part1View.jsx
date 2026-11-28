@@ -78,44 +78,44 @@ export default function Part1View({
   };
 
   const stickyPassageCls =
-    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto custom-scrollbar';
+    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
 
   const innerContent = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
-      {questionNumber !== null && (
-        <div
-          className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#84D8FF] bg-[#DDF4FF]/70 px-3 py-2 ${
-            examLargeDesktop ? 'lg:rounded-2xl lg:px-5 lg:py-3' : ''
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <span
-              className={`rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2.5 py-0.5 text-xs font-extrabold text-white ${
-                examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
-              }`}
-            >
-              Câu {questionNumber}
-            </span>
-            <span
-              className={`text-xs font-extrabold text-[#0F4C75] sm:text-sm ${
-                examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
-              }`}
-            >
-              {item.title}
-            </span>
-          </div>
-          {scoreBadge}
-        </div>
-      )}
-
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
       <div
         className={`grid grid-cols-1 gap-4 items-start lg:grid-cols-12 lg:items-start lg:gap-6 ${
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
-        {/* Left Column: Instruction + Notice / Email / Ad Passage (Sticky on Desktop) */}
+        {/* Left Column: Question Title + Instruction + Notice / Email / Ad Passage (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+          {questionNumber !== null && (
+            <div
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#84D8FF] bg-[#DDF4FF]/70 px-3 py-2 ${
+                examLargeDesktop ? 'lg:rounded-2xl lg:px-5 lg:py-3' : ''
+              }`}
+            >
+              <div className="flex items-center gap-2">
+                <span
+                  className={`rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+                    examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
+                  }`}
+                >
+                  Câu {questionNumber}
+                </span>
+                <span
+                  className={`text-xs font-extrabold text-[#0F4C75] sm:text-sm ${
+                    examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+                  }`}
+                >
+                  {item.title}
+                </span>
+              </div>
+              {scoreBadge}
+            </div>
+          )}
+
           <p
             className={`rounded-xl border border-[#BAE6FD] bg-[#F2FAFF] px-3 py-2 text-xs font-bold leading-relaxed text-[#0F4C75] ${
               examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
@@ -125,7 +125,7 @@ export default function Part1View({
           </p>
 
           <div
-            className={`overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white ${
+            className={`overflow-clip rounded-2xl border-2 border-[#E5E5E5] bg-white ${
               examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4' : ''
             }`}
           >

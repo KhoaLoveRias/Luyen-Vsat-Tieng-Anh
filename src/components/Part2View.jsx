@@ -88,7 +88,7 @@ export default function Part2View({
   };
 
   const stickyPassageCls =
-    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto custom-scrollbar';
+    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
