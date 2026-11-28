@@ -380,7 +380,7 @@ export default function MockExamView({
       </div>
 
       {/* Main 2-Area Grid on PC/Laptop: Left = Full Exam, Right = Sticky Control Card */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-7">
+      <div className="grid grid-cols-1 gap-6 items-start lg:grid-cols-12 lg:items-start lg:gap-7">
         <div className="space-y-4 lg:space-y-7 lg:col-span-9 xl:col-span-9">
 
       {/* Post-submission Summary Dashboard */}
@@ -582,7 +582,7 @@ export default function MockExamView({
       )}
 
       {/* PART 1: Questions 1–7 (No hints) */}
-      <section className="space-y-3 lg:space-y-5">
+      <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm lg:text-base xl:text-[17px]">
             PART 1 – Câu 1–7: Đọc thông báo / tin nhắn (True / False)
@@ -615,7 +615,7 @@ export default function MockExamView({
       </section>
 
       {/* PART 2: Questions 8–15 (No hints) */}
-      <section className="space-y-3 lg:space-y-5">
+      <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#2B6600] sm:text-sm lg:text-base xl:text-[17px]">
             PART 2 – Câu 8–15: Đọc hiểu học thuật (T/F &amp; Trắc nghiệm A/B/C/D)
@@ -645,7 +645,7 @@ export default function MockExamView({
       </section>
 
       {/* PART 3: Questions 16–20 (No hints) */}
-      <section className="space-y-3 lg:space-y-5">
+      <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#7A4400] sm:text-sm lg:text-base xl:text-[17px]">
             PART 3 – Câu 16–20: Nối cột Matching 4×6
@@ -678,7 +678,7 @@ export default function MockExamView({
       </section>
 
       {/* PART 4: Questions 21–25 (No hints) */}
-      <section className="space-y-3 lg:space-y-5">
+      <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm lg:text-base xl:text-[17px]">
             PART 4 – Câu 21–25: Điền từ đoạn văn Open Cloze (ONE word)
@@ -708,7 +708,7 @@ export default function MockExamView({
         </div>
 
         {/* Right Area (PC/Laptop lg+): Sticky Gamified 3D Stats + 5×5 Question Grid + Actions */}
-        <aside className="hidden lg:block lg:col-span-3 xl:col-span-3 lg:sticky lg:top-20">
+        <aside className="hidden lg:block lg:col-span-3 xl:col-span-3 lg:sticky lg:top-20 self-start">
           <div className="rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-4 xl:p-5 space-y-4 xl:space-y-5">
             <div className="flex items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-3">
               <span className="text-sm font-black text-[#3C3C3C]">

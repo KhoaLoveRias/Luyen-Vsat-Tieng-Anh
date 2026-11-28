@@ -87,15 +87,14 @@ export default function Part2View({
     );
   };
 
-  const stickyPassageCls = embedded
-    ? 'lg:sticky lg:top-24 lg:max-h-[calc(100vh-190px)] lg:overflow-y-auto custom-scrollbar'
-    : 'lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto custom-scrollbar';
+  const stickyPassageCls =
+    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto custom-scrollbar';
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
       <div
-        className={`grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6 ${
+        className={`grid grid-cols-1 gap-4 items-start lg:grid-cols-12 lg:items-start lg:gap-6 ${
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
@@ -526,7 +525,7 @@ export default function Part2View({
 
   return (
     <div
-      className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
+      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
         examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
       }`}
     >

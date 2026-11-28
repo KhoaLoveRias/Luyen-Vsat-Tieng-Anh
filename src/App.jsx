@@ -697,7 +697,7 @@ export default function App() {
           <>
             {/* Single Unified Exercise Frame immediately beneath slim Top Bar */}
             <section
-              className={`overflow-x-clip rounded-2xl border-2 border-[#E5E5E5] bg-white ${activeTheme.headerStripe}`}
+              className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white ${activeTheme.headerStripe}`}
             >
               <ExerciseToolbar
                 partKey={activePart}
