@@ -155,4 +155,56 @@ export const PART_THEMES = {
     focusRing: 'focus:border-[#00B8A9] focus:ring-2 focus:ring-[#D7F7F4]',
     headerStripe: 'border-t-4 border-t-[#00B8A9]',
   },
+  daily: {
+    name: 'Daily Orange',
+    navActive:
+      'border-2 border-b-4 border-[#E58600] bg-[#FF9600] text-white active:translate-y-[2px] active:border-b-2',
+    navIdle:
+      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#FF9600] hover:bg-[#FFF8EB] active:translate-y-[2px] active:border-b-2',
+    navIconIdle: 'bg-[#FFF0CC] text-[#CC7700]',
+    navIconActive: 'bg-white/20 text-white',
+    navBadgeActive: 'bg-white/25 text-white',
+    navBadgeIdle: 'bg-[#FFF0CC] text-[#CC7700]',
+    pillBadge: 'bg-[#FFF0CC] text-[#B86800] border-2 border-[#FFC800]',
+    primaryBtn:
+      'border-2 border-b-4 border-[#E58600] bg-[#FF9600] hover:bg-[#F08D00] text-white font-extrabold active:translate-y-[2px] active:border-b-2',
+    progressBar: 'bg-[#FF9600]',
+    accentText: 'text-[#CC7700]',
+    accentIcon: 'text-[#FF9600]',
+    selectedBtn:
+      'border-2 border-b-4 border-[#E58600] bg-[#FF9600] text-white font-extrabold active:translate-y-[2px] active:border-b-2',
+    hoverBtn: 'hover:border-[#FFC800] hover:bg-[#FFF8EB]',
+    selectedCard: 'border-2 border-b-4 border-[#E58600] bg-[#FFF0CC] text-[#7A4400]',
+    selectedBadge: 'bg-[#FF9600] text-white',
+    numberBadge: 'bg-[#FFF0CC] text-[#B86800] border border-[#FFC800]',
+    softCard: 'border-2 border-[#FFC800] bg-[#FFF9EB]',
+    focusRing: 'focus:border-[#FF9600] focus:ring-2 focus:ring-[#FFF0CC]',
+    headerStripe: 'border-t-4 border-t-[#FF9600]',
+  },
+  stats: {
+    name: 'Emerald Mint',
+    navActive:
+      'border-2 border-b-4 border-[#00A880] bg-[#00CD9C] text-white active:translate-y-[2px] active:border-b-2',
+    navIdle:
+      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#00CD9C] hover:bg-[#EAFCF6] active:translate-y-[2px] active:border-b-2',
+    navIconIdle: 'bg-[#D6FAF0] text-[#009973]',
+    navIconActive: 'bg-white/20 text-white',
+    navBadgeActive: 'bg-white/25 text-white',
+    navBadgeIdle: 'bg-[#D6FAF0] text-[#009973]',
+    pillBadge: 'bg-[#D6FAF0] text-[#009973] border-2 border-[#6BE5C7]',
+    primaryBtn:
+      'border-2 border-b-4 border-[#00A880] bg-[#00CD9C] hover:bg-[#00BA8D] text-white font-extrabold active:translate-y-[2px] active:border-b-2',
+    progressBar: 'bg-[#00CD9C]',
+    accentText: 'text-[#009973]',
+    accentIcon: 'text-[#00CD9C]',
+    selectedBtn:
+      'border-2 border-b-4 border-[#00A880] bg-[#00CD9C] text-white font-extrabold active:translate-y-[2px] active:border-b-2',
+    hoverBtn: 'hover:border-[#6BE5C7] hover:bg-[#EAFCF6]',
+    selectedCard: 'border-2 border-b-4 border-[#00A880] bg-[#D6FAF0] text-[#005C45]',
+    selectedBadge: 'bg-[#00CD9C] text-white',
+    numberBadge: 'bg-[#D6FAF0] text-[#009973] border border-[#6BE5C7]',
+    softCard: 'border-2 border-[#6BE5C7] bg-[#EAFCF6]',
+    focusRing: 'focus:border-[#00CD9C] focus:ring-2 focus:ring-[#D6FAF0]',
+    headerStripe: 'border-t-4 border-t-[#00CD9C]',
+  },
 };

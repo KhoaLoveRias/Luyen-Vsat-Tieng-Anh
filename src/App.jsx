@@ -9,6 +9,8 @@ import Part2View from './components/Part2View';
 import Part3View from './components/Part3View';
 import Part4View from './components/Part4View';
 import SavedView from './components/SavedView';
+import DailyTaskView from './components/DailyTaskView';
+import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
@@ -26,6 +28,27 @@ import {
 } from './utils/database';
 import { SOLO_PART_KEYS } from './utils/exerciseLookup';
 import { PART_THEMES } from './utils/theme';
+import {
+  createDailyTask,
+  getDailyBankStats,
+  loadDailyTask,
+  markDailyItemsLearned,
+  saveDailyTask,
+  unmarkDailyItemLearned,
+} from './utils/dailyTask';
+import {
+  getLocalDateKey,
+  getMockStats,
+  loadCompletedExercises,
+  loadDailyStudy,
+  loadMockHistory,
+  loadTotalStudySeconds,
+  mergeCompletedExercises,
+  recordCompletedExercise,
+  recordMockAttempt,
+  saveDailyStudy,
+  saveTotalStudySeconds,
+} from './utils/stats';
 import {
   countAnswered,
   gradePart1,
@@ -70,7 +93,23 @@ export default function App() {
   const [chatRequest, setChatRequest] = useState(null); // { code, nonce }
   const toastTimerRef = useRef(null);
 
-  // Mock Exam state (lifted so 55-min timer keeps running cleanly across tab switches)
+  // Daily Task state (persisted in localStorage)
+  const [dailyTask, setDailyTask] = useState(() => loadDailyTask());
+  const [dailyStats, setDailyStats] = useState(() => getDailyBankStats());
+  const [isDailyCompleting, setIsDailyCompleting] = useState(false);
+  const [dailyPopoverOpen, setDailyPopoverOpen] = useState(false);
+  const dailyClearTimerRef = useRef(null);
+
+  // Study Stats & Real-Time Timer state (persisted in localStorage)
+  const [dailyStudy, setDailyStudy] = useState(() => loadDailyStudy());
+  const [totalStudySeconds, setTotalStudySeconds] = useState(() => loadTotalStudySeconds());
+  const [completedExercises, setCompletedExercises] = useState(() =>
+    loadCompletedExercises(loadDatabase().completedCodes)
+  );
+  const [mockHistory, setMockHistory] = useState(() => loadMockHistory());
+  const recordedMockAttemptRef = useRef(0);
+
+  // Mock Exam state (lifted so 60-min timer keeps running cleanly across tab switches)
   const [mockStatus, setMockStatus] = useState('idle'); // 'idle' | 'running' | 'submitted'
   const [mockExam, setMockExam] = useState(null);
   const [mockAttempt, setMockAttempt] = useState(0);
@@ -88,8 +127,97 @@ export default function App() {
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+      if (dailyClearTimerRef.current) clearTimeout(dailyClearTimerRef.current);
     };
   }, []);
+
+  // Real-time background study timer (ticks every 1 second)
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const today = getLocalDateKey();
+      setDailyStudy((prev) =>
+        prev.date !== today ? { date: today, seconds: 1 } : { date: today, seconds: prev.seconds + 1 }
+      );
+      setTotalStudySeconds((prev) => prev + 1);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    saveDailyStudy(dailyStudy);
+  }, [dailyStudy]);
+
+  useEffect(() => {
+    saveTotalStudySeconds(totalStudySeconds);
+  }, [totalStudySeconds]);
+
+  const handlePinDailyTask = useCallback(
+    (type) => {
+      if (dailyClearTimerRef.current) {
+        clearTimeout(dailyClearTimerRef.current);
+        dailyClearTimerRef.current = null;
+      }
+      if (dailyTask?.checkedIds?.length > 0) {
+        markDailyItemsLearned(dailyTask.type, dailyTask.checkedIds);
+      }
+      setIsDailyCompleting(false);
+      const nextTask = createDailyTask(type);
+      setDailyTask(nextTask);
+      saveDailyTask(nextTask);
+      setDailyStats(getDailyBankStats());
+      showToast(
+        'success',
+        type === 'vocab'
+          ? 'Đã ghim Daily Task: Từ Vựng (10 từ)!'
+          : 'Đã ghim Daily Task: Phrasal Verb (5 cụm)!'
+      );
+    },
+    [dailyTask, showToast]
+  );
+
+  const handleToggleDailyItem = useCallback(
+    (itemId) => {
+      if (!dailyTask || isDailyCompleting) return;
+
+      const exists = dailyTask.checkedIds.includes(itemId);
+      const nextCheckedIds = exists
+        ? dailyTask.checkedIds.filter((id) => id !== itemId)
+        : [...dailyTask.checkedIds, itemId];
+
+      const nextTask = {
+        ...dailyTask,
+        checkedIds: nextCheckedIds,
+      };
+
+      setDailyTask(nextTask);
+      saveDailyTask(nextTask);
+
+      if (!exists) {
+        markDailyItemsLearned(dailyTask.type, [itemId]);
+        setDailyStats(getDailyBankStats());
+      } else if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
+        unmarkDailyItemLearned(dailyTask.type, itemId);
+        setDailyStats(getDailyBankStats());
+      }
+
+      if (nextCheckedIds.length >= nextTask.items.length) {
+        markDailyItemsLearned(
+          nextTask.type,
+          nextTask.items.map((item) => item.id)
+        );
+        setDailyStats(getDailyBankStats());
+        setIsDailyCompleting(true);
+        if (dailyClearTimerRef.current) clearTimeout(dailyClearTimerRef.current);
+        dailyClearTimerRef.current = setTimeout(() => {
+          setDailyTask(null);
+          saveDailyTask(null);
+          setIsDailyCompleting(false);
+          dailyClearTimerRef.current = null;
+        }, 1200);
+      }
+    },
+    [dailyTask, isDailyCompleting]
+  );
 
   const counts = vsatBank.meta.counts;
   const totalBankCount =
@@ -113,7 +241,10 @@ export default function App() {
 
   const isMockTab = activePart === 'mock';
   const isSavedTab = activePart === 'saved';
+  const isDailyTab = activePart === 'daily';
+  const isStatsTab = activePart === 'stats';
   const isSoloPart = SOLO_PART_KEYS.includes(activePart);
+  const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = isMockTab && mockStatus === 'running';
 
   const currentState = isSoloPart ? partStates[activePart] : null;
@@ -145,9 +276,18 @@ export default function App() {
       setMockResult(graded);
       setMockAutoSubmitted(Boolean(isAuto));
       setMockStatus('submitted');
+      if (recordedMockAttemptRef.current !== mockAttempt) {
+        recordedMockAttemptRef.current = mockAttempt;
+        setMockHistory((prev) =>
+          recordMockAttempt(graded.totalScore, prev, {
+            maxScore: graded.maxScore || 150,
+            autoSubmitted: Boolean(isAuto),
+          })
+        );
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [mockExam, mockAnswers]
+    [mockExam, mockAnswers, mockAttempt]
   );
 
   useEffect(() => {
@@ -214,6 +354,7 @@ export default function App() {
     else if (activePart === 'part4') result = gradePart4(currentItem, currentState.answers);
 
     setDb((prevDb) => markCodeCompleted(currentItem.code, prevDb));
+    setCompletedExercises((prev) => recordCompletedExercise(currentItem.code, prev));
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
@@ -319,6 +460,7 @@ export default function App() {
 
   const applyImportedDatabase = (nextDb) => {
     setDb(nextDb);
+    setCompletedExercises((prev) => mergeCompletedExercises(nextDb.completedCodes, prev));
     setPartStates((prev) => {
       const updated = { ...prev };
       for (const key of SOLO_PART_KEYS) {
@@ -407,7 +549,25 @@ export default function App() {
         onExportDatabase={handleExportDatabase}
         onImportDatabaseFile={handleImportDatabaseFile}
         chatOpen={chatOpen}
-        onToggleChat={() => setChatOpen((prev) => !prev)}
+        onToggleChat={() => {
+          setChatOpen((prev) => {
+            const next = !prev;
+            if (next) setDailyPopoverOpen(false);
+            return next;
+          });
+        }}
+        dailyTask={dailyTask}
+        isDailyCompleting={isDailyCompleting}
+        dailyPopoverOpen={dailyPopoverOpen}
+        onToggleDailyPopover={() => {
+          setDailyPopoverOpen((prev) => {
+            const next = !prev;
+            if (next) setChatOpen(false);
+            return next;
+          });
+        }}
+        onCloseDailyPopover={() => setDailyPopoverOpen(false)}
+        onToggleDailyItem={handleToggleDailyItem}
       />
 
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4">
@@ -425,6 +585,30 @@ export default function App() {
             onNewExam={handleStartNewMock}
             onChangeAnswers={setMockAnswers}
             onSubmit={handleSubmitMock}
+          />
+        ) : isDailyTab ? (
+          <DailyTaskView
+            dailyTask={dailyTask}
+            dailyStats={dailyStats}
+            isCompleting={isDailyCompleting}
+            onPinTask={handlePinDailyTask}
+            onOpenChecklist={() => {
+              setChatOpen(false);
+              setDailyPopoverOpen(true);
+            }}
+          />
+        ) : isStatsTab ? (
+          <StatsView
+            vocabLearnedCount={dailyStats.vocabLearned}
+            vocabTotal={dailyStats.vocabTotal}
+            pvLearnedCount={dailyStats.phrasalLearned}
+            pvTotal={dailyStats.phrasalTotal}
+            mockCount={mockStats.count}
+            mockAverageLabel={mockStats.averageLabel}
+            mockBestScore={mockStats.bestScore}
+            dailyStudySeconds={dailyStudy.seconds}
+            totalStudySeconds={totalStudySeconds}
+            completedExercisesCount={completedExercises.length}
           />
         ) : isSavedTab ? (
           <SavedView

@@ -122,7 +122,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
       <div class="pdf-header">
         <div class="pdf-header-brand">V-SAT English Practice • Đề Thi Tổng Hợp Chuẩn Ma Trận</div>
         <h1 class="pdf-header-title">Đề Thi Thử Kỳ Thi V-SAT — Môn Tiếng Anh</h1>
-        <p class="pdf-header-sub">Thời gian làm bài: 55 phút • Số lượng: 25 câu • Thang điểm tối đa: 150 điểm</p>
+        <p class="pdf-header-sub">Thời gian làm bài: 60 phút – 25 câu – 150 điểm</p>
         <div class="pdf-meta-strip">
           <span><strong>Mã đề:</strong> ${escapeHtml(exam.id)}</span>
           <span><strong>Ngày xuất:</strong> ${escapeHtml(exportedAt)}</span>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowDown,
@@ -23,6 +23,7 @@ import Part4View from './Part4View';
 import { formatTimeMMSS } from './Header';
 import {
   MOCK_DURATION_SECONDS,
+  convertVsatToScale30,
   formatScore,
   getMockQuestionAnswerStatus,
 } from '../utils/mockExam';
@@ -55,6 +56,24 @@ export default function MockExamView({
   const [activeQuestion, setActiveQuestion] = useState(1);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState('');
+  const [showConvertModal, setShowConvertModal] = useState(false);
+
+  useEffect(() => {
+    if (status !== 'submitted') {
+      setShowConvertModal(false);
+    }
+  }, [status]);
+
+  useEffect(() => {
+    if (!showConvertModal) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setShowConvertModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showConvertModal]);
 
   const { statuses, answeredQuestions } = getMockQuestionAnswerStatus(exam, answers);
   const isLowTime = status === 'running' && secondsLeft < 300;
@@ -109,11 +128,11 @@ export default function MockExamView({
             Phòng thi thử chuẩn Ma trận V-SAT
           </div>
           <h2 className="mt-2.5 text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl">
-            Đề Thi Tổng Hợp 25 Câu • 55 Phút • 150 Điểm
+            Đề Thi Tổng Hợp 25 Câu • 60 Phút • 150 Điểm
           </h2>
           <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
             Hệ thống sẽ rút ngẫu nhiên một đề 25 câu chuẩn cấu trúc V-SAT và bật đồng hồ đếm ngược{' '}
-            <strong>55:00</strong>.
+            <strong>60:00</strong>.
           </p>
         </div>
 
@@ -144,7 +163,7 @@ export default function MockExamView({
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-3.5 sm:flex-row sm:items-center">
             <div className="space-y-1 text-xs font-semibold text-[#555555]">
               <p className="font-black text-[#3C3C3C]">Chế độ phòng thi tập trung:</p>
-              <p>• Ẩn nút Gợi ý &amp; khóa Menu chuyển tab trong suốt 55 phút làm bài.</p>
+              <p>• Ẩn nút Gợi ý &amp; khóa Menu chuyển tab trong suốt 60 phút làm bài.</p>
               <p>• Cảnh báo đỏ dưới 5 phút và tự động thu bài khi hết giờ.</p>
             </div>
 
@@ -353,7 +372,7 @@ export default function MockExamView({
           {autoSubmitted && (
             <div className="flex items-center gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] px-3 py-2 text-xs font-extrabold text-[#B45309]">
               <ShieldAlert className="h-4 w-4 shrink-0 text-[#E58600]" />
-              Đã hết 55 phút làm bài — Hệ thống đã tự động thu bài và chấm điểm.
+              Đã hết 60 phút làm bài — Hệ thống đã tự động thu bài và chấm điểm.
             </div>
           )}
 
@@ -363,22 +382,33 @@ export default function MockExamView({
                 <span>📋 Kết quả thi thử V-SAT</span>
               </div>
 
-              <button
-                type="button"
-                disabled={isExportingPdf}
-                onClick={handleExportPdf}
-                title="Tải đề thi thử 25 câu và đáp án chi tiết dạng PDF"
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3 py-1.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
-              >
-                {isExportingPdf ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
-                    <span>Đang tạo PDF...</span>
-                  </>
-                ) : (
-                  <span>📄 Xuất PDF</span>
-                )}
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowConvertModal(true)}
+                  title="Quy đổi điểm V-SAT sang thang 30"
+                  className="inline-flex shrink-0 items-center gap-1.5 border-2 border-[#FF9600] border-b-4 border-b-[#E58600] bg-[#FF9600] text-white font-extrabold rounded-xl px-3 py-1.5 text-xs active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
+                >
+                  <span>🔄 Quy Đổi</span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={isExportingPdf}
+                  onClick={handleExportPdf}
+                  title="Tải đề thi thử 25 câu và đáp án chi tiết dạng PDF"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3 py-1.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+                >
+                  {isExportingPdf ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
+                      <span>Đang tạo PDF...</span>
+                    </>
+                  ) : (
+                    <span>📄 Xuất PDF</span>
+                  )}
+                </button>
+              </div>
             </div>
 
             {pdfError && (
@@ -638,6 +668,66 @@ export default function MockExamView({
           showHints={false}
         />
       </section>
+
+      {showConvertModal && status === 'submitted' && result && (() => {
+        const converted = convertVsatToScale30(result.totalScore);
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="vsat-convert-modal-title"
+            onClick={() => setShowConvertModal(false)}
+          >
+            <div
+              className="relative w-full max-w-sm rounded-3xl border-2 border-[#E5E5E5] border-b-4 bg-white p-6 shadow-xl"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setShowConvertModal(false)}
+                aria-label="Đóng bảng quy đổi điểm"
+                className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#E5E5E5] border-b-4 bg-white text-sm font-black text-[#777777] hover:bg-[#F7F7F7] hover:text-[#4B4B4B] active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
+              >
+                ✕
+              </button>
+
+              <div className="text-center">
+                <h3
+                  id="vsat-convert-modal-title"
+                  className="text-base font-black text-[#4B4B4B]"
+                >
+                  Quy đổi điểm thang 30
+                </h3>
+
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <span className="rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-1 text-xs font-extrabold text-[#4B4B4B]">
+                    Điểm V-SAT: {formatScore(result.totalScore)} / 150
+                  </span>
+                  <span className="rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] px-3 py-1 text-xs font-extrabold text-[#CC7700]">
+                    {converted.rank}
+                  </span>
+                </div>
+
+                <div className="mt-5 rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9F0] px-4 py-6">
+                  <div className="flex items-baseline justify-center gap-1.5">
+                    <span className="text-5xl font-black tracking-tight text-[#FF9600]">
+                      {converted.score30}
+                    </span>
+                    <span className="text-lg font-extrabold text-[#AFAFAF]">
+                      / 30
+                    </span>
+                  </div>
+                </div>
+
+                <p className="text-xs text-gray-400 text-center mt-4">
+                  Đây chỉ là điểm kham thảo
+                </p>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

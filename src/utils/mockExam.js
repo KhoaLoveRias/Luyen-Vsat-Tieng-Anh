@@ -1,6 +1,6 @@
 import { gradePart1, gradePart2, gradePart3, gradePart4 } from './grading.js';
 
-export const MOCK_DURATION_SECONDS = 55 * 60; // 3300s (55 phút)
+export const MOCK_DURATION_SECONDS = 60 * 60; // 3600s (60 phút)
 
 const PART3_ORDER = [
   'social',
@@ -282,7 +282,7 @@ export function gradeMockExam(exam, answers) {
 
   if (weakOrFair.length === 0) {
     adviceList.push(
-      'Phong độ rất ấn tượng! Cả 4 phần đều đạt mức Tốt (từ 80% trở lên). Hãy duy trì nhịp luyện đề bấm giờ 55 phút và rà soát kỹ những lỗi nhỏ (nếu có) để hướng tới điểm tuyệt đối 150/150.'
+      'Phong độ rất ấn tượng! Cả 4 phần đều đạt mức Tốt (từ 80% trở lên). Hãy duy trì nhịp luyện đề bấm giờ 60 phút và rà soát kỹ những lỗi nhỏ (nếu có) để hướng tới điểm tuyệt đối 150/150.'
     );
   } else {
     const priorityNames = weakOrFair
@@ -349,5 +349,64 @@ export function gradeMockExam(exam, answers) {
     questionScores,
     partBreakdown,
     adviceList,
+  };
+}
+
+export const VSAT_CONVERSION_TIERS = [
+  { rank: 'Top 0.5%', vsatMin: 142, vsatMax: 150, thptMin: 9.25, thptMax: 10 },
+  { rank: 'Top 1%', vsatMin: 138, vsatMax: 142, thptMin: 8.75, thptMax: 9.25 },
+  { rank: 'Top 2%', vsatMin: 135, vsatMax: 138, thptMin: 8.5, thptMax: 8.75 },
+  { rank: 'Top 5%', vsatMin: 129, vsatMax: 135, thptMin: 7.75, thptMax: 8.5 },
+  { rank: 'Top 10%', vsatMin: 121.5, vsatMax: 129, thptMin: 7.25, thptMax: 7.75 },
+  { rank: 'Top 20%', vsatMin: 112.9, vsatMax: 121.5, thptMin: 6.5, thptMax: 7.25 },
+  { rank: 'Top 30%', vsatMin: 105.5, vsatMax: 112.9, thptMin: 5.75, thptMax: 6.5 },
+  { rank: 'Top 40%', vsatMin: 99, vsatMax: 105.5, thptMin: 5.5, thptMax: 5.75 },
+  { rank: 'Top 50%', vsatMin: 92.5, vsatMax: 99, thptMin: 5, thptMax: 5.5 },
+  { rank: 'Top 60%', vsatMin: 86, vsatMax: 92.5, thptMin: 4.75, thptMax: 5 },
+  { rank: 'Top 70%', vsatMin: 78.5, vsatMax: 86, thptMin: 4.25, thptMax: 4.75 },
+  { rank: 'Top 80%', vsatMin: 70, vsatMax: 78.5, thptMin: 3.75, thptMax: 4.25 },
+  { rank: 'Top 90%', vsatMin: 59.5, vsatMax: 70, thptMin: 3.25, thptMax: 3.75 },
+  { rank: 'Top >90%', vsatMin: 0, vsatMax: 59.5, thptMin: 0, thptMax: 3.25 },
+];
+
+/**
+ * Quy đổi tuyến tính từng đoạn từ điểm V-SAT Tiếng Anh (thang 150) sang 1 điểm duy nhất trên thang 30.
+ */
+export function convertVsatToScale30(rawScore) {
+  const numericScore = Number.isFinite(Number(rawScore)) ? Number(rawScore) : 0;
+
+  if (numericScore <= 0) {
+    return {
+      vsatScore: 0,
+      rank: 'Top >90%',
+      thpt10: 0,
+      score30: '0.00',
+    };
+  }
+
+  if (numericScore >= 150) {
+    return {
+      vsatScore: 150,
+      rank: 'Top 0.5%',
+      thpt10: 10,
+      score30: '30.00',
+    };
+  }
+
+  const tier =
+    VSAT_CONVERSION_TIERS.find(
+      (item) => numericScore >= item.vsatMin && numericScore <= item.vsatMax
+    ) || VSAT_CONVERSION_TIERS[VSAT_CONVERSION_TIERS.length - 1];
+
+  const thpt10 =
+    tier.thptMin +
+    ((numericScore - tier.vsatMin) / (tier.vsatMax - tier.vsatMin)) *
+      (tier.thptMax - tier.thptMin);
+
+  return {
+    vsatScore: numericScore,
+    rank: tier.rank,
+    thpt10,
+    score30: (thpt10 * 3).toFixed(2),
   };
 }

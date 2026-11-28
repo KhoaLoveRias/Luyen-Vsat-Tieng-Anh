@@ -16,8 +16,12 @@ import {
   Share,
   PlusSquare,
   ChevronDown,
+  ListChecks,
+  Check,
+  BarChart3,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
+import { getDailyTaskProgress } from '../utils/dailyTask';
 import { SeonghyeonAvatar } from './SeonghyeonChatbox';
 
 export const PARTS = [
@@ -57,10 +61,24 @@ export const PARTS = [
     icon: Bookmark,
   },
   {
+    key: 'daily',
+    shortTitle: 'Daily Task',
+    label: '📋 Daily Task',
+    subtitle: 'Ghim 10 từ vựng hoặc 5 cụm động từ ngẫu nhiên mỗi ngày',
+    icon: ListChecks,
+  },
+  {
+    key: 'stats',
+    shortTitle: 'Thông Số',
+    label: '📊 Thông Số',
+    subtitle: 'Theo dõi thời gian học, từ vựng & điểm thi thử',
+    icon: BarChart3,
+  },
+  {
     key: 'mock',
     shortTitle: 'Thi thử',
-    label: '🎯 Tự luyện (Thi thử 55p)',
-    subtitle: 'Đề tổng hợp 25 câu • 55 phút • Thang 150 điểm',
+    label: '🎯 Tự luyện (Thi thử 60p)',
+    subtitle: 'Đề tổng hợp 25 câu • 60 phút • Thang 150 điểm',
     icon: Timer,
   },
 ];
@@ -86,6 +104,12 @@ export default function Header({
   onImportDatabaseFile,
   chatOpen = false,
   onToggleChat,
+  dailyTask = null,
+  isDailyCompleting = false,
+  dailyPopoverOpen = false,
+  onToggleDailyPopover,
+  onCloseDailyPopover,
+  onToggleDailyItem,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -99,11 +123,13 @@ export default function Header({
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showIosInstallGuide, setShowIosInstallGuide] = useState(false);
   const importInputRef = useRef(null);
+  const dailyPopoverContainerRef = useRef(null);
 
   const isLowTime = mockStatus === 'running' && mockSecondsLeft < 300;
   const isExamLocked = activePart === 'mock' && mockStatus === 'running';
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
   const activeMeta = PARTS.find((p) => p.key === activePart) || PARTS[0];
+  const dailyProgress = getDailyTaskProgress(dailyTask);
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
@@ -149,8 +175,37 @@ export default function Header({
     if (isExamLocked) {
       if (drawerOpen) setDrawerOpen(false);
       if (showIosInstallGuide) setShowIosInstallGuide(false);
+      if (dailyPopoverOpen) onCloseDailyPopover?.();
     }
-  }, [isExamLocked, drawerOpen, showIosInstallGuide]);
+  }, [isExamLocked, drawerOpen, showIosInstallGuide, dailyPopoverOpen, onCloseDailyPopover]);
+
+  useEffect(() => {
+    if (!dailyPopoverOpen) return undefined;
+
+    const handlePointerDown = (e) => {
+      if (
+        dailyPopoverContainerRef.current &&
+        !dailyPopoverContainerRef.current.contains(e.target)
+      ) {
+        onCloseDailyPopover?.();
+      }
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        onCloseDailyPopover?.();
+      }
+    };
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [dailyPopoverOpen, onCloseDailyPopover]);
 
   useEffect(() => {
     if (!drawerOpen && !showIosInstallGuide) {
@@ -192,8 +247,12 @@ export default function Header({
   let statusPillLabel = `${activeMeta.shortTitle} • ${activeDone}/${activeTotal}`;
   if (activePart === 'saved') {
     statusPillLabel = `Đã lưu • ${savedCount}`;
+  } else if (activePart === 'daily') {
+    statusPillLabel = `Daily Task • ${dailyProgress.percent}%`;
+  } else if (activePart === 'stats') {
+    statusPillLabel = 'Thông Số';
   } else if (activePart === 'mock') {
-    statusPillLabel = 'Thi thử • 55p';
+    statusPillLabel = 'Thi thử • 60p';
   }
 
   const handleImportChange = (e) => {
@@ -264,6 +323,183 @@ export default function Header({
                   />
                 )}
               </button>
+
+              {/* Daily Task Mini Checklist Button & Popover */}
+              <div ref={dailyPopoverContainerRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  disabled={isExamLocked}
+                  onClick={() => !isExamLocked && onToggleDailyPopover?.()}
+                  aria-label="Mở hoặc đóng danh sách Daily Task"
+                  aria-expanded={dailyPopoverOpen && !isExamLocked}
+                  title={
+                    isExamLocked
+                      ? 'Daily Task tạm khóa trong giờ thi thử'
+                      : 'Daily Task hôm nay'
+                  }
+                  className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 transition-all ${
+                    isExamLocked
+                      ? 'border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
+                      : dailyTask
+                        ? `border-[#E58600] bg-[#FF9600] text-white hover:bg-[#F08D00] active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+                            dailyPopoverOpen ? 'ring-2 ring-[#FFD89C]' : ''
+                          }`
+                        : `border-[#FF9600] border-b-[#E58600] bg-[#FFF4E0] text-[#FF9600] hover:bg-[#FFE9C2] active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+                            dailyPopoverOpen ? 'ring-2 ring-[#FFD89C]' : ''
+                          }`
+                  }`}
+                >
+                  <ListChecks className="h-[18px] w-[18px] stroke-[2.5]" />
+                  {!isExamLocked && dailyTask && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -right-2 -top-1.5 rounded-full border-2 border-white bg-[#58CC02] px-1.5 py-0.5 text-[9px] font-black leading-none text-white shadow-sm"
+                    >
+                      {dailyProgress.checkedCount}/{dailyProgress.totalCount}
+                    </span>
+                  )}
+                </button>
+
+                {dailyPopoverOpen && !isExamLocked && (
+                  <div
+                    role="dialog"
+                    aria-label="Mini Checklist Daily Task"
+                    className="fixed left-2.5 right-2.5 top-[calc(3.4rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-96"
+                  >
+                    {!dailyTask ? (
+                      <div className="py-2 text-center">
+                        <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+                          <ListChecks className="h-5 w-5" />
+                        </div>
+                        <p className="text-xs font-extrabold text-[#777777]">
+                          Chưa có Daily Task nào được ghim
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onCloseDailyPopover?.();
+                            onSelectPart('daily');
+                          }}
+                          className="mt-3 inline-flex items-center justify-center rounded-xl btn-3d btn-3d-orange px-3.5 py-1.5 text-xs cursor-pointer"
+                        >
+                          Chọn Daily Task
+                        </button>
+                      </div>
+                    ) : (
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-black text-[#3C3C3C]">
+                              📋 Daily Task • {dailyTask.title}
+                            </p>
+                            <p className="text-[11px] font-bold text-[#777777]">
+                              {dailyProgress.checkedCount}/{dailyProgress.totalCount} mục hoàn thành
+                            </p>
+                          </div>
+                          <span className="shrink-0 rounded-lg border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[11px] font-black text-[#FF9600]">
+                            {dailyProgress.percent}/100%
+                          </span>
+                        </div>
+
+                        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#E5E5E5] p-[1px]">
+                          <div
+                            className="daily-progress-flow h-full rounded-full transition-all duration-300 ease-out"
+                            style={{ width: `${dailyProgress.percent}%` }}
+                          />
+                        </div>
+
+                        {isDailyCompleting && (
+                          <div className="mt-2.5 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8] px-3 py-1.5 text-center text-xs font-black text-[#46A302]">
+                            🎉 Hoàn thành 100/100%! Đang làm mới...
+                          </div>
+                        )}
+
+                        <div className="custom-scrollbar mt-2.5 max-h-[60vh] space-y-2 overflow-y-auto pr-0.5">
+                          {dailyTask.items.map((item) => {
+                            const isChecked = dailyTask.checkedIds.includes(item.id);
+                            return (
+                              <label
+                                key={item.id}
+                                className={`flex items-start gap-2.5 rounded-xl border-2 px-2.5 py-2 transition cursor-pointer ${
+                                  isChecked
+                                    ? 'border-[#F0F0F0] bg-[#FAFAFA]'
+                                    : 'border-[#E5E5E5] bg-white hover:border-[#FFCF80] hover:bg-[#FFFDF8]'
+                                } ${isDailyCompleting ? 'pointer-events-none opacity-80' : ''}`}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={isChecked}
+                                  disabled={isDailyCompleting}
+                                  onChange={() => onToggleDailyItem?.(item.id)}
+                                  className="sr-only"
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 transition ${
+                                    isChecked
+                                      ? 'border-[#E58600] bg-[#FF9600] text-white'
+                                      : 'border-[#D4D4D4] bg-white text-transparent'
+                                  }`}
+                                >
+                                  <Check className="h-3 w-3 stroke-[3]" />
+                                </span>
+
+                                <div
+                                  className={`min-w-0 flex-1 space-y-0.5 transition ${
+                                    isChecked ? 'line-through text-gray-400' : 'text-[#3C3C3C]'
+                                  }`}
+                                >
+                                  <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs leading-snug">
+                                    <strong className="font-black">{item.term}</strong>
+                                    {item.pos && (
+                                      <span
+                                        className={`rounded px-1 py-0 text-[10px] font-extrabold ${
+                                          isChecked
+                                            ? 'bg-gray-100 text-gray-400'
+                                            : 'bg-[#FFF4E0] text-[#CC7700]'
+                                        }`}
+                                      >
+                                        {item.pos}
+                                      </span>
+                                    )}
+                                    {item.ipa && (
+                                      <span
+                                        className={`font-mono text-[11px] ${
+                                          isChecked ? 'text-gray-400' : 'text-[#777777]'
+                                        }`}
+                                      >
+                                        {item.ipa}
+                                      </span>
+                                    )}
+                                  </div>
+
+                                  <p
+                                    className={`text-xs font-bold leading-snug ${
+                                      isChecked ? 'text-gray-400' : 'text-[#3C3C3C]'
+                                    }`}
+                                  >
+                                    {item.meaning}
+                                  </p>
+
+                                  {item.usage && (
+                                    <p
+                                      className={`text-[11px] font-medium leading-relaxed ${
+                                        isChecked ? 'text-gray-400' : 'text-[#777777]'
+                                      }`}
+                                    >
+                                      {item.usage}
+                                    </p>
+                                  )}
+                                </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
 
@@ -336,16 +572,22 @@ export default function Header({
                 const isActive = activePart === part.key;
                 const isMock = part.key === 'mock';
                 const isSaved = part.key === 'saved';
+                const isDaily = part.key === 'daily';
+                const isStats = part.key === 'stats';
                 const doneCount = completedMap[part.key]?.length || 0;
                 const totalCount = counts[part.key] || 0;
 
                 const badgeText = isMock
                   ? mockStatus === 'running'
                     ? formatTimeMMSS(mockSecondsLeft)
-                    : '55p'
+                    : '60p'
                   : isSaved
                     ? `${savedCount}`
-                    : `${doneCount}/${totalCount}`;
+                    : isDaily
+                      ? `${dailyProgress.percent}%`
+                      : isStats
+                        ? '7 mục'
+                        : `${doneCount}/${totalCount}`;
 
                 return (
                   <button

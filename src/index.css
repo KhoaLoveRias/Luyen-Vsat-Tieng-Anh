@@ -122,3 +122,18 @@
   background-color: #d4d4d4;
   border-radius: 9999px;
 }
+
+@keyframes daily-progress-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.daily-progress-flow {
+  background-image: linear-gradient(90deg, #ff9600 0%, #ffc800 50%, #ff9600 100%);
+  background-size: 200% 100%;
+  animation: daily-progress-flow 2s linear infinite;
+}
