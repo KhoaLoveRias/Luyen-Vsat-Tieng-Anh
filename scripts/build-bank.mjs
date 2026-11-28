@@ -246,13 +246,29 @@ function validatePart4Item(item, seenIds, warnings) {
   });
 }
 
+const CODE_PREFIXES = {
+  part1: 'tf',
+  part2: 'rd',
+  part3: 'af',
+  part4: 'wrt',
+};
+
 function validateBank(bank) {
   const seenIds = new Set();
+  const seenCodes = new Set();
   const warnings = [];
 
   for (const partKey of ['part1', 'part2', 'part3', 'part4']) {
     assert(Array.isArray(bank[partKey]), `${partKey} must be an array`);
     assert(bank[partKey].length >= 15, `${partKey} has only ${bank[partKey].length} items (minimum 15 required)`);
+
+    const prefix = CODE_PREFIXES[partKey];
+    bank[partKey].forEach((item, idx) => {
+      const expectedCode = `${prefix}${idx + 1}`;
+      assert(item.code === expectedCode, `${partKey}[${idx}] (${item.id}) must have code "${expectedCode}", got "${item.code}"`);
+      assert(!seenCodes.has(item.code), `Duplicate code: ${item.code}`);
+      seenCodes.add(item.code);
+    });
   }
 
   bank.part1.forEach((item) => validatePart1Item(item, seenIds));
@@ -296,6 +312,11 @@ function main() {
       assert(Array.isArray(items), `Chunk ${file} must contain a JSON array`);
       bankData[partKey].push(...items);
     }
+    const prefix = CODE_PREFIXES[partKey];
+    bankData[partKey] = bankData[partKey].map((item, idx) => ({
+      code: `${prefix}${idx + 1}`,
+      ...item,
+    }));
     bankData.meta.counts[partKey] = bankData[partKey].length;
   }
 

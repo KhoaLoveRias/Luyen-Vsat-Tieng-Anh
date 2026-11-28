@@ -7,6 +7,7 @@ export default function ActionFooter({
   totalCount,
   isRevealed,
   gradeResult,
+  allCompletedInPart = false,
   onReveal,
   onRetry,
   onRollNew,
@@ -18,67 +19,58 @@ export default function ActionFooter({
       : 0;
 
   return (
-    <div className="sticky bottom-3 z-20 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-lg shadow-slate-200/60 backdrop-blur-md">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="sticky bottom-2 z-20 rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 shadow-md shadow-slate-200/50 backdrop-blur-md">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {!isRevealed ? (
           <>
-            <div className="text-sm text-slate-600">
-              Đã chọn/điền{' '}
+            <div className="text-xs text-slate-600">
+              Đã làm{' '}
               <span className={`font-bold ${theme.accentText}`}>
                 {answeredCount}/{totalCount}
               </span>{' '}
-              ý{' '}
-              {answeredCount < totalCount && (
-                <span className="text-xs text-slate-400">
-                  (Bạn có thể bấm &ldquo;Hiện kết quả&rdquo; bất cứ lúc nào)
-                </span>
-              )}
+              ý
             </div>
             <button
               type="button"
               onClick={onReveal}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm shadow-emerald-200 transition hover:bg-emerald-700 active:scale-[0.99] cursor-pointer"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-[0.98] sm:text-[13px] cursor-pointer"
             >
-              <Eye className="h-4 w-4" />
-              Hiện kết quả
+              <Eye className="h-3.5 w-3.5" />
+              <span>Hiện kết quả</span>
             </button>
           </>
         ) : (
           <>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold ${
-                  scorePct >= 75
-                    ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                    : scorePct >= 50
-                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                      : 'bg-rose-50 text-rose-700 border border-rose-200'
-                }`}
-              >
-                <CheckCircle2 className="h-4 w-4" />
-                Kết quả: {gradeResult?.correct}/{gradeResult?.total} ý đúng ({scorePct}%)
-              </span>
-              <span className="text-xs text-slate-500">
-                Xem giải thích chi tiết bằng tiếng Việt bên dưới.
-              </span>
-            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${
+                scorePct >= 75
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : scorePct >= 50
+                    ? 'border-amber-200 bg-amber-50 text-amber-800'
+                    : 'border-rose-200 bg-rose-50 text-rose-700'
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              {gradeResult?.correct}/{gradeResult?.total} đúng ({scorePct}%)
+            </span>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
               >
-                <RotateCw className="h-4 w-4" />
-                Làm lại bài này
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>Làm lại</span>
               </button>
               <button
                 type="button"
+                disabled={allCompletedInPart}
                 onClick={onRollNew}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition cursor-pointer ${theme.primaryBtn}`}
+                className={`inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
               >
-                <Shuffle className="h-4 w-4" />
-                Đổi bài mới
+                <Shuffle className="h-3.5 w-3.5" />
+                <span>Bài tiếp theo</span>
               </button>
             </div>
           </>

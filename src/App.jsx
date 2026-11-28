@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Award, CheckCircle2, RotateCcw, AlertCircle } from 'lucide-react';
 import vsatBank from './data/vsatBank.json';
 import Header, { PARTS } from './components/Header';
 import ExerciseToolbar from './components/ExerciseToolbar';
@@ -7,13 +8,24 @@ import Part1View from './components/Part1View';
 import Part2View from './components/Part2View';
 import Part3View from './components/Part3View';
 import Part4View from './components/Part4View';
+import SavedView from './components/SavedView';
 import MockExamView from './components/MockExamView';
+import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
-  loadCompleted,
-  markItemCompleted,
-  resetPartCompleted,
-  rollNextItem,
-} from './utils/storage';
+  exportDatabaseJSON,
+  findExerciseByCode,
+  getCompletedCodesForPart,
+  importDatabaseJSON,
+  isPartFullyCompleted,
+  loadDatabase,
+  markCodeCompleted,
+  pickNextUncompletedExercise,
+  removeSavedCode,
+  resetPartCompletedCodes,
+  toggleSavedCode,
+} from './utils/database';
+import { SOLO_PART_KEYS } from './utils/exerciseLookup';
+import { PART_THEMES } from './utils/theme';
 import {
   countAnswered,
   gradePart1,
@@ -28,19 +40,19 @@ import {
   gradeMockExam,
 } from './utils/mockExam';
 
-const SOLO_PART_KEYS = ['part1', 'part2', 'part3', 'part4'];
-
-function createInitialPartState(completedMap) {
+function createInitialPartState(db) {
   const state = {};
   for (const key of SOLO_PART_KEYS) {
-    const { item, allCompleted } = rollNextItem(
+    const { item, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
+      key,
       vsatBank[key],
-      completedMap[key],
-      null
+      null,
+      db
     );
     state[key] = {
       item,
       allCompleted,
+      isLastRemaining,
       answers: {},
       isRevealed: false,
       gradeResult: null,
@@ -51,8 +63,12 @@ function createInitialPartState(completedMap) {
 
 export default function App() {
   const [activePart, setActivePart] = useState('part1');
-  const [completedMap, setCompletedMap] = useState(() => loadCompleted());
-  const [partStates, setPartStates] = useState(() => createInitialPartState(loadCompleted()));
+  const [db, setDb] = useState(() => loadDatabase());
+  const [partStates, setPartStates] = useState(() => createInitialPartState(loadDatabase()));
+  const [toast, setToast] = useState(null); // { type: 'success' | 'error', text: string }
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatRequest, setChatRequest] = useState(null); // { code, nonce }
+  const toastTimerRef = useRef(null);
 
   // Mock Exam state (lifted so 55-min timer keeps running cleanly across tab switches)
   const [mockStatus, setMockStatus] = useState('idle'); // 'idle' | 'running' | 'submitted'
@@ -63,27 +79,63 @@ export default function App() {
   const [mockResult, setMockResult] = useState(null);
   const [mockAutoSubmitted, setMockAutoSubmitted] = useState(false);
 
+  const showToast = useCallback((type, text) => {
+    setToast({ type, text });
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3200);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
   const counts = vsatBank.meta.counts;
+  const totalBankCount =
+    (counts.part1 || 0) + (counts.part2 || 0) + (counts.part3 || 0) + (counts.part4 || 0);
+
+  const completedMap = useMemo(
+    () => ({
+      part1: getCompletedCodesForPart('part1', db),
+      part2: getCompletedCodesForPart('part2', db),
+      part3: getCompletedCodesForPart('part3', db),
+      part4: getCompletedCodesForPart('part4', db),
+    }),
+    [db]
+  );
+
   const activeMeta = useMemo(
     () => PARTS.find((p) => p.key === activePart),
     [activePart]
   );
+  const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
 
   const isMockTab = activePart === 'mock';
-  const currentState = !isMockTab ? partStates[activePart] : null;
-  const currentItem = currentState?.item;
+  const isSavedTab = activePart === 'saved';
+  const isSoloPart = SOLO_PART_KEYS.includes(activePart);
+  const isExamLocked = isMockTab && mockStatus === 'running';
 
-  const doneCount = !isMockTab ? completedMap[activePart]?.length || 0 : 0;
-  const totalCount = !isMockTab
-    ? counts[activePart] || vsatBank[activePart]?.length || 0
-    : 0;
+  const currentState = isSoloPart ? partStates[activePart] : null;
+  const currentItem = currentState?.item || null;
+
+  const doneCount = isSoloPart ? completedMap[activePart]?.length || 0 : 0;
+  const allCompletedInPart = isSoloPart
+    ? isPartFullyCompleted(activePart, vsatBank[activePart], db)
+    : false;
   const isCompletedCurrent = Boolean(
-    !isMockTab && currentItem && completedMap[activePart]?.includes(currentItem.id)
+    isSoloPart && currentItem?.code && db.completedCodes.includes(currentItem.code)
+  );
+  const isSavedCurrent = Boolean(
+    isSoloPart && currentItem?.code && db.savedCodes.includes(currentItem.code)
   );
 
   const { answered: answeredCount, total: totalSubQuestions } = useMemo(
-    () => (!isMockTab ? countAnswered(activePart, currentItem, currentState?.answers) : { answered: 0, total: 0 }),
-    [isMockTab, activePart, currentItem, currentState?.answers]
+    () =>
+      isSoloPart
+        ? countAnswered(activePart, currentItem, currentState?.answers)
+        : { answered: 0, total: 0 },
+    [isSoloPart, activePart, currentItem, currentState?.answers]
   );
 
   const handleSubmitMock = useCallback(
@@ -98,7 +150,6 @@ export default function App() {
     [mockExam, mockAnswers]
   );
 
-  // 1-second countdown interval while mock exam is running
   useEffect(() => {
     if (mockStatus !== 'running') return undefined;
     const timer = window.setInterval(() => {
@@ -113,7 +164,6 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [mockStatus]);
 
-  // Auto-submit when countdown hits 00:00
   useEffect(() => {
     if (mockStatus === 'running' && mockSecondsLeft === 0) {
       handleSubmitMock(true);
@@ -144,7 +194,7 @@ export default function App() {
   };
 
   const handleAnswerChange = (nextAnswers) => {
-    if (isMockTab) return;
+    if (!isSoloPart) return;
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
@@ -155,7 +205,7 @@ export default function App() {
   };
 
   const handleReveal = () => {
-    if (!currentItem || isMockTab) return;
+    if (!currentItem || !isSoloPart) return;
 
     let result = null;
     if (activePart === 'part1') result = gradePart1(currentItem, currentState.answers);
@@ -163,7 +213,7 @@ export default function App() {
     else if (activePart === 'part3') result = gradePart3(currentItem, currentState.answers);
     else if (activePart === 'part4') result = gradePart4(currentItem, currentState.answers);
 
-    setCompletedMap((prev) => markItemCompleted(prev, activePart, currentItem.id));
+    setDb((prevDb) => markCodeCompleted(currentItem.code, prevDb));
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
@@ -175,7 +225,7 @@ export default function App() {
   };
 
   const handleRetry = () => {
-    if (isMockTab) return;
+    if (!isSoloPart) return;
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
@@ -188,11 +238,12 @@ export default function App() {
   };
 
   const handleRollNew = () => {
-    if (isMockTab) return;
-    const { item: nextItem, allCompleted } = rollNextItem(
+    if (!isSoloPart) return;
+    const { item: nextItem, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
+      activePart,
       vsatBank[activePart],
-      completedMap[activePart],
-      currentItem?.id ?? null
+      currentItem?.code ?? null,
+      db
     );
 
     setPartStates((prev) => ({
@@ -200,6 +251,7 @@ export default function App() {
       [activePart]: {
         item: nextItem,
         allCompleted,
+        isLastRemaining,
         answers: {},
         isRevealed: false,
         gradeResult: null,
@@ -209,14 +261,15 @@ export default function App() {
   };
 
   const handleResetHistory = () => {
-    if (isMockTab) return;
-    const nextCompleted = resetPartCompleted(completedMap, activePart);
-    setCompletedMap(nextCompleted);
+    if (!isSoloPart) return;
+    const nextDb = resetPartCompletedCodes(activePart, db);
+    setDb(nextDb);
 
-    const { item: nextItem, allCompleted } = rollNextItem(
+    const { item: nextItem, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
+      activePart,
       vsatBank[activePart],
-      nextCompleted[activePart],
-      currentItem?.id ?? null
+      currentItem?.code ?? null,
+      nextDb
     );
 
     setPartStates((prev) => ({
@@ -224,11 +277,116 @@ export default function App() {
       [activePart]: {
         item: nextItem,
         allCompleted,
+        isLastRemaining,
         answers: {},
         isRevealed: false,
         gradeResult: null,
       },
     }));
+    showToast('success', `Đã đặt lại tiến độ ${activeMeta?.shortTitle || activePart}.`);
+  };
+
+  const handleToggleSave = (code) => {
+    setDb((prevDb) => toggleSavedCode(code, prevDb));
+  };
+
+  const handleRemoveSaved = (code) => {
+    setDb((prevDb) => removeSavedCode(code, prevDb));
+  };
+
+  const handleOpenSavedExercise = (rawCode) => {
+    const found = findExerciseByCode(rawCode);
+    if (!found) return;
+
+    const completedSet = new Set(getCompletedCodesForPart(found.partKey, db));
+    const totalInPart = vsatBank[found.partKey]?.length || 0;
+    const remainingCount = Math.max(0, totalInPart - completedSet.size);
+
+    setPartStates((prev) => ({
+      ...prev,
+      [found.partKey]: {
+        item: found.item,
+        allCompleted: isPartFullyCompleted(found.partKey, vsatBank[found.partKey], db),
+        isLastRemaining: remainingCount === 1 && !completedSet.has(found.code),
+        answers: {},
+        isRevealed: false,
+        gradeResult: null,
+      },
+    }));
+    setActivePart(found.partKey);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const applyImportedDatabase = (nextDb) => {
+    setDb(nextDb);
+    setPartStates((prev) => {
+      const updated = { ...prev };
+      for (const key of SOLO_PART_KEYS) {
+        const cur = prev[key];
+        const stillNeedsFresh =
+          !cur?.item ||
+          (!cur.isRevealed && nextDb.completedCodes.includes(cur.item.code));
+
+        if (stillNeedsFresh) {
+          const { item, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
+            key,
+            vsatBank[key],
+            cur?.item?.code ?? null,
+            nextDb
+          );
+          updated[key] = {
+            item,
+            allCompleted,
+            isLastRemaining,
+            answers: {},
+            isRevealed: false,
+            gradeResult: null,
+          };
+        } else {
+          updated[key] = {
+            ...cur,
+            allCompleted: isPartFullyCompleted(key, vsatBank[key], nextDb),
+          };
+        }
+      }
+      return updated;
+    });
+  };
+
+  const handleExportDatabase = () => {
+    try {
+      const { filename, jsonString, payload } = exportDatabaseJSON(db);
+      const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast(
+        'success',
+        `Đã sao lưu ${payload.completedCodes.length} bài đã làm & ${payload.savedCodes.length} bài đã lưu.`
+      );
+    } catch {
+      showToast('error', 'Không thể tạo file sao lưu. Vui lòng thử lại.');
+    }
+  };
+
+  const handleImportDatabaseFile = async (file) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const result = importDatabaseJSON(text, 'replace');
+      applyImportedDatabase(result.db);
+      showToast(
+        'success',
+        `Đã khôi phục ${result.importedCompletedCount} bài đã làm & ${result.importedSavedCount} bài đã lưu.`
+      );
+    } catch (err) {
+      showToast('error', err?.message || 'File sao lưu không hợp lệ.');
+    }
   };
 
   return (
@@ -241,11 +399,18 @@ export default function App() {
         }}
         counts={counts}
         completedMap={completedMap}
+        savedCount={db.savedCodes.length}
         mockStatus={mockStatus}
         mockSecondsLeft={mockSecondsLeft}
+        canResetCurrentPart={isSoloPart && doneCount > 0}
+        onResetCurrentPart={handleResetHistory}
+        onExportDatabase={handleExportDatabase}
+        onImportDatabaseFile={handleImportDatabaseFile}
+        chatOpen={chatOpen}
+        onToggleChat={() => setChatOpen((prev) => !prev)}
       />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4">
         {isMockTab ? (
           <MockExamView
             status={mockStatus}
@@ -261,73 +426,151 @@ export default function App() {
             onChangeAnswers={setMockAnswers}
             onSubmit={handleSubmitMock}
           />
+        ) : isSavedTab ? (
+          <SavedView
+            db={db}
+            totalBankCount={totalBankCount}
+            onOpenExercise={handleOpenSavedExercise}
+            onRemoveSaved={handleRemoveSaved}
+            onExportDatabase={handleExportDatabase}
+            onImportDatabaseFile={handleImportDatabaseFile}
+          />
         ) : (
           <>
-            <ExerciseToolbar
-              partKey={activePart}
-              partMeta={activeMeta}
-              item={currentItem}
-              doneCount={doneCount}
-              totalCount={totalCount}
-              isCompletedCurrent={isCompletedCurrent}
-              allCompletedInPart={doneCount >= totalCount && totalCount > 0}
-              onRollNew={handleRollNew}
-              onResetHistory={handleResetHistory}
-            />
-
-            {currentItem && activePart === 'part1' && (
-              <Part1View
+            {/* Single Unified Exercise Frame immediately beneath slim Top Bar */}
+            <section
+              className={`overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs ${activeTheme.headerStripe}`}
+            >
+              <ExerciseToolbar
+                partKey={activePart}
+                partMeta={activeMeta}
                 item={currentItem}
-                answers={currentState.answers}
-                isRevealed={currentState.isRevealed}
-                gradeResult={currentState.gradeResult}
-                onChange={handleAnswerChange}
+                isCompletedCurrent={isCompletedCurrent}
+                allCompletedInPart={allCompletedInPart}
+                isLastRemaining={Boolean(currentState?.isLastRemaining)}
+                isSaved={isSavedCurrent}
+                onToggleSave={handleToggleSave}
+                onRollNew={handleRollNew}
+                onResetHistory={handleResetHistory}
+                onAskSeonghyeon={(code) => {
+                  setChatRequest({ code, nonce: Date.now() });
+                  setChatOpen(true);
+                }}
+              />
+
+              {!currentItem ? (
+                <div className="p-6 text-center sm:p-8">
+                  <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <Award className="h-5 w-5" />
+                  </div>
+                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                    🎉 Bạn đã hoàn thành tất cả bài tập của phần này!
+                  </h2>
+                  <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                    Bấm <strong>&apos;Reset lịch sử&apos;</strong> nếu muốn luyện lại từ đầu (danh
+                    sách bài đã lưu vẫn được giữ nguyên).
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleResetHistory}
+                    className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 cursor-pointer"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" />
+                    Reset lịch sử phần này
+                  </button>
+                </div>
+              ) : (
+                <div className="p-3 sm:p-4">
+                  {activePart === 'part1' && (
+                    <Part1View
+                      embedded
+                      item={currentItem}
+                      answers={currentState.answers}
+                      isRevealed={currentState.isRevealed}
+                      gradeResult={currentState.gradeResult}
+                      onChange={handleAnswerChange}
+                    />
+                  )}
+
+                  {activePart === 'part2' && (
+                    <Part2View
+                      embedded
+                      item={currentItem}
+                      answers={currentState.answers}
+                      isRevealed={currentState.isRevealed}
+                      gradeResult={currentState.gradeResult}
+                      onChange={handleAnswerChange}
+                    />
+                  )}
+
+                  {activePart === 'part3' && (
+                    <Part3View
+                      embedded
+                      item={currentItem}
+                      answers={currentState.answers}
+                      isRevealed={currentState.isRevealed}
+                      gradeResult={currentState.gradeResult}
+                      onChange={handleAnswerChange}
+                    />
+                  )}
+
+                  {activePart === 'part4' && (
+                    <Part4View
+                      embedded
+                      item={currentItem}
+                      answers={currentState.answers}
+                      isRevealed={currentState.isRevealed}
+                      gradeResult={currentState.gradeResult}
+                      onChange={handleAnswerChange}
+                    />
+                  )}
+                </div>
+              )}
+            </section>
+
+            {currentItem && (
+              <ActionFooter
+                partKey={activePart}
+                answeredCount={answeredCount}
+                totalCount={totalSubQuestions}
+                isRevealed={Boolean(currentState?.isRevealed)}
+                gradeResult={currentState?.gradeResult}
+                allCompletedInPart={allCompletedInPart}
+                onReveal={handleReveal}
+                onRetry={handleRetry}
+                onRollNew={handleRollNew}
               />
             )}
-
-            {currentItem && activePart === 'part2' && (
-              <Part2View
-                item={currentItem}
-                answers={currentState.answers}
-                isRevealed={currentState.isRevealed}
-                gradeResult={currentState.gradeResult}
-                onChange={handleAnswerChange}
-              />
-            )}
-
-            {currentItem && activePart === 'part3' && (
-              <Part3View
-                item={currentItem}
-                answers={currentState.answers}
-                isRevealed={currentState.isRevealed}
-                gradeResult={currentState.gradeResult}
-                onChange={handleAnswerChange}
-              />
-            )}
-
-            {currentItem && activePart === 'part4' && (
-              <Part4View
-                item={currentItem}
-                answers={currentState.answers}
-                isRevealed={currentState.isRevealed}
-                gradeResult={currentState.gradeResult}
-                onChange={handleAnswerChange}
-              />
-            )}
-
-            <ActionFooter
-              partKey={activePart}
-              answeredCount={answeredCount}
-              totalCount={totalSubQuestions}
-              isRevealed={Boolean(currentState?.isRevealed)}
-              gradeResult={currentState?.gradeResult}
-              onReveal={handleReveal}
-              onRetry={handleRetry}
-              onRollNew={handleRollNew}
-            />
           </>
         )}
       </main>
+
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-14 right-4 z-50 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg ${
+            toast.type === 'success'
+              ? 'border-emerald-200 bg-slate-900 text-white'
+              : 'border-rose-300 bg-rose-600 text-white'
+          }`}
+        >
+          {toast.type === 'success' ? (
+            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+          ) : (
+            <AlertCircle className="h-3.5 w-3.5 text-white" />
+          )}
+          <span>{toast.text}</span>
+        </div>
+      )}
+
+      <SeonghyeonChatbox
+        isOpen={chatOpen}
+        onOpen={() => setChatOpen(true)}
+        onClose={() => setChatOpen(false)}
+        isExamLocked={isExamLocked}
+        requestedExercise={chatRequest}
+      />
     </div>
   );
 }

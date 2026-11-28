@@ -1,138 +1,201 @@
-import { useState } from 'react';
-import { Shuffle, RotateCcw, CheckCircle2, Sparkles, BookMarked } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  RotateCw,
+  RotateCcw,
+  CheckCircle2,
+  Bookmark,
+  Copy,
+  Check,
+  Hash,
+  MessageCircle,
+} from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
+
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+  try {
+    if (navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 export default function ExerciseToolbar({
   partKey,
   partMeta,
   item,
-  doneCount,
-  totalCount,
   isCompletedCurrent,
   allCompletedInPart,
+  isLastRemaining,
+  isSaved,
+  onToggleSave,
   onRollNew,
   onResetHistory,
+  onAskSeonghyeon,
 }) {
-  const [confirmReset, setConfirmReset] = useState(false);
-  const theme = PART_THEMES[partKey] || PART_THEMES.part1;
-  const progressPct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-  const isNewSource = item?.source === 'Biên soạn mới';
+  const [copiedCode, setCopiedCode] = useState(null);
+  const copyTimerRef = useRef(null);
 
-  const handleResetClick = () => {
-    if (!confirmReset) {
-      setConfirmReset(true);
-      return;
-    }
-    setConfirmReset(false);
-    onResetHistory();
+  const theme = PART_THEMES[partKey] || PART_THEMES.part1;
+  const exerciseCode = item?.code || '';
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  const handleCopyCode = async () => {
+    if (!exerciseCode) return;
+    await copyTextToClipboard(exerciseCode);
+    setCopiedCode(exerciseCode);
+    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedCode(null);
+    }, 2200);
   };
 
   return (
-    <div
-      className={`rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs sm:p-5 ${theme.headerStripe}`}
-    >
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="space-y-1.5">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${theme.pillBadge}`}
-            >
-              {partMeta?.shortTitle}
-            </span>
-
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium ${
-                isNewSource
-                  ? 'bg-emerald-50 text-emerald-700'
-                  : 'bg-amber-50 text-amber-800'
+    <div className="border-b border-slate-100 bg-slate-50/70 px-3 py-2 sm:px-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Left: Code Pill (click to copy) + Form Label + Completed icon */}
+        <div className="flex min-w-0 items-center gap-2">
+          {exerciseCode && (
+            <button
+              type="button"
+              onClick={handleCopyCode}
+              title={`Bấm để copy mã ${exerciseCode}`}
+              className={`inline-flex h-[28px] shrink-0 items-center gap-1 rounded-md border px-2 font-mono text-xs font-bold transition cursor-pointer ${
+                copiedCode === exerciseCode
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                  : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-100'
               }`}
             >
-              {isNewSource ? (
-                <Sparkles className="h-3.5 w-3.5" />
+              <Hash className="h-3 w-3 opacity-60" />
+              <span>{exerciseCode}</span>
+              {copiedCode === exerciseCode ? (
+                <Check className="h-3 w-3 text-emerald-600" />
               ) : (
-                <BookMarked className="h-3.5 w-3.5" />
+                <Copy className="h-3 w-3 text-slate-400" />
               )}
-              {item?.source}
-            </span>
+            </button>
+          )}
 
-            {isCompletedCurrent && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-1 text-xs font-medium text-teal-700">
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Đã lưu vào lịch sử
-              </span>
-            )}
-          </div>
-          <p className="text-xs text-slate-500 sm:text-sm">{partMeta?.subtitle}</p>
+          <span className="truncate text-xs font-medium text-slate-600">
+            {partMeta?.label || partMeta?.shortTitle}
+          </span>
+
+          {isCompletedCurrent && (
+            <span
+              title="Bài này đã hoàn thành"
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700"
+            >
+              <CheckCircle2 className="h-3 w-3" />
+              <span className="hidden sm:inline">Đã làm</span>
+            </span>
+          )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
-            <div className="text-xs">
-              <span className="text-slate-500">Đã làm </span>
-              <strong className="font-bold text-slate-900">
-                {doneCount}/{totalCount}
-              </strong>
-              <span className="text-slate-500"> bài</span>
-            </div>
-            <div className="h-2 w-16 overflow-hidden rounded-full bg-slate-200">
-              <div
-                className={`h-full rounded-full transition-all duration-300 ${theme.progressBar}`}
-                style={{ width: `${progressPct}%` }}
+        {/* Right: Compact Ergonomic Action Buttons (~30px height) */}
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {exerciseCode && (
+            <button
+              type="button"
+              onClick={() => onAskSeonghyeon?.(exerciseCode)}
+              title={`Hỏi Seonghyeon giải chi tiết mã ${exerciseCode}`}
+              className="inline-flex h-[30px] items-center gap-1 whitespace-nowrap rounded-lg border border-indigo-200 bg-indigo-50/80 px-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100 cursor-pointer"
+            >
+              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
+              <span>Hỏi Seonghyeon</span>
+            </button>
+          )}
+
+          {exerciseCode && (
+            <button
+              type="button"
+              onClick={() => onToggleSave?.(exerciseCode)}
+              title={isSaved ? 'Bỏ khỏi danh sách Đã lưu' : 'Lưu bài tập này'}
+              className={`inline-flex h-[30px] items-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition cursor-pointer ${
+                isSaved
+                  ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
+                  : 'border-slate-200 bg-white text-slate-600 hover:border-amber-200 hover:bg-amber-50/50 hover:text-amber-800'
+              }`}
+            >
+              <Bookmark
+                className={`h-3.5 w-3.5 ${
+                  isSaved ? 'fill-amber-500 text-amber-500' : 'text-slate-400'
+                }`}
               />
-            </div>
-          </div>
+              <span>{isSaved ? 'Đã lưu' : 'Lưu'}</span>
+            </button>
+          )}
 
           <button
             type="button"
-            onClick={() => {
-              setConfirmReset(false);
-              onRollNew();
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition active:scale-[0.99] sm:text-sm cursor-pointer ${theme.primaryBtn}`}
+            disabled={allCompletedInPart}
+            onClick={onRollNew}
+            title={
+              allCompletedInPart
+                ? 'Bạn đã hoàn thành tất cả bài trong phần này'
+                : 'Chọn ngẫu nhiên bài chưa làm'
+            }
+            className={`inline-flex h-[30px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
           >
-            <Shuffle className="h-4 w-4" />
-            Đổi bài
+            <RotateCw className="h-3 w-3" />
+            <span>Đổi bài</span>
           </button>
-
-          {confirmReset ? (
-            <div className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5">
-              <span className="text-xs font-medium text-rose-700">Xóa tiến độ phần này?</span>
-              <button
-                type="button"
-                onClick={handleResetClick}
-                className="rounded-lg bg-rose-600 px-2 py-1 text-xs font-semibold text-white hover:bg-rose-700 cursor-pointer"
-              >
-                Xác nhận
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmReset(false)}
-                className="rounded-lg bg-white px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Hủy
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleResetClick}
-              disabled={doneCount === 0}
-              title="Đặt lại lịch sử bài đã làm của phần này"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-45 sm:text-sm cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset lịch sử
-            </button>
-          )}
         </div>
       </div>
 
       {allCompletedInPart && (
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-xs text-emerald-800">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-200 bg-emerald-50/80 px-2.5 py-1.5 text-xs font-medium text-emerald-800">
           <span>
-            Chúc mừng! Bạn đã hoàn thành toàn bộ <strong>{totalCount} bài</strong> trong phần này.
-            Hệ thống đang chọn lại ngẫu nhiên từ kho đề để bạn ôn tập thêm.
+            🎉 Bạn đã hoàn thành tất cả bài tập của phần này! Bấm &apos;Reset lịch sử&apos; nếu muốn
+            luyện lại từ đầu.
           </span>
+          <button
+            type="button"
+            onClick={onResetHistory}
+            className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md bg-emerald-600 px-2.5 text-[11px] font-semibold text-white hover:bg-emerald-700 cursor-pointer"
+          >
+            <RotateCcw className="h-3 w-3" />
+            Reset lịch sử
+          </button>
+        </div>
+      )}
+
+      {!allCompletedInPart && isLastRemaining && (
+        <p className="mt-1.5 text-[11px] font-medium text-sky-700">
+          Đây là bài cuối cùng bạn chưa làm trong phần này.
+        </p>
+      )}
+
+      {copiedCode && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-14 right-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-200 bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-lg"
+        >
+          <Check className="h-3.5 w-3.5 text-emerald-400" />
+          <span>Đã copy mã {copiedCode}</span>
         </div>
       )}
     </div>
