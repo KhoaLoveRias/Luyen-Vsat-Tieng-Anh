@@ -1,7 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Mic,
-  MicOff,
   Pin,
   RefreshCw,
   Send,
@@ -17,7 +15,7 @@ const WELCOME_MESSAGE = {
   id: 'welcome-default',
   role: 'assistant',
   content:
-    'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng tiếng Anh cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy code bài trên các bài tập của web.\nNhập mã bài (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc bấm nút Mic để nói cho anh biết nha!',
+    'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng tiếng Anh cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy code bài trên các bài tập của web.\nNhập mã bài (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
 };
 
 function createMsgId() {
@@ -164,60 +162,18 @@ export default function SeonghyeonChatbox({
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState('');
-  const [isListening, setIsListening] = useState(false);
-  const [micError, setMicError] = useState('');
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
   const isComposingRef = useRef(false);
   const abortControllerRef = useRef(null);
-  const recognitionRef = useRef(null);
-  const voiceBaseInputRef = useRef('');
   const lastRequestNonceRef = useRef(null);
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
-  const stopVoiceInput = useCallback(() => {
-    if (recognitionRef.current) {
-      const rec = recognitionRef.current;
-      recognitionRef.current = null;
-      try {
-        rec.stop();
-      } catch {
-        // Ignore already stopped
-      }
-    }
-    setIsListening(false);
-  }, []);
-
-  const abortVoiceInput = useCallback(() => {
-    if (recognitionRef.current) {
-      const rec = recognitionRef.current;
-      recognitionRef.current = null;
-      try {
-        rec.abort();
-      } catch {
-        // Ignore already aborted/stopped
-      }
-    }
-    setIsListening(false);
-  }, []);
-
-  // Abort Mic cleanly whenever chatbox closes or unmounts
-  useEffect(() => {
-    if (!isOpen) {
-      abortVoiceInput();
-      setMicError('');
-    }
-    return () => {
-      abortVoiceInput();
-    };
-  }, [isOpen, abortVoiceInput]);
-
-  // Force close & halt requests/mic when exam focus lock becomes active
+  // Force close & halt requests when exam focus lock becomes active
   useEffect(() => {
     if (isExamLocked) {
-      abortVoiceInput();
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -225,16 +181,15 @@ export default function SeonghyeonChatbox({
         onClose?.();
       }
     }
-  }, [isExamLocked, isOpen, onClose, abortVoiceInput]);
+  }, [isExamLocked, isOpen, onClose]);
 
   useEffect(() => {
     return () => {
-      abortVoiceInput();
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
     };
-  }, [abortVoiceInput]);
+  }, []);
 
   // Smooth scroll to latest message
   useEffect(() => {
@@ -247,13 +202,12 @@ export default function SeonghyeonChatbox({
     if (!isOpen) return undefined;
     const handleKey = (e) => {
       if (e.key === 'Escape') {
-        stopVoiceInput();
         onClose?.();
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose, stopVoiceInput]);
+  }, [isOpen, onClose]);
 
   const sendToSeonghyeonApi = useCallback(async ({ nextMessages, exerciseEntry, mode }) => {
     if (abortControllerRef.current) {
@@ -368,7 +322,6 @@ export default function SeonghyeonChatbox({
   }, [requestedExercise, isExamLocked, activeExercise?.code, triggerExplainForCode]);
 
   const handleResetCode = () => {
-    stopVoiceInput();
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       setIsLoading(false);
@@ -381,110 +334,10 @@ export default function SeonghyeonChatbox({
         id: createMsgId(),
         role: 'assistant',
         content:
-          'Anh bỏ ghim bài cũ rồi nha! Em muốn chuyển sang mã bài nào tiếp theo? Nhập mã mới (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc bấm nút Mic để nói cho anh biết nhé!',
+          'Anh bỏ ghim bài cũ rồi nha! Em muốn chuyển sang mã bài nào tiếp theo? Nhập mã mới (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
       },
     ]);
     setTimeout(() => inputRef.current?.focus(), 60);
-  };
-
-  const handleToggleVoice = () => {
-    if (isLoading) return;
-    setMicError('');
-
-    if (isListening) {
-      stopVoiceInput();
-      return;
-    }
-
-    const SpeechRecognition =
-      typeof window !== 'undefined'
-        ? window.SpeechRecognition || window.webkitSpeechRecognition
-        : null;
-
-    if (!SpeechRecognition) {
-      setMicError(
-        'Khung xem trước này chưa hỗ trợ Mic trực tiếp, em mở trên Safari iPhone hoặc Chrome nhé!'
-      );
-      return;
-    }
-
-    if (recognitionRef.current) {
-      try {
-        recognitionRef.current.abort();
-      } catch {
-        // Ignore stale instance cleanup
-      }
-      recognitionRef.current = null;
-    }
-
-    try {
-      const recognition = new SpeechRecognition();
-      recognition.lang = 'vi-VN';
-      recognition.continuous = false;
-      recognition.interimResults = true;
-
-      voiceBaseInputRef.current = (inputRef.current?.value ?? inputValue).trim();
-
-      recognition.onstart = () => {
-        setIsListening(true);
-      };
-
-      recognition.onresult = (event) => {
-        let transcript = '';
-        for (let i = 0; i < event.results.length; i += 1) {
-          transcript += event.results[i][0]?.transcript || '';
-        }
-        const cleaned = transcript.trim();
-        if (!cleaned) return;
-        const prefix = voiceBaseInputRef.current;
-        const nextText = prefix ? `${prefix} ${cleaned}` : cleaned;
-        setInputValue(nextText);
-        if (inputRef.current) {
-          inputRef.current.style.height = 'auto';
-          inputRef.current.style.height = `${Math.min(inputRef.current.scrollHeight, 96)}px`;
-        }
-      };
-
-      recognition.onerror = (event) => {
-        const errCode = event?.error;
-        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
-          setMicError(
-            'Trình duyệt chưa cấp quyền Micro. Em hãy cho phép quyền Micro trong cài đặt Safari/Chrome nhé!'
-          );
-        } else if (errCode === 'no-speech') {
-          setMicError('Anh chưa nghe rõ giọng em, em bấm Mic và nói lại thử nhé!');
-        } else if (errCode === 'audio-capture') {
-          setMicError('Không tìm thấy Micro trên thiết bị. Em kiểm tra lại Micro rồi thử lại nhé!');
-        } else if (errCode === 'network') {
-          setMicError('Kết nối mạng gián đoạn khi nhận diện giọng nói. Em thử lại giúp anh nhé!');
-        } else if (errCode && errCode !== 'aborted') {
-          setMicError('Anh chưa nghe rõ giọng em, em bấm Mic và nói lại thử nhé!');
-        }
-        if (recognitionRef.current === recognition) {
-          recognitionRef.current = null;
-        }
-        setIsListening(false);
-      };
-
-      recognition.onend = () => {
-        if (recognitionRef.current === recognition) {
-          recognitionRef.current = null;
-        }
-        setIsListening(false);
-        inputRef.current?.focus();
-      };
-
-      recognitionRef.current = recognition;
-      setIsListening(true);
-      // Must be called synchronously inside user click handler for Safari iOS/macOS security
-      recognition.start();
-    } catch {
-      recognitionRef.current = null;
-      setIsListening(false);
-      setMicError(
-        'Không thể khởi động Micro trên trình duyệt này. Em kiểm tra quyền Micro trong Safari/Chrome nhé!'
-      );
-    }
   };
 
   const clearInputCompletely = useCallback(() => {
@@ -513,9 +366,7 @@ export default function SeonghyeonChatbox({
       return;
     }
 
-    stopVoiceInput();
     clearInputCompletely();
-    setMicError('');
     setApiError('');
 
     const analysis = analyzeUserInputForCode(text);
@@ -572,10 +423,7 @@ export default function SeonghyeonChatbox({
       {isOpen && (
         <>
           <div
-            onClick={() => {
-              stopVoiceInput();
-              onClose?.();
-            }}
+            onClick={() => onClose?.()}
             className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[1px] sm:hidden"
           />
 
@@ -606,10 +454,7 @@ export default function SeonghyeonChatbox({
 
               <button
                 type="button"
-                onClick={() => {
-                  stopVoiceInput();
-                  onClose?.();
-                }}
+                onClick={() => onClose?.()}
                 aria-label="Đóng chatbox Seonghyeon"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
               >
@@ -701,23 +546,6 @@ export default function SeonghyeonChatbox({
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Voice Recording / Mic Feedback Strip */}
-            {(isListening || micError) && (
-              <div className="shrink-0 border-t border-slate-100 bg-white px-3 py-1.5">
-                {isListening ? (
-                  <div className="flex items-center gap-2 text-xs font-semibold text-rose-600">
-                    <span className="relative flex h-2.5 w-2.5 shrink-0">
-                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
-                      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-600" />
-                    </span>
-                    <span>🎙️ Anh Seonghyeon đang nghe em nói...</span>
-                  </div>
-                ) : (
-                  <p className="text-[11px] font-medium text-amber-700">{micError}</p>
-                )}
-              </div>
-            )}
-
             {/* Input Bar (strictly font-size 16px / text-base to block Safari iOS zoom) */}
             <form
               onSubmit={handleSubmit}
@@ -760,21 +588,6 @@ export default function SeonghyeonChatbox({
                   }
                   className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-snug text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                 />
-
-                <button
-                  type="button"
-                  onClick={handleToggleVoice}
-                  disabled={isLoading}
-                  aria-label={isListening ? 'Dừng ghi âm' : 'Hỏi bằng giọng nói'}
-                  title={isListening ? 'Bấm để dừng nghe' : 'Nhập bằng giọng nói (Tiếng Việt)'}
-                  className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer disabled:opacity-45 ${
-                    isListening
-                      ? 'border-rose-500 bg-rose-600 text-white shadow-sm shadow-rose-200 animate-pulse'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
-                  }`}
-                >
-                  {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                </button>
 
                 <button
                   type="submit"
