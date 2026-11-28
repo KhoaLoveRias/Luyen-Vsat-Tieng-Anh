@@ -13,6 +13,7 @@ export default function Part4View({
   questionScores = null,
   showHints = true,
   embedded = false,
+  examLargeDesktop = false,
 }) {
   const inputRefs = useRef({});
   const desktopInputRefs = useRef({});
@@ -41,13 +42,19 @@ export default function Part4View({
     : 'lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto custom-scrollbar';
 
   const content = (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
         <div className="flex items-center gap-2">
           <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
           <div>
-            <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">{item.title}</h2>
-            <p className="text-xs font-semibold text-[#777777]">
+            <h2
+              className={`text-sm font-black text-[#3C3C3C] sm:text-base ${
+                examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
+              }`}
+            >
+              {item.title}
+            </h2>
+            <p className={`text-xs font-semibold text-[#777777] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
               Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
               {startNumber + item.blanks.length - 1}).
             </p>
@@ -59,11 +66,21 @@ export default function Part4View({
       </div>
 
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column inline inputs on Mobile/iPhone) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+      <div
+        className={`grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6 ${
+          examLargeDesktop ? 'lg:gap-7' : ''
+        }`}
+      >
         {/* Left Column: Cloze Passage (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
           {/* Passage with inline input fields on mobile & interactive blank chips on PC */}
-          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px]">
+          <div
+            className={`rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px] ${
+              examLargeDesktop
+                ? 'lg:rounded-3xl lg:p-6 lg:text-base xl:text-[17px] lg:leading-[2.45]'
+                : ''
+            }`}
+          >
             {tokens.map((token, idx) => {
               const match = token.match(/^\{\{(\d+)\}\}$/);
               if (!match) {
@@ -148,7 +165,9 @@ export default function Part4View({
                     type="button"
                     onClick={() => desktopInputRefs.current[blankId]?.focus()}
                     title={`Đi tới ô (${displayNum}) ở cột bên phải`}
-                    className={`hidden lg:inline-flex items-center gap-1 rounded-lg border-2 px-2 py-0.5 text-xs font-black leading-normal transition cursor-pointer ${chipCls}`}
+                    className={`hidden lg:inline-flex items-center gap-1 rounded-lg border-2 px-2 py-0.5 text-xs font-black leading-normal transition cursor-pointer ${
+                      examLargeDesktop ? 'lg:px-3 lg:py-1 lg:text-sm' : ''
+                    } ${chipCls}`}
                   >
                     <span>({displayNum})</span>
                     <span className="min-w-[3.2rem] text-center">
@@ -190,7 +209,7 @@ export default function Part4View({
         </div>
 
         {/* Right Column (Desktop PC/Laptop): Numbered Answer Inputs & Hints */}
-        <div className="hidden space-y-2.5 lg:block lg:col-span-6">
+        <div className={`hidden space-y-2.5 lg:block lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
           <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
             Câu trả lời ({startNumber})–({startNumber + item.blanks.length - 1}) • 1 từ mỗi ô
           </h3>
@@ -217,13 +236,26 @@ export default function Part4View({
             }
 
             return (
-              <div key={b.id} className={`rounded-2xl border-2 p-3.5 transition-colors ${cardCls}`}>
+              <div
+                key={b.id}
+                className={`rounded-2xl border-2 p-3.5 transition-colors ${
+                  examLargeDesktop ? 'lg:border-b-4 lg:p-5' : ''
+                } ${cardCls}`}
+              >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CE82FF] bg-[#F0DEFF] text-xs font-black text-[#7D43C7]">
+                    <span
+                      className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CE82FF] bg-[#F0DEFF] text-xs font-black text-[#7D43C7] ${
+                        examLargeDesktop ? 'lg:h-9 lg:w-9 lg:text-sm' : ''
+                      }`}
+                    >
                       {displayNum}
                     </span>
-                    <span className="text-xs font-extrabold text-[#3C3C3C]">
+                    <span
+                      className={`text-xs font-extrabold text-[#3C3C3C] ${
+                        examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+                      }`}
+                    >
                       Ô trống ({displayNum})
                     </span>
                   </div>
@@ -242,7 +274,9 @@ export default function Part4View({
                     value={val}
                     onChange={(e) => handleInputChange(b.id, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, b.id, desktopInputRefs)}
-                    className={`h-9 w-48 rounded-xl border-2 px-3 text-center text-sm font-extrabold transition focus:outline-none ${inputCls}`}
+                    className={`h-9 w-48 rounded-xl border-2 px-3 text-center text-sm font-extrabold transition focus:outline-none ${
+                      examLargeDesktop ? 'lg:h-12 lg:w-56 xl:w-64 lg:rounded-2xl lg:px-4 lg:text-base' : ''
+                    } ${inputCls}`}
                   />
                 </div>
 
@@ -363,6 +397,12 @@ export default function Part4View({
   }
 
   return (
-    <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">{content}</div>
+    <div
+      className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
+        examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
+      }`}
+    >
+      {content}
+    </div>
   );
 }

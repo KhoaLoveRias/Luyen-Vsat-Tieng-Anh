@@ -98,6 +98,7 @@ export default function Header({
   counts,
   completedMap,
   savedCount = 0,
+  isExamStarted = false,
   mockStatus,
   mockSecondsLeft,
   canResetCurrentPart = false,
@@ -129,7 +130,7 @@ export default function Header({
 
   const isLowTime = mockStatus === 'running' && mockSecondsLeft < 300;
   const isExamLocked = activePart === 'mock' && mockStatus === 'running';
-  const showDesktopSidebar = activePart !== 'mock' && !isExamLocked;
+  const showDesktopSidebar = !(activePart === 'mock' && isExamStarted);
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
   const activeMeta = PARTS.find((p) => p.key === activePart) || PARTS[0];
   const dailyProgress = getDailyTaskProgress(dailyTask);
@@ -411,7 +412,7 @@ export default function Header({
         className="hidden"
       />
 
-      {/* Persistent Fixed Left Sidebar on PC / Laptop (lg+, docked beneath Header, hidden during MockExamView) */}
+      {/* Persistent Fixed Left Sidebar on PC / Laptop (lg+, docked beneath Header, visible on waiting screen & hidden once MockExamView starts) */}
       {showDesktopSidebar && (
         <aside
           aria-label="Thanh điều hướng V-SAT English"

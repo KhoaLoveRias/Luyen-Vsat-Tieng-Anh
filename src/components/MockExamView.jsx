@@ -9,6 +9,7 @@ import {
   FileText,
   Lightbulb,
   Loader2,
+  LogOut,
   Rocket,
   RotateCcw,
   Send,
@@ -41,6 +42,7 @@ function formatDurationVietnamese(seconds) {
 }
 
 export default function MockExamView({
+  isExamStarted = false,
   status,
   exam,
   attempt = 0,
@@ -51,16 +53,19 @@ export default function MockExamView({
   onStart,
   onRetrySame,
   onNewExam,
+  onExit,
   onChangeAnswers,
   onSubmit,
 }) {
   const [confirmSubmit, setConfirmSubmit] = useState(false);
+  const [confirmExit, setConfirmExit] = useState(false);
   const [activeQuestion, setActiveQuestion] = useState(1);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState('');
   const [showConvertModal, setShowConvertModal] = useState(false);
 
   useEffect(() => {
+    setConfirmExit(false);
     if (status !== 'submitted') {
       setShowConvertModal(false);
     }
@@ -121,7 +126,7 @@ export default function MockExamView({
   };
 
   // Waiting Screen before starting exam
-  if (status === 'idle' || !exam) {
+  if (!isExamStarted || status === 'idle' || !exam) {
     return (
       <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
         <div className="border-b-2 border-[#E5E5E5] bg-[#FFF5F5] p-4 sm:p-5">
@@ -175,7 +180,7 @@ export default function MockExamView({
               className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-5 text-sm cursor-pointer"
             >
               <Rocket className="h-4 w-4" strokeWidth={2.5} />
-              <span>Bắt đầu Thi</span>
+              <span>Bắt đầu làm bài</span>
             </button>
           </div>
         </div>
@@ -375,12 +380,12 @@ export default function MockExamView({
       </div>
 
       {/* Main 2-Area Grid on PC/Laptop: Left = Full Exam, Right = Sticky Control Card */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-4 lg:col-span-8 xl:col-span-9">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-7">
+        <div className="space-y-4 lg:space-y-7 lg:col-span-9 xl:col-span-9">
 
       {/* Post-submission Summary Dashboard */}
       {isSubmitted && result && (
-        <section className="space-y-4 rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 sm:p-5">
+        <section className="space-y-4 rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 sm:p-5 lg:space-y-5 lg:rounded-3xl lg:p-6 xl:p-7">
           {autoSubmitted && (
             <div className="flex items-center gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] px-3 py-2 text-xs font-extrabold text-[#B45309]">
               <ShieldAlert className="h-4 w-4 shrink-0 text-[#E58600]" />
@@ -560,18 +565,29 @@ export default function MockExamView({
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
                 <span>Đề thi mới</span>
               </button>
+
+              {onExit && (
+                <button
+                  type="button"
+                  onClick={onExit}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
+                  <span>Thoát bài thi</span>
+                </button>
+              )}
             </div>
           </div>
         </section>
       )}
 
       {/* PART 1: Questions 1–7 (No hints) */}
-      <section className="space-y-3">
-        <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3">
-          <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm">
+      <section className="space-y-3 lg:space-y-5">
+        <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
+          <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm lg:text-base xl:text-[17px]">
             PART 1 – Câu 1–7: Đọc thông báo / tin nhắn (True / False)
           </h3>
-          <p className="text-[11px] font-bold text-[#1899D6]">
+          <p className="text-[11px] font-bold text-[#1899D6] lg:text-sm">
             Thang điểm: 1 ý = 1đ, 2 ý = 2đ, 3 ý = 3đ, 4 ý = 6đ (tối đa 42đ).
           </p>
         </div>
@@ -593,17 +609,18 @@ export default function MockExamView({
             anchorId={`mock-q-${idx + 1}`}
             scoreBadge={renderScoreBadge(idx + 1)}
             showHints={false}
+            examLargeDesktop
           />
         ))}
       </section>
 
       {/* PART 2: Questions 8–15 (No hints) */}
-      <section className="space-y-3">
-        <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3">
-          <h3 className="text-xs font-black text-[#2B6600] sm:text-sm">
+      <section className="space-y-3 lg:space-y-5">
+        <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
+          <h3 className="text-xs font-black text-[#2B6600] sm:text-sm lg:text-base xl:text-[17px]">
             PART 2 – Câu 8–15: Đọc hiểu học thuật (T/F &amp; Trắc nghiệm A/B/C/D)
           </h3>
-          <p className="text-[11px] font-bold text-[#46A302]">
+          <p className="text-[11px] font-bold text-[#46A302] lg:text-sm">
             Câu 8–9 theo thang 1/2/3/6đ; Câu 10–15 mỗi câu 6đ (tối đa 48đ).
           </p>
         </div>
@@ -623,16 +640,17 @@ export default function MockExamView({
           anchorPrefix="mock-q-"
           questionScores={result?.questionScores ?? null}
           showHints={false}
+          examLargeDesktop
         />
       </section>
 
       {/* PART 3: Questions 16–20 (No hints) */}
-      <section className="space-y-3">
-        <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3">
-          <h3 className="text-xs font-black text-[#7A4400] sm:text-sm">
+      <section className="space-y-3 lg:space-y-5">
+        <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
+          <h3 className="text-xs font-black text-[#7A4400] sm:text-sm lg:text-base xl:text-[17px]">
             PART 3 – Câu 16–20: Nối cột Matching 4×6
           </h3>
-          <p className="text-[11px] font-bold text-[#CC7700]">
+          <p className="text-[11px] font-bold text-[#CC7700] lg:text-sm">
             Mỗi cặp ghép đúng = 1.5đ, tối đa 6đ/câu (tổng 30đ).
           </p>
         </div>
@@ -654,17 +672,18 @@ export default function MockExamView({
             anchorId={`mock-q-${16 + idx}`}
             scoreBadge={renderScoreBadge(16 + idx)}
             showHints={false}
+            examLargeDesktop
           />
         ))}
       </section>
 
       {/* PART 4: Questions 21–25 (No hints) */}
-      <section className="space-y-3">
-        <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3">
-          <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm">
+      <section className="space-y-3 lg:space-y-5">
+        <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
+          <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm lg:text-base xl:text-[17px]">
             PART 4 – Câu 21–25: Điền từ đoạn văn Open Cloze (ONE word)
           </h3>
-          <p className="text-[11px] font-bold text-[#7D43C7]">Mỗi ô đúng = 6đ (tổng 30đ).</p>
+          <p className="text-[11px] font-bold text-[#7D43C7] lg:text-sm">Mỗi ô đúng = 6đ (tổng 30đ).</p>
         </div>
 
         <Part4View
@@ -683,13 +702,14 @@ export default function MockExamView({
           anchorPrefix="mock-q-"
           questionScores={result?.questionScores ?? null}
           showHints={false}
+          examLargeDesktop
         />
       </section>
         </div>
 
         {/* Right Area (PC/Laptop lg+): Sticky Gamified 3D Stats + 5×5 Question Grid + Actions */}
-        <aside className="hidden lg:block lg:col-span-4 xl:col-span-3 lg:sticky lg:top-20">
-          <div className="rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-5 space-y-5">
+        <aside className="hidden lg:block lg:col-span-3 xl:col-span-3 lg:sticky lg:top-20">
+          <div className="rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-4 xl:p-5 space-y-4 xl:space-y-5">
             <div className="flex items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-3">
               <span className="text-sm font-black text-[#3C3C3C]">
                 {isSubmitted ? 'Tổng quan kết quả' : 'Bảng điều khiển thi'}
@@ -741,14 +761,14 @@ export default function MockExamView({
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9EB] p-3">
+              <div className="rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9EB] p-2.5 xl:p-3">
                 <div className="flex items-center justify-between gap-1">
                   <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#CC7700]">
                     <Trophy className="h-3.5 w-3.5 text-[#FF9600]" strokeWidth={2.5} />
                     Điểm số
                   </span>
                 </div>
-                <p className="mt-1 text-lg font-black text-[#3C3C3C] tabular-nums">
+                <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
                   {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
                 </p>
                 <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
@@ -759,9 +779,9 @@ export default function MockExamView({
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-3">
+              <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-2.5 xl:p-3">
                 <span className="text-[11px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
-                <p className="mt-1 text-lg font-black text-[#3C3C3C] tabular-nums">
+                <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
                   {answeredQuestions}/25
                 </p>
                 <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
@@ -778,7 +798,7 @@ export default function MockExamView({
               <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
                 Bảng câu hỏi (1–25)
               </p>
-              <div className="grid grid-cols-5 gap-2">
+              <div className="grid grid-cols-5 gap-1.5 xl:gap-2">
                 {QUESTION_NUMBERS.map((qNum) => {
                   const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
 
@@ -815,7 +835,7 @@ export default function MockExamView({
 
             {/* Bottom Primary Action Area */}
             {!isSubmitted ? (
-              <div className="border-t-2 border-[#F0F0F0] pt-4">
+              <div className="space-y-2.5 border-t-2 border-[#F0F0F0] pt-4">
                 {confirmSubmit ? (
                   <div className="space-y-2.5 rounded-2xl border-2 border-[#FF9E9E] bg-[#FFDFE0] p-3 text-center">
                     <p className="text-xs font-extrabold text-[#EA2B2B]">
@@ -845,6 +865,7 @@ export default function MockExamView({
                   <button
                     type="button"
                     onClick={() => {
+                      setConfirmExit(false);
                       if (answeredQuestions < 25) {
                         setConfirmSubmit(true);
                       } else {
@@ -856,6 +877,47 @@ export default function MockExamView({
                     <Send className="h-4 w-4" strokeWidth={2.5} />
                     <span>Nộp bài</span>
                   </button>
+                )}
+
+                {onExit && (
+                  confirmExit ? (
+                    <div className="space-y-2 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-2.5 text-center">
+                      <p className="text-xs font-extrabold text-[#3C3C3C]">
+                        Thoát phòng thi và hiện lại Sidebar?
+                      </p>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmExit(false)}
+                          className="h-9 rounded-xl btn-3d btn-3d-white px-2.5 text-xs cursor-pointer"
+                        >
+                          Làm tiếp
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmExit(false);
+                            onExit();
+                          }}
+                          className="h-9 rounded-xl btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
+                        >
+                          Thoát
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmSubmit(false);
+                        setConfirmExit(true);
+                      }}
+                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs font-extrabold cursor-pointer"
+                    >
+                      <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      <span>Thoát bài thi</span>
+                    </button>
+                  )
                 )}
               </div>
             ) : (
@@ -898,6 +960,17 @@ export default function MockExamView({
                   <Sparkles className="h-4 w-4" strokeWidth={2.5} />
                   <span>Làm đề mới</span>
                 </button>
+
+                {onExit && (
+                  <button
+                    type="button"
+                    onClick={onExit}
+                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs font-extrabold cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
+                    <span>Thoát bài thi</span>
+                  </button>
+                )}
               </div>
             )}
           </div>

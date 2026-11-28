@@ -39,6 +39,7 @@ export default function Part2View({
   questionScores = null,
   showHints = true,
   embedded = false,
+  examLargeDesktop = false,
 }) {
   const tfAns = answers?.tf || {};
   const mcqAns = answers?.mcq || {};
@@ -91,24 +92,51 @@ export default function Part2View({
     : 'lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto custom-scrollbar';
 
   const content = (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+      <div
+        className={`grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6 ${
+          examLargeDesktop ? 'lg:gap-7' : ''
+        }`}
+      >
         {/* Left Column: Academic Passage (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
-          <p className="rounded-xl border border-[#89E219] bg-[#F5FCEE] px-3 py-2 text-xs font-bold leading-relaxed text-[#2B6600]">
+          <p
+            className={`rounded-xl border border-[#89E219] bg-[#F5FCEE] px-3 py-2 text-xs font-bold leading-relaxed text-[#2B6600] ${
+              examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
+            }`}
+          >
             Read the passage carefully and answer the True/False and Multiple Choice questions on the right.
           </p>
 
-          <article className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">
+          <article
+            className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
+              examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6' : ''
+            }`}
+          >
             <div className="mb-3 flex items-center gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
               <BookOpen className="h-4 w-4 shrink-0 text-[#58CC02]" />
-              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">{item.title}</h2>
+              <h2
+                className={`text-sm font-black text-[#3C3C3C] sm:text-base ${
+                  examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
+                }`}
+              >
+                {item.title}
+              </h2>
             </div>
 
-            <div className="space-y-2.5 text-[14px] font-semibold leading-relaxed text-[#3C3C3C] sm:text-[15px]">
+            <div
+              className={`space-y-2.5 text-[14px] font-semibold leading-relaxed text-[#3C3C3C] sm:text-[15px] ${
+                examLargeDesktop ? 'lg:space-y-4 lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
+              }`}
+            >
               {item.paragraphs.map((para, idx) => (
-                <div key={idx} className="rounded-xl border-2 border-[#F0F0F0] bg-[#F7F7F7]/80 p-3">
+                <div
+                  key={idx}
+                  className={`rounded-xl border-2 border-[#F0F0F0] bg-[#F7F7F7]/80 p-3 ${
+                    examLargeDesktop ? 'lg:rounded-2xl lg:p-5' : ''
+                  }`}
+                >
                   <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#46A302]">
                     Đoạn {idx + 1}
                   </span>
@@ -120,7 +148,7 @@ export default function Part2View({
         </div>
 
         {/* Right Column: T/F Groups + 6 Multiple Choice Questions */}
-        <div className="space-y-3.5 lg:col-span-6">
+        <div className={`space-y-3.5 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
           {/* True/False Groups (Questions 8 & 9) */}
           {item.tfGroups.map((group) => {
             const gAnswers = tfAns[group.id] || {};
@@ -135,11 +163,17 @@ export default function Part2View({
               <div
                 key={group.id}
                 id={anchorPrefix ? `${anchorPrefix}${group.number}` : undefined}
-                className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36"
+                className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 ${
+                  examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-5 xl:p-6' : ''
+                }`}
               >
                 <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <h3 className="text-xs font-black text-[#3C3C3C] sm:text-sm">
+                    <h3
+                      className={`text-xs font-black text-[#3C3C3C] sm:text-sm ${
+                        examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+                      }`}
+                    >
                       Câu {group.number} — True / False
                     </h3>
                     <span className="rounded-full border-2 border-[#89E219] bg-[#D7FFB8] px-2.5 py-0.5 text-[11px] font-extrabold text-[#46A302]">
@@ -149,7 +183,7 @@ export default function Part2View({
                   {renderScoreChip(group.number)}
                 </div>
 
-                <div className="space-y-2">
+                <div className={`space-y-2 ${examLargeDesktop ? 'lg:space-y-3.5' : ''}`}>
                   {group.statements.map((st) => {
                     const selected = gAnswers[st.id] ?? null;
                     const res = gResults.get(st.id);
@@ -162,13 +196,32 @@ export default function Part2View({
                     }
 
                     return (
-                      <div key={st.id} className={`rounded-xl border-2 p-2.5 sm:p-3 ${rowCls}`}>
-                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                          <p className="text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
+                      <div
+                        key={st.id}
+                        className={`rounded-xl border-2 p-2.5 sm:p-3 ${
+                          examLargeDesktop ? 'lg:rounded-2xl lg:p-4' : ''
+                        } ${rowCls}`}
+                      >
+                        <div
+                          className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
+                            examLargeDesktop
+                              ? 'lg:flex-col lg:items-stretch lg:gap-3.5 2xl:flex-row 2xl:items-center 2xl:justify-between'
+                              : ''
+                          }`}
+                        >
+                          <p
+                            className={`text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                              examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
+                            }`}
+                          >
                             <span className="mr-1.5 font-black text-[#46A302]">{st.id}.</span>
                             {st.text}
                           </p>
-                          <div className="flex shrink-0 gap-2 self-end sm:self-center">
+                          <div
+                            className={`flex shrink-0 gap-2 self-end sm:self-center ${
+                              examLargeDesktop ? 'lg:gap-3 lg:self-end 2xl:self-center' : ''
+                            }`}
+                          >
                             {['T', 'F'].map((val) => {
                               const isChosen = selected === val;
                               let btnCls =
@@ -197,8 +250,10 @@ export default function Part2View({
                                   disabled={isRevealed}
                                   onClick={() => handleTfSelect(group.id, st.id, val)}
                                   className={`inline-flex h-8 min-w-[58px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
-                                    isRevealed ? 'cursor-default' : 'cursor-pointer'
-                                  } ${btnCls}`}
+                                    examLargeDesktop
+                                      ? 'lg:h-auto lg:min-w-[88px] lg:rounded-2xl lg:px-5 lg:py-3 lg:text-base'
+                                      : ''
+                                  } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
                                 >
                                   {val === 'T' ? 'True' : 'False'}
                                 </button>
@@ -238,7 +293,7 @@ export default function Part2View({
           })}
 
           {/* 6 Multiple Choice Questions (Questions 10–15) */}
-          <div className="space-y-3">
+          <div className={`space-y-3 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
             {item.mcq.map((q) => {
               const selected = mcqAns[q.id] ?? null;
               const res = mcqResultMap.get(q.id);
@@ -254,11 +309,19 @@ export default function Part2View({
                 <div
                   key={q.id}
                   id={anchorPrefix ? `${anchorPrefix}${q.number}` : undefined}
-                  className={`rounded-2xl border-2 p-3.5 scroll-mt-36 ${cardCls}`}
+                  className={`rounded-2xl border-2 p-3.5 scroll-mt-36 ${
+                    examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
+                  } ${cardCls}`}
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-black text-[#46A302]">Câu {q.number}</span>
+                      <span
+                        className={`text-xs font-black text-[#46A302] ${
+                          examLargeDesktop ? 'lg:text-sm' : ''
+                        }`}
+                      >
+                        Câu {q.number}
+                      </span>
                       <span className="rounded-full border border-[#E5E5E5] bg-[#F7F7F7] px-2.5 py-0.5 text-[11px] font-bold text-[#777777]">
                         {MCQ_TYPE_LABELS[q.type] || q.type}
                       </span>
@@ -266,11 +329,15 @@ export default function Part2View({
                     {renderScoreChip(q.number)}
                   </div>
 
-                  <p className="mb-2.5 text-[13.5px] font-extrabold leading-snug text-[#3C3C3C] sm:text-sm">
+                  <p
+                    className={`mb-2.5 text-[13.5px] font-extrabold leading-snug text-[#3C3C3C] sm:text-sm ${
+                      examLargeDesktop ? 'lg:mb-4 lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
+                    }`}
+                  >
                     {q.question}
                   </p>
 
-                  <div className="space-y-2">
+                  <div className={`space-y-2 ${examLargeDesktop ? 'lg:space-y-3' : ''}`}>
                     {['A', 'B', 'C', 'D'].map((letter) => {
                       const isChosen = selected === letter;
                       let optCls =
@@ -304,11 +371,15 @@ export default function Part2View({
                           disabled={isRevealed}
                           onClick={() => handleMcqSelect(q.id, letter)}
                           className={`flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left text-[13.5px] font-bold transition sm:text-sm ${
-                            isRevealed ? 'cursor-default' : 'cursor-pointer'
-                          } ${optCls}`}
+                            examLargeDesktop
+                              ? 'lg:items-center lg:gap-3.5 lg:rounded-2xl lg:px-5 lg:py-3.5 lg:text-base xl:text-[17px]'
+                              : ''
+                          } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${optCls}`}
                         >
                           <span
-                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-black ${badgeCls}`}
+                            className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-black ${
+                              examLargeDesktop ? 'lg:mt-0 lg:h-8 lg:w-8 lg:rounded-xl lg:text-sm' : ''
+                            } ${badgeCls}`}
                           >
                             {letter}
                           </span>
@@ -348,10 +419,18 @@ export default function Part2View({
 
       {/* Detailed Vietnamese Explanations */}
       {isRevealed && (
-        <section className="space-y-3 rounded-2xl border-2 border-[#89E219] bg-[#F5FCEE] p-3.5">
+        <section
+          className={`space-y-3 rounded-2xl border-2 border-[#89E219] bg-[#F5FCEE] p-3.5 ${
+            examLargeDesktop ? 'lg:rounded-3xl lg:p-6' : ''
+          }`}
+        >
           <div className="flex items-center gap-1.5 border-b-2 border-[#D7FFB8] pb-2">
             <BookOpenCheck className="h-4 w-4 text-[#46A302]" />
-            <h3 className="text-xs font-black text-[#2B6600] sm:text-sm">
+            <h3
+              className={`text-xs font-black text-[#2B6600] sm:text-sm ${
+                examLargeDesktop ? 'lg:text-base' : ''
+              }`}
+            >
               Giải thích chi tiết – Part 2 (Tiếng Việt)
             </h3>
           </div>
@@ -375,6 +454,8 @@ export default function Part2View({
                       <div
                         key={st.id}
                         className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
+                          examLargeDesktop ? 'lg:p-3.5 lg:text-sm' : ''
+                        } ${
                           res?.isCorrect
                             ? 'border-[#89E219] bg-[#F1FBE8]'
                             : 'border-[#FF9E9E] bg-[#FFF5F5]'
@@ -444,6 +525,12 @@ export default function Part2View({
   }
 
   return (
-    <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">{content}</div>
+    <div
+      className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
+        examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
+      }`}
+    >
+      {content}
+    </div>
   );
 }

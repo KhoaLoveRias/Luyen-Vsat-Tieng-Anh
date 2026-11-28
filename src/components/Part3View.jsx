@@ -38,6 +38,7 @@ export default function Part3View({
   scoreBadge = null,
   showHints = true,
   embedded = false,
+  examLargeDesktop = false,
 }) {
   const theme = PART_THEMES.part3;
   const cat = CATEGORY_META[item.category] || {
@@ -71,17 +72,27 @@ export default function Part3View({
     : 'lg:sticky lg:top-20 lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto custom-scrollbar';
 
   const content = (
-    <div className="space-y-4">
+    <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
       {/* Compact Header Strip */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {questionNumber !== null && (
-            <span className="rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white">
+            <span
+              className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+                examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
+              }`}
+            >
               Câu {questionNumber}
             </span>
           )}
           <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
-          <h2 className="text-sm font-black text-[#3C3C3C]">Nối cột 4×6</h2>
+          <h2
+            className={`text-sm font-black text-[#3C3C3C] ${
+              examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+            }`}
+          >
+            Nối cột 4×6
+          </h2>
           <span
             className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
           >
@@ -92,10 +103,18 @@ export default function Part3View({
       </div>
 
       {/* Split-Screen 2 Columns on PC/Laptop (1 Column on Mobile/iPhone) */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6">
+      <div
+        className={`grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-6 ${
+          examLargeDesktop ? 'lg:gap-7' : ''
+        }`}
+      >
         {/* Left Column: Instruction + Options A–F Reference Pool (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
-          <p className="rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px]">
+          <p
+            className={`rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
+              examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
+            }`}
+          >
             {item.instruction}
           </p>
 
@@ -103,7 +122,11 @@ export default function Part3View({
             <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
               Lựa chọn A–F (dư 2 câu nhiễu)
             </h3>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+            <div
+              className={`grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 ${
+                examLargeDesktop ? 'lg:gap-3' : ''
+              }`}
+            >
               {OPTION_KEYS.map((key) => {
                 const isSelectedSomewhere = Boolean(chosenCounts[key]);
                 const isDistractor = isRevealed && !usedAnswersSet.has(key);
@@ -112,6 +135,10 @@ export default function Part3View({
                   <div
                     key={key}
                     className={`flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-semibold transition sm:text-[13px] ${
+                      examLargeDesktop
+                        ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
+                        : ''
+                    } ${
                       isDistractor
                         ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
                         : isSelectedSomewhere && !isRevealed
@@ -121,6 +148,8 @@ export default function Part3View({
                   >
                     <span
                       className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black ${
+                        examLargeDesktop ? 'lg:h-7 lg:w-7 lg:rounded-lg lg:text-sm' : ''
+                      } ${
                         isDistractor
                           ? 'bg-[#FFC800] text-[#78350F]'
                           : isSelectedSomewhere && !isRevealed
@@ -146,7 +175,7 @@ export default function Part3View({
         </div>
 
         {/* Right Column: Prompts 1–4 with Tactile 3D Letter Pills [A]–[F] */}
-        <div className="space-y-2.5 lg:col-span-6">
+        <div className={`space-y-2.5 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
           <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
             Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
           </h3>
@@ -164,11 +193,26 @@ export default function Part3View({
             }
 
             return (
-              <div key={p.id} className={`rounded-2xl border-2 p-3 transition-colors ${rowCls}`}>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
+              <div
+                key={p.id}
+                className={`rounded-2xl border-2 p-3 transition-colors ${
+                  examLargeDesktop ? 'lg:border-b-4 lg:p-4 xl:p-5' : ''
+                } ${rowCls}`}
+              >
+                <div
+                  className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
+                    examLargeDesktop ? 'lg:flex-col lg:items-stretch lg:gap-3.5' : ''
+                  }`}
+                >
+                  <p
+                    className={`flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                      examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
+                    }`}
+                  >
                     <span
-                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
+                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                        examLargeDesktop ? 'lg:mr-2 lg:h-7 lg:w-7 lg:text-xs' : ''
+                      } ${theme.numberBadge}`}
                     >
                       {p.id}
                     </span>
@@ -178,7 +222,9 @@ export default function Part3View({
                   <div
                     role="group"
                     aria-label={`Chọn đáp án A–F cho ý ${p.id}`}
-                    className="flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center"
+                    className={`flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center ${
+                      examLargeDesktop ? 'lg:gap-2 xl:gap-2.5 lg:self-end' : ''
+                    }`}
                   >
                     {OPTION_KEYS.map((letter) => {
                       const isChosen = selected === letter;
@@ -208,8 +254,10 @@ export default function Part3View({
                           disabled={isRevealed}
                           onClick={() => handleToggleOption(p.id, letter)}
                           className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition ${
-                            isRevealed ? 'cursor-default' : 'cursor-pointer'
-                          } ${btnCls}`}
+                            examLargeDesktop
+                              ? 'lg:h-10 lg:w-10 xl:h-11 xl:w-11 lg:rounded-2xl lg:text-base'
+                              : ''
+                          } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
                         >
                           {letter}
                         </button>
@@ -317,7 +365,9 @@ export default function Part3View({
   return (
     <div
       id={anchorId || undefined}
-      className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 sm:p-4"
+      className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 sm:p-4 ${
+        examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
+      }`}
     >
       {content}
     </div>

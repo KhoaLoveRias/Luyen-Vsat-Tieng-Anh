@@ -119,6 +119,7 @@ export default function App() {
   const recordedMockAttemptRef = useRef(0);
 
   // Mock Exam state (lifted so 60-min timer keeps running cleanly across tab switches)
+  const [isExamStarted, setIsExamStarted] = useState(false);
   const [mockStatus, setMockStatus] = useState('idle'); // 'idle' | 'running' | 'submitted'
   const [mockExam, setMockExam] = useState(null);
   const [mockAttempt, setMockAttempt] = useState(0);
@@ -290,7 +291,7 @@ export default function App() {
   const isSoloPart = SOLO_PART_KEYS.includes(activePart);
   const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = isMockTab && mockStatus === 'running';
-  const showDesktopSidebar = !isMockTab && !isExamLocked;
+  const showDesktopSidebar = !(isMockTab && isExamStarted);
 
   const currentState = isSoloPart ? partStates[activePart] : null;
   const currentItem = currentState?.item || null;
@@ -355,6 +356,12 @@ export default function App() {
     }
   }, [mockStatus, mockSecondsLeft, handleSubmitMock]);
 
+  useEffect(() => {
+    if (activePart !== 'mock' && isExamStarted) {
+      setIsExamStarted(false);
+    }
+  }, [activePart, isExamStarted]);
+
   const handleStartNewMock = () => {
     const newExam = generateMockExam(vsatBank);
     setMockExam(newExam);
@@ -364,6 +371,7 @@ export default function App() {
     setMockResult(null);
     setMockAutoSubmitted(false);
     setMockStatus('running');
+    setIsExamStarted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -375,8 +383,15 @@ export default function App() {
     setMockResult(null);
     setMockAutoSubmitted(false);
     setMockStatus('running');
+    setIsExamStarted(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  const handleExitMock = useCallback(() => {
+    setIsExamStarted(false);
+    setMockStatus('idle');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleAnswerChange = (nextAnswers) => {
     if (!isSoloPart) return;
@@ -581,12 +596,19 @@ export default function App() {
       <Header
         activePart={activePart}
         onSelectPart={(key) => {
+          if (key !== 'mock') {
+            setIsExamStarted(false);
+            if (mockStatus === 'submitted') {
+              setMockStatus('idle');
+            }
+          }
           setActivePart(key);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         counts={counts}
         completedMap={completedMap}
         savedCount={db.savedCodes.length}
+        isExamStarted={isExamStarted}
         mockStatus={mockStatus}
         mockSecondsLeft={mockSecondsLeft}
         canResetCurrentPart={isSoloPart && doneCount > 0}
@@ -618,13 +640,14 @@ export default function App() {
       <div className={`flex flex-1 flex-col ${showDesktopSidebar ? 'lg:pl-72' : ''}`}>
         <main
           className={
-            isMockTab
-              ? 'mx-auto w-full max-w-[1600px] flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 lg:py-6'
+            isMockTab && isExamStarted
+              ? 'mx-auto w-full max-w-none flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-6 xl:px-10 lg:py-6'
               : 'mx-auto w-full max-w-7xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-10'
           }
         >
         {isMockTab ? (
           <MockExamView
+            isExamStarted={isExamStarted}
             status={mockStatus}
             exam={mockExam}
             attempt={mockAttempt}
@@ -635,6 +658,7 @@ export default function App() {
             onStart={handleStartNewMock}
             onRetrySame={handleRetrySameMock}
             onNewExam={handleStartNewMock}
+            onExit={handleExitMock}
             onChangeAnswers={setMockAnswers}
             onSubmit={handleSubmitMock}
           />
