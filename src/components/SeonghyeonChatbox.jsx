@@ -164,7 +164,6 @@ export default function SeonghyeonChatbox({
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState('');
-  const [speechSupported, setSpeechSupported] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [micError, setMicError] = useState('');
 
@@ -178,29 +177,47 @@ export default function SeonghyeonChatbox({
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
-  // Detect Web Speech API availability cleanly in browser
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    setSpeechSupported(Boolean(SR));
-  }, []);
-
   const stopVoiceInput = useCallback(() => {
     if (recognitionRef.current) {
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
       try {
-        recognitionRef.current.stop();
+        rec.stop();
       } catch {
         // Ignore already stopped
       }
-      recognitionRef.current = null;
     }
     setIsListening(false);
   }, []);
 
+  const abortVoiceInput = useCallback(() => {
+    if (recognitionRef.current) {
+      const rec = recognitionRef.current;
+      recognitionRef.current = null;
+      try {
+        rec.abort();
+      } catch {
+        // Ignore already aborted/stopped
+      }
+    }
+    setIsListening(false);
+  }, []);
+
+  // Abort Mic cleanly whenever chatbox closes or unmounts
+  useEffect(() => {
+    if (!isOpen) {
+      abortVoiceInput();
+      setMicError('');
+    }
+    return () => {
+      abortVoiceInput();
+    };
+  }, [isOpen, abortVoiceInput]);
+
   // Force close & halt requests/mic when exam focus lock becomes active
   useEffect(() => {
     if (isExamLocked) {
-      stopVoiceInput();
+      abortVoiceInput();
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
@@ -208,16 +225,16 @@ export default function SeonghyeonChatbox({
         onClose?.();
       }
     }
-  }, [isExamLocked, isOpen, onClose, stopVoiceInput]);
+  }, [isExamLocked, isOpen, onClose, abortVoiceInput]);
 
   useEffect(() => {
     return () => {
-      stopVoiceInput();
+      abortVoiceInput();
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }
     };
-  }, [stopVoiceInput]);
+  }, [abortVoiceInput]);
 
   // Smooth scroll to latest message
   useEffect(() => {
@@ -371,7 +388,7 @@ export default function SeonghyeonChatbox({
   };
 
   const handleToggleVoice = () => {
-    if (!speechSupported || isLoading) return;
+    if (isLoading) return;
     setMicError('');
 
     if (isListening) {
@@ -379,16 +396,34 @@ export default function SeonghyeonChatbox({
       return;
     }
 
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) return;
+    const SpeechRecognition =
+      typeof window !== 'undefined'
+        ? window.SpeechRecognition || window.webkitSpeechRecognition
+        : null;
+
+    if (!SpeechRecognition) {
+      setMicError(
+        'Khung xem trước này chưa hỗ trợ Mic trực tiếp, em mở trên Safari iPhone hoặc Chrome nhé!'
+      );
+      return;
+    }
+
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {
+        // Ignore stale instance cleanup
+      }
+      recognitionRef.current = null;
+    }
 
     try {
       const recognition = new SpeechRecognition();
       recognition.lang = 'vi-VN';
-      recognition.interimResults = true;
       recognition.continuous = false;
+      recognition.interimResults = true;
 
-      voiceBaseInputRef.current = inputValue.trim();
+      voiceBaseInputRef.current = (inputRef.current?.value ?? inputValue).trim();
 
       recognition.onstart = () => {
         setIsListening(true);
@@ -402,30 +437,53 @@ export default function SeonghyeonChatbox({
         const cleaned = transcript.trim();
         if (!cleaned) return;
         const prefix = voiceBaseInputRef.current;
-        setInputValue(prefix ? `${prefix} ${cleaned}` : cleaned);
+        const nextText = prefix ? `${prefix} ${cleaned}` : cleaned;
+        setInputValue(nextText);
+        if (inputRef.current) {
+          inputRef.current.style.height = 'auto';
+          inputRef.current.style.height = `${Math.min(inputRef.current.scrollHeight, 96)}px`;
+        }
       };
 
       recognition.onerror = (event) => {
-        if (event?.error === 'not-allowed' || event?.error === 'service-not-allowed') {
-          setMicError('Trình duyệt chưa được cấp quyền Micro. Em bật Micro trong cài đặt để nói chuyện với anh nhé.');
-        } else if (event?.error !== 'aborted' && event?.error !== 'no-speech') {
-          setMicError('Anh chưa nghe rõ giọng em, em thử nói lại hoặc gõ trực tiếp nha.');
+        const errCode = event?.error;
+        if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
+          setMicError(
+            'Trình duyệt chưa cấp quyền Micro. Em hãy cho phép quyền Micro trong cài đặt Safari/Chrome nhé!'
+          );
+        } else if (errCode === 'no-speech') {
+          setMicError('Anh chưa nghe rõ giọng em, em bấm Mic và nói lại thử nhé!');
+        } else if (errCode === 'audio-capture') {
+          setMicError('Không tìm thấy Micro trên thiết bị. Em kiểm tra lại Micro rồi thử lại nhé!');
+        } else if (errCode === 'network') {
+          setMicError('Kết nối mạng gián đoạn khi nhận diện giọng nói. Em thử lại giúp anh nhé!');
+        } else if (errCode && errCode !== 'aborted') {
+          setMicError('Anh chưa nghe rõ giọng em, em bấm Mic và nói lại thử nhé!');
+        }
+        if (recognitionRef.current === recognition) {
+          recognitionRef.current = null;
         }
         setIsListening(false);
       };
 
       recognition.onend = () => {
+        if (recognitionRef.current === recognition) {
+          recognitionRef.current = null;
+        }
         setIsListening(false);
-        recognitionRef.current = null;
-        // Focus input so user can inspect/edit recognized English words before sending
         inputRef.current?.focus();
       };
 
       recognitionRef.current = recognition;
+      setIsListening(true);
+      // Must be called synchronously inside user click handler for Safari iOS/macOS security
       recognition.start();
     } catch {
-      setMicError('Không thể khởi động Micro trên trình duyệt này.');
+      recognitionRef.current = null;
       setIsListening(false);
+      setMicError(
+        'Không thể khởi động Micro trên trình duyệt này. Em kiểm tra quyền Micro trong Safari/Chrome nhé!'
+      );
     }
   };
 
@@ -648,11 +706,11 @@ export default function SeonghyeonChatbox({
               <div className="shrink-0 border-t border-slate-100 bg-white px-3 py-1.5">
                 {isListening ? (
                   <div className="flex items-center gap-2 text-xs font-semibold text-rose-600">
-                    <span className="relative flex h-2.5 w-2.5">
+                    <span className="relative flex h-2.5 w-2.5 shrink-0">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
                       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-rose-600" />
                     </span>
-                    <span>Anh đang nghe... (nói xong em kiểm tra chữ trước khi bấm Gửi nha)</span>
+                    <span>🎙️ Anh Seonghyeon đang nghe em nói...</span>
                   </div>
                 ) : (
                   <p className="text-[11px] font-medium text-amber-700">{micError}</p>
@@ -703,22 +761,20 @@ export default function SeonghyeonChatbox({
                   className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-snug text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
                 />
 
-                {speechSupported && (
-                  <button
-                    type="button"
-                    onClick={handleToggleVoice}
-                    disabled={isLoading}
-                    aria-label={isListening ? 'Dừng ghi âm' : 'Hỏi bằng giọng nói'}
-                    title={isListening ? 'Bấm để dừng nghe' : 'Nhập bằng giọng nói (Tiếng Việt)'}
-                    className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer disabled:opacity-45 ${
-                      isListening
-                        ? 'border-rose-500 bg-rose-600 text-white shadow-sm shadow-rose-200 animate-pulse'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
-                    }`}
-                  >
-                    {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={handleToggleVoice}
+                  disabled={isLoading}
+                  aria-label={isListening ? 'Dừng ghi âm' : 'Hỏi bằng giọng nói'}
+                  title={isListening ? 'Bấm để dừng nghe' : 'Nhập bằng giọng nói (Tiếng Việt)'}
+                  className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition cursor-pointer disabled:opacity-45 ${
+                    isListening
+                      ? 'border-rose-500 bg-rose-600 text-white shadow-sm shadow-rose-200 animate-pulse'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700'
+                  }`}
+                >
+                  {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                </button>
 
                 <button
                   type="submit"
