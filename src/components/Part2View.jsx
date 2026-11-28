@@ -1,6 +1,5 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
 import HintBox from './HintBox';
-import { PART_THEMES } from '../utils/theme';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
@@ -20,7 +19,7 @@ function renderParagraphWithMarkers(text) {
       return (
         <span
           key={idx}
-          className="mx-1 inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-1 py-0.5 text-[11px] font-bold text-emerald-700 align-baseline"
+          className="mx-1 inline-flex items-center rounded-md border-2 border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[11px] font-extrabold text-[#46A302] align-baseline"
         >
           {segment}
         </span>
@@ -41,7 +40,6 @@ export default function Part2View({
   showHints = true,
   embedded = false,
 }) {
-  const theme = PART_THEMES.part2;
   const tfAns = answers?.tf || {};
   const mcqAns = answers?.mcq || {};
 
@@ -77,12 +75,12 @@ export default function Part2View({
     const pts = questionScores[qNum];
     const cls =
       pts === 6
-        ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+        ? 'bg-[#D7FFB8] text-[#46A302] border-[#89E219]'
         : pts > 0
-          ? 'bg-amber-100 text-amber-800 border-amber-200'
-          : 'bg-rose-100 text-rose-800 border-rose-200';
+          ? 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]'
+          : 'bg-[#FFDFE0] text-[#EA2B2B] border-[#FF9E9E]';
     return (
-      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${cls}`}>
+      <span className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cls}`}>
         +{pts}/6đ
       </span>
     );
@@ -91,16 +89,16 @@ export default function Part2View({
   const content = (
     <div className="space-y-4">
       {/* Academic Passage */}
-      <article className="rounded-xl border border-slate-200/80 bg-white p-3 sm:p-4">
-        <div className="mb-3 flex items-center gap-2 border-b border-slate-100 pb-2.5">
-          <BookOpen className="h-4 w-4 shrink-0 text-emerald-600" />
-          <h2 className="text-sm font-bold text-slate-900 sm:text-base">{item.title}</h2>
+      <article className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">
+        <div className="mb-3 flex items-center gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
+          <BookOpen className="h-4 w-4 shrink-0 text-[#58CC02]" />
+          <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">{item.title}</h2>
         </div>
 
-        <div className="space-y-2.5 text-[14px] leading-relaxed text-slate-800 sm:text-[15px]">
+        <div className="space-y-2.5 text-[14px] font-semibold leading-relaxed text-[#3C3C3C] sm:text-[15px]">
           {item.paragraphs.map((para, idx) => (
-            <div key={idx} className="rounded-lg border border-slate-100 bg-slate-50/70 p-2.5 sm:p-3">
-              <span className="mr-1.5 inline-block rounded bg-emerald-100/90 px-1.5 py-0.5 text-[10px] font-bold uppercase text-emerald-800">
+            <div key={idx} className="rounded-xl border-2 border-[#F0F0F0] bg-[#F7F7F7]/80 p-3">
+              <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#46A302]">
                 Đoạn {idx + 1}
               </span>
               <span>{renderParagraphWithMarkers(para)}</span>
@@ -120,14 +118,14 @@ export default function Part2View({
           <div
             key={group.id}
             id={anchorPrefix ? `${anchorPrefix}${group.number}` : undefined}
-            className="rounded-xl border border-slate-200/90 bg-white p-3 scroll-mt-36 sm:p-3.5"
+            className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36"
           >
-            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2">
               <div className="flex flex-wrap items-center gap-1.5">
-                <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
+                <h3 className="text-xs font-black text-[#3C3C3C] sm:text-sm">
                   Câu {group.number} — True / False
                 </h3>
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                <span className="rounded-full border-2 border-[#89E219] bg-[#D7FFB8] px-2.5 py-0.5 text-[11px] font-extrabold text-[#46A302]">
                   Đoạn {group.paragraph}
                 </span>
               </div>
@@ -139,36 +137,40 @@ export default function Part2View({
                 const selected = gAnswers[st.id] ?? null;
                 const res = gResults.get(st.id);
 
-                let rowCls = 'border-slate-200 bg-slate-50/30';
+                let rowCls = 'border-[#E5E5E5] bg-[#F7F7F7]/50';
                 if (isRevealed && res) {
                   rowCls = res.isCorrect
-                    ? 'border-emerald-300 bg-emerald-50/60'
-                    : 'border-rose-300 bg-rose-50/60';
+                    ? 'border-[#89E219] bg-[#F1FBE8]'
+                    : 'border-[#FF9E9E] bg-[#FFF5F5]';
                 }
 
                 return (
-                  <div key={st.id} className={`rounded-lg border p-2.5 ${rowCls}`}>
+                  <div key={st.id} className={`rounded-xl border-2 p-2.5 sm:p-3 ${rowCls}`}>
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-[13.5px] font-medium leading-snug text-slate-800 sm:text-sm">
-                        <span className="mr-1.5 font-bold text-emerald-700">{st.id}.</span>
+                      <p className="text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
+                        <span className="mr-1.5 font-black text-[#46A302]">{st.id}.</span>
                         {st.text}
                       </p>
-                      <div className="flex shrink-0 gap-1.5 self-end sm:self-center">
+                      <div className="flex shrink-0 gap-2 self-end sm:self-center">
                         {['T', 'F'].map((val) => {
                           const isChosen = selected === val;
-                          let btnCls = `border-slate-200 bg-white text-slate-700 ${theme.hoverBtn}`;
+                          let btnCls =
+                            'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
                           if (!isRevealed && isChosen) {
-                            btnCls = theme.selectedBtn;
+                            btnCls =
+                              'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
                           } else if (isRevealed && res) {
                             if (val === res.correctAnswer && isChosen) {
-                              btnCls = 'border-emerald-600 bg-emerald-600 text-white';
+                              btnCls =
+                                'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
                             } else if (isChosen && !res.isCorrect) {
-                              btnCls = 'border-rose-600 bg-rose-600 text-white';
+                              btnCls =
+                                'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
                             } else if (val === res.correctAnswer && !res.isCorrect) {
                               btnCls =
-                                'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400';
+                                'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
                             } else {
-                              btnCls = 'border-slate-200 bg-white/70 text-slate-400';
+                              btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
                             }
                           }
                           return (
@@ -177,7 +179,7 @@ export default function Part2View({
                               type="button"
                               disabled={isRevealed}
                               onClick={() => handleTfSelect(group.id, st.id, val)}
-                              className={`inline-flex h-7 min-w-[52px] items-center justify-center rounded-md border px-2 text-xs font-semibold transition ${
+                              className={`inline-flex h-8 min-w-[58px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
                                 isRevealed ? 'cursor-default' : 'cursor-pointer'
                               } ${btnCls}`}
                             >
@@ -192,22 +194,22 @@ export default function Part2View({
                       <HintBox
                         key={`${item.id}-${group.id}-${st.id}`}
                         hint={st.hint}
-                        className="mt-1.5"
+                        className="mt-2"
                       />
                     )}
 
                     {isRevealed && res && !res.isCorrect && (
-                      <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-rose-700">
-                        <X className="h-3.5 w-3.5" />
-                        {res.userAnswer ? 'Sai' : 'Chưa chọn'} — Đúng:{' '}
-                        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
+                      <div className="mt-2 flex items-center gap-1 text-xs font-extrabold text-[#EA2B2B]">
+                        <X className="h-4 w-4" />
+                        {res.userAnswer ? 'Sai' : 'Chưa chọn'} — Đáp án đúng:{' '}
+                        <span className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
                           {res.correctAnswer === 'T' ? 'TRUE' : 'FALSE'}
                         </span>
                       </div>
                     )}
                     {isRevealed && res?.isCorrect && (
-                      <div className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-emerald-700">
-                        <Check className="h-3.5 w-3.5" /> Chính xác
+                      <div className="mt-2 flex items-center gap-1 text-xs font-extrabold text-[#46A302]">
+                        <Check className="h-4 w-4" /> Chính xác
                       </div>
                     )}
                   </div>
@@ -224,55 +226,56 @@ export default function Part2View({
           const selected = mcqAns[q.id] ?? null;
           const res = mcqResultMap.get(q.id);
 
-          let cardCls = 'border-slate-200/90 bg-white';
+          let cardCls = 'border-[#E5E5E5] bg-white';
           if (isRevealed && res) {
             cardCls = res.isCorrect
-              ? 'border-emerald-300 bg-emerald-50/40'
-              : 'border-rose-300 bg-rose-50/40';
+              ? 'border-[#89E219] bg-[#F1FBE8]'
+              : 'border-[#FF9E9E] bg-[#FFF5F5]';
           }
 
           return (
             <div
               key={q.id}
               id={anchorPrefix ? `${anchorPrefix}${q.number}` : undefined}
-              className={`rounded-xl border p-3 scroll-mt-36 sm:p-3.5 ${cardCls}`}
+              className={`rounded-2xl border-2 p-3.5 scroll-mt-36 ${cardCls}`}
             >
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1.5">
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-bold text-emerald-700">Câu {q.number}</span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                  <span className="text-xs font-black text-[#46A302]">Câu {q.number}</span>
+                  <span className="rounded-full border border-[#E5E5E5] bg-[#F7F7F7] px-2.5 py-0.5 text-[11px] font-bold text-[#777777]">
                     {MCQ_TYPE_LABELS[q.type] || q.type}
                   </span>
                 </div>
                 {renderScoreChip(q.number)}
               </div>
 
-              <p className="mb-2 text-[13.5px] font-semibold leading-snug text-slate-900 sm:text-sm">
+              <p className="mb-2.5 text-[13.5px] font-extrabold leading-snug text-[#3C3C3C] sm:text-sm">
                 {q.question}
               </p>
 
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {['A', 'B', 'C', 'D'].map((letter) => {
                   const isChosen = selected === letter;
-                  let optCls = `border-slate-200 bg-white text-slate-800 ${theme.hoverBtn}`;
-                  let badgeCls = 'bg-slate-100 text-slate-700';
+                  let optCls =
+                    'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+                  let badgeCls = 'border border-[#E5E5E5] bg-[#F7F7F7] text-[#555555]';
 
                   if (!isRevealed && isChosen) {
-                    optCls = theme.selectedCard;
-                    badgeCls = theme.selectedBadge;
+                    optCls =
+                      'border-2 border-b-4 border-[#1899D6] bg-[#DDF4FF] text-[#0F4C75] active:translate-y-[2px] active:border-b-2';
+                    badgeCls = 'bg-[#1CB0F6] text-white';
                   } else if (isRevealed && res) {
                     if (letter === res.correctAnswer && isChosen) {
-                      optCls =
-                        'border-emerald-500 bg-emerald-50 text-emerald-950 ring-1 ring-emerald-500';
-                      badgeCls = 'bg-emerald-600 text-white';
+                      optCls = 'border-2 border-b-4 border-[#46A302] bg-[#D7FFB8] text-[#2B6600]';
+                      badgeCls = 'bg-[#58CC02] text-white';
                     } else if (isChosen && !res.isCorrect) {
-                      optCls = 'border-rose-400 bg-rose-50 text-rose-950 ring-1 ring-rose-400';
-                      badgeCls = 'bg-rose-600 text-white';
+                      optCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FFDFE0] text-[#9E1C1C]';
+                      badgeCls = 'bg-[#FF4B4B] text-white';
                     } else if (letter === res.correctAnswer && !res.isCorrect) {
-                      optCls = 'border-emerald-400 bg-emerald-50/70 text-emerald-950';
-                      badgeCls = 'bg-emerald-600 text-white';
+                      optCls = 'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8]/80 text-[#2B6600]';
+                      badgeCls = 'bg-[#58CC02] text-white';
                     } else {
-                      optCls = 'border-slate-200 bg-white/60 text-slate-500';
+                      optCls = 'border-2 border-[#E5E5E5] bg-white/60 text-[#AFAFAF]';
                     }
                   }
 
@@ -282,12 +285,12 @@ export default function Part2View({
                       type="button"
                       disabled={isRevealed}
                       onClick={() => handleMcqSelect(q.id, letter)}
-                      className={`flex w-full items-start gap-2 rounded-lg border p-2 text-left text-[13.5px] transition sm:p-2.5 sm:text-sm ${
+                      className={`flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left text-[13.5px] font-bold transition sm:text-sm ${
                         isRevealed ? 'cursor-default' : 'cursor-pointer'
                       } ${optCls}`}
                     >
                       <span
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${badgeCls}`}
+                        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-xs font-black ${badgeCls}`}
                       >
                         {letter}
                       </span>
@@ -298,20 +301,20 @@ export default function Part2View({
               </div>
 
               {showHints && !isRevealed && (
-                <HintBox key={`${item.id}-${q.id}`} hint={q.hint} className="mt-2" />
+                <HintBox key={`${item.id}-${q.id}`} hint={q.hint} className="mt-2.5" />
               )}
 
               {isRevealed && res && (
-                <div className="mt-2 text-xs font-semibold">
+                <div className="mt-2.5 text-xs font-extrabold">
                   {res.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 text-emerald-700">
-                      <Check className="h-3.5 w-3.5" /> Chính xác (Đáp án {res.correctAnswer})
+                    <span className="inline-flex items-center gap-1 text-[#46A302]">
+                      <Check className="h-4 w-4" /> Chính xác (Đáp án {res.correctAnswer})
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-rose-700">
-                      <X className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                      <X className="h-4 w-4" />
                       {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
-                      <strong className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
+                      <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
                         {res.correctAnswer}
                       </strong>
                     </span>
@@ -325,10 +328,10 @@ export default function Part2View({
 
       {/* Detailed Vietnamese Explanations */}
       {isRevealed && (
-        <section className="space-y-3 rounded-xl border border-emerald-200/80 bg-emerald-50/25 p-3">
-          <div className="flex items-center gap-1.5 border-b border-emerald-100 pb-2">
-            <BookOpenCheck className="h-4 w-4 text-emerald-600" />
-            <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
+        <section className="space-y-3 rounded-2xl border-2 border-[#89E219] bg-[#F5FCEE] p-3.5">
+          <div className="flex items-center gap-1.5 border-b-2 border-[#D7FFB8] pb-2">
+            <BookOpenCheck className="h-4 w-4 text-[#46A302]" />
+            <h3 className="text-xs font-black text-[#2B6600] sm:text-sm">
               Giải thích chi tiết – Part 2 (Tiếng Việt)
             </h3>
           </div>
@@ -342,7 +345,7 @@ export default function Part2View({
             );
             return (
               <div key={group.id} className="space-y-1.5">
-                <h4 className="text-xs font-bold text-emerald-700">
+                <h4 className="text-xs font-extrabold text-[#46A302]">
                   Câu {group.number} (Đoạn {group.paragraph})
                 </h4>
                 <div className="grid gap-2 sm:grid-cols-2">
@@ -351,25 +354,27 @@ export default function Part2View({
                     return (
                       <div
                         key={st.id}
-                        className={`rounded-lg border p-2.5 text-xs sm:text-[13px] ${
+                        className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
                           res?.isCorrect
-                            ? 'border-emerald-200 bg-emerald-50/40'
-                            : 'border-rose-200 bg-rose-50/40'
+                            ? 'border-[#89E219] bg-[#F1FBE8]'
+                            : 'border-[#FF9E9E] bg-[#FFF5F5]'
                         }`}
                       >
                         <div className="mb-0.5 flex items-center gap-1.5">
-                          <span className="font-bold text-slate-900">Ý {st.id}:</span>
+                          <span className="font-extrabold text-[#3C3C3C]">Ý {st.id}:</span>
                           <span
-                            className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
+                            className={`rounded-lg px-1.5 py-0.5 text-[11px] font-extrabold ${
                               st.answer === 'T'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
+                                ? 'bg-[#D7FFB8] text-[#46A302]'
+                                : 'bg-[#FFF0CC] text-[#B86800]'
                             }`}
                           >
                             {st.answer === 'T' ? 'TRUE' : 'FALSE'}
                           </span>
                         </div>
-                        <p className="leading-relaxed text-slate-700">{st.explanation}</p>
+                        <p className="font-semibold leading-relaxed text-[#4B4B4B]">
+                          {st.explanation}
+                        </p>
                       </div>
                     );
                   })}
@@ -379,7 +384,7 @@ export default function Part2View({
           })}
 
           <div className="space-y-1.5">
-            <h4 className="text-xs font-bold text-emerald-700">
+            <h4 className="text-xs font-extrabold text-[#46A302]">
               Câu 10–15 (Trắc nghiệm đọc hiểu)
             </h4>
             <div className="space-y-2">
@@ -388,22 +393,22 @@ export default function Part2View({
                 return (
                   <div
                     key={q.id}
-                    className={`rounded-lg border p-2.5 text-xs sm:text-[13px] ${
+                    className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
                       res?.isCorrect
-                        ? 'border-emerald-200 bg-emerald-50/40'
-                        : 'border-rose-200 bg-rose-50/40'
+                        ? 'border-[#89E219] bg-[#F1FBE8]'
+                        : 'border-[#FF9E9E] bg-[#FFF5F5]'
                     }`}
                   >
                     <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                      <span className="font-bold text-slate-900">Câu {q.number}:</span>
-                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                      <span className="font-extrabold text-[#3C3C3C]">Câu {q.number}:</span>
+                      <span className="rounded-lg bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]">
                         Đáp án {q.answer}
                       </span>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] font-bold text-[#777777]">
                         {MCQ_TYPE_LABELS[q.type] || q.type}
                       </span>
                     </div>
-                    <p className="leading-relaxed text-slate-700">{q.explanation}</p>
+                    <p className="font-semibold leading-relaxed text-[#4B4B4B]">{q.explanation}</p>
                   </div>
                 );
               })}
@@ -419,8 +424,6 @@ export default function Part2View({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-4">
-      {content}
-    </div>
+    <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">{content}</div>
   );
 }

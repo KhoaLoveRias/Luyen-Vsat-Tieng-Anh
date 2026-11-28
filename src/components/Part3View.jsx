@@ -5,23 +5,23 @@ import { PART_THEMES } from '../utils/theme';
 const CATEGORY_META = {
   social: {
     label: 'Giao tiếp xã hội',
-    badge: 'bg-amber-50 text-amber-800 border-amber-200',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
   'cause-effect': {
     label: 'Nguyên nhân – Kết quả',
-    badge: 'bg-orange-50 text-orange-800 border-orange-200',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
   'inversion-conditional': {
     label: 'Đảo ngữ & Điều kiện',
-    badge: 'bg-amber-50 text-amber-900 border-amber-300',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
   'relative-clause': {
     label: 'Mệnh đề quan hệ',
-    badge: 'bg-yellow-50 text-amber-900 border-amber-200',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
   cleft: {
     label: 'Câu chẻ & Nhấn mạnh',
-    badge: 'bg-orange-50 text-orange-800 border-orange-200',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
 };
 
@@ -42,7 +42,7 @@ export default function Part3View({
   const theme = PART_THEMES.part3;
   const cat = CATEGORY_META[item.category] || {
     label: item.category,
-    badge: 'bg-amber-50 text-amber-800 border-amber-200',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   };
 
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
@@ -69,30 +69,34 @@ export default function Part3View({
   const content = (
     <div className="space-y-3">
       {/* Compact Header Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
         <div className="flex flex-wrap items-center gap-1.5">
           {questionNumber !== null && (
-            <span className="rounded-md bg-amber-600 px-2 py-0.5 text-xs font-bold text-white">
+            <span className="rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white">
               Câu {questionNumber}
             </span>
           )}
-          <GitCompareArrows className="h-4 w-4 text-amber-600" />
-          <h2 className="text-sm font-bold text-slate-900">Nối cột 4×6</h2>
-          <span className={`rounded-full border px-2 py-0.5 text-[11px] font-semibold ${cat.badge}`}>
+          <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
+          <h2 className="text-sm font-black text-[#3C3C3C]">Nối cột 4×6</h2>
+          <span
+            className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
+          >
             {cat.label}
           </span>
         </div>
         {scoreBadge}
       </div>
 
-      <p className="text-xs leading-relaxed text-slate-600 sm:text-[13px]">{item.instruction}</p>
+      <p className="text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+        {item.instruction}
+      </p>
 
       {/* Options A–F Reference Grid on top */}
       <div>
-        <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
           Lựa chọn A–F (dư 2 câu nhiễu)
         </h3>
-        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {OPTION_KEYS.map((key) => {
             const isSelectedSomewhere = Boolean(chosenCounts[key]);
             const isDistractor = isRevealed && !usedAnswersSet.has(key);
@@ -100,21 +104,21 @@ export default function Part3View({
             return (
               <div
                 key={key}
-                className={`flex items-start gap-2 rounded-lg border p-2 text-xs transition sm:text-[13px] ${
+                className={`flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-semibold transition sm:text-[13px] ${
                   isDistractor
-                    ? 'border-amber-200 bg-amber-50/70 text-slate-600'
+                    ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
                     : isSelectedSomewhere && !isRevealed
-                      ? 'border-amber-300 bg-amber-50/50 text-slate-900'
-                      : 'border-slate-200/90 bg-slate-50/40 text-slate-800'
+                      ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]'
+                      : 'border-[#E5E5E5] bg-[#F7F7F7]/70 text-[#3C3C3C]'
                 }`}
               >
                 <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold ${
+                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black ${
                     isDistractor
-                      ? 'bg-amber-200 text-amber-900'
+                      ? 'bg-[#FFC800] text-[#78350F]'
                       : isSelectedSomewhere && !isRevealed
-                        ? 'bg-amber-600 text-white'
-                        : 'bg-white text-slate-700 border border-slate-200'
+                        ? 'bg-[#1CB0F6] text-white'
+                        : 'border border-[#E5E5E5] bg-white text-[#555555]'
                   }`}
                 >
                   {key}
@@ -122,7 +126,7 @@ export default function Part3View({
                 <div className="min-w-0 flex-1 leading-snug">
                   <span>{item.options[key]}</span>
                   {isDistractor && (
-                    <span className="ml-1.5 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                    <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#B86800]">
                       Nhiễu
                     </span>
                   )}
@@ -133,9 +137,9 @@ export default function Part3View({
         </div>
       </div>
 
-      {/* Prompts 1–4 with Compact Tactile Letter Pills [A][B][C][D][E][F] */}
+      {/* Prompts 1–4 with Tactile 3D Letter Pills [A][B][C][D][E][F] */}
       <div className="space-y-2">
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
           Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
         </h3>
 
@@ -144,19 +148,19 @@ export default function Part3View({
           const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
           const res = resultMap.get(p.id);
 
-          let rowCls = 'border-slate-200/90 bg-white';
+          let rowCls = 'border-[#E5E5E5] bg-white';
           if (isRevealed && res) {
             rowCls = res.isCorrect
-              ? 'border-emerald-300 bg-emerald-50/60'
-              : 'border-rose-300 bg-rose-50/60';
+              ? 'border-[#89E219] bg-[#F1FBE8]'
+              : 'border-[#FF9E9E] bg-[#FFF5F5]';
           }
 
           return (
-            <div key={p.id} className={`rounded-xl border p-2.5 transition-colors sm:p-3 ${rowCls}`}>
+            <div key={p.id} className={`rounded-2xl border-2 p-3 transition-colors ${rowCls}`}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex-1 text-[13.5px] font-medium leading-snug text-slate-800 sm:text-sm">
+                <p className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
                   <span
-                    className={`mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${theme.numberBadge}`}
+                    className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
                   >
                     {p.id}
                   </span>
@@ -166,24 +170,26 @@ export default function Part3View({
                 <div
                   role="group"
                   aria-label={`Chọn đáp án A–F cho ý ${p.id}`}
-                  className="flex shrink-0 flex-wrap items-center gap-1 self-end sm:self-center"
+                  className="flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center"
                 >
                   {OPTION_KEYS.map((letter) => {
                     const isChosen = selected === letter;
-                    let btnCls = `border-slate-200 bg-white text-slate-700 ${theme.hoverBtn}`;
+                    let btnCls =
+                      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
 
                     if (!isRevealed && isChosen) {
-                      btnCls = theme.selectedBadge + ' border-amber-600 shadow-2xs';
+                      btnCls =
+                        'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
                     } else if (isRevealed && res) {
                       if (letter === res.correctAnswer && isChosen) {
-                        btnCls = 'border-emerald-600 bg-emerald-600 text-white';
+                        btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
                       } else if (isChosen && !res.isCorrect) {
-                        btnCls = 'border-rose-600 bg-rose-600 text-white';
+                        btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
                       } else if (letter === res.correctAnswer && !res.isCorrect) {
                         btnCls =
-                          'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400';
+                          'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
                       } else {
-                        btnCls = 'border-slate-200 bg-white/70 text-slate-400';
+                        btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
                       }
                     }
 
@@ -193,7 +199,7 @@ export default function Part3View({
                         type="button"
                         disabled={isRevealed}
                         onClick={() => handleToggleOption(p.id, letter)}
-                        className={`flex h-7 w-7 items-center justify-center rounded-md border text-xs font-bold transition ${
+                        className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition ${
                           isRevealed ? 'cursor-default' : 'cursor-pointer'
                         } ${btnCls}`}
                       >
@@ -205,38 +211,38 @@ export default function Part3View({
               </div>
 
               {selected && !isRevealed && (
-                <p className="mt-1.5 rounded-md border border-slate-100 bg-slate-50 px-2.5 py-1 text-xs text-slate-600">
-                  <strong className={theme.accentText}>{selected}.</strong> {item.options[selected]}
+                <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
+                  <strong className="text-[#1899D6]">{selected}.</strong> {item.options[selected]}
                 </p>
               )}
 
               {isDuplicate && (
-                <p className="mt-1 flex items-center gap-1 text-[11px] font-medium text-amber-700">
-                  <AlertTriangle className="h-3 w-3 shrink-0" />
+                <p className="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#CC7700]">
+                  <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                   Đang chọn trùng {selected} cho nhiều vế.
                 </p>
               )}
 
               {showHints && !isRevealed && (
-                <HintBox key={`${item.id}-${p.id}`} hint={p.hint} className="mt-1.5" />
+                <HintBox key={`${item.id}-${p.id}`} hint={p.hint} className="mt-2" />
               )}
 
               {isRevealed && res && (
-                <div className="mt-1.5 text-xs">
+                <div className="mt-2 text-xs font-extrabold">
                   {res.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                      <Check className="h-3.5 w-3.5" /> Chính xác ({res.correctAnswer})
+                    <span className="inline-flex items-center gap-1 text-[#46A302]">
+                      <Check className="h-4 w-4" /> Chính xác ({res.correctAnswer})
                     </span>
                   ) : (
                     <div className="space-y-1">
-                      <span className="inline-flex items-center gap-1 font-semibold text-rose-700">
-                        <X className="h-3.5 w-3.5" />
+                      <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                        <X className="h-4 w-4" />
                         {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
-                        <strong className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
+                        <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
                           {res.correctAnswer}
                         </strong>
                       </span>
-                      <p className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-emerald-900">
+                      <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
                         <strong>{res.correctAnswer}.</strong> {item.options[res.correctAnswer]}
                       </p>
                     </div>
@@ -250,10 +256,10 @@ export default function Part3View({
 
       {/* Vietnamese Explanations */}
       {isRevealed && (
-        <section className="space-y-2.5 rounded-xl border border-amber-200/80 bg-amber-50/25 p-3">
-          <div className="flex items-center gap-1.5 border-b border-amber-100 pb-2">
-            <BookOpenCheck className="h-4 w-4 text-amber-600" />
-            <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
+        <section className="space-y-2.5 rounded-2xl border-2 border-[#FFC800] bg-[#FFF9EB] p-3.5">
+          <div className="flex items-center gap-1.5 border-b-2 border-[#FFE28A] pb-2">
+            <BookOpenCheck className="h-4 w-4 text-[#CC7700]" />
+            <h3 className="text-xs font-black text-[#7A4400] sm:text-sm">
               Giải thích chi tiết{questionNumber ? ` – Câu ${questionNumber}` : ''} (Tiếng Việt)
             </h3>
           </div>
@@ -264,27 +270,27 @@ export default function Part3View({
               return (
                 <div
                   key={p.id}
-                  className={`rounded-lg border p-2.5 text-xs sm:text-[13px] ${
+                  className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
                     res?.isCorrect
-                      ? 'border-emerald-200 bg-emerald-50/50'
-                      : 'border-rose-200 bg-rose-50/50'
+                      ? 'border-[#89E219] bg-[#F1FBE8]'
+                      : 'border-[#FF9E9E] bg-[#FFF5F5]'
                   }`}
                 >
                   <div className="mb-0.5 flex items-center gap-1.5">
-                    <span className="font-bold text-slate-900">Cặp {p.id}:</span>
-                    <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-bold text-amber-900">
+                    <span className="font-extrabold text-[#3C3C3C]">Cặp {p.id}:</span>
+                    <span className="rounded-lg bg-[#FFF0CC] px-2 py-0.5 text-[11px] font-extrabold text-[#B86800]">
                       {p.id} → {p.answer}
                     </span>
                   </div>
-                  <p className="leading-relaxed text-slate-700">{p.explanation}</p>
+                  <p className="font-semibold leading-relaxed text-[#4B4B4B]">{p.explanation}</p>
                 </div>
               );
             })}
           </div>
 
-          <div className="rounded-lg border border-amber-200 bg-amber-50/80 p-2.5 text-xs text-amber-950 sm:text-[13px]">
-            <p className="mb-0.5 font-bold">2 phương án nhiễu (dư):</p>
-            <p className="leading-relaxed">{item.distractors}</p>
+          <div className="rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] p-2.5 text-xs text-[#78350F] sm:text-[13px]">
+            <p className="mb-0.5 font-extrabold">2 phương án nhiễu (dư):</p>
+            <p className="font-semibold leading-relaxed">{item.distractors}</p>
           </div>
         </section>
       )}
@@ -302,7 +308,7 @@ export default function Part3View({
   return (
     <div
       id={anchorId || undefined}
-      className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs scroll-mt-36 sm:p-4"
+      className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 sm:p-4"
     >
       {content}
     </div>

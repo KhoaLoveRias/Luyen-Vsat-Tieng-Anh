@@ -439,7 +439,7 @@ export default function App() {
           <>
             {/* Single Unified Exercise Frame immediately beneath slim Top Bar */}
             <section
-              className={`overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs ${activeTheme.headerStripe}`}
+              className={`overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white ${activeTheme.headerStripe}`}
             >
               <ExerciseToolbar
                 partKey={activePart}
@@ -460,20 +460,20 @@ export default function App() {
 
               {!currentItem ? (
                 <div className="p-6 text-center sm:p-8">
-                  <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-                    <Award className="h-5 w-5" />
+                  <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#89E219] bg-[#D7FFB8] text-[#46A302]">
+                    <Award className="h-6 w-6" />
                   </div>
-                  <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+                  <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
                     🎉 Bạn đã hoàn thành tất cả bài tập của phần này!
                   </h2>
-                  <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-600 sm:text-sm">
+                  <p className="mx-auto mt-1 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
                     Bấm <strong>&apos;Reset lịch sử&apos;</strong> nếu muốn luyện lại từ đầu (danh
                     sách bài đã lưu vẫn được giữ nguyên).
                   </p>
                   <button
                     type="button"
                     onClick={handleResetHistory}
-                    className="mt-3.5 inline-flex h-9 items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 cursor-pointer"
+                    className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs cursor-pointer"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
                     Reset lịch sử phần này
@@ -549,16 +549,16 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className={`fixed bottom-14 right-4 z-50 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-semibold shadow-lg ${
+          className={`fixed bottom-16 right-4 z-50 flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold shadow-lg ${
             toast.type === 'success'
-              ? 'border-emerald-200 bg-slate-900 text-white'
-              : 'border-rose-300 bg-rose-600 text-white'
+              ? 'border-[#46A302] bg-[#58CC02] text-white'
+              : 'border-[#EA2B2B] bg-[#FF4B4B] text-white'
           }`}
         >
           {toast.type === 'success' ? (
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+            <CheckCircle2 className="h-4 w-4 text-white" />
           ) : (
-            <AlertCircle className="h-3.5 w-3.5 text-white" />
+            <AlertCircle className="h-4 w-4 text-white" />
           )}
           <span>{toast.text}</span>
         </div>

@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 import { BookOpenCheck, Check, PenLine, X } from 'lucide-react';
 import HintBox from './HintBox';
-import { PART_THEMES } from '../utils/theme';
 
 export default function Part4View({
   item,
@@ -15,7 +14,6 @@ export default function Part4View({
   showHints = true,
   embedded = false,
 }) {
-  const theme = PART_THEMES.part4;
   const inputRefs = useRef({});
   const blankMap = new Map(item.blanks.map((b) => [b.id, b]));
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
@@ -40,24 +38,24 @@ export default function Part4View({
 
   const content = (
     <div className="space-y-3.5">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
         <div className="flex items-center gap-2">
-          <PenLine className="h-4 w-4 shrink-0 text-violet-600" />
+          <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
           <div>
-            <h2 className="text-sm font-bold text-slate-900 sm:text-base">{item.title}</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">{item.title}</h2>
+            <p className="text-xs font-semibold text-[#777777]">
               Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
               {startNumber + item.blanks.length - 1}).
             </p>
           </div>
         </div>
-        <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700">
+        <span className="rounded-full border-2 border-[#CE82FF] bg-[#F0DEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
           Open Cloze • 5 ô
         </span>
       </div>
 
-      {/* Passage with inline input fields (font-size strictly 16px / text-base to prevent iOS Safari zoom) */}
-      <div className="rounded-xl border border-slate-100 bg-slate-50/70 p-3 text-[14.5px] leading-[2.3] text-slate-800 sm:p-4 sm:text-[15px]">
+      {/* Passage with inline input fields (strictly 16px / text-base to block Safari iPhone zoom) */}
+      <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px]">
         {tokens.map((token, idx) => {
           const match = token.match(/^\{\{(\d+)\}\}$/);
           if (!match) {
@@ -71,14 +69,15 @@ export default function Part4View({
           const hasSpace = /\s/.test(val.trim());
           const res = resultMap.get(blankId);
 
-          let inputCls = `border-violet-300 bg-white text-slate-900 ${theme.focusRing}`;
+          let inputCls =
+            'border-[#CE82FF] bg-white text-[#3C3C3C] focus:border-[#1CB0F6] focus:ring-2 focus:ring-[#DDF4FF]';
           if (isRevealed && res) {
             inputCls = res.isCorrect
-              ? 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold'
-              : 'border-rose-500 bg-rose-50 text-rose-900 font-semibold';
+              ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
+              : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
           } else if (hasSpace) {
             inputCls =
-              'border-amber-400 bg-amber-50 text-amber-900 focus:border-amber-500 focus:ring-2 focus:ring-amber-200';
+              'border-[#FF9600] bg-[#FFF0CC] text-[#7A4400] focus:border-[#FF9600] focus:ring-2 focus:ring-[#FFF0CC]';
           }
 
           return (
@@ -87,7 +86,7 @@ export default function Part4View({
               id={anchorPrefix ? `${anchorPrefix}${displayNum}` : undefined}
               className="mx-0.5 inline-flex flex-wrap items-center gap-1 align-baseline scroll-mt-36"
             >
-              <span className="text-xs font-bold text-violet-700">({displayNum})</span>
+              <span className="text-xs font-black text-[#7D43C7]">({displayNum})</span>
               <input
                 ref={(el) => {
                   inputRefs.current[blankId] = el;
@@ -102,7 +101,7 @@ export default function Part4View({
                 value={val}
                 onChange={(e) => handleInputChange(blankId, e.target.value)}
                 onKeyDown={(e) => handleKeyDown(e, blankId)}
-                className={`h-8 w-28 rounded-md border px-2 py-0.5 text-center text-base leading-normal transition focus:outline-none sm:w-32 ${inputCls}`}
+                className={`h-8 w-28 rounded-xl border-2 px-2 py-0.5 text-center text-base font-extrabold leading-normal transition focus:outline-none sm:w-32 ${inputCls}`}
               />
 
               {isRevealed &&
@@ -110,13 +109,13 @@ export default function Part4View({
                 (res.isCorrect ? (
                   <span
                     title="Chính xác"
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-700"
+                    className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#58CC02] text-white"
                   >
                     <Check className="h-3 w-3" />
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-0.5 rounded border border-emerald-300 bg-emerald-100 px-1.5 py-0.5 text-xs font-bold text-emerald-800">
-                    <X className="h-3 w-3 text-rose-600" />
+                  <span className="inline-flex items-center gap-0.5 rounded-lg border-2 border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-xs font-extrabold text-[#46A302]">
+                    <X className="h-3 w-3 text-[#EA2B2B]" />
                     {blank?.answer}
                   </span>
                 ))}
@@ -127,14 +126,14 @@ export default function Part4View({
 
       {!isRevealed &&
         item.blanks.some((b) => /\s/.test((answers?.[b.id] || '').trim())) && (
-          <p className="text-xs font-medium text-amber-700">
+          <p className="text-xs font-extrabold text-[#CC7700]">
             Lưu ý: Chỉ điền <strong>duy nhất 1 từ</strong> (không có khoảng trắng) vào mỗi ô trống.
           </p>
         )}
 
       {/* Compact Per-blank Hint Pills */}
       {showHints && !isRevealed && (
-        <div className="flex flex-wrap items-start gap-1.5">
+        <div className="flex flex-wrap items-start gap-2">
           {item.blanks.map((b) => {
             const displayNum = startNumber + b.id - 1;
             return (
@@ -150,10 +149,10 @@ export default function Part4View({
 
       {/* Detailed Vietnamese Explanations */}
       {isRevealed && (
-        <section className="rounded-xl border border-violet-200/80 bg-violet-50/25 p-3">
-          <div className="mb-2.5 flex items-center gap-1.5 border-b border-violet-100 pb-2">
-            <BookOpenCheck className="h-4 w-4 text-violet-600" />
-            <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
+        <section className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] p-3.5">
+          <div className="mb-2.5 flex items-center gap-1.5 border-b-2 border-[#F0DEFF] pb-2">
+            <BookOpenCheck className="h-4 w-4 text-[#7D43C7]" />
+            <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm">
               Đáp án chuẩn &amp; Giải thích chi tiết (Tiếng Việt)
             </h3>
           </div>
@@ -173,28 +172,28 @@ export default function Part4View({
               return (
                 <div
                   key={b.id}
-                  className={`rounded-lg border p-2.5 text-xs sm:text-[13px] ${
+                  className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
                     res?.isCorrect
-                      ? 'border-emerald-200 bg-emerald-50/50'
-                      : 'border-rose-200 bg-rose-50/50'
+                      ? 'border-[#89E219] bg-[#F1FBE8]'
+                      : 'border-[#FF9E9E] bg-[#FFF5F5]'
                   }`}
                 >
                   <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-bold text-slate-900">Ô ({displayNum}):</span>
-                      <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                      <span className="font-extrabold text-[#3C3C3C]">Ô ({displayNum}):</span>
+                      <span className="rounded-lg bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]">
                         {b.answer}
                       </span>
                       {extraAccept.length > 0 && (
-                        <span className="text-[11px] text-slate-500">
+                        <span className="text-[11px] font-semibold text-[#777777]">
                           (Chấp nhận: {extraAccept.join(', ')})
                         </span>
                       )}
-                      <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[11px] font-semibold text-violet-700">
+                      <span className="rounded-full bg-[#F0DEFF] px-2 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
                         {b.focus}
                       </span>
                       {res && !res.isCorrect && (
-                        <span className="text-[11px] font-medium text-rose-700">
+                        <span className="text-[11px] font-bold text-[#EA2B2B]">
                           • Bạn điền: {res.userAnswer ? `“${res.userAnswer}”` : '(bỏ trống)'}
                         </span>
                       )}
@@ -202,17 +201,17 @@ export default function Part4View({
 
                     {pts !== null && (
                       <span
-                        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
                           pts > 0
-                            ? 'bg-emerald-100 text-emerald-800'
-                            : 'bg-rose-100 text-rose-800'
+                            ? 'bg-[#D7FFB8] text-[#46A302]'
+                            : 'bg-[#FFDFE0] text-[#EA2B2B]'
                         }`}
                       >
                         +{pts}/6đ
                       </span>
                     )}
                   </div>
-                  <p className="leading-relaxed text-slate-700">{b.explanation}</p>
+                  <p className="font-semibold leading-relaxed text-[#4B4B4B]">{b.explanation}</p>
                 </div>
               );
             })}
@@ -227,8 +226,6 @@ export default function Part4View({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs sm:p-4">
-      {content}
-    </div>
+    <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">{content}</div>
   );
 }

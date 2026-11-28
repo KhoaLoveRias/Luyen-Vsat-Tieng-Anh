@@ -19,13 +19,13 @@ export default function ActionFooter({
       : 0;
 
   return (
-    <div className="sticky bottom-2 z-20 rounded-xl border border-slate-200/90 bg-white/95 px-3 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-md shadow-slate-200/50 backdrop-blur-md">
+    <div className="sticky bottom-2 z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-md backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!isRevealed ? (
           <>
-            <div className="text-xs text-slate-600">
+            <div className="text-xs font-bold text-[#777777]">
               Đã làm{' '}
-              <span className={`font-bold ${theme.accentText}`}>
+              <span className={`font-black ${theme.accentText}`}>
                 {answeredCount}/{totalCount}
               </span>{' '}
               ý
@@ -33,32 +33,32 @@ export default function ActionFooter({
             <button
               type="button"
               onClick={onReveal}
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 active:scale-[0.98] sm:text-[13px] cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-sm cursor-pointer"
             >
-              <Eye className="h-3.5 w-3.5" />
+              <Eye className="h-4 w-4" />
               <span>Hiện kết quả</span>
             </button>
           </>
         ) : (
           <>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-extrabold ${
                 scorePct >= 75
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
                   : scorePct >= 50
-                    ? 'border-amber-200 bg-amber-50 text-amber-800'
-                    : 'border-rose-200 bg-rose-50 text-rose-700'
+                    ? 'border-[#FFC800] bg-[#FFF0CC] text-[#B86800]'
+                    : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
               }`}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-4 w-4" />
               {gradeResult?.correct}/{gradeResult?.total} đúng ({scorePct}%)
             </span>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                className="inline-flex h-10 items-center gap-1 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 <span>Làm lại</span>
@@ -67,7 +67,7 @@ export default function ActionFooter({
                 type="button"
                 disabled={allCompletedInPart}
                 onClick={onRollNew}
-                className={`inline-flex h-9 items-center gap-1 rounded-lg px-3.5 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
+                className={`inline-flex h-10 items-center gap-1 rounded-xl px-4 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
               >
                 <Shuffle className="h-3.5 w-3.5" />
                 <span>Bài tiếp theo</span>

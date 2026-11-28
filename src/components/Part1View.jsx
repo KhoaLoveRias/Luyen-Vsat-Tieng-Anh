@@ -16,38 +16,38 @@ const KIND_STYLES = {
   notice: {
     label: 'Thông báo',
     icon: Bell,
-    headerBg: 'bg-sky-50/80 border-sky-200/70 text-sky-950',
-    badge: 'bg-sky-100 text-sky-800',
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
   },
   advertisement: {
     label: 'Quảng cáo',
     icon: Megaphone,
-    headerBg: 'bg-blue-50/80 border-blue-200/70 text-blue-950',
-    badge: 'bg-blue-100 text-blue-800',
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
   },
   schedule: {
     label: 'Lịch trình',
     icon: CalendarClock,
-    headerBg: 'bg-cyan-50/80 border-cyan-200/70 text-cyan-950',
-    badge: 'bg-cyan-100 text-cyan-800',
+    headerBg: 'bg-[#E8FAF8] border-[#99F6E4] text-[#005B52]',
+    badge: 'bg-white text-[#00897B] border border-[#64DFD3]',
   },
   rental: {
     label: 'Cho thuê',
     icon: Home,
-    headerBg: 'bg-sky-50/80 border-sky-200/70 text-sky-950',
-    badge: 'bg-sky-100 text-sky-800',
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
   },
   email: {
     label: 'Email / Tin nhắn',
     icon: Mail,
-    headerBg: 'bg-indigo-50/80 border-indigo-200/70 text-indigo-950',
-    badge: 'bg-indigo-100 text-indigo-800',
+    headerBg: 'bg-[#F0DEFF]/60 border-[#CE82FF] text-[#4C1D95]',
+    badge: 'bg-white text-[#7D43C7] border border-[#CE82FF]',
   },
   announcement: {
     label: 'Thông báo chung',
     icon: FileWarning,
-    headerBg: 'bg-blue-50/80 border-blue-200/70 text-blue-950',
-    badge: 'bg-blue-100 text-blue-800',
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
   },
 };
 
@@ -79,12 +79,12 @@ export default function Part1View({
   const innerContent = (
     <div className="space-y-3">
       {questionNumber !== null && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-sky-200/80 bg-sky-50/80 px-3 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#84D8FF] bg-[#DDF4FF]/70 px-3 py-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">
+            <span className="rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2.5 py-0.5 text-xs font-extrabold text-white">
               Câu {questionNumber}
             </span>
-            <span className="text-xs font-semibold text-sky-950 sm:text-sm">
+            <span className="text-xs font-extrabold text-[#0F4C75] sm:text-sm">
               {item.title}
             </span>
           </div>
@@ -93,68 +93,72 @@ export default function Part1View({
       )}
 
       {/* Notice / Email / Ad Card */}
-      <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white">
-        <div className={`flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2 ${kindMeta.headerBg}`}>
-          <h2 className="text-sm font-bold tracking-tight sm:text-[15px]">{item.title}</h2>
+      <div className="overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
+        <div
+          className={`flex flex-wrap items-center justify-between gap-2 border-b-2 px-3.5 py-2.5 ${kindMeta.headerBg}`}
+        >
+          <h2 className="text-sm font-black tracking-tight sm:text-[15px]">{item.title}</h2>
           <span
-            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${kindMeta.badge}`}
+            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
           >
             <KindIcon className="h-3 w-3" />
             {kindMeta.label}
           </span>
         </div>
 
-        <div className="whitespace-pre-line bg-slate-50/60 p-3 text-sm leading-relaxed text-slate-800 sm:px-3.5 sm:py-3">
+        <div className="whitespace-pre-line bg-[#F7F7F7]/80 p-3.5 text-sm font-semibold leading-relaxed text-[#3C3C3C]">
           {item.text}
         </div>
       </div>
 
       {/* 4 Statements T / F */}
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {item.statements.map((st) => {
           const selected = answers?.[st.id] ?? null;
           const res = resultMap.get(st.id);
 
-          let rowStyle = 'border-slate-200/90 bg-white';
+          let rowStyle = 'border-[#E5E5E5] bg-white';
           if (isRevealed && res) {
             rowStyle = res.isCorrect
-              ? 'border-emerald-300 bg-emerald-50/60'
-              : 'border-rose-300 bg-rose-50/60';
+              ? 'border-[#89E219] bg-[#F1FBE8]'
+              : 'border-[#FF9E9E] bg-[#FFF5F5]';
           }
 
           return (
             <div
               key={st.id}
-              className={`rounded-xl border p-2.5 transition-colors sm:p-3 ${rowStyle}`}
+              className={`rounded-2xl border-2 p-3 transition-colors sm:p-3.5 ${rowStyle}`}
             >
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex-1 text-[13.5px] font-medium leading-snug text-slate-800 sm:text-sm">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm">
                   <span
-                    className={`mr-1.5 inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${theme.numberBadge}`}
+                    className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${theme.numberBadge}`}
                   >
                     {st.id}
                   </span>
                   {st.text}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+                <div className="flex shrink-0 items-center gap-2 self-end sm:self-center">
                   {['T', 'F'].map((val) => {
                     const isChosen = selected === val;
                     const label = val === 'T' ? 'True' : 'False';
 
-                    let btnCls = `border-slate-200 bg-white text-slate-700 ${theme.hoverBtn}`;
+                    let btnCls =
+                      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
                     if (!isRevealed && isChosen) {
-                      btnCls = theme.selectedBtn;
+                      btnCls =
+                        'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
                     } else if (isRevealed && res) {
                       if (val === res.correctAnswer && isChosen) {
-                        btnCls = 'border-emerald-600 bg-emerald-600 text-white';
+                        btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
                       } else if (isChosen && !res.isCorrect) {
-                        btnCls = 'border-rose-600 bg-rose-600 text-white';
+                        btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
                       } else if (val === res.correctAnswer && !res.isCorrect) {
                         btnCls =
-                          'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-400';
+                          'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
                       } else {
-                        btnCls = 'border-slate-200 bg-white/70 text-slate-400';
+                        btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
                       }
                     }
 
@@ -164,7 +168,7 @@ export default function Part1View({
                         type="button"
                         disabled={isRevealed}
                         onClick={() => handleSelect(st.id, val)}
-                        className={`inline-flex h-7 min-w-[54px] items-center justify-center rounded-md border px-2.5 text-xs font-semibold transition ${
+                        className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
                           isRevealed ? 'cursor-default' : 'cursor-pointer'
                         } ${btnCls}`}
                       >
@@ -176,20 +180,20 @@ export default function Part1View({
               </div>
 
               {showHints && !isRevealed && (
-                <HintBox key={`${item.id}-${st.id}`} hint={st.hint} className="mt-1.5" />
+                <HintBox key={`${item.id}-${st.id}`} hint={st.hint} className="mt-2" />
               )}
 
               {isRevealed && res && (
-                <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
                   {res.isCorrect ? (
-                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
-                      <Check className="h-3.5 w-3.5" /> Chính xác
+                    <span className="inline-flex items-center gap-1 text-[#46A302]">
+                      <Check className="h-4 w-4" /> Chính xác
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 font-semibold text-rose-700">
-                      <X className="h-3.5 w-3.5" />
+                    <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                      <X className="h-4 w-4" />
                       {res.userAnswer ? 'Chưa đúng' : 'Chưa chọn'} — Đáp án:{' '}
-                      <strong className="rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-800">
+                      <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
                         {res.correctAnswer === 'T' ? 'TRUE' : 'FALSE'}
                       </strong>
                     </span>
@@ -201,12 +205,12 @@ export default function Part1View({
         })}
       </div>
 
-      {/* Vietnamese Explanation Section (Only after grading) */}
+      {/* Vietnamese Explanation Section */}
       {isRevealed && (
-        <section className="rounded-xl border border-sky-200/80 bg-sky-50/30 p-3">
-          <div className="mb-2.5 flex items-center gap-1.5 border-b border-sky-100 pb-2">
-            <BookOpenCheck className="h-4 w-4 text-sky-600" />
-            <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
+        <section className="rounded-2xl border-2 border-[#84D8FF] bg-[#F2FAFF] p-3.5">
+          <div className="mb-2.5 flex items-center gap-1.5 border-b-2 border-[#DDF4FF] pb-2">
+            <BookOpenCheck className="h-4 w-4 text-[#1899D6]" />
+            <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm">
               Giải thích chi tiết{questionNumber ? ` – Câu ${questionNumber}` : ''} (Tiếng Việt)
             </h3>
           </div>
@@ -217,26 +221,26 @@ export default function Part1View({
               return (
                 <div
                   key={st.id}
-                  className={`rounded-lg border p-2.5 text-xs sm:text-[13px] ${
+                  className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
                     res?.isCorrect
-                      ? 'border-emerald-200 bg-emerald-50/50'
-                      : 'border-rose-200 bg-rose-50/50'
+                      ? 'border-[#89E219] bg-[#F1FBE8]'
+                      : 'border-[#FF9E9E] bg-[#FFF5F5]'
                   }`}
                 >
                   <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                    <span className="font-bold text-slate-900">Ý {st.id}:</span>
+                    <span className="font-extrabold text-[#3C3C3C]">Ý {st.id}:</span>
                     <span
-                      className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
+                      className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
                         st.answer === 'T'
-                          ? 'bg-emerald-100 text-emerald-800'
-                          : 'bg-amber-100 text-amber-800'
+                          ? 'bg-[#D7FFB8] text-[#46A302]'
+                          : 'bg-[#FFF0CC] text-[#B86800]'
                       }`}
                     >
                       {st.answer === 'T' ? 'TRUE' : 'FALSE'}
                     </span>
-                    <span className="italic text-slate-500">{st.text}</span>
+                    <span className="font-semibold italic text-[#777777]">{st.text}</span>
                   </div>
-                  <p className="leading-relaxed text-slate-700">{st.explanation}</p>
+                  <p className="font-semibold leading-relaxed text-[#4B4B4B]">{st.explanation}</p>
                 </div>
               );
             })}
@@ -257,7 +261,7 @@ export default function Part1View({
   return (
     <div
       id={anchorId || undefined}
-      className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs scroll-mt-36 sm:p-4"
+      className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 sm:p-4"
     >
       {innerContent}
     </div>

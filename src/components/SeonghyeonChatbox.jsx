@@ -430,23 +430,26 @@ export default function SeonghyeonChatbox({
           <section
             role="dialog"
             aria-label="Chat cùng anh Seonghyeon"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[400px] sm:rounded-2xl sm:border"
+            className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t-2 border-[#E5E5E5] bg-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[400px] sm:rounded-2xl sm:border-2"
           >
-            {/* Chat Header */}
-            <header className="flex shrink-0 items-center justify-between gap-2 border-b border-slate-100 bg-gradient-to-r from-indigo-50/90 via-white to-rose-50/60 px-3.5 py-2.5">
+            {/* Chat Header (#1CB0F6 Fresh Blue) */}
+            <header className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#1899D6] bg-[#1CB0F6] px-3.5 py-2.5 text-white">
               <div className="flex min-w-0 items-center gap-2.5">
                 <div className="relative shrink-0">
-                  <SeonghyeonAvatar sizeClass="h-9 w-9 ring-1 ring-indigo-200" textClass="text-xs" />
-                  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500" />
+                  <SeonghyeonAvatar
+                    sizeClass="h-9 w-9 border-2 border-white"
+                    textClass="text-xs"
+                  />
+                  <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h2 className="truncate text-sm font-bold text-slate-900">Seonghyeon</h2>
-                    <span className="rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                    <h2 className="truncate text-sm font-black text-white">Seonghyeon</h2>
+                    <span className="rounded-full bg-white/25 px-2 py-0.5 text-[10px] font-extrabold text-white">
                       CORTIS
                     </span>
                   </div>
-                  <p className="truncate text-[11px] font-medium text-emerald-700">
+                  <p className="truncate text-[11px] font-bold text-white/95">
                     Trợ giảng Tiếng Anh V-SAT của em
                   </p>
                 </div>
@@ -456,7 +459,7 @@ export default function SeonghyeonChatbox({
                 type="button"
                 onClick={() => onClose?.()}
                 aria-label="Đóng chatbox Seonghyeon"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -464,14 +467,14 @@ export default function SeonghyeonChatbox({
 
             {/* Pinned Active Exercise Strip */}
             {activeExercise && (
-              <div className="flex shrink-0 items-center justify-between gap-2 border-b border-indigo-100 bg-indigo-50/75 px-3.5 py-2">
+              <div className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#84D8FF] bg-[#EAF7FF] px-3.5 py-2">
                 <div className="flex min-w-0 items-center gap-1.5">
-                  <Pin className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
-                  <span className="shrink-0 font-mono text-xs font-bold text-indigo-900">
+                  <Pin className="h-3.5 w-3.5 shrink-0 text-[#1899D6]" />
+                  <span className="shrink-0 font-mono text-xs font-extrabold text-[#0F4C75]">
                     Đang giải: {activeExercise.code}
                   </span>
                   {activePreview?.title && (
-                    <span className="truncate text-[11px] text-indigo-700">
+                    <span className="truncate text-[11px] font-bold text-[#1899D6]">
                       • {activePreview.title}
                     </span>
                   )}
@@ -479,7 +482,7 @@ export default function SeonghyeonChatbox({
                 <button
                   type="button"
                   onClick={handleResetCode}
-                  className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-indigo-200 bg-white px-2 text-[11px] font-semibold text-indigo-700 transition hover:bg-indigo-50 cursor-pointer"
+                  className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg btn-3d btn-3d-white px-2 text-[11px] text-[#1899D6] cursor-pointer"
                 >
                   <RefreshCw className="h-2.5 w-2.5" />
                   <span>Đổi mã</span>
@@ -488,7 +491,7 @@ export default function SeonghyeonChatbox({
             )}
 
             {/* Message History */}
-            <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain bg-slate-50/50 p-3">
+            <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F7F7F7] p-3">
               {messages.map((msg) => {
                 const isUser = msg.role === 'user';
                 return (
@@ -498,15 +501,18 @@ export default function SeonghyeonChatbox({
                   >
                     {!isUser && (
                       <div className="shrink-0 self-start pt-0.5">
-                        <SeonghyeonAvatar sizeClass="h-7 w-7" textClass="text-[10px]" />
+                        <SeonghyeonAvatar
+                          sizeClass="h-7 w-7 border border-[#E5E5E5]"
+                          textClass="text-[10px]"
+                        />
                       </div>
                     )}
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-3 py-2 shadow-2xs ${
+                      className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 ${
                         isUser
-                          ? 'rounded-br-sm bg-indigo-600 text-white'
-                          : 'rounded-bl-sm border border-slate-200/80 bg-white text-slate-800'
+                          ? 'rounded-br-sm border-2 border-[#1899D6] bg-[#1CB0F6] font-bold text-white'
+                          : 'rounded-bl-sm border-2 border-[#E5E5E5] bg-white font-semibold text-[#3C3C3C]'
                       }`}
                     >
                       {isUser ? (
@@ -523,22 +529,25 @@ export default function SeonghyeonChatbox({
 
               {isLoading && (
                 <div className="flex items-end gap-2">
-                  <SeonghyeonAvatar sizeClass="h-7 w-7" textClass="text-[10px]" />
-                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-slate-200/80 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-2xs">
-                    <Sparkles className="h-3.5 w-3.5 animate-pulse text-indigo-500" />
+                  <SeonghyeonAvatar
+                    sizeClass="h-7 w-7 border border-[#E5E5E5]"
+                    textClass="text-[10px]"
+                  />
+                  <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border-2 border-[#E5E5E5] bg-white px-3 py-2 text-xs font-extrabold text-[#555555]">
+                    <Sparkles className="h-3.5 w-3.5 animate-pulse text-[#1CB0F6]" />
                     <span>Anh Seonghyeon đang xem bài cho em...</span>
                     <span className="flex gap-0.5">
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-400 [animation-delay:-0.2s]" />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-400 [animation-delay:-0.1s]" />
-                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-indigo-400" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#1CB0F6] [animation-delay:-0.2s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#1CB0F6] [animation-delay:-0.1s]" />
+                      <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#1CB0F6]" />
                     </span>
                   </div>
                 </div>
               )}
 
               {apiError && (
-                <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
-                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+                <div className="flex items-start gap-2 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-3 py-2 text-xs font-bold text-[#EA2B2B]">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#EA2B2B]" />
                   <span>{apiError}</span>
                 </div>
               )}
@@ -549,9 +558,9 @@ export default function SeonghyeonChatbox({
             {/* Input Bar (strictly font-size 16px / text-base to block Safari iOS zoom) */}
             <form
               onSubmit={handleSubmit}
-              className="shrink-0 border-t border-slate-200/80 bg-white px-2.5 pt-2 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
+              className="shrink-0 border-t-2 border-[#E5E5E5] bg-white px-2.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
             >
-              <div className="flex items-end gap-1.5">
+              <div className="flex items-end gap-2">
                 <textarea
                   ref={inputRef}
                   rows={1}
@@ -586,14 +595,14 @@ export default function SeonghyeonChatbox({
                       ? `Hỏi anh thêm về bài ${activeExercise.code} hoặc nhập mã mới...`
                       : 'Nhập mã bài (tf1, rd2...) hoặc câu hỏi cho anh...'
                   }
-                  className="max-h-24 min-h-[40px] flex-1 resize-none rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-base leading-snug text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100"
+                  className="max-h-24 min-h-[42px] flex-1 resize-none rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-2 text-base font-bold leading-snug text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#AFAFAF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none"
                 />
 
                 <button
                   type="submit"
                   disabled={isLoading || !inputValue.trim()}
                   aria-label="Gửi tin nhắn"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs transition hover:bg-indigo-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-blue disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
                 >
                   <Send className="h-4 w-4" />
                 </button>

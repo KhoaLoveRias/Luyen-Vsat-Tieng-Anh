@@ -144,39 +144,39 @@ export default function SavedView({
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3.5">
       {/* Header & Filters */}
       <div
-        className={`rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs sm:p-4 ${savedTheme.headerStripe}`}
+        className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${savedTheme.headerStripe}`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${savedTheme.pillBadge}`}
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${savedTheme.pillBadge}`}
             >
               <Bookmark className="h-3 w-3" />
               Bài tập đã lưu
             </span>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+            <span className="rounded-full border-2 border-[#E5E5E5] bg-[#F7F7F7] px-2.5 py-0.5 text-xs font-bold text-[#555555]">
               Tiến độ chung: <strong>{completedSet.size}/{totalBankCount}</strong>
             </span>
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#AFAFAF]" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm mã (tf1, rd5...) hoặc tiêu đề"
-              className={`h-9 w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-8 pr-7 text-base text-slate-800 outline-none transition sm:text-sm ${savedTheme.focusRing}`}
+              className={`h-9 w-full rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F7] pl-8 pr-7 text-base font-bold text-[#3C3C3C] outline-none transition sm:text-sm ${savedTheme.focusRing}`}
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#777777] hover:bg-[#E5E5E5] cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -192,16 +192,16 @@ export default function SavedView({
                 key={opt.key}
                 type="button"
                 onClick={() => setFilterPart(opt.key)}
-                className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
+                className={`inline-flex items-center gap-1 rounded-xl border-2 border-b-[3px] px-2.5 py-1 text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
                   active
-                    ? savedTheme.selectedBtn
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+                    ? 'border-[#1899D6] bg-[#1CB0F6] text-white'
+                    : 'border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF]'
                 }`}
               >
                 <span>{opt.label}</span>
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                    active ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-600'
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
+                    active ? 'bg-white/25 text-white' : 'bg-[#F0F0F0] text-[#555555]'
                   }`}
                 >
                   {countsByFilter[opt.key]}
@@ -214,22 +214,22 @@ export default function SavedView({
 
       {/* Saved List or Empty States */}
       {savedEntries.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center shadow-xs">
-          <div className="mx-auto mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-600">
+        <div className="rounded-2xl border-2 border-dashed border-[#D4D4D4] bg-white p-6 text-center">
+          <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#64DFD3] bg-[#D7F7F4] text-[#00897B]">
             <Bookmark className="h-5 w-5" />
           </div>
-          <h2 className="text-sm font-bold text-slate-900 sm:text-base">
+          <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
             Chưa có bài tập nào được lưu
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed text-slate-500 sm:text-sm">
+          <p className="mx-auto mt-1 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
             Khi làm bài ở <strong>Part 1–4</strong>, bấm nút{' '}
-            <span className="font-semibold text-amber-700">🔖 Lưu</span> ở góc trên khung đề để lưu
+            <span className="font-extrabold text-[#CC7700]">Lưu</span> ở góc trên khung đề để lưu
             lại ôn tập nhanh.
           </p>
         </div>
       ) : filteredEntries.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xs">
-          <p className="text-xs font-medium text-slate-700 sm:text-sm">
+        <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 text-center">
+          <p className="text-xs font-bold text-[#555555] sm:text-sm">
             Không có bài đã lưu nào khớp với bộ lọc hiện tại.
           </p>
           <button
@@ -238,7 +238,7 @@ export default function SavedView({
               setFilterPart('all');
               setSearchQuery('');
             }}
-            className="mt-2.5 inline-flex h-8 items-center rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100 cursor-pointer"
+            className="mt-3 inline-flex h-9 items-center rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
           >
             Xem tất cả ({savedEntries.length} bài)
           </button>
@@ -252,7 +252,7 @@ export default function SavedView({
             return (
               <article
                 key={entry.code}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs transition hover:border-slate-300"
+                className="flex flex-col justify-between rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 transition hover:border-[#CCCCCC]"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -261,57 +261,57 @@ export default function SavedView({
                         type="button"
                         onClick={() => handleCopy(entry.code)}
                         title={`Copy mã ${entry.code}`}
-                        className={`inline-flex h-6 items-center gap-1 rounded-md border px-2 font-mono text-xs font-bold transition cursor-pointer ${
+                        className={`inline-flex h-7 items-center gap-1 rounded-xl border-2 border-b-[3px] px-2 font-mono text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
                           isCopied
-                            ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
-                            : 'border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100'
+                            ? 'border-[#46A302] bg-[#D7FFB8] text-[#46A302]'
+                            : 'border-[#E5E5E5] bg-[#F7F7F7] text-[#3C3C3C] hover:border-[#1CB0F6]'
                         }`}
                       >
                         <Hash className="h-3 w-3 opacity-60" />
                         <span>{entry.code}</span>
                         {isCopied ? (
-                          <Check className="h-3 w-3 text-emerald-600" />
+                          <Check className="h-3 w-3 text-[#46A302]" />
                         ) : (
-                          <Copy className="h-3 w-3 text-slate-400" />
+                          <Copy className="h-3 w-3 text-[#AFAFAF]" />
                         )}
                       </button>
 
                       <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${pTheme.pillBadge}`}
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-extrabold ${pTheme.pillBadge}`}
                       >
                         {PART_SHORT_NAMES[entry.partKey]}
                       </span>
                     </div>
 
                     {entry.isCompleted ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]">
                         <CheckCircle2 className="h-3 w-3" />
                         Đã làm
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-[#F7F7F7] px-2 py-0.5 text-[11px] font-bold text-[#777777]">
                         <Clock className="h-3 w-3" />
                         Chưa làm
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-2.5 text-sm font-bold text-slate-900">
+                  <h3 className="mt-2.5 text-sm font-black text-[#3C3C3C]">
                     {entry.preview.title}
                   </h3>
 
                   {entry.preview.excerpt && (
-                    <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-600">
+                    <p className="mt-1 line-clamp-2 text-xs font-semibold leading-relaxed text-[#777777]">
                       {entry.preview.excerpt}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                <div className="mt-3 flex items-center justify-between gap-2 border-t-2 border-[#F0F0F0] pt-2.5">
                   <button
                     type="button"
                     onClick={() => onOpenExercise(entry.code)}
-                    className={`inline-flex h-8 items-center gap-1 rounded-lg px-3 text-xs font-semibold transition cursor-pointer ${pTheme.primaryBtn}`}
+                    className={`inline-flex h-9 items-center gap-1 rounded-xl px-3.5 text-xs cursor-pointer ${pTheme.primaryBtn}`}
                   >
                     <Play className="h-3 w-3" />
                     Làm bài này
@@ -320,9 +320,9 @@ export default function SavedView({
                   <button
                     type="button"
                     onClick={() => onRemoveSaved(entry.code)}
-                    className="inline-flex h-8 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                    className="inline-flex h-9 items-center gap-1 rounded-xl btn-3d btn-3d-white px-2.5 text-xs hover:text-[#EA2B2B] cursor-pointer"
                   >
-                    <BookmarkX className="h-3 w-3" />
+                    <BookmarkX className="h-3.5 w-3.5" />
                     Bỏ lưu
                   </button>
                 </div>
@@ -333,13 +333,13 @@ export default function SavedView({
       )}
 
       {/* Backup & Restore Footer Card */}
-      <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-xs sm:p-4">
+      <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h3 className="text-xs font-bold text-slate-900 sm:text-sm">
+            <h3 className="text-xs font-black text-[#3C3C3C] sm:text-sm">
               Sao lưu &amp; Khôi phục dữ liệu (.json)
             </h3>
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] font-semibold text-[#777777]">
               Lưu toàn bộ tiến độ đã làm và bài đánh dấu để chuyển sang thiết bị khác.
             </p>
           </div>
@@ -348,7 +348,7 @@ export default function SavedView({
             <button
               type="button"
               onClick={onExportDatabase}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50 px-3 text-xs font-semibold text-cyan-800 transition hover:bg-cyan-100 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3 text-xs cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               <span>Sao lưu tiến độ</span>
@@ -357,7 +357,7 @@ export default function SavedView({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
             >
               <Upload className="h-3.5 w-3.5" />
               <span>Khôi phục dữ liệu</span>
@@ -378,9 +378,9 @@ export default function SavedView({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-14 right-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-200 bg-slate-900 px-3 py-2 text-xs font-semibold text-white shadow-lg"
+          className="fixed bottom-16 right-4 z-50 flex items-center gap-2 rounded-xl border-2 border-[#46A302] bg-[#58CC02] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg"
         >
-          <Check className="h-3.5 w-3.5 text-emerald-400" />
+          <Check className="h-3.5 w-3.5 text-white" />
           <span>Đã copy mã {copiedCode}</span>
         </div>
       )}

@@ -11,18 +11,18 @@ export default function HintBox({ hint, label = 'Gợi ý', className = '' }) {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition cursor-pointer ${
+        className={`inline-flex items-center gap-1 rounded-xl border-2 border-b-[3px] px-2.5 py-0.5 text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
           open
-            ? 'border-amber-300 bg-amber-100 text-amber-900'
-            : 'border-amber-200/90 bg-amber-50/80 text-amber-800 hover:bg-amber-100/80'
+            ? 'border-[#E58600] bg-[#FFF0CC] text-[#9A5300]'
+            : 'border-[#FFC800] bg-[#FFF8E1] text-[#B86800] hover:bg-[#FFF0CC]'
         }`}
       >
         <span>💡 {open ? `Ẩn ${label.toLowerCase()}` : label}</span>
       </button>
 
       {open && (
-        <div className="mt-1.5 rounded-lg border border-amber-200/80 bg-amber-50/90 px-2.5 py-1.5 text-xs leading-relaxed text-amber-950">
-          <span className="font-semibold text-amber-900">Gợi ý: </span>
+        <div className="mt-2 rounded-xl border-2 border-[#FFD966] bg-[#FFFBEB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#78350F]">
+          <span className="font-extrabold text-[#B45309]">Gợi ý: </span>
           {hint}
         </div>
       )}

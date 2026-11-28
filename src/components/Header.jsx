@@ -206,7 +206,7 @@ export default function Header({
 
   return (
     <>
-      <header className="sticky top-0 z-30 safe-area-top border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 safe-area-top border-b-2 border-[#E5E5E5] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-12 max-w-3xl items-center justify-between gap-2 px-2.5 sm:px-4">
           {/* Left: Hamburger Menu (hidden/locked during active exam) + Compact Brand */}
           <div className="flex min-w-0 items-center gap-2">
@@ -215,24 +215,24 @@ export default function Header({
                 type="button"
                 onClick={() => setDrawerOpen(true)}
                 aria-label="Mở menu điều hướng"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200/90 bg-white text-slate-700 transition hover:bg-slate-100 active:scale-[0.97] cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white cursor-pointer"
               >
                 <Menu className="h-4 w-4" />
               </button>
             ) : (
               <span
                 title="Menu đã khóa trong giờ thi thử"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-rose-50 text-rose-600"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]"
               >
                 <Lock className="h-3.5 w-3.5" />
               </span>
             )}
 
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="shrink-0 whitespace-nowrap text-sm font-bold tracking-tight text-slate-900">
+              <span className="shrink-0 whitespace-nowrap text-sm font-black tracking-tight text-[#3C3C3C]">
                 V-SAT English
               </span>
-              <span className="truncate text-[10px] font-medium italic text-rose-500/90 sm:text-[11px]">
+              <span className="truncate text-[10px] font-bold italic text-rose-500 sm:text-[11px]">
                 - JiKhoa With Love -
               </span>
               <button
@@ -248,19 +248,19 @@ export default function Header({
                       ? 'Đóng chatbox anh Seonghyeon'
                       : 'Hỏi anh Seonghyeon'
                 }
-                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border p-[1px] transition ${
+                className={`relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition ${
                   isExamLocked
-                    ? 'border-slate-200 bg-slate-100 opacity-40 grayscale cursor-not-allowed'
+                    ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
                     : chatOpen
-                      ? 'border-indigo-500 bg-white ring-2 ring-indigo-300 cursor-pointer'
-                      : 'border-indigo-200/90 bg-white hover:border-indigo-400 hover:ring-2 hover:ring-indigo-100 cursor-pointer'
+                      ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] cursor-pointer'
+                      : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-105 cursor-pointer'
                 }`}
               >
                 <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
                 {!isExamLocked && (
                   <span
                     aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full border border-white bg-emerald-500"
+                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]"
                   />
                 )}
               </button>
@@ -274,12 +274,12 @@ export default function Header({
                 type="button"
                 onClick={() => onSelectPart('mock')}
                 title="Đồng hồ đếm ngược bài thi thử"
-                className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs font-bold transition ${
+                className={`inline-flex h-7 items-center gap-1 whitespace-nowrap rounded-full border-2 px-2.5 text-xs font-extrabold transition ${
                   isExamLocked ? 'cursor-default' : 'cursor-pointer'
                 } ${
                   isLowTime
-                    ? 'border-red-500 bg-red-600 text-white animate-pulse'
-                    : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                    ? 'border-[#EA2B2B] bg-[#FF4B4B] text-white animate-pulse'
+                    : 'border-[#FFC800] bg-[#FFF4CC] text-[#B45309] hover:bg-[#FFE999]'
                 }`}
               >
                 {isLowTime ? (
@@ -291,7 +291,7 @@ export default function Header({
               </button>
             ) : (
               <span
-                className={`inline-flex h-7 items-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-semibold ${activeTheme.pillBadge}`}
+                className={`inline-flex h-7 items-center whitespace-nowrap rounded-full px-2.5 text-[11px] font-extrabold ${activeTheme.pillBadge}`}
               >
                 {statusPillLabel}
               </span>
@@ -313,23 +313,23 @@ export default function Header({
             className="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px]"
           />
 
-          <aside className="relative z-10 flex h-full w-[285px] max-w-[84vw] flex-col safe-area-top safe-area-bottom border-r border-slate-200 bg-white shadow-2xl">
-            <div className="flex h-12 items-center justify-between border-b border-slate-100 px-3.5">
+          <aside className="relative z-10 flex h-full w-[290px] max-w-[84vw] flex-col safe-area-top safe-area-bottom border-r-2 border-[#E5E5E5] bg-white shadow-2xl">
+            <div className="flex h-12 items-center justify-between border-b-2 border-[#E5E5E5] px-3.5">
               <div className="flex items-baseline gap-1.5">
-                <span className="text-sm font-bold text-slate-900">V-SAT English</span>
-                <span className="text-[10px] italic text-rose-500">Menu</span>
+                <span className="text-sm font-black text-[#3C3C3C]">V-SAT English</span>
+                <span className="text-[11px] font-extrabold text-[#1CB0F6]">Menu</span>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Đóng menu"
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#E5E5E5] text-[#777777] transition hover:bg-[#F7F7F7] hover:text-[#3C3C3C] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <nav aria-label="Danh sách phần thi" className="flex-1 space-y-1.5 overflow-y-auto p-2.5">
+            <nav aria-label="Danh sách phần thi" className="flex-1 space-y-2 overflow-y-auto p-3">
               {PARTS.map((part) => {
                 const Icon = part.icon;
                 const theme = PART_THEMES[part.key] || PART_THEMES.part1;
@@ -355,22 +355,22 @@ export default function Header({
                       onSelectPart(part.key);
                       setDrawerOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition cursor-pointer ${
+                    className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all cursor-pointer ${
                       isActive ? theme.navActive : theme.navIdle
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
                           isActive ? theme.navIconActive : theme.navIconIdle
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                       </span>
-                      <span className="truncate text-[13px] font-semibold">{part.label}</span>
+                      <span className="truncate text-[13px] font-extrabold">{part.label}</span>
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
                         isActive ? theme.navBadgeActive : theme.navBadgeIdle
                       }`}
                     >
@@ -381,20 +381,20 @@ export default function Header({
               })}
             </nav>
 
-            <div className="space-y-1.5 border-t border-slate-100 bg-slate-50/70 p-2.5">
+            <div className="space-y-2 border-t-2 border-[#E5E5E5] bg-[#F7F7F7] p-3">
               {!isStandalone && (
                 <button
                   type="button"
                   onClick={handleInstallAppClick}
-                  className="flex h-8 w-full items-center justify-center gap-1.5 rounded-lg border border-indigo-200 bg-indigo-50/85 px-2.5 text-xs font-semibold text-indigo-800 transition hover:bg-indigo-100 cursor-pointer"
+                  className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-2.5 text-xs cursor-pointer"
                 >
                   <span>📲 Cài thành App</span>
                 </button>
               )}
 
               {confirmReset ? (
-                <div className="flex items-center justify-between gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-2">
-                  <span className="text-[11px] font-semibold text-rose-800">
+                <div className="flex items-center justify-between gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-2">
+                  <span className="text-[11px] font-extrabold text-[#EA2B2B]">
                     Xóa tiến độ {activeMeta.shortTitle}?
                   </span>
                   <div className="flex items-center gap-1">
@@ -405,14 +405,14 @@ export default function Header({
                         onResetCurrentPart?.();
                         setDrawerOpen(false);
                       }}
-                      className="rounded-md bg-rose-600 px-2 py-1 text-[11px] font-bold text-white hover:bg-rose-700 cursor-pointer"
+                      className="rounded-lg btn-3d btn-3d-coral px-2.5 py-1 text-[11px] cursor-pointer"
                     >
                       Xóa
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmReset(false)}
-                      className="rounded-md bg-white px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
+                      className="rounded-lg btn-3d btn-3d-white px-2.5 py-1 text-[11px] cursor-pointer"
                     >
                       Hủy
                     </button>
@@ -423,21 +423,21 @@ export default function Header({
                   type="button"
                   disabled={!canResetCurrentPart}
                   onClick={() => setConfirmReset(true)}
-                  className="flex h-8 w-full items-center gap-2 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+                  className="flex h-9 w-full items-center gap-2 rounded-xl btn-3d btn-3d-white px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
                 >
-                  <RotateCcw className="h-3.5 w-3.5 text-slate-500" />
+                  <RotateCcw className="h-3.5 w-3.5 text-[#777777]" />
                   <span>Reset lịch sử phần này</span>
                 </button>
               )}
 
-              <div className="grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     onExportDatabase?.();
                     setDrawerOpen(false);
                   }}
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-cyan-200 bg-cyan-50/80 px-2 text-[11px] font-semibold text-cyan-800 transition hover:bg-cyan-100 cursor-pointer"
+                  className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] text-[#00897B] cursor-pointer"
                 >
                   <Download className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">Sao lưu (.json)</span>
@@ -446,7 +446,7 @@ export default function Header({
                 <button
                   type="button"
                   onClick={() => importInputRef.current?.click()}
-                  className="flex h-8 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 cursor-pointer"
+                  className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] cursor-pointer"
                 >
                   <Upload className="h-3.5 w-3.5 shrink-0" />
                   <span className="truncate">Khôi phục</span>
@@ -478,7 +478,7 @@ export default function Header({
             className="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px]"
           />
 
-          <div className="relative z-10 w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl">
+          <div className="relative z-10 w-full max-w-sm rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 shadow-2xl">
             <div className="flex items-start justify-between gap-2.5 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
                 <img
