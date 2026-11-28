@@ -286,8 +286,7 @@ export default function MockExamView({
           <div className="space-y-3 border-b border-slate-100 pb-4">
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-700">
-                <Award className="h-3.5 w-3.5" />
-                <span>Kết quả thi thử V-SAT</span>
+                <span>📋 Kết quả thi thử V-SAT</span>
               </div>
 
               <button
