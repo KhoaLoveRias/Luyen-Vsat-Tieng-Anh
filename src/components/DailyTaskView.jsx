@@ -34,17 +34,27 @@ export default function DailyTaskView({
       {/* Top Daily Task Progress Card */}
       <section className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
-            <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-              📋 Tiến độ Daily Task
-            </h1>
-            <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
-              {isCompleting
-                ? '🎉 Tuyệt vời! Bạn đã hoàn thành 100% nhiệm vụ hôm nay!'
-                : hasPinnedTask
-                  ? `Đang ghim: ${dailyTask.title} (${progress.checkedCount}/${progress.totalCount} mục)`
-                  : 'Chưa ghim nhiệm vụ nào — chọn 1 trong 2 mục bên dưới để bắt đầu'}
-            </p>
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+              <ListChecks className="h-5 w-5" strokeWidth={2.5} />
+            </div>
+            <div className="min-w-0">
+              <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+                Tiến độ Daily Task
+              </h1>
+              <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
+                {isCompleting ? (
+                  <span className="inline-flex items-center gap-1.5 text-[#46A302]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
+                    <span>Tuyệt vời! Bạn đã hoàn thành 100% nhiệm vụ hôm nay!</span>
+                  </span>
+                ) : hasPinnedTask ? (
+                  `Đang ghim: ${dailyTask.title} (${progress.checkedCount}/${progress.totalCount} mục)`
+                ) : (
+                  'Chưa ghim nhiệm vụ nào — chọn 1 trong 2 mục bên dưới để bắt đầu'
+                )}
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -106,7 +116,7 @@ export default function DailyTaskView({
               </span>
             )}
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600] sm:h-20 sm:w-20">
-              <BookOpen className="h-8 w-8 sm:h-10 sm:w-10" />
+              <BookOpen className="h-8 w-8 sm:h-10 sm:w-10" strokeWidth={2.5} />
             </div>
             <span className="text-xl font-black text-[#3C3C3C] sm:text-2xl">Từ Vựng</span>
             <span className="mt-1.5 text-xs font-bold text-[#777777] sm:text-sm">
@@ -137,7 +147,7 @@ export default function DailyTaskView({
               </span>
             )}
             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] sm:h-20 sm:w-20">
-              <Layers className="h-8 w-8 sm:h-10 sm:w-10" />
+              <Layers className="h-8 w-8 sm:h-10 sm:w-10" strokeWidth={2.5} />
             </div>
             <span className="text-xl font-black text-[#3C3C3C] sm:text-2xl">Phrasal Verb</span>
             <span className="mt-1.5 text-xs font-bold text-[#777777] sm:text-sm">

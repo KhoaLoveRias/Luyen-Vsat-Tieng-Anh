@@ -165,9 +165,12 @@ export default function ExerciseToolbar({
 
       {allCompletedInPart && (
         <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8]/65 px-3 py-2 text-xs font-extrabold text-[#2B6600]">
-          <span>
-            🎉 Bạn đã hoàn thành tất cả bài tập của phần này! Bấm &apos;Reset lịch sử&apos; nếu muốn
-            luyện lại từ đầu.
+          <span className="flex items-center gap-1.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#46A302]" strokeWidth={2.5} />
+            <span>
+              Bạn đã hoàn thành tất cả bài tập của phần này! Bấm &apos;Reset lịch sử&apos; nếu muốn
+              luyện lại từ đầu.
+            </span>
           </span>
           <button
             type="button"

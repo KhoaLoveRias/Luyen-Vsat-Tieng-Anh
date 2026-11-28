@@ -39,14 +39,17 @@ import {
 import {
   getLocalDateKey,
   getMockStats,
-  loadCompletedExercises,
   loadDailyStudy,
+  loadLifetimeExercisesCount,
+  loadLifetimePvCount,
+  loadLifetimeVocabCount,
   loadMockHistory,
   loadTotalStudySeconds,
-  mergeCompletedExercises,
-  recordCompletedExercise,
   recordMockAttempt,
   saveDailyStudy,
+  saveLifetimeExercisesCount,
+  saveLifetimePvCount,
+  saveLifetimeVocabCount,
   saveTotalStudySeconds,
 } from './utils/stats';
 import {
@@ -103,8 +106,14 @@ export default function App() {
   // Study Stats & Real-Time Timer state (persisted in localStorage)
   const [dailyStudy, setDailyStudy] = useState(() => loadDailyStudy());
   const [totalStudySeconds, setTotalStudySeconds] = useState(() => loadTotalStudySeconds());
-  const [completedExercises, setCompletedExercises] = useState(() =>
-    loadCompletedExercises(loadDatabase().completedCodes)
+  const [lifetimeExercisesCount, setLifetimeExercisesCount] = useState(() =>
+    loadLifetimeExercisesCount(loadDatabase().completedCodes)
+  );
+  const [lifetimeVocabCount, setLifetimeVocabCount] = useState(() =>
+    loadLifetimeVocabCount(getDailyBankStats().vocabLearned)
+  );
+  const [lifetimePvCount, setLifetimePvCount] = useState(() =>
+    loadLifetimePvCount(getDailyBankStats().phrasalLearned)
   );
   const [mockHistory, setMockHistory] = useState(() => loadMockHistory());
   const recordedMockAttemptRef = useRef(0);
@@ -151,6 +160,18 @@ export default function App() {
     saveTotalStudySeconds(totalStudySeconds);
   }, [totalStudySeconds]);
 
+  useEffect(() => {
+    saveLifetimeExercisesCount(lifetimeExercisesCount);
+  }, [lifetimeExercisesCount]);
+
+  useEffect(() => {
+    saveLifetimeVocabCount(lifetimeVocabCount);
+  }, [lifetimeVocabCount]);
+
+  useEffect(() => {
+    saveLifetimePvCount(lifetimePvCount);
+  }, [lifetimePvCount]);
+
   const handlePinDailyTask = useCallback(
     (type) => {
       if (dailyClearTimerRef.current) {
@@ -195,9 +216,21 @@ export default function App() {
       if (!exists) {
         markDailyItemsLearned(dailyTask.type, [itemId]);
         setDailyStats(getDailyBankStats());
-      } else if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
-        unmarkDailyItemLearned(dailyTask.type, itemId);
-        setDailyStats(getDailyBankStats());
+        if (dailyTask.type === 'vocab') {
+          setLifetimeVocabCount((prev) => prev + 1);
+        } else {
+          setLifetimePvCount((prev) => prev + 1);
+        }
+      } else {
+        if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
+          unmarkDailyItemLearned(dailyTask.type, itemId);
+          setDailyStats(getDailyBankStats());
+        }
+        if (dailyTask.type === 'vocab') {
+          setLifetimeVocabCount((prev) => Math.max(0, prev - 1));
+        } else {
+          setLifetimePvCount((prev) => Math.max(0, prev - 1));
+        }
       }
 
       if (nextCheckedIds.length >= nextTask.items.length) {
@@ -345,7 +378,7 @@ export default function App() {
   };
 
   const handleReveal = () => {
-    if (!currentItem || !isSoloPart) return;
+    if (!currentItem || !isSoloPart || currentState?.isRevealed) return;
 
     let result = null;
     if (activePart === 'part1') result = gradePart1(currentItem, currentState.answers);
@@ -354,7 +387,7 @@ export default function App() {
     else if (activePart === 'part4') result = gradePart4(currentItem, currentState.answers);
 
     setDb((prevDb) => markCodeCompleted(currentItem.code, prevDb));
-    setCompletedExercises((prev) => recordCompletedExercise(currentItem.code, prev));
+    setLifetimeExercisesCount((prev) => prev + 1);
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
@@ -460,7 +493,7 @@ export default function App() {
 
   const applyImportedDatabase = (nextDb) => {
     setDb(nextDb);
-    setCompletedExercises((prev) => mergeCompletedExercises(nextDb.completedCodes, prev));
+    setLifetimeExercisesCount((prev) => Math.max(prev, nextDb.completedCodes.length));
     setPartStates((prev) => {
       const updated = { ...prev };
       for (const key of SOLO_PART_KEYS) {
@@ -599,16 +632,16 @@ export default function App() {
           />
         ) : isStatsTab ? (
           <StatsView
-            vocabLearnedCount={dailyStats.vocabLearned}
+            vocabLearnedCount={lifetimeVocabCount}
             vocabTotal={dailyStats.vocabTotal}
-            pvLearnedCount={dailyStats.phrasalLearned}
+            pvLearnedCount={lifetimePvCount}
             pvTotal={dailyStats.phrasalTotal}
             mockCount={mockStats.count}
             mockAverageLabel={mockStats.averageLabel}
             mockBestScore={mockStats.bestScore}
             dailyStudySeconds={dailyStudy.seconds}
             totalStudySeconds={totalStudySeconds}
-            completedExercisesCount={completedExercises.length}
+            completedExercisesCount={lifetimeExercisesCount}
           />
         ) : isSavedTab ? (
           <SavedView
@@ -648,7 +681,7 @@ export default function App() {
                     <Award className="h-6 w-6" />
                   </div>
                   <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
-                    🎉 Bạn đã hoàn thành tất cả bài tập của phần này!
+                    Bạn đã hoàn thành tất cả bài tập của phần này!
                   </h2>
                   <p className="mx-auto mt-1 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
                     Bấm <strong>&apos;Reset lịch sử&apos;</strong> nếu muốn luyện lại từ đầu (danh

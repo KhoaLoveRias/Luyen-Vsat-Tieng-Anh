@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowDown,
+  ArrowLeftRight,
   Check,
   ClipboardCheck,
   Clock,
+  FileText,
   Lightbulb,
   Loader2,
   Rocket,
@@ -172,8 +174,8 @@ export default function MockExamView({
               onClick={onStart}
               className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-5 text-sm cursor-pointer"
             >
-              <Rocket className="h-4 w-4" />
-              <span>🚀 Bắt đầu Thi</span>
+              <Rocket className="h-4 w-4" strokeWidth={2.5} />
+              <span>Bắt đầu Thi</span>
             </button>
           </div>
         </div>
@@ -378,8 +380,9 @@ export default function MockExamView({
 
           <div className="space-y-3 border-b-2 border-[#F0F0F0] pb-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#FF9E9E] bg-[#FFDFE0] px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
-                <span>📋 Kết quả thi thử V-SAT</span>
+              <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-[#FFDFE0] px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
+                <ClipboardCheck className="h-3.5 w-3.5 text-[#EA2B2B]" strokeWidth={2.5} />
+                <span>Kết quả thi thử V-SAT</span>
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -389,7 +392,8 @@ export default function MockExamView({
                   title="Quy đổi điểm V-SAT sang thang 30"
                   className="inline-flex shrink-0 items-center gap-1.5 border-2 border-[#FF9600] border-b-4 border-b-[#E58600] bg-[#FF9600] text-white font-extrabold rounded-xl px-3 py-1.5 text-xs active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
                 >
-                  <span>🔄 Quy Đổi</span>
+                  <ArrowLeftRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+                  <span>Quy Đổi</span>
                 </button>
 
                 <button
@@ -405,7 +409,10 @@ export default function MockExamView({
                       <span>Đang tạo PDF...</span>
                     </>
                   ) : (
-                    <span>📄 Xuất PDF</span>
+                    <>
+                      <FileText className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+                      <span>Xuất PDF</span>
+                    </>
                   )}
                 </button>
               </div>
@@ -529,19 +536,19 @@ export default function MockExamView({
               <button
                 type="button"
                 onClick={onRetrySame}
-                className="inline-flex h-10 items-center gap-1 rounded-xl btn-3d btn-3d-orange px-3.5 text-xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-3.5 text-xs cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" />
-                🔄 Thi lại đề này
+                <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} />
+                <span>Thi lại đề này</span>
               </button>
 
               <button
                 type="button"
                 onClick={onNewExam}
-                className="inline-flex h-10 items-center gap-1 rounded-xl btn-3d btn-3d-green px-4 text-xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs cursor-pointer"
               >
-                <Sparkles className="h-3.5 w-3.5" />
-                ✨ Đề thi mới
+                <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
+                <span>Đề thi mới</span>
               </button>
             </div>
           </div>

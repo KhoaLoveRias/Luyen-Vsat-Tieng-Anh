@@ -291,7 +291,7 @@ export function gradeMockExam(exam, answers) {
 
     if (priorityNames.length > 0) {
       adviceList.push(
-        `Ưu tiên ôn tập ngay ${priorityNames.join(', ')} (đang ở mức Yếu dưới 50%) bằng cách chuyển sang từng tab luyện lẻ tương ứng và bật nút “💡 Gợi ý” khi gặp câu khó.`
+        `Ưu tiên ôn tập ngay ${priorityNames.join(', ')} (đang ở mức Yếu dưới 50%) bằng cách chuyển sang từng tab luyện lẻ tương ứng và bật nút “Gợi ý” khi gặp câu khó.`
       );
     } else {
       adviceList.push(

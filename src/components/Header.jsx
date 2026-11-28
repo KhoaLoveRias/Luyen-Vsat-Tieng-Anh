@@ -19,6 +19,8 @@ import {
   ListChecks,
   Check,
   BarChart3,
+  Smartphone,
+  CheckCircle2,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
@@ -56,28 +58,28 @@ export const PARTS = [
   {
     key: 'saved',
     shortTitle: 'Đã lưu',
-    label: '🔖 Đã lưu',
+    label: 'Đã lưu',
     subtitle: 'Quản lý các bài tập đã lưu & sao lưu tiến độ học',
     icon: Bookmark,
   },
   {
     key: 'daily',
     shortTitle: 'Daily Task',
-    label: '📋 Daily Task',
+    label: 'Daily Task',
     subtitle: 'Ghim 10 từ vựng hoặc 5 cụm động từ ngẫu nhiên mỗi ngày',
     icon: ListChecks,
   },
   {
     key: 'stats',
     shortTitle: 'Thông Số',
-    label: '📊 Thông Số',
+    label: 'Thông Số',
     subtitle: 'Theo dõi thời gian học, từ vựng & điểm thi thử',
     icon: BarChart3,
   },
   {
     key: 'mock',
     shortTitle: 'Thi thử',
-    label: '🎯 Tự luyện (Thi thử 60p)',
+    label: 'Tự luyện (Thi thử 60p)',
     subtitle: 'Đề tổng hợp 25 câu • 60 phút • Thang 150 điểm',
     icon: Timer,
   },
@@ -388,13 +390,18 @@ export default function Header({
                     ) : (
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-black text-[#3C3C3C]">
-                              📋 Daily Task • {dailyTask.title}
-                            </p>
-                            <p className="text-[11px] font-bold text-[#777777]">
-                              {dailyProgress.checkedCount}/{dailyProgress.totalCount} mục hoàn thành
-                            </p>
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+                              <ListChecks className="h-4 w-4" strokeWidth={2.5} />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-black text-[#3C3C3C]">
+                                Daily Task • {dailyTask.title}
+                              </p>
+                              <p className="text-[11px] font-bold text-[#777777]">
+                                {dailyProgress.checkedCount}/{dailyProgress.totalCount} mục hoàn thành
+                              </p>
+                            </div>
                           </div>
                           <span className="shrink-0 rounded-lg border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[11px] font-black text-[#FF9600]">
                             {dailyProgress.percent}/100%
@@ -409,8 +416,9 @@ export default function Header({
                         </div>
 
                         {isDailyCompleting && (
-                          <div className="mt-2.5 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8] px-3 py-1.5 text-center text-xs font-black text-[#46A302]">
-                            🎉 Hoàn thành 100/100%! Đang làm mới...
+                          <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8] px-3 py-1.5 text-xs font-black text-[#46A302]">
+                            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#46A302]" strokeWidth={2.5} />
+                            <span>Hoàn thành 100/100%! Đang làm mới...</span>
                           </div>
                         )}
 
@@ -603,11 +611,11 @@ export default function Header({
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
                       <span
-                        className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
                           isActive ? theme.navIconActive : theme.navIconIdle
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5" />
+                        <Icon className="h-4 w-4" strokeWidth={2.5} />
                       </span>
                       <span className="truncate text-[13px] font-extrabold">{part.label}</span>
                     </div>
@@ -628,9 +636,12 @@ export default function Header({
                 <button
                   type="button"
                   onClick={handleInstallAppClick}
-                  className="flex h-9 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-2.5 text-xs cursor-pointer"
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl btn-3d btn-3d-blue px-3 text-xs cursor-pointer"
                 >
-                  <span>📲 Cài thành App</span>
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20 p-1">
+                    <Smartphone className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+                  </span>
+                  <span>Cài thành App</span>
                 </button>
               )}
 
@@ -731,7 +742,7 @@ export default function Header({
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">Cài V-SAT Eng thành App</h2>
                   <p className="text-[11px] text-slate-500">
-                    Mở tràn viền, không thanh địa chỉ Safari ✨
+                    Mở tràn viền, không thanh địa chỉ Safari
                   </p>
                 </div>
               </div>

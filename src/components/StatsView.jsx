@@ -1,5 +1,6 @@
 import {
   Award,
+  BarChart3,
   BookOpen,
   CheckCircle2,
   Clock,
@@ -29,7 +30,7 @@ export default function StatsView({
       id: 'vocab',
       label: 'Từ vựng đã học',
       value: `${vocabLearnedCount} từ`,
-      caption: `Kho Daily Task: ${vocabLearnedCount}/${vocabTotal} từ`,
+      caption: 'Tổng từ vựng tích lũy vĩnh viễn từ Daily Task',
       icon: BookOpen,
       stripeColor: '#58CC02',
       iconBg: 'bg-[#E8FBD6] border-[#89E219]',
@@ -42,7 +43,7 @@ export default function StatsView({
       id: 'phrasal',
       label: 'Phrasal verb đã học',
       value: `${pvLearnedCount} cụm`,
-      caption: `Kho Daily Task: ${pvLearnedCount}/${pvTotal} cụm`,
+      caption: 'Tổng cụm động từ tích lũy vĩnh viễn từ Daily Task',
       icon: Layers,
       stripeColor: '#1CB0F6',
       iconBg: 'bg-[#DDF4FF] border-[#84D8FF]',
@@ -96,7 +97,7 @@ export default function StatsView({
       id: 'exercises',
       label: 'Số bài tập đã làm',
       value: `${completedExercisesCount} bài`,
-      caption: 'Đã hoàn thành trong Part 1, 2, 3 & 4',
+      caption: 'Cộng dồn vĩnh viễn qua Part 1, 2, 3 & 4',
       icon: CheckCircle2,
       stripeColor: '#CE82FF',
       iconBg: 'bg-[#F3E5FF] border-[#DFB5FF]',
@@ -128,13 +129,18 @@ export default function StatsView({
     <div className="space-y-4">
       <section className="rounded-2xl border-2 border-[#E5E5E5] border-t-4 border-t-[#00CD9C] bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-              📊 Thông Số Học Tập
-            </h1>
-            <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
-              Ghi nhận tự động theo thời gian thực và lưu trữ bền vững trên thiết bị của bạn
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-[#6BE5C7] bg-[#D6FAF0] text-[#00A880]">
+              <BarChart3 className="h-5 w-5" strokeWidth={2.5} />
+            </div>
+            <div>
+              <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+                Thông Số Học Tập
+              </h1>
+              <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
+                Ghi nhận tự động theo thời gian thực và lưu trữ bền vững trên thiết bị của bạn
+              </p>
+            </div>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6BE5C7] bg-[#D6FAF0] px-3 py-1 text-[11px] font-black text-[#009973]">
             <span className="h-2 w-2 rounded-full bg-[#00CD9C] animate-pulse" />
@@ -154,9 +160,9 @@ export default function StatsView({
             >
               <div className="flex items-start justify-between gap-3">
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 ${card.iconBg} ${card.iconColor}`}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 ${card.iconBg} ${card.iconColor}`}
                 >
-                  <Icon className="h-5 w-5 stroke-[2.4]" />
+                  <Icon className="h-5 w-5" strokeWidth={2.5} />
                 </div>
 
                 <span

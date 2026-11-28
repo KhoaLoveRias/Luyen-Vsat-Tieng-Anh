@@ -2,6 +2,9 @@ export const DAILY_STUDY_KEY = 'vsat_daily_study';
 export const TOTAL_STUDY_KEY = 'vsat_total_study_seconds';
 export const COMPLETED_EXERCISES_KEY = 'vsat_completed_exercises';
 export const MOCK_HISTORY_KEY = 'vsat_mock_history';
+export const LIFETIME_EXERCISES_KEY = 'vsat_lifetime_exercises_count';
+export const LIFETIME_VOCAB_KEY = 'vsat_lifetime_vocab_count';
+export const LIFETIME_PV_KEY = 'vsat_lifetime_pv_count';
 
 /**
  * Returns local calendar date in YYYY-MM-DD (never UTC).
@@ -223,4 +226,70 @@ export function getMockStats(history = []) {
     averageLabel: `${avg} / 150`,
     bestScore,
   };
+}
+
+function readIntegerCounter(key) {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    if (!Number.isFinite(parsed) || parsed < 0) return null;
+    return Math.floor(parsed);
+  } catch {
+    return null;
+  }
+}
+
+function saveIntegerCounter(key, value) {
+  if (typeof window === 'undefined') return;
+  try {
+    const safe = Math.max(0, Math.floor(Number(value) || 0));
+    window.localStorage.setItem(key, String(safe));
+  } catch {
+    // Ignore storage quota / private mode failures gracefully
+  }
+}
+
+export function loadLifetimeExercisesCount(seedCodes = []) {
+  const existing = readIntegerCounter(LIFETIME_EXERCISES_KEY);
+  if (existing !== null) return existing;
+
+  const uniqueSeed = Array.isArray(seedCodes)
+    ? new Set(seedCodes.filter((c) => typeof c === 'string' && c.trim().length > 0)).size
+    : 0;
+  const completedLen = loadCompletedExercises(seedCodes).length;
+  const initial = Math.max(completedLen, uniqueSeed);
+  saveIntegerCounter(LIFETIME_EXERCISES_KEY, initial);
+  return initial;
+}
+
+export function saveLifetimeExercisesCount(count) {
+  saveIntegerCounter(LIFETIME_EXERCISES_KEY, count);
+}
+
+export function loadLifetimeVocabCount(fallbackCount = 0) {
+  const existing = readIntegerCounter(LIFETIME_VOCAB_KEY);
+  if (existing !== null) return existing;
+
+  const initial = Math.max(0, Math.floor(Number(fallbackCount) || 0));
+  saveIntegerCounter(LIFETIME_VOCAB_KEY, initial);
+  return initial;
+}
+
+export function saveLifetimeVocabCount(count) {
+  saveIntegerCounter(LIFETIME_VOCAB_KEY, count);
+}
+
+export function loadLifetimePvCount(fallbackCount = 0) {
+  const existing = readIntegerCounter(LIFETIME_PV_KEY);
+  if (existing !== null) return existing;
+
+  const initial = Math.max(0, Math.floor(Number(fallbackCount) || 0));
+  saveIntegerCounter(LIFETIME_PV_KEY, initial);
+  return initial;
+}
+
+export function saveLifetimePvCount(count) {
+  saveIntegerCounter(LIFETIME_PV_KEY, count);
 }
