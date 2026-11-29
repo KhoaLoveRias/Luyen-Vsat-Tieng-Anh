@@ -524,6 +524,7 @@ export default function SeonghyeonChatbox({
 
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => onClose?.()}
                 aria-label="Đóng chatbox Seonghyeon"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white transition hover:bg-white/25 cursor-pointer"
@@ -548,6 +549,7 @@ export default function SeonghyeonChatbox({
                 </div>
                 <button
                   type="button"
+                  data-sound="tick"
                   onClick={handleResetCode}
                   className="inline-flex h-7 shrink-0 items-center gap-1 rounded-lg btn-3d btn-3d-white px-2 text-[11px] text-[#1899D6] cursor-pointer"
                 >
@@ -669,6 +671,7 @@ export default function SeonghyeonChatbox({
 
                 <button
                   type="submit"
+                  data-sound="magic"
                   disabled={isLoading || !inputValue.trim()}
                   aria-label="Gửi tin nhắn"
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-blue disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"

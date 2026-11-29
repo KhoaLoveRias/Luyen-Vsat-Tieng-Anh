@@ -20,6 +20,11 @@ import {
 import { DEFAULT_AVATAR_ID, USER_AVATARS, isCustomAvatarUrl } from '../config/avatars';
 import { compressAvatarImage } from '../utils/avatarImage';
 import {
+  playLockThudSound,
+  playSuccessChimeSound,
+  playSwitchSnapSound,
+} from '../utils/sound';
+import {
   auth,
   isFirebaseConfigured,
   usernameToEmail,
@@ -74,6 +79,7 @@ export default function AuthView({ onPendingProfile }) {
       const dataUrl = await compressAvatarImage(file, { maxSize: 200, quality: 0.8 });
       setAvatarId(dataUrl);
     } catch (err) {
+      playLockThudSound();
       setError(err?.message || 'Không thể xử lý ảnh đại diện. Vui lòng thử lại.');
     } finally {
       setUploadingAvatar(false);
@@ -92,17 +98,20 @@ export default function AuthView({ onPendingProfile }) {
     setError('');
 
     if (!isFirebaseConfigured) {
+      playLockThudSound();
       setError('Bạn cần dán mã cấu hình Firebase vào file src/firebase.js trước khi đăng nhập.');
       return;
     }
 
     const usernameErr = validateUsername(username);
     if (usernameErr) {
+      playLockThudSound();
       setError(usernameErr);
       return;
     }
 
     if (!password || password.length < 6) {
+      playLockThudSound();
       setError('Mật khẩu phải có ít nhất 6 ký tự.');
       return;
     }
@@ -113,6 +122,7 @@ export default function AuthView({ onPendingProfile }) {
     if (tab === 'register') {
       const cleanDisplayName = displayName.trim();
       if (cleanDisplayName.length < 2 || cleanDisplayName.length > 30) {
+        playLockThudSound();
         setError('Tên hiển thị cần từ 2 đến 30 ký tự.');
         return;
       }
@@ -126,9 +136,11 @@ export default function AuthView({ onPendingProfile }) {
           password,
         });
         const cred = await createUserWithEmailAndPassword(auth, mappedEmail, password);
+        playSuccessChimeSound();
         await updateProfile(cred.user, { displayName: cleanDisplayName }).catch(() => {});
       } catch (err) {
         onPendingProfile?.(null);
+        playLockThudSound();
         setError(mapFirebaseAuthError(err));
       } finally {
         setSubmitting(false);
@@ -143,8 +155,10 @@ export default function AuthView({ onPendingProfile }) {
         password,
       });
       await signInWithEmailAndPassword(auth, mappedEmail, password);
+      playSuccessChimeSound();
     } catch (err) {
       onPendingProfile?.(null);
+      playLockThudSound();
       setError(mapFirebaseAuthError(err));
     } finally {
       setSubmitting(false);
@@ -303,7 +317,12 @@ export default function AuthView({ onPendingProfile }) {
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
+                    data-sound="none"
+                    onClick={() => {
+                      const next = !showPassword;
+                      setShowPassword(next);
+                      playSwitchSnapSound(next);
+                    }}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                     className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-[#94A3B8] hover:bg-slate-200/60 hover:text-[#3C3C3C] cursor-pointer"
                   >
@@ -327,6 +346,7 @@ export default function AuthView({ onPendingProfile }) {
                     />
                     <button
                       type="button"
+                      data-sound="magic"
                       disabled={uploadingAvatar || submitting}
                       onClick={() => fileInputRef.current?.click()}
                       title="Tải ảnh từ thiết bị"
@@ -365,6 +385,7 @@ export default function AuthView({ onPendingProfile }) {
                       </div>
                       <button
                         type="button"
+                        data-sound="magic"
                         disabled={uploadingAvatar || submitting}
                         onClick={() => fileInputRef.current?.click()}
                         className="shrink-0 rounded-xl border-2 border-[#89E219] border-b-4 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#46A302] transition-all hover:bg-[#F5FCEE] active:translate-y-[1px] active:border-b-2 cursor-pointer"
@@ -381,6 +402,7 @@ export default function AuthView({ onPendingProfile }) {
                         <button
                           key={item.id}
                           type="button"
+                          data-sound="switch-on"
                           onClick={() => setAvatarId(item.id)}
                           title={item.label}
                           aria-label={item.label}
@@ -422,6 +444,7 @@ export default function AuthView({ onPendingProfile }) {
 
               <button
                 type="submit"
+                data-sound="none"
                 disabled={submitting}
                 className={`mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl btn-3d text-sm cursor-pointer disabled:cursor-wait disabled:opacity-70 ${
                   tab === 'register' ? 'btn-3d-green' : 'btn-3d-blue'

@@ -215,6 +215,7 @@ export default function StatsView({
             {onLogout && (
               <button
                 type="button"
+                data-sound="back"
                 onClick={onLogout}
                 title="Đăng xuất"
                 aria-label="Đăng xuất"

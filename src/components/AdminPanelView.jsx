@@ -1,0 +1,372 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  Clock,
+  Crown,
+  Loader2,
+  RotateCcw,
+  Save,
+  ShieldCheck,
+  Wrench,
+} from 'lucide-react';
+import { DEFAULT_MAINTENANCE_MESSAGE } from '../config/admin';
+import {
+  playLockThudSound,
+  playSuccessChimeSound,
+  playSwitchSnapSound,
+} from '../utils/sound';
+
+function formatUpdatedAt(updatedAt) {
+  if (!updatedAt) return '';
+  try {
+    const date =
+      typeof updatedAt?.toDate === 'function' ? updatedAt.toDate() : new Date(updatedAt);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toLocaleString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  } catch {
+    return '';
+  }
+}
+
+function MaintenanceToggle3D({ checked, disabled, onToggle }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      data-sound="none"
+      aria-checked={checked}
+      aria-label="Bật hoặc tắt chế độ bảo trì"
+      disabled={disabled}
+      onClick={onToggle}
+      className={`relative inline-flex h-11 w-[82px] shrink-0 items-center rounded-2xl border-2 border-b-4 p-1 transition-all active:translate-y-[2px] active:border-b-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
+        checked
+          ? 'border-[#EA2B2B] bg-[#FF4B4B]'
+          : 'border-[#CBD5E1] bg-[#E2E8F0] dark:border-slate-600 dark:bg-slate-700'
+      }`}
+    >
+      <span
+        className={`flex h-8 w-9 items-center justify-center rounded-xl border-2 border-b-2 bg-white text-[11px] font-black shadow-sm transition-transform duration-200 ${
+          checked
+            ? 'translate-x-9 border-[#FECACA] text-[#EA2B2B]'
+            : 'translate-x-0 border-[#CBD5E1] text-[#64748B] dark:border-slate-500 dark:text-slate-600'
+        }`}
+      >
+        {checked ? 'ON' : 'OFF'}
+      </span>
+    </button>
+  );
+}
+
+export default function AdminPanelView({
+  maintenanceConfig = null,
+  onUpdateMaintenance,
+  onBack,
+  subjectConfig = null,
+  userProfile = null,
+}) {
+  const isMaintenance = Boolean(maintenanceConfig?.isMaintenance);
+  const remoteMessage =
+    typeof maintenanceConfig?.maintenanceMessage === 'string' &&
+    maintenanceConfig.maintenanceMessage.trim()
+      ? maintenanceConfig.maintenanceMessage
+      : DEFAULT_MAINTENANCE_MESSAGE;
+
+  const [draftMessage, setDraftMessage] = useState(remoteMessage);
+  const [isEditingMessage, setIsEditingMessage] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [updatingTarget, setUpdatingTarget] = useState(null); // 'toggle' | 'message' | null
+  const [feedback, setFeedback] = useState(null); // { type: 'success' | 'error', text: string }
+  const isUpdatingRef = useRef(false);
+  const feedbackTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isEditingMessage) {
+      setDraftMessage(remoteMessage);
+    }
+  }, [remoteMessage, isEditingMessage]);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
+
+  const showFeedback = (type, text) => {
+    setFeedback({ type, text });
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => setFeedback(null), 3500);
+  };
+
+  const handleToggleMaintenance = async () => {
+    if (isUpdatingRef.current || isUpdating) return;
+    const nextValue = !isMaintenance;
+    playSwitchSnapSound(nextValue);
+
+    isUpdatingRef.current = true;
+    setIsUpdating(true);
+    setUpdatingTarget('toggle');
+    setFeedback(null);
+    const cleanMessage = draftMessage.trim() || DEFAULT_MAINTENANCE_MESSAGE;
+
+    try {
+      const result = await onUpdateMaintenance?.({
+        isMaintenance: nextValue,
+        maintenanceMessage: cleanMessage,
+      });
+
+      if (result?.ok) {
+        setIsEditingMessage(false);
+        showFeedback(
+          'success',
+          nextValue ? 'Đã bật chế độ bảo trì' : 'Đã tắt chế độ bảo trì'
+        );
+      } else {
+        playLockThudSound();
+        showFeedback(
+          'error',
+          result?.error || 'Không thể cập nhật trạng thái bảo trì lên Firestore.'
+        );
+      }
+    } finally {
+      isUpdatingRef.current = false;
+      setIsUpdating(false);
+      setUpdatingTarget(null);
+    }
+  };
+
+  const handleSaveMessage = async () => {
+    if (isUpdatingRef.current || isUpdating) return;
+    const cleanMessage = draftMessage.trim() || DEFAULT_MAINTENANCE_MESSAGE;
+
+    isUpdatingRef.current = true;
+    setIsUpdating(true);
+    setUpdatingTarget('message');
+    setFeedback(null);
+
+    try {
+      const result = await onUpdateMaintenance?.({
+        isMaintenance,
+        maintenanceMessage: cleanMessage,
+      });
+
+      if (result?.ok) {
+        setDraftMessage(cleanMessage);
+        setIsEditingMessage(false);
+        playSuccessChimeSound();
+        showFeedback('success', 'Đã lưu nội dung thông báo bảo trì lên Cloud Firestore.');
+      } else {
+        playLockThudSound();
+        showFeedback(
+          'error',
+          result?.error || 'Không thể lưu nội dung thông báo. Vui lòng thử lại.'
+        );
+      }
+    } finally {
+      isUpdatingRef.current = false;
+      setIsUpdating(false);
+      setUpdatingTarget(null);
+    }
+  };
+
+  const handleResetDefaultMessage = () => {
+    setIsEditingMessage(true);
+    setDraftMessage(DEFAULT_MAINTENANCE_MESSAGE);
+  };
+
+  const formattedUpdatedAt = formatUpdatedAt(maintenanceConfig?.updatedAt);
+
+  return (
+    <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-2">
+      {/* Back button */}
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          data-sound="back"
+          onClick={onBack}
+          className="inline-flex h-10 items-center gap-2 rounded-2xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+          <span>Quay lại Cài đặt</span>
+        </button>
+
+        <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#CE82FF] bg-[#F0DEFF] px-3 py-1 text-[11px] font-black text-[#7D43C7]">
+          <Crown className="h-3.5 w-3.5" strokeWidth={2.5} />
+          <span>Quản trị viên</span>
+        </span>
+      </div>
+
+      {/* Header Card */}
+      <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
+        <div
+          aria-hidden="true"
+          className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${
+            subjectConfig?.accent?.headerGlow || 'from-[#A55EEA] via-[#FF9600] to-[#1CB0F6]'
+          }`}
+        />
+        <div className="flex items-center gap-3.5 pt-0.5">
+          <div className="icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7] sm:h-14 sm:w-14">
+            <ShieldCheck className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+                Admin Panel
+              </h1>
+              {userProfile?.username && (
+                <span className="rounded-lg border border-[#BAE6FD] bg-[#EAF7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#1899D6]">
+                  @{userProfile.username}
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
+              Điều khiển hệ thống theo thời gian thực • Đồng bộ trực tiếp với Cloud Firestore
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Maintenance Mode Control Card */}
+      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
+            <div
+              className={`icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${
+                isMaintenance
+                  ? 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+                  : 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
+              }`}
+            >
+              <Wrench className="h-5 w-5" strokeWidth={2.5} />
+            </div>
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                  Chế độ bảo trì (Maintenance Mode)
+                </h2>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-black uppercase tracking-wide ${
+                    isMaintenance
+                      ? 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+                      : 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isMaintenance ? 'bg-[#EA2B2B] animate-pulse' : 'bg-[#46A302]'
+                    }`}
+                  />
+                  {isMaintenance ? 'Đang bật' : 'Đang tắt'}
+                </span>
+              </div>
+              <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                Khi bật, tất cả người dùng thường sẽ thấy màn hình khóa bảo trì toàn màn hình ngay lập tức. Tài khoản Admin vẫn thao tác bình thường.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 self-end sm:self-center">
+            {isUpdating && updatingTarget === 'toggle' && (
+              <Loader2 className="h-4 w-4 animate-spin text-[#1899D6]" strokeWidth={2.5} />
+            )}
+            <MaintenanceToggle3D
+              checked={isMaintenance}
+              disabled={isUpdating}
+              onToggle={handleToggleMaintenance}
+            />
+          </div>
+        </div>
+
+        <div className="mt-5 border-t-2 border-[#E2E8F0] pt-4 sm:mt-6 sm:pt-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="maintenance-message-input"
+              className="text-xs font-black uppercase tracking-wide text-[#555555] sm:text-[13px]"
+            >
+              Nội dung thông báo bảo trì
+            </label>
+            <button
+              type="button"
+              onClick={handleResetDefaultMessage}
+              disabled={isUpdating}
+              className="inline-flex items-center gap-1 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-extrabold text-[#555555] transition hover:border-[#84D8FF] hover:text-[#1899D6] disabled:opacity-60 cursor-pointer"
+            >
+              <RotateCcw className="h-3 w-3" strokeWidth={2.5} />
+              <span>Mặc định</span>
+            </button>
+          </div>
+
+          <textarea
+            id="maintenance-message-input"
+            rows={3}
+            value={draftMessage}
+            onChange={(e) => {
+              setIsEditingMessage(true);
+              setDraftMessage(e.target.value);
+            }}
+            placeholder={DEFAULT_MAINTENANCE_MESSAGE}
+            maxLength={400}
+            className="mt-2.5 w-full resize-y rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs font-bold leading-relaxed text-[#3C3C3C] outline-none transition focus:border-[#1CB0F6] focus:bg-white sm:text-sm"
+          />
+
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#777777]">
+              <span>{draftMessage.length}/400 ký tự</span>
+              {formattedUpdatedAt && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2 py-0.5">
+                  <Clock className="h-3 w-3" strokeWidth={2.5} />
+                  <span>Cập nhật: {formattedUpdatedAt}</span>
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              data-sound="none"
+              disabled={isUpdating}
+              onClick={handleSaveMessage}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-blue px-5 text-xs sm:text-sm disabled:opacity-60 cursor-pointer"
+            >
+              {isUpdating && updatingTarget === 'message' ? (
+                <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} />
+              ) : (
+                <Save className="h-4 w-4" strokeWidth={2.5} />
+              )}
+              <span>
+                {isUpdating && updatingTarget === 'message' ? 'Đang lưu...' : 'Lưu thông báo'}
+              </span>
+            </button>
+          </div>
+
+          {feedback && (
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-4 flex items-start gap-2.5 rounded-2xl border-2 p-3 text-xs font-extrabold sm:text-[13px] ${
+                feedback.type === 'success'
+                  ? 'border-[#89E219] bg-[#D7FFB8] text-[#2B6600]'
+                  : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+              }`}
+            >
+              {feedback.type === 'success' ? (
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />
+              ) : (
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />
+              )}
+              <span>{feedback.text}</span>
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

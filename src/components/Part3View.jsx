@@ -279,6 +279,7 @@ export default function Part3View({
                         <button
                           key={letter}
                           type="button"
+                          data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleToggleOption(p.id, letter)}
                           className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition ${

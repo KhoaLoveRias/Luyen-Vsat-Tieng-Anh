@@ -269,6 +269,7 @@ export default function Part2View({
                                 <button
                                   key={val}
                                   type="button"
+                                  data-sound="tick"
                                   disabled={isRevealed}
                                   onClick={() => handleTfSelect(group.id, st.id, val)}
                                   className={`inline-flex h-8 min-w-[58px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
@@ -392,6 +393,7 @@ export default function Part2View({
                         <button
                           key={letter}
                           type="button"
+                          data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleMcqSelect(q.id, letter)}
                           className={`flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left text-[13.5px] font-bold transition sm:text-sm ${

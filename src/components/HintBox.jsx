@@ -10,6 +10,7 @@ export default function HintBox({ hint, label = 'Gợi ý', className = '' }) {
     <div className={className}>
       <button
         type="button"
+        data-sound="magic"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className={`inline-flex items-center gap-1.5 rounded-xl border-2 border-b-[3px] px-2.5 py-0.5 text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${

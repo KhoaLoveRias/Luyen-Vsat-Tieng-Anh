@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
+import { playBackSound, playMagicPingSound } from '../utils/sound';
 import { SeonghyeonAvatar } from './SeonghyeonChatbox';
 
 export const PARTS = [
@@ -343,6 +344,7 @@ export default function Header({
           <div className="flex items-center gap-1">
             <button
               type="button"
+              data-sound="lock"
               onClick={() => {
                 setConfirmReset(false);
                 onResetCurrentPart?.();
@@ -354,6 +356,7 @@ export default function Header({
             </button>
             <button
               type="button"
+              data-sound="back"
               onClick={() => setConfirmReset(false)}
               className="rounded-lg btn-3d btn-3d-white px-2.5 py-1 text-[11px] cursor-pointer"
             >
@@ -481,8 +484,17 @@ export default function Header({
             {seonghyeonEnabled && (
               <button
                 type="button"
+                data-sound="none"
                 disabled={isExamLocked}
-                onClick={() => !isExamLocked && onToggleChat?.()}
+                onClick={() => {
+                  if (isExamLocked) return;
+                  if (chatOpen) {
+                    playBackSound();
+                  } else {
+                    playMagicPingSound();
+                  }
+                  onToggleChat?.();
+                }}
                 aria-label="Mở hoặc đóng chat cùng anh Seonghyeon"
                 aria-pressed={chatOpen && !isExamLocked}
                 title={
@@ -518,6 +530,7 @@ export default function Header({
             <div ref={dailyPopoverContainerRef} className="relative shrink-0">
               <button
                 type="button"
+                data-sound="magic"
                 disabled={isExamLocked}
                 onClick={() => !isExamLocked && onToggleDailyPopover?.()}
                 aria-label="Mở hoặc đóng danh sách Daily Task"
@@ -728,6 +741,7 @@ export default function Header({
               {!hideSidebar && (
                 <button
                   type="button"
+                  data-sound="back"
                   onClick={() => onOpenSubjectHub?.()}
                   aria-label="Về menu mục"
                   title="Về menu mục"
@@ -783,6 +797,7 @@ export default function Header({
               </div>
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Đóng menu"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#E5E5E5] text-[#777777] transition hover:bg-[#F7F7F7] hover:text-[#3C3C3C] cursor-pointer"
@@ -832,6 +847,7 @@ export default function Header({
               </div>
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setShowIosInstallGuide(false)}
                 aria-label="Đóng hướng dẫn"
                 className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 cursor-pointer"
@@ -874,6 +890,7 @@ export default function Header({
               </span>
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setShowIosInstallGuide(false)}
                 className="h-8 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
               >

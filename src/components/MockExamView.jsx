@@ -20,6 +20,7 @@ import {
   Trophy,
   X,
 } from 'lucide-react';
+import { playLockThudSound } from '../utils/sound';
 import Part1View from './Part1View';
 import Part2View from './Part2View';
 import Part3View from './Part3View';
@@ -296,6 +297,7 @@ export default function MockExamView({
                   </span>
                   <button
                     type="button"
+                    data-sound="none"
                     onClick={() => {
                       setConfirmSubmit(false);
                       onSubmit(false);
@@ -306,6 +308,7 @@ export default function MockExamView({
                   </button>
                   <button
                     type="button"
+                    data-sound="back"
                     onClick={() => setConfirmSubmit(false)}
                     className="h-7 rounded-lg btn-3d btn-3d-white px-2 text-xs cursor-pointer"
                   >
@@ -315,8 +318,10 @@ export default function MockExamView({
               ) : (
                 <button
                   type="button"
+                  data-sound="none"
                   onClick={() => {
                     if (answeredQuestions < 25) {
+                      playLockThudSound();
                       setConfirmSubmit(true);
                     } else {
                       onSubmit(false);
@@ -341,6 +346,7 @@ export default function MockExamView({
               <button
                 key={qNum}
                 type="button"
+                data-sound="tick"
                 onClick={() => jumpToQuestion(qNum)}
                 title={`Đi tới Câu ${qNum}`}
                 className={`relative flex h-8 w-8 items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
@@ -392,6 +398,7 @@ export default function MockExamView({
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
+                  data-sound="magic"
                   onClick={() => setShowConvertModal(true)}
                   title="Quy đổi điểm V-SAT sang thang 30"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-3 py-1.5 text-xs cursor-pointer"
@@ -402,6 +409,7 @@ export default function MockExamView({
 
                 <button
                   type="button"
+                  data-sound="magic"
                   disabled={isExportingPdf}
                   onClick={handleExportPdf}
                   title="Tải đề thi thử 25 câu và đáp án chi tiết dạng PDF"
@@ -472,6 +480,7 @@ export default function MockExamView({
                   {convertedScore && (
                     <button
                       type="button"
+                      data-sound="magic"
                       onClick={() => setShowScale30Inline((prev) => !prev)}
                       title={showScale30Inline ? 'Xem lại thang 150' : 'Chuyển nhanh sang thang 30'}
                       className="inline-flex h-8 items-center gap-1 rounded-xl btn-3d btn-3d-white px-2.5 text-[11px] text-[#CC7700] cursor-pointer"
@@ -547,6 +556,7 @@ export default function MockExamView({
           <div className="flex items-center gap-2 border-t-2 border-[#F0F0F0] pt-3">
             <button
               type="button"
+              data-sound="tick"
               onClick={() => jumpToQuestion(1)}
               title="Xem lại bài làm"
               aria-label="Xem lại bài làm"
@@ -801,6 +811,7 @@ export default function MockExamView({
                     <button
                       key={`desktop-q-${qNum}`}
                       type="button"
+                      data-sound="tick"
                       onClick={() => jumpToQuestion(qNum)}
                       title={`Đi tới Câu ${qNum}`}
                       className={`relative flex aspect-square w-full items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
@@ -839,6 +850,7 @@ export default function MockExamView({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
+                        data-sound="back"
                         onClick={() => setConfirmSubmit(false)}
                         className="h-10 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
                       >
@@ -846,6 +858,7 @@ export default function MockExamView({
                       </button>
                       <button
                         type="button"
+                        data-sound="none"
                         onClick={() => {
                           setConfirmSubmit(false);
                           onSubmit(false);
@@ -864,6 +877,7 @@ export default function MockExamView({
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
+                        data-sound="back"
                         onClick={() => setConfirmExit(false)}
                         className="h-9 rounded-xl btn-3d btn-3d-white px-2.5 text-xs cursor-pointer"
                       >
@@ -871,6 +885,7 @@ export default function MockExamView({
                       </button>
                       <button
                         type="button"
+                        data-sound="back"
                         onClick={() => {
                           setConfirmExit(false);
                           onExit();
@@ -885,9 +900,11 @@ export default function MockExamView({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      data-sound="none"
                       onClick={() => {
                         setConfirmExit(false);
                         if (answeredQuestions < 25) {
+                          playLockThudSound();
                           setConfirmSubmit(true);
                         } else {
                           onSubmit(false);
@@ -902,6 +919,7 @@ export default function MockExamView({
                     {onExit && (
                       <button
                         type="button"
+                        data-sound="back"
                         onClick={() => {
                           setConfirmSubmit(false);
                           setConfirmExit(true);
@@ -921,6 +939,7 @@ export default function MockExamView({
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
+                    data-sound="magic"
                     onClick={() => setShowConvertModal(true)}
                     className="flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-2.5 text-xs cursor-pointer"
                   >
@@ -930,6 +949,7 @@ export default function MockExamView({
 
                   <button
                     type="button"
+                    data-sound="magic"
                     disabled={isExportingPdf}
                     onClick={handleExportPdf}
                     className="flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-2.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
@@ -961,6 +981,7 @@ export default function MockExamView({
                   {onExit && (
                     <button
                       type="button"
+                      data-sound="back"
                       onClick={onExit}
                       title="Thoát bài thi"
                       aria-label="Thoát bài thi"
@@ -995,6 +1016,7 @@ export default function MockExamView({
             >
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setShowConvertModal(false)}
                 aria-label="Đóng bảng quy đổi điểm"
                 className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#E5E5E5] border-b-4 bg-white text-sm font-black text-[#777777] hover:bg-[#F7F7F7] hover:text-[#4B4B4B] active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"

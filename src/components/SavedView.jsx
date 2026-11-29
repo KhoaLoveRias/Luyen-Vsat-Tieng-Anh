@@ -173,6 +173,7 @@ export default function SavedView({
             {searchQuery && (
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setSearchQuery('')}
                 aria-label="Xóa từ khóa tìm kiếm"
                 className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#777777] hover:bg-[#E5E5E5] cursor-pointer"
@@ -190,6 +191,7 @@ export default function SavedView({
               <button
                 key={opt.key}
                 type="button"
+                data-sound="tick"
                 onClick={() => setFilterPart(opt.key)}
                 className={`inline-flex items-center gap-1 rounded-xl border-2 border-b-[3px] px-2.5 py-1 text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
                   active
@@ -226,6 +228,7 @@ export default function SavedView({
           </p>
           <button
             type="button"
+            data-sound="back"
             onClick={() => {
               setFilterPart('all');
               setSearchQuery('');
@@ -251,6 +254,7 @@ export default function SavedView({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <button
                         type="button"
+                        data-sound="magic"
                         onClick={() => handleCopy(entry.code)}
                         title={`Copy mã ${entry.code}`}
                         className={`inline-flex h-7 items-center gap-1 rounded-xl border-2 border-b-[3px] px-2 font-mono text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
@@ -311,6 +315,7 @@ export default function SavedView({
 
                   <button
                     type="button"
+                    data-sound="back"
                     onClick={() => onRemoveSaved(entry.code)}
                     className="inline-flex h-9 items-center gap-1 rounded-xl btn-3d btn-3d-white px-2.5 text-xs hover:text-[#EA2B2B] cursor-pointer"
                   >

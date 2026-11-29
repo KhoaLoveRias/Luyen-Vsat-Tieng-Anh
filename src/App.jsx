@@ -7,8 +7,10 @@ import {
   updatePassword,
   updateProfile,
 } from 'firebase/auth';
-import { Award, CheckCircle2, RotateCcw, AlertCircle, LogOut, Loader2, Sparkles } from 'lucide-react';
-import { auth } from './firebase';
+import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
+import { Award, CheckCircle2, RotateCcw, AlertCircle, LogOut, Loader2, Sparkles, Wrench } from 'lucide-react';
+import { auth, db as firestoreDb, isFirebaseConfigured } from './firebase';
+import { DEFAULT_MAINTENANCE_MESSAGE, isAdminUser } from './config/admin';
 import { DEFAULT_AVATAR_ID } from './config/avatars';
 import {
   clearAllVsatLocalStorage,
@@ -36,6 +38,7 @@ import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
 import WrongReviewView from './components/WrongReviewView';
 import SettingsView from './components/SettingsView';
+import MaintenanceOverlay from './components/MaintenanceOverlay';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
   findExerciseByCode,
@@ -86,9 +89,13 @@ import {
   removeWrongId,
 } from './utils/wrongQueue';
 import {
+  installGlobalButtonSoundListener,
   loadSoundEnabled,
   playCorrectSound,
   playDailyCompleteSound,
+  playLockThudSound,
+  playSwitchSnapSound,
+  playTickSound,
   playWrongSound,
   saveSoundEnabled,
 } from './utils/sound';
@@ -164,6 +171,12 @@ export default function App() {
     username: '',
     avatar: DEFAULT_AVATAR_ID,
     password: '',
+    isAdmin: false,
+  });
+  const [maintenanceConfig, setMaintenanceConfig] = useState({
+    isMaintenance: false,
+    maintenanceMessage: DEFAULT_MAINTENANCE_MESSAGE,
+    updatedAt: null,
   });
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
@@ -251,6 +264,43 @@ export default function App() {
     toastTimerRef.current = setTimeout(() => setToast(null), 3200);
   }, []);
 
+  useEffect(() => installGlobalButtonSoundListener(), []);
+
+  // Real-time Maintenance Mode listener on Firestore system/config
+  useEffect(() => {
+    if (!isFirebaseConfigured) return undefined;
+
+    const configRef = doc(firestoreDb, 'system', 'config');
+    const unsubscribe = onSnapshot(
+      configRef,
+      (snap) => {
+        if (!snap.exists()) {
+          setMaintenanceConfig({
+            isMaintenance: false,
+            maintenanceMessage: DEFAULT_MAINTENANCE_MESSAGE,
+            updatedAt: null,
+          });
+          return;
+        }
+        const data = snap.data() || {};
+        const message =
+          typeof data.maintenanceMessage === 'string' && data.maintenanceMessage.trim()
+            ? data.maintenanceMessage
+            : DEFAULT_MAINTENANCE_MESSAGE;
+        setMaintenanceConfig({
+          isMaintenance: Boolean(data.isMaintenance),
+          maintenanceMessage: message,
+          updatedAt: data.updatedAt || null,
+        });
+      },
+      (err) => {
+        console.debug('[Maintenance] listener error:', err?.message);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user?.uid]);
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -321,6 +371,7 @@ export default function App() {
           username: '',
           avatar: DEFAULT_AVATAR_ID,
           password: '',
+          isAdmin: false,
         });
         setActiveSubjectId(null);
         setIsSubjectHubOpen(false);
@@ -369,6 +420,7 @@ export default function App() {
           username: firebaseUser.email?.split('@')[0] || '',
           avatar: DEFAULT_AVATAR_ID,
           password: '',
+          isAdmin: false,
         });
         setUser(firebaseUser);
         reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
@@ -470,7 +522,13 @@ export default function App() {
   const handleToggleSound = useCallback(() => {
     setSoundEnabled((prev) => {
       const next = !prev;
-      saveSoundEnabled(next);
+      if (next) {
+        saveSoundEnabled(true);
+        playSwitchSnapSound(true, { force: true });
+      } else {
+        playSwitchSnapSound(false);
+        saveSoundEnabled(false);
+      }
       return next;
     });
   }, []);
@@ -479,6 +537,7 @@ export default function App() {
     setSeonghyeonEnabled((prev) => {
       const next = !prev;
       saveSeonghyeonEnabled(next);
+      playSwitchSnapSound(next);
       if (!next) {
         setChatOpen(false);
         setChatRequest(null);
@@ -487,11 +546,17 @@ export default function App() {
     });
   }, []);
 
-  const handleSetDarkMode = useCallback((nextValue) => {
-    const next = Boolean(nextValue);
-    setDarkMode(next);
-    saveDarkMode(next);
-  }, []);
+  const handleSetDarkMode = useCallback(
+    (nextValue) => {
+      const next = Boolean(nextValue);
+      if (next !== darkMode) {
+        playSwitchSnapSound(next);
+      }
+      setDarkMode(next);
+      saveDarkMode(next);
+    },
+    [darkMode]
+  );
 
   const handleUpdateUserProfile = useCallback(
     async ({ displayName, avatar, password }) => {
@@ -617,6 +682,7 @@ export default function App() {
           playCorrectSound(soundEnabled);
         }
       } else {
+        playTickSound();
         if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
           unmarkDailyItemLearned(dailyTask.type, itemId, effectiveSubjectId);
           setDailyStats(getDailyBankStats(effectiveSubjectId));
@@ -879,6 +945,7 @@ export default function App() {
   const handleSelectSubject = useCallback(
     (nextSubjectId, { openSubjectHub = true } = {}) => {
       if (isExamLocked) {
+        playLockThudSound();
         showToast('error', 'Không thể đổi môn khi đang trong giờ làm bài thi!');
         return;
       }
@@ -928,6 +995,7 @@ export default function App() {
 
   const handleOpenHub = useCallback(() => {
     if (isExamLocked) {
+      playLockThudSound();
       showToast('error', 'Không thể rời phòng thi khi đang làm bài!');
       return;
     }
@@ -960,6 +1028,7 @@ export default function App() {
 
   const handleOpenSubjectHub = useCallback(() => {
     if (isExamLocked) {
+      playLockThudSound();
       setConfirmExitToSubjectHub(true);
       return;
     }
@@ -1241,6 +1310,7 @@ export default function App() {
 
   const handleLogout = useCallback(async () => {
     if (isExamLocked) {
+      playLockThudSound();
       showToast('error', 'Không thể đăng xuất khi đang trong giờ làm bài thi!');
       return;
     }
@@ -1281,6 +1351,50 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const isAdmin = useMemo(
+    () => Boolean(user) && isAdminUser(userProfile, user),
+    [user, userProfile]
+  );
+
+  const showMaintenanceOverlay =
+    !authLoading && maintenanceConfig.isMaintenance && !isAdmin;
+
+  const handleUpdateMaintenance = useCallback(
+    async ({ isMaintenance, maintenanceMessage }) => {
+      if (!isAdmin || !isFirebaseConfigured) {
+        return { ok: false, error: 'Bạn không có quyền quản trị hoặc Firebase chưa được cấu hình.' };
+      }
+      const cleanMessage =
+        typeof maintenanceMessage === 'string' && maintenanceMessage.trim()
+          ? maintenanceMessage.trim()
+          : DEFAULT_MAINTENANCE_MESSAGE;
+
+      try {
+        const nextFlag = Boolean(isMaintenance);
+        await setDoc(
+          doc(firestoreDb, 'system', 'config'),
+          {
+            isMaintenance: nextFlag,
+            maintenanceMessage: cleanMessage,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        setMaintenanceConfig((prev) => ({
+          ...prev,
+          isMaintenance: nextFlag,
+          maintenanceMessage: cleanMessage,
+        }));
+        return { ok: true };
+      } catch (err) {
+        const msg = err?.message || 'Không thể ghi cấu hình bảo trì lên Firestore.';
+        showToast('error', msg);
+        return { ok: false, error: msg };
+      }
+    },
+    [isAdmin, showToast]
+  );
+
   const canvasClass = isMainHubView
     ? 'bg-study-canvas'
     : activeSubject?.accent?.canvasClass || 'bg-study-canvas';
@@ -1311,16 +1425,30 @@ export default function App() {
 
   if (!user) {
     return (
-      <AuthView
-        onPendingProfile={(profile) => {
-          pendingProfileRef.current = profile;
-        }}
-      />
+      <>
+        <AuthView
+          onPendingProfile={(profile) => {
+            pendingProfileRef.current = profile;
+          }}
+        />
+        {showMaintenanceOverlay && (
+          <MaintenanceOverlay message={maintenanceConfig.maintenanceMessage} />
+        )}
+      </>
     );
   }
 
   return (
     <div className={`min-h-screen flex flex-col overflow-x-clip ${canvasClass}`}>
+      {isAdmin && maintenanceConfig.isMaintenance && (
+        <div
+          role="status"
+          className="safe-area-top pointer-events-none select-none relative z-30 flex w-full items-center justify-center gap-2 border-b-2 border-[#E58600] bg-[#FF9600] px-3 py-1.5 text-center text-xs font-black text-white shadow-sm dark:border-[#B45309] dark:bg-[#D97706]"
+        >
+          <Wrench className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+          <span>Chế độ bảo trì đang BẬT (Đang chặn người dùng thường)</span>
+        </div>
+      )}
       <Header
         activeSubject={activeSubject}
         isHubView={isMainHubView}
@@ -1449,6 +1577,9 @@ export default function App() {
             subjectConfig={activeSubject}
             userProfile={userProfile}
             onSaveProfile={handleUpdateUserProfile}
+            isAdmin={isAdmin}
+            maintenanceConfig={maintenanceConfig}
+            onUpdateMaintenance={handleUpdateMaintenance}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -1623,6 +1754,7 @@ export default function App() {
             <div className="mt-4 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setConfirmExitToSubjectHub(false)}
                 className="h-10 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
               >
@@ -1630,6 +1762,7 @@ export default function App() {
               </button>
               <button
                 type="button"
+                data-sound="back"
                 onClick={handleConfirmExitToSubjectHub}
                 className="h-10 rounded-xl btn-3d btn-3d-coral px-3 text-xs cursor-pointer"
               >
@@ -1674,6 +1807,10 @@ export default function App() {
           subjectName={activeSubject.name}
           displayName={userProfile.displayName}
         />
+      )}
+
+      {showMaintenanceOverlay && (
+        <MaintenanceOverlay message={maintenanceConfig.maintenanceMessage} />
       )}
     </div>
   );

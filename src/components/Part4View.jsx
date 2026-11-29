@@ -179,6 +179,7 @@ export default function Part4View({
                   {/* Desktop Synced Blank Badge (click focuses right-column input) */}
                   <button
                     type="button"
+                    data-sound="tick"
                     onClick={() => desktopInputRefs.current[blankId]?.focus()}
                     title={`Đi tới ô (${displayNum}) ở cột bên phải`}
                     className={`hidden lg:inline-flex items-center gap-1 rounded-lg border-2 px-2 py-0.5 text-xs font-black leading-normal transition cursor-pointer ${

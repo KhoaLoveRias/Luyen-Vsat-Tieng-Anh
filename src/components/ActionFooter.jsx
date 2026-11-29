@@ -32,6 +32,7 @@ export default function ActionFooter({
             </div>
             <button
               type="button"
+              data-sound="none"
               onClick={onReveal}
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-sm cursor-pointer"
             >
@@ -57,6 +58,7 @@ export default function ActionFooter({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                data-sound="back"
                 onClick={onRetry}
                 className="inline-flex h-10 items-center gap-1 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
               >
@@ -65,6 +67,7 @@ export default function ActionFooter({
               </button>
               <button
                 type="button"
+                data-sound="tick"
                 disabled={allCompletedInPart}
                 onClick={onRollNew}
                 className={`inline-flex h-10 items-center gap-1 rounded-xl px-4 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}

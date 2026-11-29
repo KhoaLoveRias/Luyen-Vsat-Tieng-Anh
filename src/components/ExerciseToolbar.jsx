@@ -82,6 +82,7 @@ export default function ExerciseToolbar({
           {exerciseCode && (
             <button
               type="button"
+              data-sound="magic"
               onClick={handleCopyCode}
               title={`Bấm để copy mã ${exerciseCode}`}
               className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-xl border-2 border-b-[3px] px-2.5 font-mono text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
@@ -120,6 +121,7 @@ export default function ExerciseToolbar({
           {seonghyeonEnabled && exerciseCode && (
             <button
               type="button"
+              data-sound="magic"
               onClick={() => onAskSeonghyeon?.(exerciseCode)}
               title={`Hỏi Seonghyeon giải chi tiết mã ${exerciseCode}`}
               className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-xl btn-3d btn-3d-blue px-2.5 text-xs cursor-pointer"
@@ -132,6 +134,7 @@ export default function ExerciseToolbar({
           {exerciseCode && (
             <button
               type="button"
+              data-sound="magic"
               onClick={() => onToggleSave?.(exerciseCode)}
               title={isSaved ? 'Bỏ khỏi danh sách Đã lưu' : 'Lưu bài tập này'}
               className={`inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-xs btn-3d cursor-pointer ${
@@ -149,6 +152,7 @@ export default function ExerciseToolbar({
 
           <button
             type="button"
+            data-sound="tick"
             disabled={allCompletedInPart}
             onClick={onRollNew}
             title={
@@ -175,6 +179,7 @@ export default function ExerciseToolbar({
           </span>
           <button
             type="button"
+            data-sound="back"
             onClick={onResetHistory}
             className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl btn-3d btn-3d-green px-3 text-xs cursor-pointer"
           >

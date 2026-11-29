@@ -282,6 +282,7 @@ export default function Part1View({
                         <button
                           key={val}
                           type="button"
+                          data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleSelect(st.id, val)}
                           className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${

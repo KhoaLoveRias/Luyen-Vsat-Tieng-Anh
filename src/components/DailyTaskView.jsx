@@ -222,6 +222,7 @@ export default function DailyTaskView({
 
             <button
               type="button"
+              data-sound="back"
               disabled={isCompleting}
               onClick={() => onCancelTask?.()}
               className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#777777] hover:text-[#3C3C3C] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
@@ -361,6 +362,7 @@ export default function DailyTaskView({
             <div className="mt-5 grid grid-cols-2 gap-2.5">
               <button
                 type="button"
+                data-sound="back"
                 onClick={() => setPendingType(null)}
                 className="h-11 rounded-xl btn-3d btn-3d-white px-4 text-sm cursor-pointer"
               >
@@ -368,6 +370,7 @@ export default function DailyTaskView({
               </button>
               <button
                 type="button"
+                data-sound="success"
                 onClick={() => {
                   onPinTask?.(pendingType);
                   setPendingType(null);

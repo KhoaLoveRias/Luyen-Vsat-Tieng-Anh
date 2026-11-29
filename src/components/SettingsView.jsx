@@ -1,6 +1,8 @@
 import { useState } from 'react';
-import { Bot, ChevronRight, Moon, Settings, Sun, User, Volume2, VolumeX } from 'lucide-react';
+import { Bot, ChevronRight, Crown, Library, Moon, Settings, Sun, User, Volume2, VolumeX } from 'lucide-react';
 import AccountInfoView from './AccountInfoView';
+import AdminPanelView from './AdminPanelView';
+import ExamBankView from './ExamBankView';
 import UserAvatar from './UserAvatar';
 
 function Toggle3D({ checked, onToggle, label }) {
@@ -8,6 +10,7 @@ function Toggle3D({ checked, onToggle, label }) {
     <button
       type="button"
       role="switch"
+      data-sound="none"
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
@@ -40,8 +43,11 @@ export default function SettingsView({
   subjectConfig = null,
   userProfile = null,
   onSaveProfile,
+  isAdmin = false,
+  maintenanceConfig = null,
+  onUpdateMaintenance,
 }) {
-  const [activeSubView, setActiveSubView] = useState('main'); // 'main' | 'account'
+  const [activeSubView, setActiveSubView] = useState('main'); // 'main' | 'account' | 'exam-bank' | 'admin'
 
   if (activeSubView === 'account') {
     return (
@@ -53,6 +59,33 @@ export default function SettingsView({
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
         subjectConfig={subjectConfig}
+      />
+    );
+  }
+
+  if (activeSubView === 'exam-bank') {
+    return (
+      <ExamBankView
+        onBack={() => {
+          setActiveSubView('main');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        subjectConfig={subjectConfig}
+      />
+    );
+  }
+
+  if (activeSubView === 'admin' && isAdmin) {
+    return (
+      <AdminPanelView
+        maintenanceConfig={maintenanceConfig}
+        onUpdateMaintenance={onUpdateMaintenance}
+        onBack={() => {
+          setActiveSubView('main');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        subjectConfig={subjectConfig}
+        userProfile={userProfile}
       />
     );
   }
@@ -137,6 +170,82 @@ export default function SettingsView({
           </span>
         </div>
       </button>
+
+      {/* 0.5. Kho đề */}
+      <button
+        type="button"
+        data-sound="nav"
+        onClick={() => {
+          setActiveSubView('exam-bank');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
+            <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]">
+              <Library className="h-5 w-5" strokeWidth={2.5} />
+            </div>
+
+            <div className="min-w-0">
+              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                Kho đề
+              </h2>
+              <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                Kho đề thi V-SAT 8 môn học • Xem đề &amp; xuất PDF khổ A4
+              </p>
+            </div>
+          </div>
+
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
+            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+          </span>
+        </div>
+      </button>
+
+      {/* 0.75. Admin Panel (chỉ hiển thị với tài khoản quản trị) */}
+      {isAdmin && (
+        <button
+          type="button"
+          data-sound="nav"
+          onClick={() => {
+            setActiveSubView('admin');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7]">
+                <Crown className="h-5 w-5" strokeWidth={2.5} />
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                    Admin Panel
+                  </h2>
+                  <span className="rounded-lg border border-[#CE82FF] bg-[#F0DEFF] px-2 py-0.5 text-[10px] font-black uppercase text-[#7D43C7]">
+                    ADMIN
+                  </span>
+                  {maintenanceConfig?.isMaintenance && (
+                    <span className="rounded-lg border border-[#FF9E9E] bg-[#FFDFE0] px-2 py-0.5 text-[10px] font-black text-[#EA2B2B]">
+                      Đang bảo trì
+                    </span>
+                  )}
+                </div>
+                <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                  Quản trị hệ thống • Bật/tắt chế độ bảo trì thời gian thực
+                </p>
+              </div>
+            </div>
+
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
+              <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+            </span>
+          </div>
+        </button>
+      )}
 
       {/* 1. Âm thanh hiệu ứng */}
       <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
@@ -233,6 +342,7 @@ export default function SettingsView({
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
           <button
             type="button"
+            data-sound="none"
             onClick={() => onSetDarkMode?.(false)}
             aria-pressed={!darkMode}
             className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-3 py-3 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 sm:text-sm cursor-pointer ${
@@ -247,6 +357,7 @@ export default function SettingsView({
 
           <button
             type="button"
+            data-sound="none"
             onClick={() => onSetDarkMode?.(true)}
             aria-pressed={darkMode}
             className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-3 py-3 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 sm:text-sm cursor-pointer ${

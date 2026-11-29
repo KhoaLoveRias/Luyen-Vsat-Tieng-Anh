@@ -51,6 +51,7 @@ export default function MainHubView({
           {onLogout && (
             <button
               type="button"
+              data-sound="back"
               onClick={onLogout}
               title="Đăng xuất"
               aria-label="Đăng xuất"
@@ -71,7 +72,7 @@ export default function MainHubView({
             <button
               key={subject.id}
               type="button"
-              disabled={isLocked}
+              data-sound={isLocked ? 'lock' : 'nav'}
               aria-disabled={isLocked ? 'true' : undefined}
               title={isLocked ? 'Môn học đang khóa' : `Vào ôn luyện ${subject.name}`}
               onClick={isLocked ? undefined : () => onSelectSubject?.(subject.id)}

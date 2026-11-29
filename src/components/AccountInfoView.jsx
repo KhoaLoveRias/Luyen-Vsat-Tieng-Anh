@@ -16,6 +16,12 @@ import {
 } from 'lucide-react';
 import { DEFAULT_AVATAR_ID, USER_AVATARS, isCustomAvatarUrl } from '../config/avatars';
 import { compressAvatarImage } from '../utils/avatarImage';
+import {
+  playBackSound,
+  playLockThudSound,
+  playSuccessChimeSound,
+  playSwitchSnapSound,
+} from '../utils/sound';
 import UserAvatar from './UserAvatar';
 
 export default function AccountInfoView({
@@ -72,6 +78,7 @@ export default function AccountInfoView({
       const dataUrl = await compressAvatarImage(file, { maxSize: 200, quality: 0.8 });
       setAvatar(dataUrl);
     } catch (err) {
+      playLockThudSound();
       setError(err?.message || 'Không thể xử lý ảnh đại diện. Vui lòng thử lại.');
     } finally {
       setUploadingAvatar(false);
@@ -84,12 +91,14 @@ export default function AccountInfoView({
 
     const cleanName = displayName.trim();
     if (!cleanName) {
+      playLockThudSound();
       setError('Tên hiển thị không được để trống.');
       setShowUnsavedModal(false);
       return false;
     }
 
     if (password !== storedPassword && password.length < 6) {
+      playLockThudSound();
       setError('Mật khẩu mới phải có ít nhất 6 ký tự.');
       setShowUnsavedModal(false);
       return false;
@@ -103,10 +112,12 @@ export default function AccountInfoView({
         password,
       });
       if (result !== false && result?.ok !== false) {
+        playSuccessChimeSound();
         setShowUnsavedModal(false);
         onExit?.();
         return true;
       }
+      playLockThudSound();
       if (result?.error) {
         setError(result.error);
       }
@@ -120,9 +131,11 @@ export default function AccountInfoView({
   const handleExitClick = () => {
     if (saving) return;
     if (!isDirty) {
+      playBackSound();
       onExit?.();
       return;
     }
+    playLockThudSound();
     setShowUnsavedModal(true);
   };
 
@@ -162,6 +175,7 @@ export default function AccountInfoView({
 
           <button
             type="button"
+            data-sound="none"
             disabled={saving}
             onClick={handleExitClick}
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
@@ -259,7 +273,12 @@ export default function AccountInfoView({
             />
             <button
               type="button"
-              onClick={() => setShowPassword((prev) => !prev)}
+              data-sound="none"
+              onClick={() => {
+                const next = !showPassword;
+                setShowPassword(next);
+                playSwitchSnapSound(next);
+              }}
               aria-label={showPassword ? 'Ẩn mật khẩu' : 'Xem mật khẩu'}
               title={showPassword ? 'Ẩn mật khẩu' : 'Xem mật khẩu'}
               className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg border border-transparent text-[#777777] transition hover:bg-slate-200/60 hover:text-[#3C3C3C] cursor-pointer"
@@ -309,6 +328,7 @@ export default function AccountInfoView({
             />
             <button
               type="button"
+              data-sound="magic"
               disabled={uploadingAvatar || saving}
               onClick={() => fileInputRef.current?.click()}
               className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-blue px-4 text-xs sm:w-auto sm:text-sm cursor-pointer disabled:opacity-60"
@@ -339,6 +359,7 @@ export default function AccountInfoView({
                 <button
                   key={item.id}
                   type="button"
+                  data-sound="switch-on"
                   onClick={() => {
                     setAvatar(item.id);
                     if (error) setError('');
@@ -386,6 +407,7 @@ export default function AccountInfoView({
         <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
+            data-sound="none"
             disabled={saving}
             onClick={handleExitClick}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-white px-5 text-xs sm:w-auto sm:text-sm cursor-pointer disabled:opacity-50"
@@ -396,6 +418,7 @@ export default function AccountInfoView({
 
           <button
             type="button"
+            data-sound="none"
             disabled={saving || uploadingAvatar}
             onClick={handleSave}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green px-6 text-xs sm:w-auto sm:text-sm cursor-pointer disabled:cursor-wait disabled:opacity-70"
@@ -445,6 +468,7 @@ export default function AccountInfoView({
             <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
+                data-sound="back"
                 disabled={saving}
                 onClick={handleDiscardAndExit}
                 className="flex h-11 items-center justify-center rounded-2xl btn-3d btn-3d-coral px-3 text-xs font-extrabold cursor-pointer disabled:opacity-50"
@@ -453,6 +477,7 @@ export default function AccountInfoView({
               </button>
               <button
                 type="button"
+                data-sound="none"
                 disabled={saving}
                 onClick={handleSave}
                 className="flex h-11 items-center justify-center gap-1.5 rounded-2xl btn-3d btn-3d-green px-3 text-xs font-extrabold cursor-pointer disabled:opacity-70"

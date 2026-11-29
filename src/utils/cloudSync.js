@@ -308,7 +308,7 @@ export function hydrateLocalStorageFromCloud(uid, cloudData = {}) {
   }
 }
 
-function resolveProfile(firebaseUser, cloudProfile = {}, fallbackProfile = {}) {
+function resolveProfile(firebaseUser, cloudProfile = {}, fallbackProfile = {}, rootData = {}) {
   const emailName = firebaseUser?.email ? firebaseUser.email.split('@')[0] : '';
   const displayName =
     String(
@@ -336,11 +336,18 @@ function resolveProfile(firebaseUser, cloudProfile = {}, fallbackProfile = {}) {
         ? cloudProfile.password
         : '';
 
+  const isAdmin = Boolean(
+    rootData?.isAdmin === true ||
+      cloudProfile?.isAdmin === true ||
+      fallbackProfile?.isAdmin === true
+  );
+
   return {
     displayName,
     username,
     avatar: avatar || DEFAULT_AVATAR_ID,
     password,
+    isAdmin,
   };
 }
 
@@ -408,7 +415,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   }
 
   const cloudData = snap.data() || {};
-  const profile = resolveProfile(firebaseUser, cloudData.profile, fallbackProfile);
+  const profile = resolveProfile(firebaseUser, cloudData.profile, fallbackProfile, cloudData);
   let finalSubjects = cloudData.subjects || {};
   let migrated = false;
 
@@ -466,6 +473,7 @@ export async function saveUserCloudData(uid, profile) {
           username: profile?.username || '',
           avatar: profile?.avatar || DEFAULT_AVATAR_ID,
           ...(profile?.password ? { password: profile.password } : {}),
+          ...(profile?.isAdmin === true ? { isAdmin: true } : {}),
         },
         preferences: snapshot.preferences,
         subjects: snapshot.subjects,
