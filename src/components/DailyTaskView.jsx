@@ -28,6 +28,7 @@ export default function DailyTaskView({
   onPinTask,
   onToggleItem,
   onCancelTask,
+  displayName = 'Bạn',
 }) {
   const [pendingType, setPendingType] = useState(null);
   const progress = getDailyTaskProgress(dailyTask);
@@ -111,7 +112,7 @@ export default function DailyTaskView({
                 {isCompleting ? (
                   <span className="inline-flex items-center gap-1.5 text-[#46A302]">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
-                    <span>Tuyệt vời! Bạn đã hoàn thành 100% nhiệm vụ hôm nay!</span>
+                    <span>Tuyệt vời {displayName}, đã xong mục tiêu hôm nay!</span>
                   </span>
                 ) : hasPinnedTask ? (
                   `Đang thực hiện: ${dailyTask.title} (${progress.checkedCount}/${progress.totalCount} mục)`
@@ -233,7 +234,7 @@ export default function DailyTaskView({
           {isCompleting && (
             <div className="mt-5 flex items-center justify-center gap-2.5 rounded-2xl border-2 border-[#89E219] bg-[#D7FFB8] px-4 py-3 text-sm font-black text-[#46A302] sm:text-base">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
-              <span>Tuyệt vời! Bạn đã hoàn thành 100/100% Daily Task!</span>
+              <span>Tuyệt vời {displayName}, đã xong mục tiêu hôm nay!</span>
             </div>
           )}
 

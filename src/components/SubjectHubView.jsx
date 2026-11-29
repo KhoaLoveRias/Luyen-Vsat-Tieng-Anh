@@ -20,6 +20,7 @@ import {
 import { getDailyTaskProgress } from '../utils/dailyTask';
 import { formatStudyTimeDigital } from '../utils/stats';
 import { PART_THEMES } from '../utils/theme';
+import UserAvatar from './UserAvatar';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -67,6 +68,8 @@ export default function SubjectHubView({
   dailyStats = { vocabTotal: 0, vocabLearned: 0, phrasalTotal: 0, phrasalLearned: 0 },
   wrongCount = 0,
   onSelectPart,
+  displayName = 'Bạn',
+  avatarId = 'cat',
 }) {
   const SubjectIcon = SUBJECT_ICON_MAP[subject?.iconName] || Languages;
 
@@ -122,7 +125,7 @@ export default function SubjectHubView({
       Icon: savedMeta.icon || Bookmark,
       shortTitle: 'Đã lưu',
       label: 'Đã lưu & Ôn tập',
-      subtitle: savedMeta.subtitle || 'Xem lại bài đã lưu & sao lưu',
+      subtitle: savedMeta.subtitle || 'Xem lại các bài tập đã đánh dấu',
     },
   ];
 
@@ -160,10 +163,11 @@ export default function SubjectHubView({
                   <Sparkles className="h-3 w-3 shrink-0" />
                   <span>{subject?.badgeLabel || '4 phần • 150 điểm'}</span>
                 </span>
+                <UserAvatar avatarId={avatarId} size="sm" title={displayName} />
               </div>
               <h1 className="mt-1.5 text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
-                Xin chào! Ôn luyện{' '}
-                <span className={subject?.accent?.titleAccent || ''}>{subject?.name}</span>
+                Cố lên {displayName}, sẵn sàng luyện{' '}
+                <span className={subject?.accent?.titleAccent || ''}>{subject?.name}</span> nhé!
               </h1>
               <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
                 {subject?.subtitle}

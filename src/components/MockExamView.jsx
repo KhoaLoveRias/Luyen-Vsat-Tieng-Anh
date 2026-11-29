@@ -57,6 +57,7 @@ export default function MockExamView({
   onChangeAnswers,
   onSubmit,
   subjectConfig = null,
+  displayName = 'Bạn',
 }) {
   const partMeta = subjectConfig?.partMeta;
   const subjectName = subjectConfig?.name || 'V-SAT';
@@ -425,10 +426,10 @@ export default function MockExamView({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <h2 className="text-lg font-black text-[#3C3C3C] sm:text-xl">
-                  Bảng Tổng Kết &amp; Đánh Giá
+                  Hoàn thành xuất sắc, {displayName}!
                 </h2>
                 <p className="text-xs font-bold text-[#777777]">
-                  Thời gian làm bài:{' '}
+                  Bảng Tổng Kết &amp; Đánh Giá • Thời gian làm bài:{' '}
                   <strong className="text-[#3C3C3C]">
                     {formatDurationVietnamese(elapsedSeconds)}
                   </strong>

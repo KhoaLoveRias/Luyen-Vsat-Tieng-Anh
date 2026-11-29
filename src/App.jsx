@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Award, CheckCircle2, RotateCcw, AlertCircle, LogOut } from 'lucide-react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { Award, CheckCircle2, RotateCcw, AlertCircle, LogOut, Loader2, Sparkles } from 'lucide-react';
+import { auth } from './firebase';
+import { DEFAULT_AVATAR_ID } from './config/avatars';
+import {
+  clearAllVsatLocalStorage,
+  loadAndMigrateUserCloudData,
+  saveUserCloudData,
+} from './utils/cloudSync';
 import {
   DEFAULT_SUBJECT_ID,
   SUBJECTS,
   getSubjectById,
 } from './config/subjects';
+import AuthView from './components/AuthView';
 import Header, { PARTS } from './components/Header';
 import MainHubView from './components/MainHubView';
 import SubjectHubView from './components/SubjectHubView';
@@ -21,10 +30,8 @@ import MockExamView from './components/MockExamView';
 import WrongReviewView from './components/WrongReviewView';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
-  exportDatabaseJSON,
   findExerciseByCode,
   getCompletedCodesForPart,
-  importDatabaseJSON,
   isPartFullyCompleted,
   loadDatabase,
   markCodeCompleted,
@@ -78,7 +85,6 @@ import {
   saveSoundEnabled,
 } from './utils/sound';
 import { launchConfetti } from './utils/confetti';
-import { exportFullBackupJSON, importFullBackupJSON } from './utils/fullBackup';
 import { applyPracticeAnswerShortcut, isTypingElement } from './utils/keyboardPractice';
 import {
   countAnswered,
@@ -117,6 +123,14 @@ function createInitialPartState(bank, db, subjectId = DEFAULT_SUBJECT_ID) {
 }
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  const [userProfile, setUserProfile] = useState({
+    displayName: 'Bạn học V-SAT',
+    username: '',
+    avatar: DEFAULT_AVATAR_ID,
+  });
+
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
   const [isSubjectHubOpen, setIsSubjectHubOpen] = useState(false);
   const isMainHubView = activeSubjectId === null;
@@ -140,6 +154,14 @@ export default function App() {
   const [chatRequest, setChatRequest] = useState(null); // { code, nonce }
   const toastTimerRef = useRef(null);
   const loadedSubjectRef = useRef(DEFAULT_SUBJECT_ID);
+  const pendingProfileRef = useRef(null);
+  const isHydratedRef = useRef(false);
+  const syncTimerRef = useRef(null);
+  const studySyncCounterRef = useRef(0);
+  const userRef = useRef(null);
+  const userProfileRef = useRef(userProfile);
+  userRef.current = user;
+  userProfileRef.current = userProfile;
 
   // Daily Task state (persisted per subject in localStorage)
   const [dailyTask, setDailyTask] = useState(() => loadDailyTask(DEFAULT_SUBJECT_ID));
@@ -196,21 +218,177 @@ export default function App() {
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (dailyClearTimerRef.current) clearTimeout(dailyClearTimerRef.current);
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
     };
   }, []);
 
+  const reloadSubjectStateFromStorage = useCallback((subjectId = DEFAULT_SUBJECT_ID) => {
+    const subj = getSubjectById(subjectId);
+    const nextDb = loadDatabase(subj.id);
+    const nextDailyStats = getDailyBankStats(subj.id);
+
+    loadedSubjectRef.current = subj.id;
+    setDb(nextDb);
+    setPartStates(createInitialPartState(subj.bank, nextDb, subj.id));
+    setDailyTask(loadDailyTask(subj.id));
+    setDailyStats(nextDailyStats);
+    setIsDailyCompleting(false);
+    setWrongIds(loadWrongIds(subj.id));
+    setDailyStudy(loadDailyStudy(subj.id));
+    setTotalStudySeconds(loadTotalStudySeconds(subj.id));
+    setLifetimeExercisesCount(loadLifetimeExercisesCount(nextDb.completedCodes, subj.id));
+    setLifetimeVocabCount(loadLifetimeVocabCount(nextDailyStats.vocabLearned, subj.id));
+    setLifetimePvCount(loadLifetimePvCount(nextDailyStats.phrasalLearned, subj.id));
+    setMockHistory(loadMockHistory(subj.id));
+    setSubjectAccuracy(loadSubjectAccuracy(subj.id));
+    setPartAccuracy(loadPartAccuracy(subj.id));
+    setSoundEnabled(loadSoundEnabled());
+  }, []);
+
+  const scheduleCloudSync = useCallback(({ immediate = false } = {}) => {
+    const currentUser = userRef.current;
+    if (!currentUser || !isHydratedRef.current) return;
+
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+
+    if (immediate) {
+      saveUserCloudData(currentUser.uid, userProfileRef.current);
+      return;
+    }
+
+    syncTimerRef.current = setTimeout(() => {
+      syncTimerRef.current = null;
+      if (userRef.current && isHydratedRef.current) {
+        saveUserCloudData(userRef.current.uid, userProfileRef.current);
+      }
+    }, 900);
+  }, []);
+
+  // Auto-login & Cloud Firestore hydration + legacy localStorage migration
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!firebaseUser) {
+        isHydratedRef.current = false;
+        if (syncTimerRef.current) {
+          clearTimeout(syncTimerRef.current);
+          syncTimerRef.current = null;
+        }
+        setUser(null);
+        setUserProfile({
+          displayName: 'Bạn học V-SAT',
+          username: '',
+          avatar: DEFAULT_AVATAR_ID,
+        });
+        setActiveSubjectId(null);
+        setIsSubjectHubOpen(false);
+        setChatOpen(false);
+        setDailyPopoverOpen(false);
+        setIsExamStarted(false);
+        setMockStatus('idle');
+        setMockExam(null);
+        setMockResult(null);
+        setAuthLoading(false);
+        return;
+      }
+
+      setAuthLoading(true);
+      isHydratedRef.current = false;
+
+      try {
+        const pending = pendingProfileRef.current || {};
+        pendingProfileRef.current = null;
+        const { profile, migrated } = await loadAndMigrateUserCloudData(firebaseUser, pending);
+
+        setUserProfile(profile);
+        setUser(firebaseUser);
+        setActiveSubjectId(null);
+        setIsSubjectHubOpen(false);
+        setActivePart('part1');
+        setChatOpen(false);
+        setDailyPopoverOpen(false);
+        setIsExamStarted(false);
+        setMockStatus('idle');
+        setMockExam(null);
+        setMockResult(null);
+
+        reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
+        isHydratedRef.current = true;
+
+        if (migrated) {
+          showToast('success', 'Đã tự động gộp và đồng bộ dữ liệu cũ lên tài khoản!');
+        }
+      } catch (err) {
+        console.error('[Auth] Failed to load cloud profile:', err);
+        const fallbackName =
+          firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Bạn học V-SAT';
+        setUserProfile({
+          displayName: fallbackName,
+          username: firebaseUser.email?.split('@')[0] || '',
+          avatar: DEFAULT_AVATAR_ID,
+        });
+        setUser(firebaseUser);
+        reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
+        isHydratedRef.current = true;
+      } finally {
+        setAuthLoading(false);
+      }
+    });
+
+    return () => unsubscribe();
+  }, [reloadSubjectStateFromStorage, showToast]);
+
   // Real-time background study timer (ticks every 1 second when actively practicing inside a subject)
   useEffect(() => {
-    if (isAnyHubView) return undefined;
+    if (!user || isAnyHubView) return undefined;
     const timer = window.setInterval(() => {
       const today = getLocalDateKey();
       setDailyStudy((prev) =>
         prev.date !== today ? { date: today, seconds: 1 } : { date: today, seconds: prev.seconds + 1 }
       );
       setTotalStudySeconds((prev) => prev + 1);
+      studySyncCounterRef.current += 1;
+      if (studySyncCounterRef.current >= 20) {
+        studySyncCounterRef.current = 0;
+        scheduleCloudSync();
+      }
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [isAnyHubView]);
+  }, [user, isAnyHubView, scheduleCloudSync]);
+
+  // Flush study time & progress when tab is hidden
+  useEffect(() => {
+    if (!user) return undefined;
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'hidden' && isHydratedRef.current) {
+        scheduleCloudSync({ immediate: true });
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
+  }, [user, scheduleCloudSync]);
+
+  // Debounced cloud sync whenever learning state updates
+  useEffect(() => {
+    if (!user || !isHydratedRef.current) return;
+    scheduleCloudSync();
+  }, [
+    user,
+    db,
+    wrongIds,
+    dailyTask,
+    dailyStats,
+    mockHistory,
+    subjectAccuracy,
+    partAccuracy,
+    lifetimeExercisesCount,
+    lifetimeVocabCount,
+    lifetimePvCount,
+    soundEnabled,
+    scheduleCloudSync,
+  ]);
 
   useEffect(() => {
     if (!isMainHubView && loadedSubjectRef.current === effectiveSubjectId) {
@@ -922,134 +1100,41 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const applyImportedDatabase = (nextDb) => {
-    setDb(nextDb);
-    setLifetimeExercisesCount((prev) => Math.max(prev, nextDb.completedCodes.length));
-    setPartStates((prev) => {
-      const updated = { ...prev };
-      for (const key of SOLO_PART_KEYS) {
-        const cur = prev[key];
-        const stillNeedsFresh =
-          !cur?.item ||
-          (!cur.isRevealed && nextDb.completedCodes.includes(cur.item.code));
-
-        if (stillNeedsFresh) {
-          const { item, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
-            key,
-            activeBank[key],
-            cur?.item?.code ?? null,
-            nextDb,
-            effectiveSubjectId
-          );
-          updated[key] = {
-            item,
-            allCompleted,
-            isLastRemaining,
-            answers: {},
-            isRevealed: false,
-            gradeResult: null,
-          };
-        } else {
-          updated[key] = {
-            ...cur,
-            allCompleted: isPartFullyCompleted(key, activeBank[key], nextDb, effectiveSubjectId),
-          };
-        }
-      }
-      return updated;
-    });
-  };
-
-  const handleExportDatabase = () => {
-    try {
-      const { filename, jsonString, payload } = exportDatabaseJSON(db, effectiveSubjectId);
-      const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast(
-        'success',
-        `Đã sao lưu ${payload.completedCodes.length} bài đã làm & ${payload.savedCodes.length} bài đã lưu.`
-      );
-    } catch {
-      showToast('error', 'Không thể tạo file sao lưu. Vui lòng thử lại.');
+  const handleLogout = useCallback(async () => {
+    if (isExamLocked) {
+      showToast('error', 'Không thể đăng xuất khi đang trong giờ làm bài thi!');
+      return;
     }
-  };
 
-  const handleImportDatabaseFile = async (file) => {
-    if (!file) return;
+    if (syncTimerRef.current) {
+      clearTimeout(syncTimerRef.current);
+      syncTimerRef.current = null;
+    }
+
+    if (userRef.current && isHydratedRef.current) {
+      await saveUserCloudData(userRef.current.uid, userProfileRef.current);
+    }
+
+    isHydratedRef.current = false;
+    clearAllVsatLocalStorage();
+    reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
+    setActiveSubjectId(null);
+    setIsSubjectHubOpen(false);
+    setActivePart('part1');
+    setChatOpen(false);
+    setChatRequest(null);
+    setDailyPopoverOpen(false);
+    setIsExamStarted(false);
+    setMockStatus('idle');
+    setMockExam(null);
+    setMockResult(null);
+
     try {
-      const text = await file.text();
-      const result = importDatabaseJSON(text, 'replace', effectiveSubjectId);
-      applyImportedDatabase(result.db);
-      showToast(
-        'success',
-        `Đã khôi phục ${result.importedCompletedCount} bài đã làm & ${result.importedSavedCount} bài đã lưu.`
-      );
+      await signOut(auth);
     } catch (err) {
-      showToast('error', err?.message || 'File sao lưu không hợp lệ.');
+      showToast('error', err?.message || 'Không thể đăng xuất. Vui lòng thử lại.');
     }
-  };
-
-  const handleExportFullBackup = () => {
-    try {
-      const { filename, jsonString, keyCount } = exportFullBackupJSON();
-      const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = filename;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      showToast('success', `Đã xuất file sao lưu toàn bộ dữ liệu (${keyCount} mục).`);
-    } catch {
-      showToast('error', 'Không thể tạo file sao lưu. Vui lòng thử lại.');
-    }
-  };
-
-  const handleImportFullBackupFile = async (file) => {
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const res = importFullBackupJSON(text, effectiveSubjectId);
-      if (res.isFullBackup) {
-        const refreshedDb = loadDatabase(effectiveSubjectId);
-        const refreshedDailyStats = getDailyBankStats(effectiveSubjectId);
-        setSoundEnabled(loadSoundEnabled());
-        setDailyTask(loadDailyTask(effectiveSubjectId));
-        setDailyStats(refreshedDailyStats);
-        setWrongIds(loadWrongIds(effectiveSubjectId));
-        setDailyStudy(loadDailyStudy(effectiveSubjectId));
-        setTotalStudySeconds(loadTotalStudySeconds(effectiveSubjectId));
-        setLifetimeVocabCount(
-          loadLifetimeVocabCount(refreshedDailyStats.vocabLearned, effectiveSubjectId)
-        );
-        setLifetimePvCount(
-          loadLifetimePvCount(refreshedDailyStats.phrasalLearned, effectiveSubjectId)
-        );
-        setMockHistory(loadMockHistory(effectiveSubjectId));
-        setSubjectAccuracy(loadSubjectAccuracy(effectiveSubjectId));
-        setPartAccuracy(loadPartAccuracy(effectiveSubjectId));
-        applyImportedDatabase(refreshedDb);
-        showToast('success', `Đã khôi phục toàn bộ dữ liệu (${res.restoredKeysCount} mục)!`);
-      } else {
-        applyImportedDatabase(res.db);
-        showToast(
-          'success',
-          `Đã khôi phục ${res.importedCompletedCount} bài đã làm & ${res.importedSavedCount} bài đã lưu.`
-        );
-      }
-    } catch (err) {
-      showToast('error', err?.message || 'File sao lưu không hợp lệ.');
-    }
-  };
+  }, [isExamLocked, reloadSubjectStateFromStorage, showToast]);
 
   const handleExitMock = useCallback(() => {
     setIsExamStarted(false);
@@ -1065,6 +1150,35 @@ export default function App() {
     : isSubjectHubView
       ? `subject-hub-${activeSubjectId}`
       : `${activeSubjectId}-${activePart}`;
+
+  if (authLoading) {
+    return (
+      <div className="bg-study-canvas flex min-h-screen items-center justify-center p-4">
+        <div className="card-3d flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl p-6 text-center">
+          <div className="icon-3d flex h-12 w-12 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+            <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+          </div>
+          <div>
+            <p className="text-sm font-black text-[#3C3C3C]">Đang tải dữ liệu tài khoản...</p>
+            <p className="mt-0.5 flex items-center justify-center gap-1 text-xs font-bold text-[#777777]">
+              <Sparkles className="h-3.5 w-3.5 text-[#1CB0F6]" />
+              <span>Đồng bộ tiến độ từ đám mây</span>
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <AuthView
+        onPendingProfile={(profile) => {
+          pendingProfileRef.current = profile;
+        }}
+      />
+    );
+  }
 
   return (
     <div className={`min-h-screen flex flex-col overflow-x-clip ${canvasClass}`}>
@@ -1082,8 +1196,6 @@ export default function App() {
         mockSecondsLeft={mockSecondsLeft}
         canResetCurrentPart={isSoloPart && doneCount > 0}
         onResetCurrentPart={handleResetHistory}
-        onExportDatabase={handleExportDatabase}
-        onImportDatabaseFile={handleImportDatabaseFile}
         chatOpen={chatOpen}
         onToggleChat={() => {
           setChatOpen((prev) => {
@@ -1107,6 +1219,7 @@ export default function App() {
         wrongCount={wrongIds.length}
         soundEnabled={soundEnabled}
         onToggleSound={handleToggleSound}
+        displayName={userProfile.displayName}
       />
 
       <div className={`flex flex-1 flex-col ${showDesktopSidebar ? 'lg:pl-64 xl:pl-72' : ''}`}>
@@ -1122,6 +1235,9 @@ export default function App() {
           <MainHubView
             subjects={SUBJECTS}
             onSelectSubject={(id) => handleSelectSubject(id, { openSubjectHub: true })}
+            displayName={userProfile.displayName}
+            avatarId={userProfile.avatar}
+            onLogout={handleLogout}
           />
         ) : isSubjectHubView ? (
           <SubjectHubView
@@ -1135,6 +1251,8 @@ export default function App() {
             dailyStats={dailyStats}
             wrongCount={wrongIds.length}
             onSelectPart={handleSelectPart}
+            displayName={userProfile.displayName}
+            avatarId={userProfile.avatar}
           />
         ) : isMockTab ? (
           <MockExamView
@@ -1153,6 +1271,7 @@ export default function App() {
             onChangeAnswers={setMockAnswers}
             onSubmit={handleSubmitMock}
             subjectConfig={activeSubject}
+            displayName={userProfile.displayName}
           />
         ) : isDailyTab ? (
           <DailyTaskView
@@ -1164,6 +1283,7 @@ export default function App() {
             onPinTask={handlePinDailyTask}
             onToggleItem={handleToggleDailyItem}
             onCancelTask={handleCancelDailyTask}
+            displayName={userProfile.displayName}
           />
         ) : isWrongTab ? (
           <WrongReviewView
@@ -1198,16 +1318,15 @@ export default function App() {
             partAccuracy={partAccuracy}
             mockHistory={mockHistory}
             onSelectPart={handleSelectPart}
-            onExportFullBackup={handleExportFullBackup}
-            onImportFullBackupFile={handleImportFullBackupFile}
+            displayName={userProfile.displayName}
+            avatarId={userProfile.avatar}
+            onLogout={handleLogout}
           />
         ) : isSavedTab ? (
           <SavedView
             db={db}
             onOpenExercise={handleOpenSavedExercise}
             onRemoveSaved={handleRemoveSaved}
-            onExportDatabase={handleExportDatabase}
-            onImportDatabaseFile={handleImportDatabaseFile}
             subjectId={effectiveSubjectId}
             subjectConfig={activeSubject}
           />
@@ -1389,6 +1508,7 @@ export default function App() {
       )}
 
       <SeonghyeonChatbox
+        key={user.uid}
         isOpen={chatOpen}
         onOpen={() => {
           setDailyPopoverOpen(false);
@@ -1399,6 +1519,7 @@ export default function App() {
         requestedExercise={chatRequest}
         subjectId={effectiveSubjectId}
         subjectName={activeSubject.name}
+        displayName={userProfile.displayName}
       />
     </div>
   );

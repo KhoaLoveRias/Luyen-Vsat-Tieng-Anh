@@ -12,14 +12,16 @@ import { callGroqFallback } from '../utils/seonghyeonPrompt';
 
 const AVATAR_SOURCES = ['/seonghyeon.jpg', '/seohyon.jpg'];
 
-function getWelcomeMessage(subjectId = 'english') {
+function getWelcomeMessage(subjectId = 'english', displayName = '') {
   const isLit = subjectId === 'literature';
+  const cleanName = String(displayName || '').trim();
+  const greeting = cleanName ? `Chào ${cleanName}!` : 'Chào em!';
   return {
     id: 'welcome-default',
     role: 'assistant',
     content: isLit
-      ? 'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng Ngữ Văn V-SAT cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy mã bài trên các bài tập của web.\nNhập mã bài (ví dụ: `vtf1`, `vrd1`, `vaf1`, `vwrt1`) hoặc nhắn câu hỏi phân tích ngữ liệu cho anh biết nha!'
-      : 'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng tiếng Anh cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy code bài trên các bài tập của web.\nNhập mã bài (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
+      ? `${greeting} Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng Ngữ Văn V-SAT cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy mã bài trên các bài tập của web.\nNhập mã bài (ví dụ: \`vtf1\`, \`vrd1\`, \`vaf1\`, \`vwrt1\`) hoặc nhắn câu hỏi phân tích ngữ liệu cho anh biết nha!`
+      : `${greeting} Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng tiếng Anh cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy code bài trên các bài tập của web.\nNhập mã bài (ví dụ: \`tf1\`, \`rd2\`, \`af5\`, \`wrt10\`) hoặc nhắn câu hỏi cho anh biết nha!`,
   };
 }
 
@@ -163,8 +165,9 @@ export default function SeonghyeonChatbox({
   requestedExercise = null,
   subjectId = 'english',
   subjectName = 'Tiếng Anh',
+  displayName = '',
 }) {
-  const [messages, setMessages] = useState(() => [getWelcomeMessage(subjectId)]);
+  const [messages, setMessages] = useState(() => [getWelcomeMessage(subjectId, displayName)]);
   const [activeExercise, setActiveExercise] = useState(null);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -178,15 +181,15 @@ export default function SeonghyeonChatbox({
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
 
-  // Keep default welcome message aligned when switching subject before chatting
+  // Keep default welcome message aligned when switching subject or displayName before chatting
   useEffect(() => {
     setMessages((prev) => {
       if (prev.length === 1 && prev[0]?.id === 'welcome-default') {
-        return [getWelcomeMessage(subjectId)];
+        return [getWelcomeMessage(subjectId, displayName)];
       }
       return prev;
     });
-  }, [subjectId]);
+  }, [subjectId, displayName]);
 
   // Force close & halt requests when exam focus lock becomes active
   useEffect(() => {
@@ -265,6 +268,7 @@ export default function SeonghyeonChatbox({
           body: JSON.stringify({
             mode,
             subjectId: resolvedSubj,
+            displayName,
             exercise: exercisePayload,
             messages: mappedMessages,
           }),
@@ -298,6 +302,7 @@ export default function SeonghyeonChatbox({
             exercise: exercisePayload,
             mode,
             subjectId: resolvedSubj,
+            displayName,
             apiKey: clientGroqKey,
             signal: controller.signal,
           });
@@ -330,7 +335,7 @@ export default function SeonghyeonChatbox({
         setIsLoading(false);
       }
     }
-  }, [subjectId]);
+  }, [subjectId, displayName]);
 
   const triggerExplainForCode = useCallback(
     (entry, customUserPrompt = null) => {

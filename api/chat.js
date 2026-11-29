@@ -185,7 +185,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     };
   }
 
-  const { messages, exercise = null, mode = 'chat', subjectId = null } = body;
+  const { messages, exercise = null, mode = 'chat', subjectId = null, displayName = '' } = body;
 
   if (messages !== undefined && !Array.isArray(messages)) {
     return {
@@ -209,6 +209,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     const systemInstruction = buildSystemInstruction(exercise, mode, {
       compactForGroq: false,
       subjectId,
+      displayName,
     });
     const requestBody = {
       systemInstruction: {
@@ -316,6 +317,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
       exercise,
       mode,
       subjectId,
+      displayName,
       apiKey: cleanGroqKey,
     });
 

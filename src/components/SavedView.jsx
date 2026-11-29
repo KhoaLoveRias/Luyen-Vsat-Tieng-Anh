@@ -6,11 +6,9 @@ import {
   CheckCircle2,
   Clock,
   Copy,
-  Download,
   Hash,
   Play,
   Search,
-  Upload,
   X,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
@@ -64,8 +62,6 @@ export default function SavedView({
   db,
   onOpenExercise,
   onRemoveSaved,
-  onExportDatabase,
-  onImportDatabaseFile,
   subjectId = 'english',
   subjectConfig = null,
 }) {
@@ -73,7 +69,6 @@ export default function SavedView({
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedCode, setCopiedCode] = useState(null);
 
-  const fileInputRef = useRef(null);
   const copyTimerRef = useRef(null);
 
   useEffect(() => {
@@ -148,13 +143,6 @@ export default function SavedView({
     setCopiedCode(code);
     if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
     copyTimerRef.current = setTimeout(() => setCopiedCode(null), 2200);
-  };
-
-  const handleFileSelected = (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    onImportDatabaseFile?.(file);
   };
 
   return (
@@ -335,48 +323,6 @@ export default function SavedView({
           })}
         </div>
       )}
-
-      {/* Backup & Restore Footer Card */}
-      <div className="card-3d rounded-2xl p-3.5 sm:p-4">
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="text-xs font-black text-[#3C3C3C] sm:text-sm">
-              Sao lưu &amp; Khôi phục dữ liệu (.json)
-            </h3>
-            <p className="text-[11px] font-semibold text-[#777777]">
-              Lưu toàn bộ tiến độ đã làm và bài đánh dấu để chuyển sang thiết bị khác.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={onExportDatabase}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3 text-xs cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5" />
-              <span>Sao lưu tiến độ</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5" />
-              <span>Khôi phục dữ liệu</span>
-            </button>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json,application/json"
-              onChange={handleFileSelected}
-              className="hidden"
-            />
-          </div>
-        </div>
-      </div>
 
       {copiedCode && (
         <div

@@ -11,8 +11,6 @@ import {
   Lock,
   AlertCircle,
   RotateCcw,
-  Download,
-  Upload,
   Share,
   PlusSquare,
   ChevronDown,
@@ -64,7 +62,7 @@ export const PARTS = [
     key: 'saved',
     shortTitle: 'Đã lưu',
     label: 'Đã lưu',
-    subtitle: 'Quản lý các bài tập đã lưu & sao lưu tiến độ học',
+    subtitle: 'Quản lý và ôn tập lại các bài tập đã đánh dấu',
     icon: Bookmark,
   },
   {
@@ -118,8 +116,6 @@ export default function Header({
   mockSecondsLeft,
   canResetCurrentPart = false,
   onResetCurrentPart,
-  onExportDatabase,
-  onImportDatabaseFile,
   chatOpen = false,
   onToggleChat,
   dailyTask = null,
@@ -131,6 +127,7 @@ export default function Header({
   wrongCount = 0,
   soundEnabled = true,
   onToggleSound,
+  displayName = 'Bạn',
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -143,7 +140,6 @@ export default function Header({
   });
   const [deferredPrompt, setDeferredPrompt] = useState(null);
   const [showIosInstallGuide, setShowIosInstallGuide] = useState(false);
-  const importInputRef = useRef(null);
   const dailyPopoverContainerRef = useRef(null);
 
   const hasDailyTask = activeSubject?.hasDailyTask !== false;
@@ -272,14 +268,6 @@ export default function Header({
     setShowIosInstallGuide(true);
   };
 
-  const handleImportChange = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    onImportDatabaseFile?.(file);
-    setDrawerOpen(false);
-  };
-
   const renderNavItems = (closeOnSelect = false) =>
     navParts.map((part) => {
       const Icon = part.icon;
@@ -386,42 +374,11 @@ export default function Header({
           <span>Reset lịch sử phần này</span>
         </button>
       )}
-
-      <div className="grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            onExportDatabase?.();
-            setDrawerOpen(false);
-          }}
-          className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] text-[#00897B] cursor-pointer"
-        >
-          <Download className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Sao lưu (.json)</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => importInputRef.current?.click()}
-          className="flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-2 text-[11px] cursor-pointer"
-        >
-          <Upload className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">Khôi phục</span>
-        </button>
-      </div>
     </>
   );
 
   return (
     <>
-      <input
-        ref={importInputRef}
-        type="file"
-        accept=".json,application/json"
-        onChange={handleImportChange}
-        className="hidden"
-      />
-
       {/* Persistent Fixed Left Sidebar on PC / Laptop (lg+, docked beneath Header, visible on waiting screen & hidden once MockExamView starts) */}
       {showDesktopSidebar && (
         <aside
@@ -630,7 +587,7 @@ export default function Header({
                       {isDailyCompleting && (
                         <div className="mt-2.5 flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8] px-3 py-1.5 text-xs font-black text-[#46A302]">
                           <CheckCircle2 className="h-4 w-4 shrink-0 text-[#46A302]" strokeWidth={2.5} />
-                          <span>Hoàn thành 100/100%! Đang làm mới...</span>
+                          <span>Tuyệt vời {displayName}, đã xong mục tiêu hôm nay!</span>
                         </div>
                       )}
 

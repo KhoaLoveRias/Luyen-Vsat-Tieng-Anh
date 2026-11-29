@@ -1,4 +1,5 @@
-import { ArrowRight, Languages, Layers, ScrollText, Sparkles } from 'lucide-react';
+import { ArrowRight, Languages, LogOut, ScrollText, Sparkles } from 'lucide-react';
+import UserAvatar from './UserAvatar';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -8,22 +9,37 @@ const SUBJECT_ICON_MAP = {
 export default function MainHubView({
   subjects = [],
   onSelectSubject,
+  displayName = 'Bạn',
+  avatarId = 'cat',
+  onLogout,
 }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-3 lg:space-y-6 lg:py-6 2xl:py-8">
       <section className="card-3d rounded-2xl px-3.5 py-3.5 sm:rounded-3xl sm:px-5 sm:py-4 lg:px-6 lg:py-5">
-        <div className="flex items-center gap-3 sm:gap-4">
-          <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[#7DD3FC] border-b-[#38BDF8] bg-gradient-to-br from-[#E0F2FE] to-[#D1FAE5] text-[#0284C7] sm:h-12 sm:w-12 sm:rounded-2xl">
-            <Layers className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+        <div className="flex items-center justify-between gap-3 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <UserAvatar avatarId={avatarId} size="lg" />
+            <div className="min-w-0">
+              <h1 className="text-sm font-black tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl">
+                Chào <span className="text-[#0284C7]">{displayName}</span>! Hôm nay chinh phục môn nào?
+              </h1>
+              <p className="mt-0.5 text-[11px] font-bold leading-snug text-[#777777] sm:text-xs lg:text-sm">
+                Tiến độ, bài đã lưu và thống kê được đồng bộ đám mây riêng cho từng môn học
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="truncate text-sm font-black tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl">
-              Chọn môn ôn luyện V-SAT
-            </h1>
-            <p className="mt-0.5 text-[11px] font-bold leading-snug text-[#777777] sm:text-xs lg:text-sm">
-              Tiến độ, bài đã lưu và thống kê được tách riêng hoàn toàn theo từng môn học
-            </p>
-          </div>
+
+          {onLogout && (
+            <button
+              type="button"
+              onClick={onLogout}
+              title="Đăng xuất"
+              aria-label="Đăng xuất"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white text-[#777777] hover:text-[#EA2B2B] cursor-pointer sm:h-10 sm:w-10"
+            >
+              <LogOut className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
+            </button>
+          )}
         </div>
       </section>
 

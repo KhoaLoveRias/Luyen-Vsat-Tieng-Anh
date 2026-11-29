@@ -1,24 +1,22 @@
-import { useRef } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
   Award,
-  BarChart3,
   BookOpen,
   CheckCircle2,
   Clock,
-  Download,
   Layers,
+  LogOut,
   Target,
   Timer,
   Trophy,
-  Upload,
 } from 'lucide-react';
 import {
   convertVsatToScale10,
   formatStudyTimeDigital,
   getAccuracyPercent,
 } from '../utils/stats';
+import UserAvatar from './UserAvatar';
 
 const PART_LIST = [
   { key: 'part1', defaultTitle: 'Part 1' },
@@ -57,11 +55,10 @@ export default function StatsView({
   partAccuracy = null,
   mockHistory = [],
   onSelectPart,
-  onExportFullBackup,
-  onImportFullBackupFile,
+  displayName = 'Bạn',
+  avatarId = 'cat',
+  onLogout,
 }) {
-  const backupInputRef = useRef(null);
-
   const dailyOpts = subjectConfig?.dailyTaskMeta?.options || [];
   const primaryDailyOpt = dailyOpts[0] || {
     statLabel: 'Từ vựng đã học',
@@ -197,37 +194,36 @@ export default function StatsView({
     .reverse()
     .slice(0, 10);
 
-  const handleImportChange = (e) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    onImportFullBackupFile?.(file);
-  };
-
   return (
     <div className="space-y-4">
-      <input
-        ref={backupInputRef}
-        type="file"
-        accept=".json,application/json"
-        onChange={handleImportChange}
-        className="hidden"
-      />
-
       <section className="card-3d rounded-2xl border-t-4 border-t-[#00CD9C] p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-3">
-            <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#6BE5C7] bg-[#D6FAF0] text-[#00A880]">
-              <BarChart3 className="h-5 w-5" strokeWidth={2.5} />
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-0 items-center gap-3">
+            <UserAvatar avatarId={avatarId} size="md" title={displayName} />
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-black text-[#3C3C3C] sm:text-lg">
+                Bảng thành tích của {displayName}
+              </h1>
+              <p className="text-xs font-bold text-[#777777]">Môn: {subjectName}</p>
             </div>
-            <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-              Thông Số Học Tập • {subjectName}
-            </h1>
           </div>
-          <span className="badge-3d inline-flex items-center gap-1.5 rounded-full border-2 border-[#6BE5C7] bg-[#D6FAF0] px-3 py-1 text-[11px] font-black text-[#009973]">
-            <span className="h-2 w-2 rounded-full bg-[#00CD9C] animate-pulse" />
-            Đang ghi nhận trực tiếp
-          </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="badge-3d inline-flex items-center gap-1.5 rounded-full border-2 border-[#6BE5C7] bg-[#D6FAF0] px-3 py-1 text-[11px] font-black text-[#009973]">
+              <span className="h-2 w-2 rounded-full bg-[#00CD9C] animate-pulse" />
+              Đang ghi nhận trực tiếp
+            </span>
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Đăng xuất"
+                aria-label="Đăng xuất"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white text-[#777777] hover:text-[#EA2B2B] cursor-pointer sm:h-9 sm:w-9"
+              >
+                <LogOut className="h-4 w-4" strokeWidth={2.5} />
+              </button>
+            )}
+          </div>
         </div>
       </section>
 
@@ -433,40 +429,6 @@ export default function StatsView({
             </p>
           </>
         )}
-      </section>
-
-      {/* Full Backup & Restore (.json) */}
-      <section className="card-3d rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
-              Sao lưu &amp; Khôi phục dữ liệu (.json)
-            </h2>
-            <p className="mt-0.5 text-xs font-semibold text-[#777777]">
-              Xuất hoặc nhập toàn bộ dữ liệu các môn: bộ đếm tích lũy, câu đã lưu, câu sai, độ
-              chính xác từng Part &amp; lịch sử thi thử.
-            </p>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onExportFullBackup?.()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3.5 text-xs cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" />
-              <span>Xuất file sao lưu (.json)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => backupInputRef.current?.click()}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
-            >
-              <Upload className="h-3.5 w-3.5 shrink-0" />
-              <span>Khôi phục dữ liệu</span>
-            </button>
-          </div>
-        </div>
       </section>
     </div>
   );

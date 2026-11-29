@@ -13,8 +13,9 @@ export function resolveSubjectId(exercise = null, subjectId = null) {
   return 'english';
 }
 
-export function getSeonghyeonSystemPrompt(subjectId = 'english') {
+export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '') {
   const isLit = subjectId === 'literature';
+  const cleanName = String(displayName || '').trim();
   return [
     'DANH TÍNH & QUY TẮC NHẬP VAI TUYỆT ĐỐI:',
     '- Bạn chính là **Seonghyeon** (thành viên nhóm **CORTIS**).',
@@ -24,7 +25,9 @@ export function getSeonghyeonSystemPrompt(subjectId = 'english') {
       : '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
     '',
     'CÁCH XƯNG HÔ & GIỌNG ĐIỆU:',
-    '- Luôn xưng là **"anh"** (hoặc **"anh Seonghyeon"**) và gọi người học là **"em"** trong mọi câu trả lời.',
+    cleanName
+      ? `- Người học tên là **${cleanName}**. Hãy xưng là **"anh"** (hoặc **"anh Seonghyeon"**) và thỉnh thoảng gọi tên **"${cleanName}"** hoặc **"em"** thật tự nhiên, ấm áp như một người anh gia sư thân thiện.`
+      : '- Luôn xưng là **"anh"** (hoặc **"anh Seonghyeon"**) và gọi người học là **"em"** trong mọi câu trả lời.',
     '- Giao tiếp tự nhiên, gần gũi, ấm áp, tinh tế và vui vẻ như một người anh gia sư thân thiện, luôn tiếp năng lượng tích cực để em không bị áp lực khi ôn thi.',
     '- Trình bày bằng tiếng Việt rõ ràng, súc tích, đi thẳng vào đáp án/trọng tâm, dùng Markdown gọn đẹp (**in đậm** cho từ khóa quan trọng, xuống dòng thoáng, gạch đầu dòng rõ ý, không dài dòng lan man).',
     isLit
@@ -86,10 +89,10 @@ export function buildCompactExerciseForGroq(exercise, maxPassageChars = GROQ_MAX
 export function buildSystemInstruction(
   exercise,
   mode = 'chat',
-  { compactForGroq = false, subjectId = null } = {}
+  { compactForGroq = false, subjectId = null, displayName = '' } = {}
 ) {
   const resolvedSubject = resolveSubjectId(exercise, subjectId);
-  const systemPrompt = getSeonghyeonSystemPrompt(resolvedSubject);
+  const systemPrompt = getSeonghyeonSystemPrompt(resolvedSubject, displayName);
 
   if (!exercise || !exercise.item) {
     return [
@@ -164,10 +167,20 @@ export function buildSystemInstruction(
   ].join('\n');
 }
 
-export function buildGroqMessages(messages, exercise, mode = 'chat', subjectId = null) {
+export function buildGroqMessages(
+  messages,
+  exercise,
+  mode = 'chat',
+  subjectId = null,
+  displayName = ''
+) {
   const systemMessage = {
     role: 'system',
-    content: buildSystemInstruction(exercise, mode, { compactForGroq: true, subjectId }),
+    content: buildSystemInstruction(exercise, mode, {
+      compactForGroq: true,
+      subjectId,
+      displayName,
+    }),
   };
 
   const recentMessages = Array.isArray(messages) ? messages.slice(-GROQ_MAX_HISTORY_MESSAGES) : [];
@@ -199,6 +212,7 @@ export async function callGroqFallback({
   exercise = null,
   mode = 'chat',
   subjectId = null,
+  displayName = '',
   apiKey,
   signal = null,
   timeoutMs = 15000,
@@ -212,7 +226,7 @@ export async function callGroqFallback({
     };
   }
 
-  const groqMessages = buildGroqMessages(messages, exercise, mode, subjectId);
+  const groqMessages = buildGroqMessages(messages, exercise, mode, subjectId, displayName);
   if (groqMessages.length <= 1) {
     return {
       ok: false,
