@@ -18,6 +18,7 @@ import SavedView from './components/SavedView';
 import DailyTaskView from './components/DailyTaskView';
 import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
+import WrongReviewView from './components/WrongReviewView';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
   exportDatabaseJSON,
@@ -50,9 +51,12 @@ import {
   loadLifetimePvCount,
   loadLifetimeVocabCount,
   loadMockHistory,
+  loadPartAccuracy,
   loadSubjectAccuracy,
   loadTotalStudySeconds,
   recordMockAttempt,
+  recordMultiPartAccuracy,
+  recordPartAccuracy,
   recordSubjectAccuracy,
   saveDailyStudy,
   saveLifetimeExercisesCount,
@@ -60,6 +64,22 @@ import {
   saveLifetimeVocabCount,
   saveTotalStudySeconds,
 } from './utils/stats';
+import {
+  addWrongId,
+  addWrongIds,
+  loadWrongIds,
+  removeWrongId,
+} from './utils/wrongQueue';
+import {
+  loadSoundEnabled,
+  playCorrectSound,
+  playDailyCompleteSound,
+  playWrongSound,
+  saveSoundEnabled,
+} from './utils/sound';
+import { launchConfetti } from './utils/confetti';
+import { exportFullBackupJSON, importFullBackupJSON } from './utils/fullBackup';
+import { applyPracticeAnswerShortcut, isTypingElement } from './utils/keyboardPractice';
 import {
   countAnswered,
   gradePart1,
@@ -121,12 +141,16 @@ export default function App() {
   const toastTimerRef = useRef(null);
   const loadedSubjectRef = useRef(DEFAULT_SUBJECT_ID);
 
-  // Daily Task state (persisted in localStorage, English only)
-  const [dailyTask, setDailyTask] = useState(() => loadDailyTask());
-  const [dailyStats, setDailyStats] = useState(() => getDailyBankStats());
+  // Daily Task state (persisted per subject in localStorage)
+  const [dailyTask, setDailyTask] = useState(() => loadDailyTask(DEFAULT_SUBJECT_ID));
+  const [dailyStats, setDailyStats] = useState(() => getDailyBankStats(DEFAULT_SUBJECT_ID));
   const [isDailyCompleting, setIsDailyCompleting] = useState(false);
   const [dailyPopoverOpen, setDailyPopoverOpen] = useState(false);
   const dailyClearTimerRef = useRef(null);
+
+  // Sound feedback & Wrong answers queue
+  const [soundEnabled, setSoundEnabled] = useState(() => loadSoundEnabled());
+  const [wrongIds, setWrongIds] = useState(() => loadWrongIds(DEFAULT_SUBJECT_ID));
 
   // Study Stats & Real-Time Timer state (persisted per subject in localStorage)
   const [dailyStudy, setDailyStudy] = useState(() => loadDailyStudy(DEFAULT_SUBJECT_ID));
@@ -137,14 +161,17 @@ export default function App() {
     loadLifetimeExercisesCount(loadDatabase(DEFAULT_SUBJECT_ID).completedCodes, DEFAULT_SUBJECT_ID)
   );
   const [lifetimeVocabCount, setLifetimeVocabCount] = useState(() =>
-    loadLifetimeVocabCount(getDailyBankStats().vocabLearned, DEFAULT_SUBJECT_ID)
+    loadLifetimeVocabCount(getDailyBankStats(DEFAULT_SUBJECT_ID).vocabLearned, DEFAULT_SUBJECT_ID)
   );
   const [lifetimePvCount, setLifetimePvCount] = useState(() =>
-    loadLifetimePvCount(getDailyBankStats().phrasalLearned, DEFAULT_SUBJECT_ID)
+    loadLifetimePvCount(getDailyBankStats(DEFAULT_SUBJECT_ID).phrasalLearned, DEFAULT_SUBJECT_ID)
   );
   const [mockHistory, setMockHistory] = useState(() => loadMockHistory(DEFAULT_SUBJECT_ID));
   const [subjectAccuracy, setSubjectAccuracy] = useState(() =>
     loadSubjectAccuracy(DEFAULT_SUBJECT_ID)
+  );
+  const [partAccuracy, setPartAccuracy] = useState(() =>
+    loadPartAccuracy(DEFAULT_SUBJECT_ID)
   );
   const recordedMockAttemptRef = useRef(0);
 
@@ -204,16 +231,24 @@ export default function App() {
   }, [lifetimeExercisesCount, isMainHubView, effectiveSubjectId]);
 
   useEffect(() => {
-    if (effectiveSubjectId === 'english') {
-      saveLifetimeVocabCount(lifetimeVocabCount, 'english');
+    if (!isMainHubView && loadedSubjectRef.current === effectiveSubjectId) {
+      saveLifetimeVocabCount(lifetimeVocabCount, effectiveSubjectId);
     }
-  }, [lifetimeVocabCount, effectiveSubjectId]);
+  }, [lifetimeVocabCount, isMainHubView, effectiveSubjectId]);
 
   useEffect(() => {
-    if (effectiveSubjectId === 'english') {
-      saveLifetimePvCount(lifetimePvCount, 'english');
+    if (!isMainHubView && loadedSubjectRef.current === effectiveSubjectId) {
+      saveLifetimePvCount(lifetimePvCount, effectiveSubjectId);
     }
-  }, [lifetimePvCount, effectiveSubjectId]);
+  }, [lifetimePvCount, isMainHubView, effectiveSubjectId]);
+
+  const handleToggleSound = useCallback(() => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      saveSoundEnabled(next);
+      return next;
+    });
+  }, []);
 
   const handlePinDailyTask = useCallback(
     (type) => {
@@ -222,27 +257,28 @@ export default function App() {
         dailyClearTimerRef.current = null;
       }
       if (dailyTask?.checkedIds?.length > 0) {
-        markDailyItemsLearned(dailyTask.type, dailyTask.checkedIds);
+        markDailyItemsLearned(dailyTask.type, dailyTask.checkedIds, effectiveSubjectId);
       }
       setIsDailyCompleting(false);
-      const nextTask = createDailyTask(type);
+      const nextTask = createDailyTask(type, effectiveSubjectId);
       setDailyTask(nextTask);
-      saveDailyTask(nextTask);
-      setDailyStats(getDailyBankStats());
+      saveDailyTask(nextTask, effectiveSubjectId);
+      setDailyStats(getDailyBankStats(effectiveSubjectId));
+      const matchedOpt = activeSubject?.dailyTaskMeta?.options?.find((o) => o.type === type);
       showToast(
         'success',
-        type === 'vocab'
-          ? 'Đã ghim Daily Task: Từ Vựng (10 từ)!'
-          : 'Đã ghim Daily Task: Phrasal Verb (5 cụm)!'
+        matchedOpt?.toastText || `Đã ghim Daily Task: ${nextTask.title}!`
       );
     },
-    [dailyTask, showToast]
+    [dailyTask, effectiveSubjectId, activeSubject, showToast]
   );
 
   const handleToggleDailyItem = useCallback(
     (itemId) => {
       if (!dailyTask || isDailyCompleting) return;
 
+      const primaryType = activeSubject?.dailyTaskMeta?.options?.[0]?.type || 'vocab';
+      const isPrimary = dailyTask.type === primaryType;
       const exists = dailyTask.checkedIds.includes(itemId);
       const nextCheckedIds = exists
         ? dailyTask.checkedIds.filter((id) => id !== itemId)
@@ -254,22 +290,25 @@ export default function App() {
       };
 
       setDailyTask(nextTask);
-      saveDailyTask(nextTask);
+      saveDailyTask(nextTask, effectiveSubjectId);
 
       if (!exists) {
-        markDailyItemsLearned(dailyTask.type, [itemId]);
-        setDailyStats(getDailyBankStats());
-        if (dailyTask.type === 'vocab') {
+        markDailyItemsLearned(dailyTask.type, [itemId], effectiveSubjectId);
+        setDailyStats(getDailyBankStats(effectiveSubjectId));
+        if (isPrimary) {
           setLifetimeVocabCount((prev) => prev + 1);
         } else {
           setLifetimePvCount((prev) => prev + 1);
         }
+        if (nextCheckedIds.length < nextTask.items.length) {
+          playCorrectSound(soundEnabled);
+        }
       } else {
         if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
-          unmarkDailyItemLearned(dailyTask.type, itemId);
-          setDailyStats(getDailyBankStats());
+          unmarkDailyItemLearned(dailyTask.type, itemId, effectiveSubjectId);
+          setDailyStats(getDailyBankStats(effectiveSubjectId));
         }
-        if (dailyTask.type === 'vocab') {
+        if (isPrimary) {
           setLifetimeVocabCount((prev) => Math.max(0, prev - 1));
         } else {
           setLifetimePvCount((prev) => Math.max(0, prev - 1));
@@ -279,20 +318,23 @@ export default function App() {
       if (nextCheckedIds.length >= nextTask.items.length) {
         markDailyItemsLearned(
           nextTask.type,
-          nextTask.items.map((item) => item.id)
+          nextTask.items.map((item) => item.id),
+          effectiveSubjectId
         );
-        setDailyStats(getDailyBankStats());
+        setDailyStats(getDailyBankStats(effectiveSubjectId));
+        playDailyCompleteSound(soundEnabled);
+        launchConfetti({ intensity: 'high' });
         setIsDailyCompleting(true);
         if (dailyClearTimerRef.current) clearTimeout(dailyClearTimerRef.current);
         dailyClearTimerRef.current = setTimeout(() => {
           setDailyTask(null);
-          saveDailyTask(null);
+          saveDailyTask(null, effectiveSubjectId);
           setIsDailyCompleting(false);
           dailyClearTimerRef.current = null;
         }, 1200);
       }
     },
-    [dailyTask, isDailyCompleting]
+    [dailyTask, isDailyCompleting, effectiveSubjectId, activeSubject, soundEnabled]
   );
 
   const handleCancelDailyTask = useCallback(() => {
@@ -303,8 +345,8 @@ export default function App() {
     }
     setIsDailyCompleting(false);
     setDailyTask(null);
-    saveDailyTask(null);
-  }, [isDailyCompleting]);
+    saveDailyTask(null, effectiveSubjectId);
+  }, [isDailyCompleting, effectiveSubjectId]);
 
   const completedMap = useMemo(
     () => ({
@@ -338,6 +380,7 @@ export default function App() {
 
   const isMockTab = activePart === 'mock';
   const isSavedTab = activePart === 'saved';
+  const isWrongTab = activePart === 'wrong';
   const isDailyTab = activePart === 'daily' && activeSubject.hasDailyTask;
   const isStatsTab = activePart === 'stats';
   const isSoloPart = SOLO_PART_KEYS.includes(activePart);
@@ -385,31 +428,87 @@ export default function App() {
         );
         let mockCorrect = 0;
         let mockTotal = 0;
-        for (const g of graded.part1Grades || []) {
-          mockCorrect += g?.correct || 0;
-          mockTotal += g?.total || 0;
-        }
+        let p1Correct = 0;
+        let p1Total = 0;
+        let p2Correct = 0;
+        let p2Total = 0;
+        let p3Correct = 0;
+        let p3Total = 0;
+        let p4Correct = 0;
+        let p4Total = 0;
+        const missedCodes = [];
+
+        (graded.part1Grades || []).forEach((g, idx) => {
+          const c = g?.correct || 0;
+          const t = g?.total || 0;
+          p1Correct += c;
+          p1Total += t;
+          mockCorrect += c;
+          mockTotal += t;
+          if (t > 0 && c < t && mockExam.part1Items?.[idx]?.code) {
+            missedCodes.push(mockExam.part1Items[idx].code);
+          }
+        });
         if (graded.part2Grade) {
-          mockCorrect += graded.part2Grade.correct || 0;
-          mockTotal += graded.part2Grade.total || 0;
+          p2Correct = graded.part2Grade.correct || 0;
+          p2Total = graded.part2Grade.total || 0;
+          mockCorrect += p2Correct;
+          mockTotal += p2Total;
+          if (p2Total > 0 && p2Correct < p2Total && mockExam.part2Item?.code) {
+            missedCodes.push(mockExam.part2Item.code);
+          }
         }
-        for (const g of graded.part3Grades || []) {
-          mockCorrect += g?.correct || 0;
-          mockTotal += g?.total || 0;
-        }
+        (graded.part3Grades || []).forEach((g, idx) => {
+          const c = g?.correct || 0;
+          const t = g?.total || 0;
+          p3Correct += c;
+          p3Total += t;
+          mockCorrect += c;
+          mockTotal += t;
+          if (t > 0 && c < t && mockExam.part3Items?.[idx]?.code) {
+            missedCodes.push(mockExam.part3Items[idx].code);
+          }
+        });
         if (graded.part4Grade) {
-          mockCorrect += graded.part4Grade.correct || 0;
-          mockTotal += graded.part4Grade.total || 0;
+          p4Correct = graded.part4Grade.correct || 0;
+          p4Total = graded.part4Grade.total || 0;
+          mockCorrect += p4Correct;
+          mockTotal += p4Total;
+          if (p4Total > 0 && p4Correct < p4Total && mockExam.part4Item?.code) {
+            missedCodes.push(mockExam.part4Item.code);
+          }
         }
+
         if (mockTotal > 0) {
           setSubjectAccuracy((prev) =>
             recordSubjectAccuracy(mockCorrect, mockTotal, prev, effectiveSubjectId)
           );
+          setPartAccuracy((prev) =>
+            recordMultiPartAccuracy(
+              {
+                part1: { correct: p1Correct, total: p1Total },
+                part2: { correct: p2Correct, total: p2Total },
+                part3: { correct: p3Correct, total: p3Total },
+                part4: { correct: p4Correct, total: p4Total },
+              },
+              prev,
+              effectiveSubjectId
+            )
+          );
         }
+        if (missedCodes.length > 0) {
+          setWrongIds((prev) => addWrongIds(missedCodes, prev, effectiveSubjectId));
+        }
+        if (graded.totalScore >= (graded.maxScore || 150) / 2) {
+          playDailyCompleteSound(soundEnabled);
+        } else {
+          playWrongSound(soundEnabled);
+        }
+        launchConfetti({ intensity: 'high' });
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [mockExam, mockAnswers, mockAttempt, effectiveSubjectId]
+    [mockExam, mockAnswers, mockAttempt, effectiveSubjectId, soundEnabled]
   );
 
   useEffect(() => {
@@ -483,13 +582,21 @@ export default function App() {
       setMockAnswers(createEmptyMockAnswers());
       setMockSecondsLeft(MOCK_DURATION_SECONDS);
 
+      const nextDailyStats = getDailyBankStats(nextSubject.id);
       setDb(nextDb);
       setPartStates(createInitialPartState(nextSubject.bank, nextDb, nextSubject.id));
+      setDailyTask(loadDailyTask(nextSubject.id));
+      setDailyStats(nextDailyStats);
+      setIsDailyCompleting(false);
+      setWrongIds(loadWrongIds(nextSubject.id));
       setDailyStudy(loadDailyStudy(nextSubject.id));
       setTotalStudySeconds(loadTotalStudySeconds(nextSubject.id));
       setLifetimeExercisesCount(loadLifetimeExercisesCount(nextDb.completedCodes, nextSubject.id));
+      setLifetimeVocabCount(loadLifetimeVocabCount(nextDailyStats.vocabLearned, nextSubject.id));
+      setLifetimePvCount(loadLifetimePvCount(nextDailyStats.phrasalLearned, nextSubject.id));
       setMockHistory(loadMockHistory(nextSubject.id));
       setSubjectAccuracy(loadSubjectAccuracy(nextSubject.id));
+      setPartAccuracy(loadPartAccuracy(nextSubject.id));
 
       if (!nextSubject.hasDailyTask && activePart === 'daily') {
         setActivePart('part1');
@@ -583,7 +690,7 @@ export default function App() {
     }));
   };
 
-  const handleReveal = () => {
+  const handleReveal = useCallback(() => {
     if (!currentItem || !isSoloPart || currentState?.isRevealed) return;
 
     let result = null;
@@ -598,6 +705,19 @@ export default function App() {
       setSubjectAccuracy((prev) =>
         recordSubjectAccuracy(result.correct, result.total, prev, effectiveSubjectId)
       );
+      setPartAccuracy((prev) =>
+        recordPartAccuracy(activePart, result.correct, result.total, prev, effectiveSubjectId)
+      );
+      if (result.correct < result.total) {
+        setWrongIds((prev) => addWrongId(currentItem.code, prev, effectiveSubjectId));
+      } else {
+        setWrongIds((prev) => removeWrongId(currentItem.code, prev, effectiveSubjectId));
+      }
+      if (result.correct / result.total >= 0.5) {
+        playCorrectSound(soundEnabled);
+      } else {
+        playWrongSound(soundEnabled);
+      }
     }
     setPartStates((prev) => ({
       ...prev,
@@ -607,7 +727,31 @@ export default function App() {
         gradeResult: result,
       },
     }));
-  };
+  }, [currentItem, isSoloPart, currentState, activePart, effectiveSubjectId, soundEnabled]);
+
+  const handleRevealWrong = useCallback(
+    (entry, result) => {
+      if (!entry || !result) return;
+      setDb((prevDb) => markCodeCompleted(entry.code, prevDb, effectiveSubjectId));
+      setLifetimeExercisesCount((prev) => prev + 1);
+      if (result.total > 0) {
+        setSubjectAccuracy((prev) =>
+          recordSubjectAccuracy(result.correct, result.total, prev, effectiveSubjectId)
+        );
+        setPartAccuracy((prev) =>
+          recordPartAccuracy(entry.partKey, result.correct, result.total, prev, effectiveSubjectId)
+        );
+      }
+      if (result.total > 0 && result.correct === result.total) {
+        setWrongIds((prev) => removeWrongId(entry.code, prev, effectiveSubjectId));
+        playCorrectSound(soundEnabled);
+        showToast('success', `Chính xác 100%! Đã gỡ ${entry.code} khỏi danh sách câu sai.`);
+      } else {
+        playWrongSound(soundEnabled);
+      }
+    },
+    [effectiveSubjectId, soundEnabled, showToast]
+  );
 
   const handleRetry = () => {
     if (!isSoloPart) return;
@@ -622,7 +766,7 @@ export default function App() {
     }));
   };
 
-  const handleRollNew = () => {
+  const handleRollNew = useCallback(() => {
     if (!isSoloPart) return;
     const { item: nextItem, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
       activePart,
@@ -644,7 +788,76 @@ export default function App() {
       },
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, [isSoloPart, activePart, activeBank, currentItem?.code, db, effectiveSubjectId]);
+
+  // High-speed keyboard shortcuts for Solo Part 1–4 on Laptop/PC
+  useEffect(() => {
+    if (
+      isAnyHubView ||
+      !isSoloPart ||
+      !currentItem ||
+      chatOpen ||
+      dailyPopoverOpen ||
+      confirmExitToSubjectHub
+    ) {
+      return undefined;
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (isTypingElement(document.activeElement)) return;
+
+      if (e.key === 'ArrowRight') {
+        if (!allCompletedInPart) {
+          e.preventDefault();
+          handleRollNew();
+        }
+        return;
+      }
+
+      if (e.key === 'Enter') {
+        if (!currentState?.isRevealed) {
+          e.preventDefault();
+          handleReveal();
+        }
+        return;
+      }
+
+      if (!currentState?.isRevealed) {
+        const nextAnswers = applyPracticeAnswerShortcut(
+          activePart,
+          currentItem,
+          currentState?.answers,
+          e.key
+        );
+        if (nextAnswers) {
+          e.preventDefault();
+          setPartStates((prev) => ({
+            ...prev,
+            [activePart]: {
+              ...prev[activePart],
+              answers: nextAnswers,
+            },
+          }));
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isAnyHubView,
+    isSoloPart,
+    currentItem,
+    chatOpen,
+    dailyPopoverOpen,
+    confirmExitToSubjectHub,
+    allCompletedInPart,
+    currentState,
+    activePart,
+    handleRollNew,
+    handleReveal,
+  ]);
 
   const handleResetHistory = () => {
     if (!isSoloPart) return;
@@ -783,14 +996,78 @@ export default function App() {
     }
   };
 
+  const handleExportFullBackup = () => {
+    try {
+      const { filename, jsonString, keyCount } = exportFullBackupJSON();
+      const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('success', `Đã xuất file sao lưu toàn bộ dữ liệu (${keyCount} mục).`);
+    } catch {
+      showToast('error', 'Không thể tạo file sao lưu. Vui lòng thử lại.');
+    }
+  };
+
+  const handleImportFullBackupFile = async (file) => {
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const res = importFullBackupJSON(text, effectiveSubjectId);
+      if (res.isFullBackup) {
+        const refreshedDb = loadDatabase(effectiveSubjectId);
+        const refreshedDailyStats = getDailyBankStats(effectiveSubjectId);
+        setSoundEnabled(loadSoundEnabled());
+        setDailyTask(loadDailyTask(effectiveSubjectId));
+        setDailyStats(refreshedDailyStats);
+        setWrongIds(loadWrongIds(effectiveSubjectId));
+        setDailyStudy(loadDailyStudy(effectiveSubjectId));
+        setTotalStudySeconds(loadTotalStudySeconds(effectiveSubjectId));
+        setLifetimeVocabCount(
+          loadLifetimeVocabCount(refreshedDailyStats.vocabLearned, effectiveSubjectId)
+        );
+        setLifetimePvCount(
+          loadLifetimePvCount(refreshedDailyStats.phrasalLearned, effectiveSubjectId)
+        );
+        setMockHistory(loadMockHistory(effectiveSubjectId));
+        setSubjectAccuracy(loadSubjectAccuracy(effectiveSubjectId));
+        setPartAccuracy(loadPartAccuracy(effectiveSubjectId));
+        applyImportedDatabase(refreshedDb);
+        showToast('success', `Đã khôi phục toàn bộ dữ liệu (${res.restoredKeysCount} mục)!`);
+      } else {
+        applyImportedDatabase(res.db);
+        showToast(
+          'success',
+          `Đã khôi phục ${res.importedCompletedCount} bài đã làm & ${res.importedSavedCount} bài đã lưu.`
+        );
+      }
+    } catch (err) {
+      showToast('error', err?.message || 'File sao lưu không hợp lệ.');
+    }
+  };
+
   const handleExitMock = useCallback(() => {
     setIsExamStarted(false);
     setMockStatus('idle');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const canvasClass = isMainHubView
+    ? 'bg-study-canvas'
+    : activeSubject?.accent?.canvasClass || 'bg-study-canvas';
+  const viewKey = isMainHubView
+    ? 'main-hub'
+    : isSubjectHubView
+      ? `subject-hub-${activeSubjectId}`
+      : `${activeSubjectId}-${activePart}`;
+
   return (
-    <div className="min-h-screen flex flex-col overflow-x-clip">
+    <div className={`min-h-screen flex flex-col overflow-x-clip ${canvasClass}`}>
       <Header
         activeSubject={activeSubject}
         isHubView={isMainHubView}
@@ -827,16 +1104,20 @@ export default function App() {
         }}
         onCloseDailyPopover={() => setDailyPopoverOpen(false)}
         onToggleDailyItem={handleToggleDailyItem}
+        wrongCount={wrongIds.length}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
       />
 
       <div className={`flex flex-1 flex-col ${showDesktopSidebar ? 'lg:pl-64 xl:pl-72' : ''}`}>
         <main
           className={
             !isAnyHubView && isMockTab && isExamStarted
-              ? 'mx-auto w-full max-w-none flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-6 xl:px-10 lg:py-6'
-              : 'mx-auto w-full max-w-7xl flex-1 space-y-3 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 xl:px-10 lg:py-5'
+              ? 'mx-auto w-full max-w-none flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-6 xl:px-10 lg:py-6'
+              : 'mx-auto w-full max-w-7xl flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 xl:px-10 lg:py-5'
           }
         >
+        <div key={viewKey} className="animate-view-enter space-y-3">
         {isMainHubView ? (
           <MainHubView
             subjects={SUBJECTS}
@@ -852,6 +1133,7 @@ export default function App() {
             dailyStudySeconds={dailyStudy.seconds}
             dailyTask={dailyTask}
             dailyStats={dailyStats}
+            wrongCount={wrongIds.length}
             onSelectPart={handleSelectPart}
           />
         ) : isMockTab ? (
@@ -877,9 +1159,25 @@ export default function App() {
             dailyTask={dailyTask}
             dailyStats={dailyStats}
             isCompleting={isDailyCompleting}
+            subjectConfig={activeSubject}
+            shortcutsBlocked={chatOpen || dailyPopoverOpen}
             onPinTask={handlePinDailyTask}
             onToggleItem={handleToggleDailyItem}
             onCancelTask={handleCancelDailyTask}
+          />
+        ) : isWrongTab ? (
+          <WrongReviewView
+            wrongIds={wrongIds}
+            subject={activeSubject}
+            db={db}
+            onToggleSave={handleToggleSave}
+            onAskSeonghyeon={(code) => {
+              setChatRequest({ code, nonce: Date.now() });
+              setChatOpen(true);
+            }}
+            onRevealWrong={handleRevealWrong}
+            onSelectPart={handleSelectPart}
+            shortcutsBlocked={chatOpen || dailyPopoverOpen}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -888,6 +1186,7 @@ export default function App() {
             pvLearnedCount={lifetimePvCount}
             pvTotal={dailyStats.phrasalTotal}
             mockCount={mockStats.count}
+            mockAverageScore={mockStats.averageScore}
             mockAverageLabel={mockStats.averageLabel}
             mockBestScore={mockStats.bestScore}
             dailyStudySeconds={dailyStudy.seconds}
@@ -895,6 +1194,12 @@ export default function App() {
             completedExercisesCount={lifetimeExercisesCount}
             showDailyTaskStats={activeSubject.hasDailyTask}
             subjectName={activeSubject.name}
+            subjectConfig={activeSubject}
+            partAccuracy={partAccuracy}
+            mockHistory={mockHistory}
+            onSelectPart={handleSelectPart}
+            onExportFullBackup={handleExportFullBackup}
+            onImportFullBackupFile={handleImportFullBackupFile}
           />
         ) : isSavedTab ? (
           <SavedView
@@ -910,7 +1215,7 @@ export default function App() {
           <>
             {/* Single Unified Exercise Frame immediately beneath slim Top Bar */}
             <section
-              className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white ${activeTheme.headerStripe}`}
+              className={`overflow-visible rounded-2xl card-3d ${activeTheme.headerStripe}`}
             >
               <ExerciseToolbar
                 partKey={activePart}
@@ -951,7 +1256,7 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div className="p-3 sm:p-4">
+                <div key={`${activePart}-${currentItem?.code || 'empty'}`} className="animate-view-enter p-3 sm:p-4">
                   {activePart === 'part1' && (
                     <Part1View
                       embedded
@@ -1017,6 +1322,7 @@ export default function App() {
             )}
           </>
         )}
+        </div>
         </main>
       </div>
 
@@ -1091,6 +1397,8 @@ export default function App() {
         onClose={() => setChatOpen(false)}
         isExamLocked={isExamLocked}
         requestedExercise={chatRequest}
+        subjectId={effectiveSubjectId}
+        subjectName={activeSubject.name}
       />
     </div>
   );

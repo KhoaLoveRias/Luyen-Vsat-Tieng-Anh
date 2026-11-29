@@ -12,12 +12,16 @@ import { callGroqFallback } from '../utils/seonghyeonPrompt';
 
 const AVATAR_SOURCES = ['/seonghyeon.jpg', '/seohyon.jpg'];
 
-const WELCOME_MESSAGE = {
-  id: 'welcome-default',
-  role: 'assistant',
-  content:
-    'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng tiếng Anh cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy code bài trên các bài tập của web.\nNhập mã bài (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
-};
+function getWelcomeMessage(subjectId = 'english') {
+  const isLit = subjectId === 'literature';
+  return {
+    id: 'welcome-default',
+    role: 'assistant',
+    content: isLit
+      ? 'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng Ngữ Văn V-SAT cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy mã bài trên các bài tập của web.\nNhập mã bài (ví dụ: `vtf1`, `vrd1`, `vaf1`, `vwrt1`) hoặc nhắn câu hỏi phân tích ngữ liệu cho anh biết nha!'
+      : 'Chào em! Anh là Seonghyeon, hôm nay anh sẽ là trợ giảng tiếng Anh cho em nha. Em hãy gửi cho anh bài mà em chưa hiểu bằng cách copy code bài trên các bài tập của web.\nNhập mã bài (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
+  };
+}
 
 function createMsgId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -124,25 +128,25 @@ function FormattedMessage({ content }) {
   );
 }
 
-function analyzeUserInputForCode(rawText) {
+function analyzeUserInputForCode(rawText, subjectId = null) {
   const trimmed = String(rawText || '').trim();
   if (!trimmed) return { kind: 'empty' };
 
-  // Standalone exercise code or code-like input (e.g., "tf1", "#RD-5", "tf99")
-  const standaloneValid = findExerciseByCode(trimmed);
-  if (standaloneValid && /^#?\s*(tf|rd|af|wrt)[\s_-]*\d+$/i.test(trimmed)) {
+  // Standalone exercise code or code-like input (e.g., "tf1", "#RD-5", "vtf1")
+  const standaloneValid = findExerciseByCode(trimmed, subjectId) || findExerciseByCode(trimmed);
+  if (standaloneValid && /^#?\s*v?(tf|rd|af|wrt)[\s_-]*\d+$/i.test(trimmed)) {
     return { kind: 'standalone_valid', entry: standaloneValid };
   }
 
-  if (/^#?\s*(tf|rd|af|wrt)[\s_-]*\d+$/i.test(trimmed)) {
+  if (/^#?\s*v?(tf|rd|af|wrt)[\s_-]*\d+$/i.test(trimmed)) {
     return { kind: 'standalone_invalid', raw: trimmed };
   }
 
-  // Embedded valid code inside a question (e.g., "giải giúp mình bài wrt3")
-  const regex = /(?:^|[^a-z0-9])(#?(?:tf|rd|af|wrt)[\s_-]?\d{1,3})(?=$|[^a-z0-9])/gi;
+  // Embedded valid code inside a question (e.g., "giải giúp mình bài wrt3" or "vtf2")
+  const regex = /(?:^|[^a-z0-9])(#?v?(?:tf|rd|af|wrt)[\s_-]?\d{1,3})(?=$|[^a-z0-9])/gi;
   let match;
   while ((match = regex.exec(trimmed)) !== null) {
-    const found = findExerciseByCode(match[1]);
+    const found = findExerciseByCode(match[1], subjectId) || findExerciseByCode(match[1]);
     if (found) {
       return { kind: 'embedded_valid', entry: found };
     }
@@ -157,8 +161,10 @@ export default function SeonghyeonChatbox({
   onClose,
   isExamLocked = false,
   requestedExercise = null,
+  subjectId = 'english',
+  subjectName = 'Tiếng Anh',
 }) {
-  const [messages, setMessages] = useState([WELCOME_MESSAGE]);
+  const [messages, setMessages] = useState(() => [getWelcomeMessage(subjectId)]);
   const [activeExercise, setActiveExercise] = useState(null);
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -171,6 +177,16 @@ export default function SeonghyeonChatbox({
   const lastRequestNonceRef = useRef(null);
   const messagesRef = useRef(messages);
   messagesRef.current = messages;
+
+  // Keep default welcome message aligned when switching subject before chatting
+  useEffect(() => {
+    setMessages((prev) => {
+      if (prev.length === 1 && prev[0]?.id === 'welcome-default') {
+        return [getWelcomeMessage(subjectId)];
+      }
+      return prev;
+    });
+  }, [subjectId]);
 
   // Force close & halt requests when exam focus lock becomes active
   useEffect(() => {
@@ -220,9 +236,11 @@ export default function SeonghyeonChatbox({
     setApiError('');
     setIsLoading(true);
 
+    const resolvedSubj = exerciseEntry?.subjectId || subjectId;
     const exercisePayload = exerciseEntry
       ? {
           code: exerciseEntry.code,
+          subjectId: resolvedSubj,
           partKey: exerciseEntry.partKey,
           partLabel: exerciseEntry.partLabel,
           item: exerciseEntry.item,
@@ -246,6 +264,7 @@ export default function SeonghyeonChatbox({
           signal: controller.signal,
           body: JSON.stringify({
             mode,
+            subjectId: resolvedSubj,
             exercise: exercisePayload,
             messages: mappedMessages,
           }),
@@ -278,6 +297,7 @@ export default function SeonghyeonChatbox({
             messages: mappedMessages,
             exercise: exercisePayload,
             mode,
+            subjectId: resolvedSubj,
             apiKey: clientGroqKey,
             signal: controller.signal,
           });
@@ -310,7 +330,7 @@ export default function SeonghyeonChatbox({
         setIsLoading(false);
       }
     }
-  }, []);
+  }, [subjectId]);
 
   const triggerExplainForCode = useCallback(
     (entry, customUserPrompt = null) => {
@@ -346,7 +366,7 @@ export default function SeonghyeonChatbox({
     if (lastRequestNonceRef.current === requestedExercise.nonce) return;
     lastRequestNonceRef.current = requestedExercise.nonce;
 
-    const found = findExerciseByCode(requestedExercise.code);
+    const found = findExerciseByCode(requestedExercise.code, subjectId) || findExerciseByCode(requestedExercise.code);
     if (!found) return;
 
     // Avoid redundant API call if this exact code already has an active conversation
@@ -371,7 +391,9 @@ export default function SeonghyeonChatbox({
         id: createMsgId(),
         role: 'assistant',
         content:
-          'Anh bỏ ghim bài cũ rồi nha! Em muốn chuyển sang mã bài nào tiếp theo? Nhập mã mới (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
+          subjectId === 'literature'
+            ? 'Anh bỏ ghim bài cũ rồi nha! Em muốn chuyển sang mã bài Ngữ Văn nào tiếp theo? Nhập mã mới (ví dụ: `vtf1`, `vrd1`, `vaf1`, `vwrt1`) hoặc nhắn câu hỏi cho anh biết nha!'
+            : 'Anh bỏ ghim bài cũ rồi nha! Em muốn chuyển sang mã bài nào tiếp theo? Nhập mã mới (ví dụ: `tf1`, `rd2`, `af5`, `wrt10`) hoặc nhắn câu hỏi cho anh biết nha!',
       },
     ]);
     setTimeout(() => inputRef.current?.focus(), 60);
@@ -406,14 +428,17 @@ export default function SeonghyeonChatbox({
     clearInputCompletely();
     setApiError('');
 
-    const analysis = analyzeUserInputForCode(text);
+    const analysis = analyzeUserInputForCode(text, subjectId);
 
     if (analysis.kind === 'standalone_invalid') {
       const userMsg = { id: createMsgId(), role: 'user', content: text };
       const helperMsg = {
         id: createMsgId(),
         role: 'assistant',
-        content: `Anh chưa tìm thấy mã \`${analysis.raw}\` trong kho đề rồi! Em nhập đúng mã bài như \`tf1\` hay \`rd2\` để anh giải chi tiết cho nhé!\n- **Part 1 (Thông báo T/F):** \`tf1\` – \`tf75\`\n- **Part 2 (Đọc hiểu):** \`rd1\` – \`rd35\`\n- **Part 3 (Nối câu):** \`af1\` – \`af55\`\n- **Part 4 (Điền từ):** \`wrt1\` – \`wrt35\``,
+        content:
+          subjectId === 'literature'
+            ? `Anh chưa tìm thấy mã \`${analysis.raw}\` trong kho đề Ngữ Văn rồi! Em nhập đúng mã bài như \`vtf1\`, \`vrd1\`, \`vaf1\`, \`vwrt1\` để anh giải chi tiết cho nhé!`
+            : `Anh chưa tìm thấy mã \`${analysis.raw}\` trong kho đề rồi! Em nhập đúng mã bài như \`tf1\`, \`rd2\`, \`af5\`, \`wrt10\` để anh giải chi tiết cho nhé!`,
       };
       setMessages((prev) => [...prev, userMsg, helperMsg]);
       return;
@@ -487,7 +512,7 @@ export default function SeonghyeonChatbox({
                     </span>
                   </div>
                   <p className="truncate text-[11px] font-bold text-white/95">
-                    Trợ giảng Tiếng Anh V-SAT của em
+                    Trợ giảng {subjectName} V-SAT của em
                   </p>
                 </div>
               </div>
@@ -630,7 +655,9 @@ export default function SeonghyeonChatbox({
                   placeholder={
                     activeExercise
                       ? `Hỏi anh thêm về bài ${activeExercise.code} hoặc nhập mã mới...`
-                      : 'Nhập mã bài (tf1, rd2...) hoặc câu hỏi cho anh...'
+                      : subjectId === 'literature'
+                        ? 'Nhập mã bài Ngữ Văn (vtf1, vrd1...) hoặc câu hỏi...'
+                        : 'Nhập mã bài (tf1, rd2...) hoặc câu hỏi cho anh...'
                   }
                   className="max-h-24 min-h-[42px] flex-1 resize-none rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-2 text-base font-bold leading-snug text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#AFAFAF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none"
                 />

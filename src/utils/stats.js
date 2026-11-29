@@ -20,6 +20,7 @@ export function getStatsKeys(subjectId = DEFAULT_SUBJECT_ID) {
     lifetimeVocab: `vsat_${subjectId}_lifetime_vocab_count`,
     lifetimePv: `vsat_${subjectId}_lifetime_pv_count`,
     accuracy: `vsat_${subjectId}_accuracy`,
+    partAccuracy: `vsat_${subjectId}_part_accuracy`,
   };
 }
 
@@ -420,4 +421,95 @@ export function getAccuracyPercent(accuracy) {
   if (total <= 0) return null;
   const correct = Number(accuracy?.correct) || 0;
   return Math.min(100, Math.max(0, Math.round((correct / total) * 100)));
+}
+
+const PART_KEYS = ['part1', 'part2', 'part3', 'part4'];
+
+export function createEmptyPartAccuracy() {
+  return {
+    part1: { correct: 0, total: 0 },
+    part2: { correct: 0, total: 0 },
+    part3: { correct: 0, total: 0 },
+    part4: { correct: 0, total: 0 },
+  };
+}
+
+function normalizePartAccuracy(raw) {
+  const base = createEmptyPartAccuracy();
+  if (!raw || typeof raw !== 'object') return base;
+  for (const key of PART_KEYS) {
+    const entry = raw[key];
+    const total = Math.max(0, Math.floor(Number(entry?.total) || 0));
+    const correct = Math.max(0, Math.min(total, Math.floor(Number(entry?.correct) || 0)));
+    base[key] = { correct, total };
+  }
+  return base;
+}
+
+export function loadPartAccuracy(subjectId = DEFAULT_SUBJECT_ID) {
+  if (typeof window === 'undefined') return createEmptyPartAccuracy();
+  try {
+    const { partAccuracy } = getStatsKeys(subjectId);
+    const raw = window.localStorage.getItem(partAccuracy);
+    if (!raw) return createEmptyPartAccuracy();
+    return normalizePartAccuracy(JSON.parse(raw));
+  } catch {
+    return createEmptyPartAccuracy();
+  }
+}
+
+export function savePartAccuracy(data, subjectId = DEFAULT_SUBJECT_ID) {
+  const normalized = normalizePartAccuracy(data);
+  if (typeof window !== 'undefined') {
+    try {
+      const { partAccuracy } = getStatsKeys(subjectId);
+      window.localStorage.setItem(partAccuracy, JSON.stringify(normalized));
+    } catch {
+      // Ignore storage quota / private mode failures
+    }
+  }
+  return normalized;
+}
+
+export function recordPartAccuracy(
+  partKey,
+  correctDelta,
+  totalDelta,
+  current = createEmptyPartAccuracy(),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  if (!PART_KEYS.includes(partKey)) return current;
+  return recordMultiPartAccuracy({ [partKey]: { correct: correctDelta, total: totalDelta } }, current, subjectId);
+}
+
+export function recordMultiPartAccuracy(
+  deltas = {},
+  current = createEmptyPartAccuracy(),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const next = normalizePartAccuracy(current);
+  let changed = false;
+
+  for (const key of PART_KEYS) {
+    const d = deltas[key];
+    if (!d) continue;
+    const addTotal = Math.max(0, Math.floor(Number(d.total) || 0));
+    const addCorrect = Math.max(0, Math.min(addTotal, Math.floor(Number(d.correct) || 0)));
+    if (addTotal > 0) {
+      next[key] = {
+        correct: next[key].correct + addCorrect,
+        total: next[key].total + addTotal,
+      };
+      changed = true;
+    }
+  }
+
+  if (!changed) return current;
+  return savePartAccuracy(next, subjectId);
+}
+
+export function convertVsatToScale10(score, maxScore = 150) {
+  const safeMax = Number(maxScore) > 0 ? Number(maxScore) : 150;
+  const safeScore = Math.max(0, Number(score) || 0);
+  return ((safeScore / safeMax) * 10).toFixed(2);
 }

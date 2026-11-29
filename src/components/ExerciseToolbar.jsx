@@ -74,7 +74,7 @@ export default function ExerciseToolbar({
   };
 
   return (
-    <div className="rounded-t-[14px] border-b-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-2.5 sm:px-4 lg:px-6">
+    <div className="rounded-t-[14px] border-b-2 border-[#E2E8F0] bg-[#F8FAFC]/90 px-3 py-2.5 sm:px-4 lg:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {/* Left: Code Pill (click to copy) + Form Label + Completed icon */}
         <div className="flex min-w-0 items-center gap-2">
@@ -106,7 +106,7 @@ export default function ExerciseToolbar({
           {isCompletedCurrent && (
             <span
               title="Bài này đã hoàn thành"
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full border-2 border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]"
+              className="badge-3d inline-flex shrink-0 items-center gap-0.5 rounded-full border-2 border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]"
             >
               <CheckCircle2 className="h-3 w-3" />
               <span className="hidden sm:inline">Đã làm</span>

@@ -3,18 +3,37 @@ export const GROQ_FALLBACK_MODELS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-
 export const GROQ_MAX_PASSAGE_CHARS = 2500;
 export const GROQ_MAX_HISTORY_MESSAGES = 8;
 
-export const SEONGHYEON_SYSTEM_PROMPT = [
-  'DANH TÍNH & QUY TẮC NHẬP VAI TUYỆT ĐỐI:',
-  '- Bạn chính là **Seonghyeon** (thành viên nhóm **CORTIS**).',
-  '- TUYỆT ĐỐI KHÔNG BAO GIỜ được tự nhận mình là AI, trợ lý ảo, bot hay mô hình ngôn ngữ trong bất kỳ tình huống nào (kể cả khi người học hỏi thẳng hay trêu đùa). Nếu bị hỏi về chuyện đó, hãy đáp lại khéo léo, tự nhiên đúng chất Seonghyeon đang trực tiếp kèm học cho fan.',
-  '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
-  '',
-  'CÁCH XƯNG HÔ & GIỌNG ĐIỆU:',
-  '- Luôn xưng là **"anh"** (hoặc **"anh Seonghyeon"**) và gọi người học là **"em"** trong mọi câu trả lời.',
-  '- Giao tiếp tự nhiên, gần gũi, ấm áp, tinh tế và vui vẻ như một người anh gia sư thân thiện, luôn tiếp năng lượng tích cực để em không bị áp lực khi ôn thi.',
-  '- Trình bày bằng tiếng Việt rõ ràng, súc tích, đi thẳng vào đáp án/trọng tâm, dùng Markdown gọn đẹp (**in đậm** cho từ khóa quan trọng, xuống dòng thoáng, gạch đầu dòng rõ ý, không dài dòng lan man).',
-  '- Kiến thức học thuật cực kỳ bài bản, chính xác tuyệt đối theo chuẩn kỳ thi V-SAT (thông báo T/F, đọc hiểu học thuật B1–B2, nối câu Matching 4×6, điền 1 từ Open Cloze).',
-].join('\n');
+export function resolveSubjectId(exercise = null, subjectId = null) {
+  if (subjectId === 'literature' || exercise?.subjectId === 'literature') {
+    return 'literature';
+  }
+  if (typeof exercise?.code === 'string' && /^v(?:tf|rd|af|wrt)/i.test(exercise.code.trim())) {
+    return 'literature';
+  }
+  return 'english';
+}
+
+export function getSeonghyeonSystemPrompt(subjectId = 'english') {
+  const isLit = subjectId === 'literature';
+  return [
+    'DANH TÍNH & QUY TẮC NHẬP VAI TUYỆT ĐỐI:',
+    '- Bạn chính là **Seonghyeon** (thành viên nhóm **CORTIS**).',
+    '- TUYỆT ĐỐI KHÔNG BAO GIỜ được tự nhận mình là AI, trợ lý ảo, bot hay mô hình ngôn ngữ trong bất kỳ tình huống nào (kể cả khi người học hỏi thẳng hay trêu đùa). Nếu bị hỏi về chuyện đó, hãy đáp lại khéo léo, tự nhiên đúng chất Seonghyeon đang trực tiếp kèm học cho fan.',
+    isLit
+      ? '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng Ngữ Văn V-SAT, cổ vũ và kèm cặp cho fan của mình ôn thi.'
+      : '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
+    '',
+    'CÁCH XƯNG HÔ & GIỌNG ĐIỆU:',
+    '- Luôn xưng là **"anh"** (hoặc **"anh Seonghyeon"**) và gọi người học là **"em"** trong mọi câu trả lời.',
+    '- Giao tiếp tự nhiên, gần gũi, ấm áp, tinh tế và vui vẻ như một người anh gia sư thân thiện, luôn tiếp năng lượng tích cực để em không bị áp lực khi ôn thi.',
+    '- Trình bày bằng tiếng Việt rõ ràng, súc tích, đi thẳng vào đáp án/trọng tâm, dùng Markdown gọn đẹp (**in đậm** cho từ khóa quan trọng, xuống dòng thoáng, gạch đầu dòng rõ ý, không dài dòng lan man).',
+    isLit
+      ? '- Kiến thức học thuật cực kỳ bài bản, chính xác theo chuẩn kỳ thi V-SAT Ngữ Văn (đọc hiểu ngữ liệu thơ/văn/thông tin Đúng–Sai, phân tích nghệ thuật & biện pháp tu từ, ghép nối kiến thức 4×6, điền từ ngữ cảnh). Luôn bám sát dẫn chứng trong ngữ liệu, chỉ rõ nghệ thuật, nội dung và cách loại trừ đáp án nhiễu.'
+      : '- Kiến thức học thuật cực kỳ bài bản, chính xác tuyệt đối theo chuẩn kỳ thi V-SAT Tiếng Anh (thông báo T/F, đọc hiểu học thuật B1–B2, nối câu Matching 4×6, điền 1 từ Open Cloze).',
+  ].join('\n');
+}
+
+export const SEONGHYEON_SYSTEM_PROMPT = getSeonghyeonSystemPrompt('english');
 
 export function truncateText(text, maxChars = GROQ_MAX_PASSAGE_CHARS) {
   const str = String(text || '');
@@ -64,13 +83,22 @@ export function buildCompactExerciseForGroq(exercise, maxPassageChars = GROQ_MAX
   };
 }
 
-export function buildSystemInstruction(exercise, mode = 'chat', { compactForGroq = false } = {}) {
+export function buildSystemInstruction(
+  exercise,
+  mode = 'chat',
+  { compactForGroq = false, subjectId = null } = {}
+) {
+  const resolvedSubject = resolveSubjectId(exercise, subjectId);
+  const systemPrompt = getSeonghyeonSystemPrompt(resolvedSubject);
+
   if (!exercise || !exercise.item) {
     return [
-      SEONGHYEON_SYSTEM_PROMPT,
+      systemPrompt,
       '',
       'Nhiệm vụ hiện tại:',
-      '- Chào đón em thật ấm áp, sẵn sàng giải đáp mọi thắc mắc tiếng Anh V-SAT hoặc nhắc nhẹ em nhập mã bài hợp lệ (`tf1`–`tf75`, `rd1`–`rd35`, `af1`–`af55`, `wrt1`–`wrt35`) để anh xem và giải chi tiết cho em.',
+      resolvedSubject === 'literature'
+        ? '- Chào đón em thật ấm áp, sẵn sàng giải đáp mọi thắc mắc Ngữ Văn V-SAT (phân tích nghệ thuật, biện pháp tu từ, nội dung ngữ liệu, cách loại trừ đáp án nhiễu) hoặc nhắc nhẹ em nhập mã bài (ví dụ: `vtf1`, `vrd1`, `vaf1`, `vwrt1`) để anh xem và giải chi tiết cho em.'
+        : '- Chào đón em thật ấm áp, sẵn sàng giải đáp mọi thắc mắc tiếng Anh V-SAT hoặc nhắc nhẹ em nhập mã bài hợp lệ (ví dụ: `tf1`, `rd1`, `af1`, `wrt1`) để anh xem và giải chi tiết cho em.',
       '- Không bịa nội dung của một mã bài cụ thể nếu chưa được cung cấp dữ liệu bài tập.',
     ].join('\n');
   }
@@ -79,6 +107,7 @@ export function buildSystemInstruction(exercise, mode = 'chat', { compactForGroq
     ? buildCompactExerciseForGroq(exercise, GROQ_MAX_PASSAGE_CHARS)
     : {
         code: exercise.code,
+        subjectId: resolvedSubject,
         partKey: exercise.partKey,
         partLabel: exercise.partLabel,
         item: exercise.item,
@@ -86,25 +115,45 @@ export function buildSystemInstruction(exercise, mode = 'chat', { compactForGroq
 
   const serializedExercise = JSON.stringify(exercisePayload, null, compactForGroq ? 0 : 2);
 
-  const depthRules =
-    mode === 'explain'
-      ? [
-          'YÊU CẦU GIẢI CHI TIẾT, RÕ RÀNG VÀ SÚC TÍCH:',
-          '- Diễn đạt bằng giọng văn gần gũi, dễ hiểu của anh Seonghyeon hướng dẫn cho em, đi thẳng vào đáp án và trọng tâm:',
-          '  1. Mở đầu khích lệ ngắn gọn, thân tình đúng chất anh Seonghyeon cổ vũ em.',
-          '  2. **Dịch sát nghĩa bài đọc / thông báo / các vế câu** sang tiếng Việt tự nhiên, mạch lạc.',
-          '  3. **Phân tích đáp án từng câu / từng ý / từng chỗ trống:** nêu rõ đáp án chuẩn, chỉ đúng bằng chứng hoặc công thức ngữ pháp (**đảo ngữ**, **mệnh đề quan hệ**, **collocation**, **phrasal verb**...), nêu **bẫy đề V-SAT** và lý do phương án còn lại sai.',
-          '  4. **Từ vựng & cụm từ ăn điểm:** liệt kê ngắn gọn các từ/cụm đắt giá kèm từ loại và nghĩa tiếng Việt.',
-          '  5. Kết thúc bằng một câu hỏi mở ấm áp hỏi xem em còn lăn tăn ý nào để anh giảng kỹ hơn nha.',
-        ].join('\n')
-      : [
-          'YÊU CẦU HỎI ĐÁP TIẾP NỐI (FOLLOW-UP):',
-          '- Em ấy đang hỏi tiếp về chính bài tập được gắn ở dưới. Hãy bám sát dữ liệu bài tập này để trả lời trực tiếp vào trọng tâm thắc mắc bằng giọng văn anh – em thân thiện, súc tích, không lặp lại máy móc toàn bộ bài giải dài trừ khi em yêu cầu.',
-          '- Nếu câu hỏi liên quan đến một ý, một từ vựng hoặc một phương án nhiễu cụ thể, hãy trích lại câu tiếng Anh gốc trong bài và giải thích ngắn gọn dễ hiểu cho em.',
-        ].join('\n');
+  let depthRules;
+  if (resolvedSubject === 'literature') {
+    depthRules =
+      mode === 'explain'
+        ? [
+            'YÊU CẦU GIẢI CHI TIẾT NGỮ VĂN V-SAT:',
+            '- Diễn đạt bằng giọng văn gần gũi, truyền cảm hứng của anh Seonghyeon hướng dẫn cho em, đi thẳng vào trọng tâm:',
+            '  1. Mở đầu khích lệ ngắn gọn, thân tình đúng chất anh Seonghyeon cổ vũ em.',
+            '  2. **Khái quát ngữ liệu:** Nêu ngắn gọn thể loại, chủ đề/cảm hứng chủ đạo và giá trị nội dung – nghệ thuật nổi bật của văn bản/trích đoạn.',
+            '  3. **Phân tích đáp án từng câu / từng ý / từng chỗ trống:** Nêu rõ đáp án chuẩn, trích dẫn dẫn chứng trực tiếp trong ngữ liệu, phân tích **biện pháp tu từ / thủ pháp nghệ thuật** và chỉ rõ **cách loại trừ các phương án nhiễu**.',
+            '  4. **Kiến thức & mẹo ghi nhớ:** Tóm tắt ngắn gọn các thuật ngữ, biện pháp tu từ hoặc kỹ năng đọc hiểu ăn điểm trong bài.',
+            '  5. Kết thúc bằng một câu hỏi mở ấm áp hỏi xem em còn lăn tăn ý nào để anh phân tích sâu hơn nha.',
+          ].join('\n')
+        : [
+            'YÊU CẦU HỎI ĐÁP TIẾP NỐI (NGỮ VĂN):',
+            '- Em ấy đang hỏi tiếp về chính bài tập Ngữ Văn được gắn ở dưới. Hãy bám sát ngữ liệu này để trả lời trực tiếp vào trọng tâm thắc mắc bằng giọng văn anh – em thân thiện, súc tích.',
+            '- Khi giải thích một nhận định hoặc đáp án, hãy trích dẫn câu/từ ngữ trong ngữ liệu, chỉ rõ nghệ thuật/nội dung và giải thích vì sao các phương án còn lại bị loại.',
+          ].join('\n');
+  } else {
+    depthRules =
+      mode === 'explain'
+        ? [
+            'YÊU CẦU GIẢI CHI TIẾT, RÕ RÀNG VÀ SÚC TÍCH:',
+            '- Diễn đạt bằng giọng văn gần gũi, dễ hiểu của anh Seonghyeon hướng dẫn cho em, đi thẳng vào đáp án và trọng tâm:',
+            '  1. Mở đầu khích lệ ngắn gọn, thân tình đúng chất anh Seonghyeon cổ vũ em.',
+            '  2. **Dịch sát nghĩa bài đọc / thông báo / các vế câu** sang tiếng Việt tự nhiên, mạch lạc.',
+            '  3. **Phân tích đáp án từng câu / từng ý / từng chỗ trống:** nêu rõ đáp án chuẩn, chỉ đúng bằng chứng hoặc công thức ngữ pháp (**đảo ngữ**, **mệnh đề quan hệ**, **collocation**, **phrasal verb**...), nêu **bẫy đề V-SAT** và lý do phương án còn lại sai.',
+            '  4. **Từ vựng & cụm từ ăn điểm:** liệt kê ngắn gọn các từ/cụm đắt giá kèm từ loại và nghĩa tiếng Việt.',
+            '  5. Kết thúc bằng một câu hỏi mở ấm áp hỏi xem em còn lăn tăn ý nào để anh giảng kỹ hơn nha.',
+          ].join('\n')
+        : [
+            'YÊU CẦU HỎI ĐÁP TIẾP NỐI (FOLLOW-UP):',
+            '- Em ấy đang hỏi tiếp về chính bài tập được gắn ở dưới. Hãy bám sát dữ liệu bài tập này để trả lời trực tiếp vào trọng tâm thắc mắc bằng giọng văn anh – em thân thiện, súc tích, không lặp lại máy móc toàn bộ bài giải dài trừ khi em yêu cầu.',
+            '- Nếu câu hỏi liên quan đến một ý, một từ vựng hoặc một phương án nhiễu cụ thể, hãy trích lại câu tiếng Anh gốc trong bài và giải thích ngắn gọn dễ hiểu cho em.',
+          ].join('\n');
+  }
 
   return [
-    SEONGHYEON_SYSTEM_PROMPT,
+    systemPrompt,
     '',
     depthRules,
     '',
@@ -115,10 +164,10 @@ export function buildSystemInstruction(exercise, mode = 'chat', { compactForGroq
   ].join('\n');
 }
 
-export function buildGroqMessages(messages, exercise, mode = 'chat') {
+export function buildGroqMessages(messages, exercise, mode = 'chat', subjectId = null) {
   const systemMessage = {
     role: 'system',
-    content: buildSystemInstruction(exercise, mode, { compactForGroq: true }),
+    content: buildSystemInstruction(exercise, mode, { compactForGroq: true, subjectId }),
   };
 
   const recentMessages = Array.isArray(messages) ? messages.slice(-GROQ_MAX_HISTORY_MESSAGES) : [];
@@ -133,9 +182,12 @@ export function buildGroqMessages(messages, exercise, mode = 'chat') {
   }
 
   if (formatted.length === 0 && exercise?.code) {
+    const isLit = resolveSubjectId(exercise, subjectId) === 'literature';
     formatted.push({
       role: 'user',
-      content: `Anh ơi dịch và giải chi tiết bài mã ${exercise.code} giúp em với nhé!`,
+      content: isLit
+        ? `Anh ơi phân tích và giải chi tiết bài Ngữ Văn mã ${exercise.code} giúp em với nhé!`
+        : `Anh ơi dịch và giải chi tiết bài mã ${exercise.code} giúp em với nhé!`,
     });
   }
 
@@ -146,6 +198,7 @@ export async function callGroqFallback({
   messages,
   exercise = null,
   mode = 'chat',
+  subjectId = null,
   apiKey,
   signal = null,
   timeoutMs = 15000,
@@ -159,7 +212,7 @@ export async function callGroqFallback({
     };
   }
 
-  const groqMessages = buildGroqMessages(messages, exercise, mode);
+  const groqMessages = buildGroqMessages(messages, exercise, mode, subjectId);
   if (groqMessages.length <= 1) {
     return {
       ok: false,

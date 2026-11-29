@@ -57,45 +57,46 @@ export default function Part4View({
       >
         {/* Left Column: Title Header + Cloze Passage (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
-            <div className="flex items-center gap-2">
-              <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
-              <div>
-                <h2
-                  className={`text-sm font-black text-[#3C3C3C] sm:text-base ${
-                    examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
-                  }`}
-                >
-                  {item.title}
-                </h2>
-                <p className={`text-xs font-semibold text-[#777777] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
-                  {allowsMultiWord ? (
-                    <>
-                      Điền <strong>từ hoặc cụm từ phù hợp</strong> cho mỗi ô ({startNumber})–(
-                      {startNumber + item.blanks.length - 1}).
-                    </>
-                  ) : (
-                    <>
-                      Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
-                      {startNumber + item.blanks.length - 1}).
-                    </>
-                  )}
-                </p>
+          <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
+              <div className="flex items-center gap-2">
+                <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
+                <div>
+                  <h2
+                    className={`text-sm font-black text-[#2D2A26] sm:text-base ${
+                      examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
+                    }`}
+                  >
+                    {item.title}
+                  </h2>
+                  <p className={`text-xs font-semibold text-[#78716C] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
+                    {allowsMultiWord ? (
+                      <>
+                        Điền <strong>từ hoặc cụm từ phù hợp</strong> cho mỗi ô ({startNumber})–(
+                        {startNumber + item.blanks.length - 1}).
+                      </>
+                    ) : (
+                      <>
+                        Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
+                        {startNumber + item.blanks.length - 1}).
+                      </>
+                    )}
+                  </p>
+                </div>
               </div>
+              <span className="badge-3d rounded-full border-2 border-[#CE82FF] bg-[#F0DEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
+                {part4Badge}
+              </span>
             </div>
-            <span className="rounded-full border-2 border-[#CE82FF] bg-[#F0DEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
-              {part4Badge}
-            </span>
-          </div>
 
-          {/* Passage with inline input fields on mobile & interactive blank chips on PC */}
-          <div
-            className={`rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5 text-[14.5px] font-semibold leading-[2.35] text-[#3C3C3C] sm:p-4 sm:text-[15px] ${
-              examLargeDesktop
-                ? 'lg:rounded-3xl lg:p-6 lg:text-base xl:text-[17px] lg:leading-[2.45]'
-                : ''
-            }`}
-          >
+            {/* Passage with inline input fields on mobile & interactive blank chips on PC */}
+            <div
+              className={`font-reading pt-3 text-[14.5px] font-medium leading-[2.45] text-[#2D2A26] sm:text-[15px] ${
+                examLargeDesktop
+                  ? 'lg:pt-4 lg:text-base xl:text-[17px] lg:leading-[2.55]'
+                  : ''
+              }`}
+            >
             {tokens.map((token, idx) => {
               const match = token.match(/^\{\{(\d+)\}\}$/);
               if (!match) {
@@ -197,6 +198,12 @@ export default function Part4View({
                 </span>
               );
             })}
+            </div>
+            {item.source && (
+              <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
+                Nguồn: {item.source}
+              </div>
+            )}
           </div>
 
           {!isRevealed &&
@@ -237,13 +244,15 @@ export default function Part4View({
             const hasSpace = !allowsMultiWord && /\s/.test(val.trim());
             const res = resultMap.get(b.id);
 
-            let cardCls = 'border-[#E5E5E5] bg-white';
+            let cardCls = 'border-[#E2E8F0] bg-white';
+            let cardAnim = '';
             let inputCls =
               'border-[#CE82FF] bg-white text-[#3C3C3C] focus:border-[#1CB0F6] focus:ring-2 focus:ring-[#DDF4FF]';
             if (isRevealed && res) {
               cardCls = res.isCorrect
                 ? 'border-[#89E219] bg-[#F1FBE8]'
                 : 'border-[#FF9E9E] bg-[#FFF5F5]';
+              cardAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
               inputCls = res.isCorrect
                 ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
                 : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
@@ -255,9 +264,9 @@ export default function Part4View({
             return (
               <div
                 key={b.id}
-                className={`rounded-2xl border-2 p-3.5 transition-colors ${
-                  examLargeDesktop ? 'lg:border-b-4 lg:p-5' : ''
-                } ${cardCls}`}
+                className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors ${
+                  examLargeDesktop ? 'lg:p-5' : ''
+                } ${cardCls} ${cardAnim}`}
               >
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5">

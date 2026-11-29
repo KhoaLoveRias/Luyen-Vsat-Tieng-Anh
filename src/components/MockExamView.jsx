@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import {
   AlertCircle,
-  ArrowDown,
   ArrowLeftRight,
   Check,
   ClipboardCheck,
   Clock,
+  Eye,
   FileText,
   Lightbulb,
   Loader2,
@@ -129,7 +129,7 @@ export default function MockExamView({
   // Waiting Screen before starting exam
   if (!isExamStarted || status === 'idle' || !exam) {
     return (
-      <div className="mx-auto max-w-3xl overflow-hidden rounded-2xl border-2 border-[#E5E5E5] bg-white">
+      <div className="card-3d mx-auto max-w-3xl overflow-hidden rounded-2xl">
         <div className="border-b-2 border-[#E5E5E5] bg-[#FFF5F5] p-4 sm:p-5">
           <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-white px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
             <Timer className="h-3.5 w-3.5" />
@@ -368,7 +368,7 @@ export default function MockExamView({
 
       {/* Post-submission Summary Dashboard */}
       {isSubmitted && result && (
-        <section className="space-y-4 rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 sm:p-5 lg:space-y-5 lg:rounded-3xl lg:p-6 xl:p-7">
+        <section className="card-3d animate-view-enter space-y-4 rounded-2xl p-4 sm:p-5 lg:space-y-5 lg:rounded-3xl lg:p-6 xl:p-7">
           {autoSubmitted && (
             <div className="flex items-center gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] px-3 py-2 text-xs font-extrabold text-[#B45309]">
               <ShieldAlert className="h-4 w-4 shrink-0 text-[#E58600]" />
@@ -508,46 +508,46 @@ export default function MockExamView({
             </ul>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#F0F0F0] pt-3">
+          <div className="flex items-center gap-2 border-t-2 border-[#F0F0F0] pt-3">
             <button
               type="button"
               onClick={() => jumpToQuestion(1)}
-              className="inline-flex h-10 items-center gap-1 rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
+              title="Xem lại bài làm"
+              aria-label="Xem lại bài làm"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
             >
-              <ArrowDown className="h-3.5 w-3.5" />
-              Xem lại bài làm
+              <Eye className="h-4 w-4" strokeWidth={2.5} />
             </button>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={onRetrySame}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-orange px-2.5 text-xs sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+              <span>Thi lại đề này</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onNewExam}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-green px-2.5 text-xs sm:flex-none sm:px-4 cursor-pointer"
+            >
+              <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+              <span>Đề thi mới</span>
+            </button>
+
+            {onExit && (
               <button
                 type="button"
-                onClick={onRetrySame}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-3.5 text-xs cursor-pointer"
+                onClick={onExit}
+                title="Thoát bài thi"
+                aria-label="Thoát bài thi"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
               >
-                <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} />
-                <span>Thi lại đề này</span>
+                <LogOut className="h-4 w-4" strokeWidth={2.5} />
               </button>
-
-              <button
-                type="button"
-                onClick={onNewExam}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs cursor-pointer"
-              >
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
-                <span>Đề thi mới</span>
-              </button>
-
-              {onExit && (
-                <button
-                  type="button"
-                  onClick={onExit}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
-                  <span>Thoát bài thi</span>
-                </button>
-              )}
-            </div>
+            )}
           </div>
         </section>
       )}
@@ -688,7 +688,7 @@ export default function MockExamView({
 
         {/* Right Area (PC/Laptop lg+): Sticky Gamified 3D Stats + 5×5 Question Grid + Actions */}
         <aside className="hidden lg:block lg:col-span-3 xl:col-span-3 lg:sticky lg:top-20 self-start">
-          <div className="rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-4 xl:p-5 space-y-4 xl:space-y-5">
+          <div className="card-3d rounded-3xl p-4 sm:border-b-8 xl:p-5 space-y-4 xl:space-y-5">
             <div className="flex items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-3">
               <span className="text-sm font-black text-[#3C3C3C]">
                 {isSubmitted ? 'Tổng quan kết quả' : 'Bảng điều khiển thi'}
@@ -820,63 +820,64 @@ export default function MockExamView({
                       </button>
                     </div>
                   </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setConfirmExit(false);
-                      if (answeredQuestions < 25) {
-                        setConfirmSubmit(true);
-                      } else {
-                        onSubmit(false);
-                      }
-                    }}
-                    className="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green py-3.5 text-base font-extrabold cursor-pointer"
-                  >
-                    <Send className="h-4 w-4" strokeWidth={2.5} />
-                    <span>Nộp bài</span>
-                  </button>
-                )}
-
-                {onExit && (
-                  confirmExit ? (
-                    <div className="space-y-2 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-2.5 text-center">
-                      <p className="text-xs font-extrabold text-[#3C3C3C]">
-                        Thoát phòng thi và hiện lại Sidebar?
-                      </p>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button
-                          type="button"
-                          onClick={() => setConfirmExit(false)}
-                          className="h-9 rounded-xl btn-3d btn-3d-white px-2.5 text-xs cursor-pointer"
-                        >
-                          Làm tiếp
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setConfirmExit(false);
-                            onExit();
-                          }}
-                          className="h-9 rounded-xl btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
-                        >
-                          Thoát
-                        </button>
-                      </div>
+                ) : onExit && confirmExit ? (
+                  <div className="space-y-2 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-2.5 text-center">
+                    <p className="text-xs font-extrabold text-[#3C3C3C]">
+                      Thoát phòng thi và hiện lại Sidebar?
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmExit(false)}
+                        className="h-9 rounded-xl btn-3d btn-3d-white px-2.5 text-xs cursor-pointer"
+                      >
+                        Làm tiếp
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmExit(false);
+                          onExit();
+                        }}
+                        className="h-9 rounded-xl btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
+                      >
+                        Thoát
+                      </button>
                     </div>
-                  ) : (
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => {
-                        setConfirmSubmit(false);
-                        setConfirmExit(true);
+                        setConfirmExit(false);
+                        if (answeredQuestions < 25) {
+                          setConfirmSubmit(true);
+                        } else {
+                          onSubmit(false);
+                        }
                       }}
-                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs font-extrabold cursor-pointer"
+                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-base font-extrabold cursor-pointer"
                     >
-                      <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
-                      <span>Thoát bài thi</span>
+                      <Send className="h-4 w-4" strokeWidth={2.5} />
+                      <span>Nộp bài</span>
                     </button>
-                  )
+
+                    {onExit && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setConfirmSubmit(false);
+                          setConfirmExit(true);
+                        }}
+                        title="Thoát bài thi"
+                        aria-label="Thoát bài thi"
+                        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
+                      >
+                        <LogOut className="h-4 w-4" strokeWidth={2.5} />
+                      </button>
+                    )}
+                  </div>
                 )}
               </div>
             ) : (
@@ -911,25 +912,28 @@ export default function MockExamView({
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={onNewExam}
-                  className="flex w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green py-3 text-sm font-extrabold cursor-pointer"
-                >
-                  <Sparkles className="h-4 w-4" strokeWidth={2.5} />
-                  <span>Làm đề mới</span>
-                </button>
-
-                {onExit && (
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={onExit}
-                    className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs font-extrabold cursor-pointer"
+                    onClick={onNewExam}
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-sm font-extrabold cursor-pointer"
                   >
-                    <LogOut className="h-3.5 w-3.5" strokeWidth={2.5} />
-                    <span>Thoát bài thi</span>
+                    <Sparkles className="h-4 w-4" strokeWidth={2.5} />
+                    <span>Làm đề mới</span>
                   </button>
-                )}
+
+                  {onExit && (
+                    <button
+                      type="button"
+                      onClick={onExit}
+                      title="Thoát bài thi"
+                      aria-label="Thoát bài thi"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
+                    >
+                      <LogOut className="h-4 w-4" strokeWidth={2.5} />
+                    </button>
+                  )}
+                </div>
               </div>
             )}
           </div>

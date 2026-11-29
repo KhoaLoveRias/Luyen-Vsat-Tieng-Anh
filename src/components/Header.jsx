@@ -23,6 +23,9 @@ import {
   CheckCircle2,
   LayoutGrid,
   LogOut,
+  Flame,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
@@ -63,6 +66,13 @@ export const PARTS = [
     label: 'Đã lưu',
     subtitle: 'Quản lý các bài tập đã lưu & sao lưu tiến độ học',
     icon: Bookmark,
+  },
+  {
+    key: 'wrong',
+    shortTitle: 'Câu sai',
+    label: 'Luyện lại câu sai',
+    subtitle: 'Ôn lại các bài từng làm sai đến khi đúng 100%',
+    icon: Flame,
   },
   {
     key: 'daily',
@@ -118,6 +128,9 @@ export default function Header({
   onToggleDailyPopover,
   onCloseDailyPopover,
   onToggleDailyItem,
+  wrongCount = 0,
+  soundEnabled = true,
+  onToggleSound,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -274,6 +287,7 @@ export default function Header({
       const isActive = activePart === part.key;
       const isMock = part.key === 'mock';
       const isDaily = part.key === 'daily';
+      const isWrong = part.key === 'wrong';
 
       const badgeText = isMock
         ? mockStatus === 'running'
@@ -281,7 +295,9 @@ export default function Header({
           : '60p'
         : isDaily
           ? `${dailyProgress.percent}%`
-          : null;
+          : isWrong && wrongCount > 0
+            ? `${wrongCount}`
+            : null;
 
       return (
         <button
@@ -291,7 +307,7 @@ export default function Header({
             onSelectPart(part.key);
             if (closeOnSelect) setDrawerOpen(false);
           }}
-          className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all cursor-pointer ${
+          className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 cursor-pointer ${
             isActive ? theme.navActive : theme.navIdle
           }`}
         >
@@ -410,19 +426,33 @@ export default function Header({
       {showDesktopSidebar && (
         <aside
           aria-label="Thanh điều hướng V-SAT"
-          className="hidden lg:fixed lg:top-16 lg:bottom-0 lg:left-0 lg:z-30 lg:flex lg:w-64 xl:w-72 lg:flex-col border-r-2 border-[#E5E5E5] bg-white"
+          className="hidden lg:fixed lg:top-[67px] lg:bottom-0 lg:left-0 lg:z-30 lg:flex lg:w-64 xl:w-72 lg:flex-col border-r-2 border-[#E2E8F0] bg-white/90 backdrop-blur-md"
         >
           <nav aria-label="Danh sách phần thi" className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
             {renderNavItems(false)}
           </nav>
 
-          <div className="mt-auto space-y-2 border-t-2 border-[#E5E5E5] bg-[#F7F7F7] p-3">
+          <div className="mt-auto space-y-2 border-t-2 border-[#E2E8F0] bg-[#F8FAFC] p-3">
             {renderFooterActions({ includeInstallApp: false })}
           </div>
         </aside>
       )}
 
-      <header className="sticky top-0 z-40 safe-area-top w-full border-b-2 border-[#E5E5E5] bg-white/95 backdrop-blur-md">
+      <header
+        className={`sticky top-0 z-40 safe-area-top w-full border-b-2 bg-white/85 backdrop-blur-md shadow-[0_2px_12px_-4px_rgba(15,23,42,0.08)] ${
+          !isHubView && activeSubject?.accent?.headerBorder
+            ? activeSubject.accent.headerBorder
+            : 'border-b-[#E2E8F0]'
+        }`}
+      >
+        <div
+          aria-hidden="true"
+          className={`h-[3px] w-full bg-gradient-to-r ${
+            !isHubView && activeSubject?.accent?.headerGlow
+              ? activeSubject.accent.headerGlow
+              : 'from-[#1CB0F6] via-[#10B981] to-[#A55EEA]'
+          }`}
+        />
         <div className="flex h-14 w-full items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-3 sm:px-4 lg:px-6 xl:px-8">
           {/* Left: Hamburger Menu + Brand + Seonghyeon Avatar + Quick Subject Switcher */}
           <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
@@ -457,7 +487,11 @@ export default function Header({
                 isHubView
                   ? 'min-w-0 truncate text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl'
                   : 'hidden min-w-0 truncate text-base font-extrabold tracking-tight text-[#3C3C3C] sm:inline-block md:text-lg lg:text-xl'
-              } ${isExamLocked ? 'cursor-default' : 'hover:text-[#1899D6] cursor-pointer'}`}
+              } ${
+                isExamLocked
+                  ? 'cursor-default'
+                  : `${!isHubView && activeSubject?.accent?.brandHover ? activeSubject.accent.brandHover : 'hover:text-[#1899D6]'} cursor-pointer transition-colors`
+              }`}
             >
               {isHubView ? 'V-SAT Practice' : activeSubject?.brandTitle || 'V-SAT English'}
             </button>
@@ -502,7 +536,7 @@ export default function Header({
           </div>
 
           {/* Right: Daily Task Checklist Button (only when subject has Daily Task) + Live Timer / Location Pill */}
-          <div className="flex items-center gap-2 shrink-0 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 shrink-0 sm:gap-2">
             {/* Daily Task Mini Checklist Button & Popover */}
             {!isHubView && hasDailyTask && (
             <div ref={dailyPopoverContainerRef} className="relative shrink-0">
@@ -710,7 +744,29 @@ export default function Header({
               </button>
             )}
 
-            <div className="flex items-center gap-2 shrink-0">
+            {!isHubView && (hasDailyTask || mockStatus === 'running') && (
+              <span aria-hidden="true" className="hidden h-5 w-px bg-slate-200/80 sm:block" />
+            )}
+
+            <div className="flex items-center gap-1.5 shrink-0 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => onToggleSound?.()}
+                aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
+                title={soundEnabled ? 'Âm thanh: Đang bật (bấm để tắt)' : 'Âm thanh: Đang tắt (bấm để bật)'}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d sm:h-9 sm:w-9 cursor-pointer ${
+                  soundEnabled
+                    ? 'btn-3d-white text-[#58CC02]'
+                    : 'btn-3d-white text-[#AFAFAF]'
+                }`}
+              >
+                {soundEnabled ? (
+                  <Volume2 className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
+                ) : (
+                  <VolumeX className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
+                )}
+              </button>
+
               {!hideSidebar && (
                 <button
                   type="button"
@@ -734,7 +790,7 @@ export default function Header({
                     ? 'border-2 border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
                     : isHubView
                       ? 'btn-3d-blue text-white cursor-pointer'
-                      : 'btn-3d-white text-[#1899D6] cursor-pointer'
+                      : `${activeSubject?.accent?.hubBtnIdle || 'btn-3d-white text-[#1899D6]'} cursor-pointer`
                 }`}
               >
                 <LayoutGrid className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />

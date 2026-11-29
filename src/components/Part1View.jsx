@@ -165,8 +165,8 @@ export default function Part1View({
           </p>
 
           <div
-            className={`overflow-clip rounded-2xl border-2 border-[#E5E5E5] bg-white ${
-              examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4' : ''
+            className={`passage-paper overflow-clip rounded-2xl ${
+              examLargeDesktop ? 'lg:rounded-3xl' : ''
             }`}
           >
             <div
@@ -182,7 +182,7 @@ export default function Part1View({
                 {item.title}
               </h2>
               <span
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
+                className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
               >
                 <KindIcon className="h-3 w-3" />
                 {kindMeta.label}
@@ -190,14 +190,20 @@ export default function Part1View({
             </div>
 
             <div
-              className={`whitespace-pre-line bg-[#F7F7F7]/80 p-3.5 text-sm font-semibold leading-relaxed text-[#3C3C3C] ${
+              className={`font-reading whitespace-pre-line p-3.5 text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] ${
                 examLargeDesktop
-                  ? 'lg:p-6 lg:text-base xl:text-[17px] lg:leading-relaxed'
+                  ? 'lg:p-6 lg:text-base xl:text-[17px] lg:leading-[1.85]'
                   : 'lg:p-4 lg:text-[15px]'
               }`}
             >
               {item.text}
             </div>
+
+            {item.source && (
+              <div className="border-t border-[#E7E2D5] bg-[#F7F3E9]/70 px-3.5 py-2 text-[11px] font-semibold italic text-[#78716C] lg:px-5">
+                Nguồn: {item.source}
+              </div>
+            )}
           </div>
         </div>
 
@@ -207,19 +213,21 @@ export default function Part1View({
             const selected = answers?.[st.id] ?? null;
             const res = resultMap.get(st.id);
 
-            let rowStyle = 'border-[#E5E5E5] bg-white';
+            let rowStyle = 'border-[#E2E8F0] bg-white';
+            let feedbackAnim = '';
             if (isRevealed && res) {
               rowStyle = res.isCorrect
                 ? 'border-[#89E219] bg-[#F1FBE8]'
                 : 'border-[#FF9E9E] bg-[#FFF5F5]';
+              feedbackAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
             }
 
             return (
               <div
                 key={st.id}
-                className={`rounded-2xl border-2 p-3 transition-colors sm:p-3.5 ${
-                  examLargeDesktop ? 'lg:border-b-4 lg:p-5' : ''
-                } ${rowStyle}`}
+                className={`rounded-2xl border-2 border-b-4 p-3 transition-colors sm:p-3.5 ${
+                  examLargeDesktop ? 'lg:p-5' : ''
+                } ${rowStyle} ${feedbackAnim}`}
               >
                 <div
                   className={`flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between ${
@@ -253,10 +261,10 @@ export default function Part1View({
                       const label = val === 'T' ? tfLabels.T : tfLabels.F;
 
                       let btnCls =
-                        'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+                        'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
                       if (!isRevealed && isChosen) {
                         btnCls =
-                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
+                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
                       } else if (isRevealed && res) {
                         if (val === res.correctAnswer && isChosen) {
                           btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';

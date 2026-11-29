@@ -100,95 +100,103 @@ export default function Part3View({
       >
         {/* Left Column: Header Strip + Instruction + Options A–F Reference Pool (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {questionNumber !== null && (
-                <span
-                  className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
-                    examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
-                  }`}
-                >
-                  Câu {questionNumber}
-                </span>
-              )}
-              <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
-              <h2
-                className={`text-sm font-black text-[#3C3C3C] ${
-                  examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
-                }`}
-              >
-                Nối cột 4×6
-              </h2>
-              <span
-                className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
-              >
-                {cat.label}
-              </span>
-            </div>
-            {scoreBadge}
-          </div>
-
-          <p
-            className={`rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
-              examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
-            }`}
-          >
-            {item.instruction}
-          </p>
-
-          <div>
-            <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
-              Lựa chọn A–F (dư 2 câu nhiễu)
-            </h3>
-            <div
-              className={`grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 ${
-                examLargeDesktop ? 'lg:gap-3' : ''
-              }`}
-            >
-              {OPTION_KEYS.map((key) => {
-                const isSelectedSomewhere = Boolean(chosenCounts[key]);
-                const isDistractor = isRevealed && !usedAnswersSet.has(key);
-
-                return (
-                  <div
-                    key={key}
-                    className={`flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-semibold transition sm:text-[13px] ${
-                      examLargeDesktop
-                        ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
-                        : ''
-                    } ${
-                      isDistractor
-                        ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
-                        : isSelectedSomewhere && !isRevealed
-                          ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]'
-                          : 'border-[#E5E5E5] bg-[#F7F7F7]/70 text-[#3C3C3C]'
+          <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {questionNumber !== null && (
+                  <span
+                    className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+                      examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
                     }`}
                   >
-                    <span
-                      className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-black ${
-                        examLargeDesktop ? 'lg:h-7 lg:w-7 lg:rounded-lg lg:text-sm' : ''
+                    Câu {questionNumber}
+                  </span>
+                )}
+                <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
+                <h2
+                  className={`text-sm font-black text-[#2D2A26] ${
+                    examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+                  }`}
+                >
+                  Nối cột 4×6
+                </h2>
+                <span
+                  className={`badge-3d rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
+                >
+                  {cat.label}
+                </span>
+              </div>
+              {scoreBadge}
+            </div>
+
+            <p
+              className={`mt-3 rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
+                examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
+              }`}
+            >
+              {item.instruction}
+            </p>
+
+            <div className="mt-3">
+              <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#78716C]">
+                Lựa chọn A–F (dư 2 câu nhiễu)
+              </h3>
+              <div
+                className={`grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 ${
+                  examLargeDesktop ? 'lg:gap-3' : ''
+                }`}
+              >
+                {OPTION_KEYS.map((key) => {
+                  const isSelectedSomewhere = Boolean(chosenCounts[key]);
+                  const isDistractor = isRevealed && !usedAnswersSet.has(key);
+
+                  return (
+                    <div
+                      key={key}
+                      className={`font-reading flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-medium transition sm:text-[13px] ${
+                        examLargeDesktop
+                          ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
+                          : ''
                       } ${
                         isDistractor
-                          ? 'bg-[#FFC800] text-[#78350F]'
+                          ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
                           : isSelectedSomewhere && !isRevealed
-                            ? 'bg-[#1CB0F6] text-white'
-                            : 'border border-[#E5E5E5] bg-white text-[#555555]'
+                            ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]'
+                            : 'border-[#ECE7DC] bg-white/85 text-[#2D2A26]'
                       }`}
                     >
-                      {key}
-                    </span>
-                    <div className="min-w-0 flex-1 leading-snug">
-                      <span>{item.options[key]}</span>
-                      {isDistractor && (
-                        <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 text-[10px] font-extrabold text-[#B86800]">
-                          Nhiễu
-                        </span>
-                      )}
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-black ${
+                          examLargeDesktop ? 'lg:h-7 lg:w-7 lg:rounded-lg lg:text-sm' : ''
+                        } ${
+                          isDistractor
+                            ? 'bg-[#FFC800] text-[#78350F]'
+                            : isSelectedSomewhere && !isRevealed
+                              ? 'bg-[#1CB0F6] text-white'
+                              : 'border border-[#E5E5E5] bg-white text-[#555555]'
+                        }`}
+                      >
+                        {key}
+                      </span>
+                      <div className="min-w-0 flex-1 leading-relaxed">
+                        <span>{item.options[key]}</span>
+                        {isDistractor && (
+                          <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-[#B86800]">
+                            Nhiễu
+                          </span>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
+
+            {item.source && (
+              <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
+                Nguồn: {item.source}
+              </div>
+            )}
           </div>
         </div>
 
@@ -203,19 +211,21 @@ export default function Part3View({
             const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
             const res = resultMap.get(p.id);
 
-            let rowCls = 'border-[#E5E5E5] bg-white';
+            let rowCls = 'border-[#E2E8F0] bg-white';
+            let rowAnim = '';
             if (isRevealed && res) {
               rowCls = res.isCorrect
                 ? 'border-[#89E219] bg-[#F1FBE8]'
                 : 'border-[#FF9E9E] bg-[#FFF5F5]';
+              rowAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
             }
 
             return (
               <div
                 key={p.id}
-                className={`rounded-2xl border-2 p-3 transition-colors ${
-                  examLargeDesktop ? 'lg:border-b-4 lg:p-4 xl:p-5' : ''
-                } ${rowCls}`}
+                className={`rounded-2xl border-2 border-b-4 p-3 transition-colors ${
+                  examLargeDesktop ? 'lg:p-4 xl:p-5' : ''
+                } ${rowCls} ${rowAnim}`}
               >
                 <div
                   className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
@@ -247,11 +257,11 @@ export default function Part3View({
                     {OPTION_KEYS.map((letter) => {
                       const isChosen = selected === letter;
                       let btnCls =
-                        'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+                        'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
 
                       if (!isRevealed && isChosen) {
                         btnCls =
-                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
+                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
                       } else if (isRevealed && res) {
                         if (letter === res.correctAnswer && isChosen) {
                           btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';

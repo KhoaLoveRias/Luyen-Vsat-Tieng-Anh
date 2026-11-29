@@ -1,11 +1,30 @@
 import { useEffect, useState } from 'react';
 import { BookOpen, Check, CheckCircle2, Layers, ListChecks, RotateCcw } from 'lucide-react';
 import { getDailyTaskProgress } from '../utils/dailyTask';
+import { isTypingElement } from '../utils/keyboardPractice';
+
+const DEFAULT_OPTIONS = [
+  {
+    type: 'vocab',
+    title: 'Từ Vựng',
+    countLabel: '10 từ vựng ngẫu nhiên',
+    listHeading: 'Danh sách Từ Vựng hôm nay',
+    confirmText: 'Bạn có muốn chọn Từ vựng để ghim vào daily task?',
+  },
+  {
+    type: 'phrasal',
+    title: 'Phrasal Verb',
+    countLabel: '5 cụm động từ ngẫu nhiên',
+    listHeading: 'Danh sách Phrasal Verb hôm nay',
+    confirmText: 'Bạn có muốn chọn Phrasal verb để ghim vào daily task?',
+  },
+];
 
 export default function DailyTaskView({
   dailyTask,
-  dailyStats,
   isCompleting = false,
+  subjectConfig = null,
+  shortcutsBlocked = false,
   onPinTask,
   onToggleItem,
   onCancelTask,
@@ -13,7 +32,11 @@ export default function DailyTaskView({
   const [pendingType, setPendingType] = useState(null);
   const progress = getDailyTaskProgress(dailyTask);
   const hasPinnedTask = Boolean(dailyTask);
-  const isVocabTask = dailyTask?.type === 'vocab';
+  const options = subjectConfig?.dailyTaskMeta?.options || DEFAULT_OPTIONS;
+  const primaryOpt = options[0] || DEFAULT_OPTIONS[0];
+  const secondaryOpt = options[1] || DEFAULT_OPTIONS[1];
+  const isPrimaryTask = dailyTask?.type === primaryOpt.type;
+  const activeOption = isPrimaryTask ? primaryOpt : secondaryOpt;
 
   useEffect(() => {
     if (!pendingType) return undefined;
@@ -26,18 +49,58 @@ export default function DailyTaskView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [pendingType]);
 
+  // Keyboard shortcuts for Daily Task checklist (1-9 / A-D to toggle item, Enter to toggle next unchecked)
+  useEffect(() => {
+    if (!hasPinnedTask || isCompleting || pendingType || shortcutsBlocked) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (isTypingElement(document.activeElement)) return;
+
+      const items = dailyTask?.items || [];
+      if (items.length === 0) return;
+
+      const key = String(event.key || '');
+      const lower = key.toLowerCase();
+
+      if (key === 'Enter') {
+        const nextUnchecked = items.find((item) => !dailyTask.checkedIds.includes(item.id));
+        if (nextUnchecked) {
+          event.preventDefault();
+          onToggleItem?.(nextUnchecked.id);
+        }
+        return;
+      }
+
+      let idx = -1;
+      if (/^[1-9]$/.test(key)) {
+        idx = Number(key) - 1;
+      } else if (lower === 'a' || lower === 'b' || lower === 'c' || lower === 'd') {
+        idx = { a: 0, b: 1, c: 2, d: 3 }[lower];
+      }
+
+      if (idx >= 0 && idx < items.length) {
+        event.preventDefault();
+        onToggleItem?.(items[idx].id);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [hasPinnedTask, isCompleting, pendingType, shortcutsBlocked, dailyTask, onToggleItem]);
+
+  const pendingOption = options.find((opt) => opt.type === pendingType);
   const confirmText =
-    pendingType === 'vocab'
-      ? 'Bạn có muốn chọn Từ vựng để ghim vào daily task?'
-      : 'Bạn có muốn chọn Phrasal verb để ghim vào daily task?';
+    pendingOption?.confirmText ||
+    `Bạn có muốn chọn ${pendingOption?.title || 'mục này'} để ghim vào daily task?`;
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col gap-6 lg:min-h-0 lg:gap-0">
       {/* Top Daily Task Progress Card */}
-      <section className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 sm:p-5">
+      <section className="card-3d rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+            <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
               <ListChecks className="h-5 w-5" strokeWidth={2.5} />
             </div>
             <div className="min-w-0">
@@ -93,48 +156,50 @@ export default function DailyTaskView({
           <div className="my-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:my-0 lg:gap-8">
             <button
               type="button"
-              onClick={() => setPendingType('vocab')}
-              className="relative flex aspect-square min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-b-8 border-[#E5E5E5] bg-white p-8 text-center transition-all hover:border-[#FF9600] active:translate-y-[3px] active:border-b-4 sm:min-h-[300px] lg:min-h-[350px]"
+              onClick={() => setPendingType(primaryOpt.type)}
+              className="card-3d-interactive relative flex aspect-square min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl p-8 text-center hover:border-[#FF9600] sm:min-h-[300px] sm:border-b-8 sm:active:translate-y-[3px] sm:active:border-b-4 lg:min-h-[350px]"
             >
-              <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600] lg:h-24 lg:w-24">
+              <div className="icon-3d mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600] lg:h-24 lg:w-24">
                 <BookOpen className="h-10 w-10 lg:h-12 lg:w-12" strokeWidth={2.5} />
               </div>
-              <span className="text-2xl font-extrabold text-[#3C3C3C] lg:text-3xl">Từ Vựng</span>
+              <span className="text-2xl font-extrabold text-[#3C3C3C] lg:text-3xl">
+                {primaryOpt.title}
+              </span>
               <span className="mt-2 text-sm font-bold text-[#777777] lg:text-base">
-                10 từ vựng ngẫu nhiên
+                {primaryOpt.countLabel}
               </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setPendingType('phrasal')}
-              className="relative flex aspect-square min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-b-8 border-[#E5E5E5] bg-white p-8 text-center transition-all hover:border-[#FF9600] active:translate-y-[3px] active:border-b-4 sm:min-h-[300px] lg:min-h-[350px]"
+              onClick={() => setPendingType(secondaryOpt.type)}
+              className="card-3d-interactive relative flex aspect-square min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl p-8 text-center hover:border-[#FF9600] sm:min-h-[300px] sm:border-b-8 sm:active:translate-y-[3px] sm:active:border-b-4 lg:min-h-[350px]"
             >
-              <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-2 border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] lg:h-24 lg:w-24">
+              <div className="icon-3d mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] lg:h-24 lg:w-24">
                 <Layers className="h-10 w-10 lg:h-12 lg:w-12" strokeWidth={2.5} />
               </div>
               <span className="text-2xl font-extrabold text-[#3C3C3C] lg:text-3xl">
-                Phrasal Verb
+                {secondaryOpt.title}
               </span>
               <span className="mt-2 text-sm font-bold text-[#777777] lg:text-base">
-                5 cụm động từ ngẫu nhiên
+                {secondaryOpt.countLabel}
               </span>
             </button>
           </div>
         </div>
       ) : (
         /* Pinned State: Full Enlarged Gamified 3D Checklist Board */
-        <section className="w-full rounded-3xl border-2 border-[#E5E5E5] border-b-8 bg-white p-5 sm:p-6 lg:mt-6 lg:p-8">
+        <section className="card-3d w-full rounded-3xl p-5 sm:border-b-8 sm:p-6 lg:mt-6 lg:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#F0F0F0] pb-4">
             <div className="flex min-w-0 items-center gap-3">
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 ${
-                  isVocabTask
+                className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                  isPrimaryTask
                     ? 'border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]'
                     : 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
                 }`}
               >
-                {isVocabTask ? (
+                {isPrimaryTask ? (
                   <BookOpen className="h-5 w-5" strokeWidth={2.5} />
                 ) : (
                   <Layers className="h-5 w-5" strokeWidth={2.5} />
@@ -142,7 +207,7 @@ export default function DailyTaskView({
               </div>
               <div className="min-w-0">
                 <h2 className="text-lg font-black text-[#3C3C3C] sm:text-xl">
-                  {isVocabTask ? 'Danh sách Từ Vựng hôm nay' : 'Danh sách Phrasal Verb hôm nay'}
+                  {activeOption.listHeading}
                 </h2>
                 <p className="text-xs font-bold text-[#777777] sm:text-sm">
                   Đã hoàn thành{' '}
@@ -173,7 +238,7 @@ export default function DailyTaskView({
           )}
 
           <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {dailyTask.items.map((item) => {
+            {dailyTask.items.map((item, idx) => {
               const isChecked = dailyTask.checkedIds.includes(item.id);
               return (
                 <label
@@ -196,7 +261,7 @@ export default function DailyTaskView({
                     aria-hidden="true"
                     className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-b-4 transition-all ${
                       isChecked
-                        ? 'border-[#46A302] bg-[#58CC02] text-white'
+                        ? 'animate-answer-pop border-[#46A302] bg-[#58CC02] text-white'
                         : 'border-[#D4D4D4] bg-white text-transparent'
                     }`}
                   >
@@ -205,6 +270,9 @@ export default function DailyTaskView({
 
                   <div className="min-w-0 flex-1 space-y-1">
                     <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                      <span className="hidden rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[10px] font-black text-[#9CA3AF] lg:inline-block">
+                        {idx + 1}
+                      </span>
                       <span
                         className={`text-base font-black leading-snug sm:text-lg ${
                           isChecked ? 'line-through text-gray-400' : 'text-[#3C3C3C]'
@@ -217,7 +285,7 @@ export default function DailyTaskView({
                           className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
                             isChecked
                               ? 'bg-white/80 text-gray-400'
-                              : isVocabTask
+                              : isPrimaryTask
                                 ? 'bg-[#FFF4E0] text-[#CC7700]'
                                 : 'bg-[#DDF4FF] text-[#1899D6]'
                           }`}
@@ -258,6 +326,10 @@ export default function DailyTaskView({
               );
             })}
           </div>
+
+          <p className="mt-4 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
+            Phím tắt: 1–{Math.min(9, dailyTask.items.length)} đánh dấu thẻ • Enter đánh dấu thẻ tiếp theo
+          </p>
         </section>
       )}
 

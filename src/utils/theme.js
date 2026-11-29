@@ -207,4 +207,30 @@ export const PART_THEMES = {
     focusRing: 'focus:border-[#00CD9C] focus:ring-2 focus:ring-[#D6FAF0]',
     headerStripe: 'border-t-4 border-t-[#00CD9C]',
   },
+  wrong: {
+    name: 'Rose Alert',
+    navActive:
+      'border-2 border-b-4 border-[#E11D48] bg-[#F43F5E] text-white active:translate-y-[2px] active:border-b-2',
+    navIdle:
+      'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#F43F5E] hover:bg-[#FFF1F2] active:translate-y-[2px] active:border-b-2',
+    navIconIdle: 'bg-[#FFE4E6] text-[#E11D48]',
+    navIconActive: 'bg-white/20 text-white',
+    navBadgeActive: 'bg-white/25 text-white',
+    navBadgeIdle: 'bg-[#FFE4E6] text-[#E11D48]',
+    pillBadge: 'bg-[#FFE4E6] text-[#E11D48] border-2 border-[#FDA4AF]',
+    primaryBtn:
+      'border-2 border-b-4 border-[#E11D48] bg-[#F43F5E] hover:bg-[#E11D48] text-white font-extrabold active:translate-y-[2px] active:border-b-2',
+    progressBar: 'bg-[#F43F5E]',
+    accentText: 'text-[#E11D48]',
+    accentIcon: 'text-[#F43F5E]',
+    selectedBtn:
+      'border-2 border-b-4 border-[#E11D48] bg-[#F43F5E] text-white font-extrabold active:translate-y-[2px] active:border-b-2',
+    hoverBtn: 'hover:border-[#FDA4AF] hover:bg-[#FFF1F2]',
+    selectedCard: 'border-2 border-b-4 border-[#E11D48] bg-[#FFE4E6] text-[#881337]',
+    selectedBadge: 'bg-[#F43F5E] text-white',
+    numberBadge: 'bg-[#FFE4E6] text-[#E11D48] border border-[#FDA4AF]',
+    softCard: 'border-2 border-[#FDA4AF] bg-[#FFF1F2]',
+    focusRing: 'focus:border-[#F43F5E] focus:ring-2 focus:ring-[#FFE4E6]',
+    headerStripe: 'border-t-4 border-t-[#F43F5E]',
+  },
 };

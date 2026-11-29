@@ -1,4 +1,4 @@
-import { ArrowRight, Languages, Layers, ScrollText } from 'lucide-react';
+import { ArrowRight, Languages, Layers, ScrollText, Sparkles } from 'lucide-react';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -11,9 +11,9 @@ export default function MainHubView({
 }) {
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-3 lg:space-y-6 lg:py-6 2xl:py-8">
-      <section className="rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white px-3.5 py-3 sm:rounded-3xl sm:px-5 sm:py-4 lg:px-6 lg:py-4">
-        <div className="flex items-center gap-3 sm:gap-3.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] sm:h-11 sm:w-11 sm:rounded-2xl">
+      <section className="card-3d rounded-2xl px-3.5 py-3.5 sm:rounded-3xl sm:px-5 sm:py-4 lg:px-6 lg:py-5">
+        <div className="flex items-center gap-3 sm:gap-4">
+          <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-[#7DD3FC] border-b-[#38BDF8] bg-gradient-to-br from-[#E0F2FE] to-[#D1FAE5] text-[#0284C7] sm:h-12 sm:w-12 sm:rounded-2xl">
             <Layers className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
           </div>
           <div className="min-w-0">
@@ -36,21 +36,44 @@ export default function MainHubView({
               key={subject.id}
               type="button"
               onClick={() => onSelectSubject?.(subject.id)}
-              className={`group flex min-w-0 flex-col justify-between rounded-2xl border-2 border-b-[5px] border-[#E5E5E5] bg-white p-3.5 text-left transition-all hover:-translate-y-0.5 active:translate-y-[2px] active:border-b-2 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 lg:p-6 ${subject.accent.cardBorderHover}`}
+              className={`group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 lg:p-6 ${subject.accent.cardBorderHover}`}
             >
-              <div className="min-w-0">
-                <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 sm:h-14 sm:w-14 lg:h-16 lg:w-16 ${subject.accent.iconBox}`}
-                >
-                  <Icon className="h-5 w-5 sm:h-7 sm:w-7 lg:h-8 lg:w-8" strokeWidth={2.5} />
+              <div
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
+                  subject.accent.headerGlow || 'from-[#1CB0F6] to-[#10B981]'
+                }`}
+              />
+
+              <div className="min-w-0 pt-0.5">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div
+                    className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14 lg:h-16 lg:w-16 ${subject.accent.iconBox}`}
+                  >
+                    <Icon className="h-5 w-5 sm:h-7 sm:w-7 lg:h-8 lg:w-8" strokeWidth={2.5} />
+                  </div>
+
+                  {subject.badgeLabel && (
+                    <span
+                      className={`badge-3d hidden items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-extrabold sm:inline-flex ${subject.accent.badge}`}
+                    >
+                      <Sparkles className="h-2.5 w-2.5 shrink-0" />
+                      <span>{subject.badgeLabel}</span>
+                    </span>
+                  )}
                 </div>
 
                 <h2 className="mt-3 truncate text-base font-black tracking-tight text-[#3C3C3C] sm:mt-4 sm:text-xl lg:text-2xl">
                   {subject.name}
                 </h2>
+                {subject.subtitle && (
+                  <p className="mt-1 line-clamp-2 hidden text-xs font-bold leading-snug text-[#777777] sm:block">
+                    {subject.subtitle}
+                  </p>
+                )}
               </div>
 
-              <div className="mt-3.5 border-t-2 border-[#F0F0F0] pt-3 sm:mt-5 sm:pt-4">
+              <div className="mt-3.5 border-t-2 border-[#F1F5F9] pt-3 sm:mt-5 sm:pt-4">
                 <div
                   className={`flex h-9 w-full items-center justify-center gap-1 whitespace-nowrap rounded-xl px-2 text-xs btn-3d sm:h-10 sm:gap-1.5 sm:rounded-2xl sm:px-3 sm:text-sm lg:h-11 ${subject.accent.buttonClass}`}
                 >

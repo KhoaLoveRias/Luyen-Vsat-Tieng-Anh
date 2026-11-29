@@ -123,34 +123,41 @@ export default function Part2View({
           </p>
 
           <article
-            className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
-              examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6' : ''
+            className={`passage-paper rounded-2xl p-3.5 sm:p-4 ${
+              examLargeDesktop ? 'lg:rounded-3xl lg:p-6' : ''
             }`}
           >
-            <div className="mb-3 flex items-center gap-2 border-b-2 border-[#F0F0F0] pb-2.5">
-              <BookOpen className="h-4 w-4 shrink-0 text-[#58CC02]" />
-              <h2
-                className={`text-sm font-black text-[#3C3C3C] sm:text-base ${
-                  examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
-                }`}
-              >
-                {item.title}
-              </h2>
+            <div className="mb-3 flex items-start gap-2.5 border-b-2 border-[#E7E2D5] pb-2.5">
+              <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#58CC02]" />
+              <div className="min-w-0">
+                <h2
+                  className={`text-sm font-black text-[#2D2A26] sm:text-base ${
+                    examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
+                  }`}
+                >
+                  {item.title}
+                </h2>
+                {item.source && (
+                  <p className="mt-0.5 text-[11px] font-semibold italic text-[#78716C]">
+                    Nguồn: {item.source}
+                  </p>
+                )}
+              </div>
             </div>
 
             <div
-              className={`space-y-2.5 text-[14px] font-semibold leading-relaxed text-[#3C3C3C] sm:text-[15px] ${
-                examLargeDesktop ? 'lg:space-y-4 lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
+              className={`font-reading space-y-2.5 text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[15px] ${
+                examLargeDesktop ? 'lg:space-y-4 lg:text-base xl:text-[17px] lg:leading-[1.85]' : ''
               }`}
             >
               {item.paragraphs.map((para, idx) => (
                 <div
                   key={idx}
-                  className={`rounded-xl border-2 border-[#F0F0F0] bg-[#F7F7F7]/80 p-3 ${
+                  className={`rounded-xl border-2 border-[#ECE7DC] bg-white/85 p-3 ${
                     examLargeDesktop ? 'lg:rounded-2xl lg:p-5' : ''
                   }`}
                 >
-                  <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[10px] font-extrabold uppercase text-[#46A302]">
+                  <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase text-[#46A302]">
                     Đoạn {idx + 1}
                   </span>
                   <span>{renderParagraphWithMarkers(para)}</span>
@@ -201,19 +208,21 @@ export default function Part2View({
                     const selected = gAnswers[st.id] ?? null;
                     const res = gResults.get(st.id);
 
-                    let rowCls = 'border-[#E5E5E5] bg-[#F7F7F7]/50';
+                    let rowCls = 'border-[#E2E8F0] bg-[#F8FAFC]/80';
+                    let rowAnim = '';
                     if (isRevealed && res) {
                       rowCls = res.isCorrect
                         ? 'border-[#89E219] bg-[#F1FBE8]'
                         : 'border-[#FF9E9E] bg-[#FFF5F5]';
+                      rowAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
                     }
 
                     return (
                       <div
                         key={st.id}
-                        className={`rounded-xl border-2 p-2.5 sm:p-3 ${
+                        className={`rounded-xl border-2 border-b-4 p-2.5 transition-colors sm:p-3 ${
                           examLargeDesktop ? 'lg:rounded-2xl lg:p-4' : ''
-                        } ${rowCls}`}
+                        } ${rowCls} ${rowAnim}`}
                       >
                         <div
                           className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
@@ -238,10 +247,10 @@ export default function Part2View({
                             {['T', 'F'].map((val) => {
                               const isChosen = selected === val;
                               let btnCls =
-                                'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+                                'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
                               if (!isRevealed && isChosen) {
                                 btnCls =
-                                  'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white active:translate-y-[2px] active:border-b-2';
+                                  'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
                               } else if (isRevealed && res) {
                                 if (val === res.correctAnswer && isChosen) {
                                   btnCls =
@@ -311,20 +320,22 @@ export default function Part2View({
               const selected = mcqAns[q.id] ?? null;
               const res = mcqResultMap.get(q.id);
 
-              let cardCls = 'border-[#E5E5E5] bg-white';
+              let cardCls = 'border-[#E2E8F0] bg-white';
+              let cardAnim = '';
               if (isRevealed && res) {
                 cardCls = res.isCorrect
                   ? 'border-[#89E219] bg-[#F1FBE8]'
                   : 'border-[#FF9E9E] bg-[#FFF5F5]';
+                cardAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
               }
 
               return (
                 <div
                   key={q.id}
                   id={anchorPrefix ? `${anchorPrefix}${q.number}` : undefined}
-                  className={`rounded-2xl border-2 p-3.5 scroll-mt-36 ${
-                    examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
-                  } ${cardCls}`}
+                  className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors scroll-mt-36 ${
+                    examLargeDesktop ? 'lg:rounded-3xl lg:p-6 xl:p-7' : ''
+                  } ${cardCls} ${cardAnim}`}
                 >
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -354,12 +365,12 @@ export default function Part2View({
                     {['A', 'B', 'C', 'D'].map((letter) => {
                       const isChosen = selected === letter;
                       let optCls =
-                        'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
+                        'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#3C3C3C] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
                       let badgeCls = 'border border-[#E5E5E5] bg-[#F7F7F7] text-[#555555]';
 
                       if (!isRevealed && isChosen) {
                         optCls =
-                          'border-2 border-b-4 border-[#1899D6] bg-[#DDF4FF] text-[#0F4C75] active:translate-y-[2px] active:border-b-2';
+                          'border-2 border-b-4 border-[#1899D6] bg-[#DDF4FF] text-[#0F4C75] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
                         badgeCls = 'bg-[#1CB0F6] text-white';
                       } else if (isRevealed && res) {
                         if (letter === res.correctAnswer && isChosen) {

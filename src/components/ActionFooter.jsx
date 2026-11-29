@@ -19,7 +19,7 @@ export default function ActionFooter({
       : 0;
 
   return (
-    <div className="sticky bottom-2 z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-md backdrop-blur-md">
+    <div className="sticky bottom-2 z-20 rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-white/90 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!isRevealed ? (
           <>
@@ -76,6 +76,17 @@ export default function ActionFooter({
           </>
         )}
       </div>
+
+      {partKey !== 'part4' && (
+        <p className="mt-1.5 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
+          Phím tắt: 1–4 / A–D chọn đáp án • Enter hiện kết quả • → đổi bài
+        </p>
+      )}
+      {partKey === 'part4' && (
+        <p className="mt-1.5 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
+          Phím tắt (khi không nhập chữ): Enter hiện kết quả • → đổi bài
+        </p>
+      )}
     </div>
   );
 }

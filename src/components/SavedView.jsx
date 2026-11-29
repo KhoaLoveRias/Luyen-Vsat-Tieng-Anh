@@ -161,7 +161,7 @@ export default function SavedView({
     <div className="space-y-3.5">
       {/* Header & Filters */}
       <div
-        className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${savedTheme.headerStripe}`}
+        className={`card-3d rounded-2xl p-3.5 sm:p-4 ${savedTheme.headerStripe}`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
@@ -256,7 +256,7 @@ export default function SavedView({
             return (
               <article
                 key={entry.code}
-                className="flex flex-col justify-between rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 transition hover:border-[#CCCCCC]"
+                className="card-3d-interactive flex flex-col justify-between rounded-2xl p-3.5"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -337,7 +337,7 @@ export default function SavedView({
       )}
 
       {/* Backup & Restore Footer Card */}
-      <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4">
+      <div className="card-3d rounded-2xl p-3.5 sm:p-4">
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h3 className="text-xs font-black text-[#3C3C3C] sm:text-sm">

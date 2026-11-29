@@ -1,5 +1,9 @@
 import dns from 'node:dns';
-import { buildSystemInstruction, callGroqFallback } from '../src/utils/seonghyeonPrompt.js';
+import {
+  buildSystemInstruction,
+  callGroqFallback,
+  resolveSubjectId,
+} from '../src/utils/seonghyeonPrompt.js';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -123,7 +127,7 @@ async function callGeminiModel(modelName, apiKey, requestBody) {
   });
 }
 
-function buildGeminiContents(messages, exercise) {
+function buildGeminiContents(messages, exercise, subjectId = null) {
   const safeMessages = Array.isArray(messages) ? messages.slice(-16) : [];
   const contents = [];
 
@@ -140,11 +144,14 @@ function buildGeminiContents(messages, exercise) {
   }
 
   if (contents.length === 0 && exercise?.code) {
+    const isLit = resolveSubjectId(exercise, subjectId) === 'literature';
     contents.push({
       role: 'user',
       parts: [
         {
-          text: `Anh ơi dịch và giải thật chi tiết bài mã ${exercise.code} giúp em với nhé!`,
+          text: isLit
+            ? `Anh ơi phân tích và giải thật chi tiết bài Ngữ Văn mã ${exercise.code} giúp em với nhé!`
+            : `Anh ơi dịch và giải thật chi tiết bài mã ${exercise.code} giúp em với nhé!`,
         },
       ],
     });
@@ -178,7 +185,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     };
   }
 
-  const { messages, exercise = null, mode = 'chat' } = body;
+  const { messages, exercise = null, mode = 'chat', subjectId = null } = body;
 
   if (messages !== undefined && !Array.isArray(messages)) {
     return {
@@ -187,7 +194,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     };
   }
 
-  const contents = buildGeminiContents(messages, exercise);
+  const contents = buildGeminiContents(messages, exercise, subjectId);
   if (contents.length === 0) {
     return {
       status: 400,
@@ -199,7 +206,10 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
   let lastErrorMsg = 'Không thể kết nối tới máy chủ Gemini. Bạn kiểm tra lại mạng và thử lại nhé.';
 
   if (cleanGeminiKey) {
-    const systemInstruction = buildSystemInstruction(exercise, mode, { compactForGroq: false });
+    const systemInstruction = buildSystemInstruction(exercise, mode, {
+      compactForGroq: false,
+      subjectId,
+    });
     const requestBody = {
       systemInstruction: {
         parts: [{ text: systemInstruction }],
@@ -305,6 +315,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
       messages,
       exercise,
       mode,
+      subjectId,
       apiKey: cleanGroqKey,
     });
 
