@@ -329,10 +329,18 @@ function resolveProfile(firebaseUser, cloudProfile = {}, fallbackProfile = {}) {
     cloudProfile?.avatar || fallbackProfile?.avatar || DEFAULT_AVATAR_ID
   ).trim();
 
+  const password =
+    typeof fallbackProfile?.password === 'string' && fallbackProfile.password.length > 0
+      ? fallbackProfile.password
+      : typeof cloudProfile?.password === 'string'
+        ? cloudProfile.password
+        : '';
+
   return {
     displayName,
     username,
     avatar: avatar || DEFAULT_AVATAR_ID,
+    password,
   };
 }
 
@@ -418,7 +426,8 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
     );
   } else if (
     !cloudData.profile?.displayName ||
-    !cloudData.profile?.avatar
+    !cloudData.profile?.avatar ||
+    (fallbackProfile?.password && cloudData.profile?.password !== fallbackProfile.password)
   ) {
     await setDoc(
       userDocRef,
@@ -456,6 +465,7 @@ export async function saveUserCloudData(uid, profile) {
           displayName: profile?.displayName || 'Bạn học V-SAT',
           username: profile?.username || '',
           avatar: profile?.avatar || DEFAULT_AVATAR_ID,
+          ...(profile?.password ? { password: profile.password } : {}),
         },
         preferences: snapshot.preferences,
         subjects: snapshot.subjects,

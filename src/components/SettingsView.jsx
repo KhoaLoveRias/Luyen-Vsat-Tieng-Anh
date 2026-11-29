@@ -1,4 +1,7 @@
-import { Bot, Moon, Settings, Sun, Volume2, VolumeX } from 'lucide-react';
+import { useState } from 'react';
+import { Bot, ChevronRight, Moon, Settings, Sun, User, Volume2, VolumeX } from 'lucide-react';
+import AccountInfoView from './AccountInfoView';
+import UserAvatar from './UserAvatar';
 
 function Toggle3D({ checked, onToggle, label }) {
   return (
@@ -35,7 +38,25 @@ export default function SettingsView({
   darkMode = false,
   onSetDarkMode,
   subjectConfig = null,
+  userProfile = null,
+  onSaveProfile,
 }) {
+  const [activeSubView, setActiveSubView] = useState('main'); // 'main' | 'account'
+
+  if (activeSubView === 'account') {
+    return (
+      <AccountInfoView
+        userProfile={userProfile}
+        onSaveProfile={onSaveProfile}
+        onExit={() => {
+          setActiveSubView('main');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        subjectConfig={subjectConfig}
+      />
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-2">
       {/* Header Card */}
@@ -60,6 +81,62 @@ export default function SettingsView({
           </div>
         </div>
       </section>
+
+      {/* 0. Thông tin tài khoản */}
+      <button
+        type="button"
+        onClick={() => {
+          setActiveSubView('account');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+      >
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3.5">
+            {userProfile?.avatar ? (
+              <div className="relative shrink-0">
+                <UserAvatar
+                  avatarId={userProfile.avatar}
+                  size="md"
+                  title={userProfile?.displayName || 'Thông tin tài khoản'}
+                />
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#1CB0F6] text-white shadow-xs"
+                >
+                  <User className="h-2.5 w-2.5" strokeWidth={3} />
+                </span>
+              </div>
+            ) : (
+              <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+                <User className="h-5 w-5" strokeWidth={2.5} />
+              </div>
+            )}
+
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                  Thông tin tài khoản
+                </h2>
+                {userProfile?.username && (
+                  <span className="rounded-lg border border-[#BAE6FD] bg-[#EAF7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#1899D6]">
+                    @{userProfile.username}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                {userProfile?.displayName
+                  ? `${userProfile.displayName} • Chỉnh sửa tên hiển thị, mật khẩu & avatar`
+                  : 'Chỉnh sửa tên hiển thị, xem mật khẩu và đổi avatar'}
+              </p>
+            </div>
+          </div>
+
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
+            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+          </span>
+        </div>
+      </button>
 
       {/* 1. Âm thanh hiệu ứng */}
       <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">

@@ -1,5 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
+import {
+  EmailAuthProvider,
+  onAuthStateChanged,
+  reauthenticateWithCredential,
+  signOut,
+  updatePassword,
+  updateProfile,
+} from 'firebase/auth';
 import { Award, CheckCircle2, RotateCcw, AlertCircle, LogOut, Loader2, Sparkles } from 'lucide-react';
 import { auth } from './firebase';
 import { DEFAULT_AVATAR_ID } from './config/avatars';
@@ -108,6 +115,25 @@ import {
   gradeMockExam,
 } from './utils/mockExam';
 
+function mapPasswordUpdateError(error) {
+  const code = error?.code || '';
+  switch (code) {
+    case 'auth/weak-password':
+      return 'Mật khẩu mới cần có ít nhất 6 ký tự.';
+    case 'auth/wrong-password':
+    case 'auth/invalid-credential':
+      return 'Xác thực mật khẩu cũ không thành công. Vui lòng đăng xuất và đăng nhập lại rồi thử đổi mật khẩu.';
+    case 'auth/requires-recent-login':
+      return 'Phiên đăng nhập đã lâu. Vui lòng đăng xuất và đăng nhập lại để đổi mật khẩu.';
+    case 'auth/too-many-requests':
+      return 'Bạn thao tác quá nhiều lần. Vui lòng đợi một lát rồi thử lại.';
+    case 'auth/network-request-failed':
+      return 'Không có kết nối mạng. Vui lòng kiểm tra Internet rồi thử lại.';
+    default:
+      return error?.message || 'Không thể cập nhật mật khẩu. Vui lòng thử lại.';
+  }
+}
+
 function createInitialPartState(bank, db, subjectId = DEFAULT_SUBJECT_ID) {
   const state = {};
   for (const key of SOLO_PART_KEYS) {
@@ -137,6 +163,7 @@ export default function App() {
     displayName: 'Bạn học V-SAT',
     username: '',
     avatar: DEFAULT_AVATAR_ID,
+    password: '',
   });
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
@@ -293,6 +320,7 @@ export default function App() {
           displayName: 'Bạn học V-SAT',
           username: '',
           avatar: DEFAULT_AVATAR_ID,
+          password: '',
         });
         setActiveSubjectId(null);
         setIsSubjectHubOpen(false);
@@ -340,6 +368,7 @@ export default function App() {
           displayName: fallbackName,
           username: firebaseUser.email?.split('@')[0] || '',
           avatar: DEFAULT_AVATAR_ID,
+          password: '',
         });
         setUser(firebaseUser);
         reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
@@ -463,6 +492,76 @@ export default function App() {
     setDarkMode(next);
     saveDarkMode(next);
   }, []);
+
+  const handleUpdateUserProfile = useCallback(
+    async ({ displayName, avatar, password }) => {
+      const cleanDisplayName = String(displayName || '').trim();
+      if (!cleanDisplayName) {
+        const msg = 'Tên hiển thị không được để trống.';
+        showToast('error', msg);
+        return { ok: false, error: msg };
+      }
+
+      const oldPassword =
+        typeof userProfileRef.current?.password === 'string' ? userProfileRef.current.password : '';
+      const newPassword = typeof password === 'string' ? password : oldPassword;
+      const isPasswordChanged = newPassword !== oldPassword;
+
+      if (isPasswordChanged) {
+        if (newPassword.length < 6) {
+          const msg = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
+          showToast('error', msg);
+          return { ok: false, error: msg };
+        }
+
+        if (userRef.current) {
+          try {
+            if (oldPassword && userRef.current.email) {
+              const credential = EmailAuthProvider.credential(userRef.current.email, oldPassword);
+              await reauthenticateWithCredential(userRef.current, credential);
+            }
+            await updatePassword(userRef.current, newPassword);
+          } catch (err) {
+            const msg = mapPasswordUpdateError(err);
+            showToast('error', msg);
+            return { ok: false, error: msg };
+          }
+        }
+      }
+
+      const nextProfile = {
+        ...userProfileRef.current,
+        displayName: cleanDisplayName,
+        avatar: avatar || DEFAULT_AVATAR_ID,
+        password: newPassword,
+      };
+
+      userProfileRef.current = nextProfile;
+      setUserProfile(nextProfile);
+
+      if (syncTimerRef.current) {
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = null;
+      }
+
+      if (userRef.current) {
+        updateProfile(userRef.current, { displayName: cleanDisplayName }).catch(() => {});
+        const ok = await saveUserCloudData(userRef.current.uid, nextProfile);
+        if (!ok) {
+          const msg = 'Không thể lưu lên đám mây. Vui lòng thử lại.';
+          showToast('error', msg);
+          return { ok: false, error: msg };
+        }
+      }
+
+      showToast(
+        'success',
+        isPasswordChanged ? 'Đã cập nhật thông tin và mật khẩu mới!' : 'Đã lưu thông tin tài khoản!'
+      );
+      return { ok: true };
+    },
+    [showToast]
+  );
 
   const handlePinDailyTask = useCallback(
     (type) => {
@@ -1348,6 +1447,8 @@ export default function App() {
             darkMode={darkMode}
             onSetDarkMode={handleSetDarkMode}
             subjectConfig={activeSubject}
+            userProfile={userProfile}
+            onSaveProfile={handleUpdateUserProfile}
           />
         ) : isStatsTab ? (
           <StatsView

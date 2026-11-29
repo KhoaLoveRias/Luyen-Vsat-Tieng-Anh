@@ -1,4 +1,4 @@
-import { getAvatarById } from '../config/avatars';
+import { getAvatarById, isCustomAvatarUrl } from '../config/avatars';
 
 const SIZE_CLASSES = {
   sm: 'h-8 w-8 rounded-xl text-base',
@@ -13,8 +13,26 @@ export default function UserAvatar({
   className = '',
   title,
 }) {
-  const avatar = getAvatarById(avatarId);
   const sizeCls = SIZE_CLASSES[size] || SIZE_CLASSES.md;
+
+  if (isCustomAvatarUrl(avatarId)) {
+    return (
+      <div
+        role="img"
+        aria-label={title || 'Ảnh đại diện'}
+        title={title || 'Ảnh đại diện'}
+        className={`icon-3d relative flex shrink-0 select-none items-center justify-center overflow-hidden border-[#84D8FF] border-b-[#1899D6] bg-[#EAF7FF] ${sizeCls} ${className}`}
+      >
+        <img
+          src={avatarId}
+          alt={title || 'Ảnh đại diện'}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
+  const avatar = getAvatarById(avatarId);
 
   return (
     <div

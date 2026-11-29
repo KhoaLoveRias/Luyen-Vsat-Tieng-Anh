@@ -59,6 +59,15 @@ export const USER_AVATARS = [
   },
 ];
 
+export function isCustomAvatarUrl(avatarValue) {
+  return (
+    typeof avatarValue === 'string' &&
+    (avatarValue.startsWith('data:image/') ||
+      avatarValue.startsWith('http://') ||
+      avatarValue.startsWith('https://'))
+  );
+}
+
 export function getAvatarById(avatarId) {
   return USER_AVATARS.find((item) => item.id === avatarId) || USER_AVATARS[0];
 }

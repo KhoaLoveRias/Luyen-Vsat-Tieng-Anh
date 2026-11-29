@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
@@ -6,6 +6,7 @@ import {
 } from 'firebase/auth';
 import {
   AlertCircle,
+  Camera,
   Check,
   Eye,
   EyeOff,
@@ -16,7 +17,8 @@ import {
   User,
   UserPlus,
 } from 'lucide-react';
-import { DEFAULT_AVATAR_ID, USER_AVATARS } from '../config/avatars';
+import { DEFAULT_AVATAR_ID, USER_AVATARS, isCustomAvatarUrl } from '../config/avatars';
+import { compressAvatarImage } from '../utils/avatarImage';
 import {
   auth,
   isFirebaseConfigured,
@@ -58,6 +60,25 @@ export default function AuthView({ onPendingProfile }) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const fileInputRef = useRef(null);
+
+  const handleAvatarFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    setError('');
+    setUploadingAvatar(true);
+    try {
+      const dataUrl = await compressAvatarImage(file, { maxSize: 200, quality: 0.8 });
+      setAvatarId(dataUrl);
+    } catch (err) {
+      setError(err?.message || 'Không thể xử lý ảnh đại diện. Vui lòng thử lại.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
 
   const switchTab = (nextTab) => {
     if (submitting || nextTab === tab) return;
@@ -102,6 +123,7 @@ export default function AuthView({ onPendingProfile }) {
           displayName: cleanDisplayName,
           username: cleanUsername,
           avatar: avatarId,
+          password,
         });
         const cred = await createUserWithEmailAndPassword(auth, mappedEmail, password);
         await updateProfile(cred.user, { displayName: cleanDisplayName }).catch(() => {});
@@ -118,6 +140,7 @@ export default function AuthView({ onPendingProfile }) {
     try {
       onPendingProfile?.({
         username: cleanUsername,
+        password,
       });
       await signInWithEmailAndPassword(auth, mappedEmail, password);
     } catch (err) {
@@ -291,9 +314,66 @@ export default function AuthView({ onPendingProfile }) {
 
               {tab === 'register' && (
                 <div>
-                  <span className="mb-2 block text-xs font-extrabold uppercase tracking-wide text-[#555555]">
-                    Chọn Avatar 3D của bạn
-                  </span>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-extrabold uppercase tracking-wide text-[#555555]">
+                      Chọn Avatar 3D của bạn
+                    </span>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleAvatarFileChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingAvatar || submitting}
+                      onClick={() => fileInputRef.current?.click()}
+                      title="Tải ảnh từ thiết bị"
+                      aria-label="Tải ảnh từ thiết bị"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-xl border-2 border-[#84D8FF] border-b-4 bg-[#EAF7FF] px-2.5 text-[11px] font-extrabold text-[#1899D6] transition-all hover:bg-[#DDF4FF] active:translate-y-[1px] active:border-b-2 disabled:opacity-50 cursor-pointer"
+                    >
+                      {uploadingAvatar ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Camera className="h-3.5 w-3.5" strokeWidth={2.5} />
+                      )}
+                      <span>Tải ảnh</span>
+                    </button>
+                  </div>
+
+                  {isCustomAvatarUrl(avatarId) && (
+                    <div className="mb-2.5 flex items-center justify-between gap-3 rounded-2xl border-2 border-[#58CC02] border-b-4 bg-[#F1FBE8] p-2.5 ring-2 ring-[#89E219]/30">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <div className="relative shrink-0">
+                          <UserAvatar avatarId={avatarId} size="md" title="Ảnh đại diện của bạn" />
+                          <span
+                            aria-hidden="true"
+                            className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#58CC02] text-white shadow-sm"
+                          >
+                            <Check className="h-3 w-3 stroke-[3]" />
+                          </span>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-black text-[#3C3C3C]">
+                            Ảnh đại diện tùy chỉnh
+                          </p>
+                          <p className="text-[11px] font-semibold text-[#46A302]">
+                            Đã nén &amp; sẵn sàng sử dụng
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={uploadingAvatar || submitting}
+                        onClick={() => fileInputRef.current?.click()}
+                        className="shrink-0 rounded-xl border-2 border-[#89E219] border-b-4 bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#46A302] transition-all hover:bg-[#F5FCEE] active:translate-y-[1px] active:border-b-2 cursor-pointer"
+                      >
+                        Đổi ảnh
+                      </button>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-4 gap-2.5">
                     {USER_AVATARS.map((item) => {
                       const isSelected = avatarId === item.id;
