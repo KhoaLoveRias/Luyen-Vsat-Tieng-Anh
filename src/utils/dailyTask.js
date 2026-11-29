@@ -52,11 +52,12 @@ const SUBJECT_DAILY_CONFIGS = {
 };
 
 function getSubjectDailyConfig(subjectId = 'english') {
-  return SUBJECT_DAILY_CONFIGS[subjectId] || SUBJECT_DAILY_CONFIGS.english;
+  return SUBJECT_DAILY_CONFIGS[subjectId] || null;
 }
 
 function getSlotByType(subjectId, type) {
   const cfg = getSubjectDailyConfig(subjectId);
+  if (!cfg) return null;
   return type === cfg.secondary.type ? cfg.secondary : cfg.primary;
 }
 
@@ -85,6 +86,7 @@ function readIdArray(key, validSet) {
 export function saveLearnedDailyIds(data, subjectId = 'english') {
   if (typeof window === 'undefined') return;
   const cfg = getSubjectDailyConfig(subjectId);
+  if (!cfg) return;
   try {
     const primaryIds = Array.isArray(data?.[cfg.primary.type])
       ? data[cfg.primary.type]
@@ -109,6 +111,7 @@ export function saveLearnedDailyIds(data, subjectId = 'english') {
 
 export function loadLearnedDailyIds(subjectId = 'english') {
   const cfg = getSubjectDailyConfig(subjectId);
+  if (!cfg) return {};
   const empty = {
     [cfg.primary.type]: [],
     [cfg.secondary.type]: [],
@@ -150,10 +153,11 @@ export function loadLearnedDailyIds(subjectId = 'english') {
 }
 
 export function markDailyItemsLearned(type, itemIds, subjectId = 'english') {
+  const slot = getSlotByType(subjectId, type);
+  if (!slot) return {};
   if (!Array.isArray(itemIds) || itemIds.length === 0) {
     return loadLearnedDailyIds(subjectId);
   }
-  const slot = getSlotByType(subjectId, type);
   const current = loadLearnedDailyIds(subjectId);
   const merged = new Set(current[slot.type] || []);
   for (const id of itemIds) {
@@ -171,6 +175,7 @@ export function markDailyItemsLearned(type, itemIds, subjectId = 'english') {
 
 export function unmarkDailyItemLearned(type, itemId, subjectId = 'english') {
   const slot = getSlotByType(subjectId, type);
+  if (!slot) return {};
   const current = loadLearnedDailyIds(subjectId);
   const list = current[slot.type] || [];
   if (!list.includes(itemId)) return current;
@@ -185,6 +190,18 @@ export function unmarkDailyItemLearned(type, itemId, subjectId = 'english') {
 
 export function getDailyBankStats(subjectId = 'english') {
   const cfg = getSubjectDailyConfig(subjectId);
+  if (!cfg) {
+    return {
+      primaryTotal: 0,
+      primaryLearned: 0,
+      secondaryTotal: 0,
+      secondaryLearned: 0,
+      vocabTotal: 0,
+      vocabLearned: 0,
+      phrasalTotal: 0,
+      phrasalLearned: 0,
+    };
+  }
   const learned = loadLearnedDailyIds(subjectId);
   const primaryLearned = (learned[cfg.primary.type] || []).length;
   const secondaryLearned = (learned[cfg.secondary.type] || []).length;
@@ -203,6 +220,7 @@ export function getDailyBankStats(subjectId = 'english') {
 
 export function createDailyTask(type, subjectId = 'english') {
   const slot = getSlotByType(subjectId, type);
+  if (!slot) return null;
   const learnedSet = new Set(loadLearnedDailyIds(subjectId)[slot.type] || []);
   const unlearned = [];
   const learned = [];
@@ -261,6 +279,7 @@ export function getDailyTaskProgress(task) {
 export function saveDailyTask(task, subjectId = 'english') {
   if (typeof window === 'undefined') return;
   const cfg = getSubjectDailyConfig(subjectId);
+  if (!cfg) return;
   try {
     if (!task) {
       window.localStorage.removeItem(cfg.taskStorageKey);
@@ -285,6 +304,7 @@ function isValidTaskItem(item) {
 export function loadDailyTask(subjectId = 'english') {
   if (typeof window === 'undefined') return null;
   const cfg = getSubjectDailyConfig(subjectId);
+  if (!cfg) return null;
   try {
     const raw = window.localStorage.getItem(cfg.taskStorageKey);
     if (!raw) return null;

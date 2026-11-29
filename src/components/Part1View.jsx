@@ -285,7 +285,7 @@ export default function Part1View({
                           data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleSelect(st.id, val)}
-                          className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition ${
+                          className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition active:duration-75 ${
                             examLargeDesktop
                               ? 'lg:h-auto lg:min-w-[88px] lg:rounded-2xl lg:px-5 lg:py-3 lg:text-base'
                               : ''

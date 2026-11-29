@@ -30,10 +30,12 @@ const MCQ_TYPE_NAMES = {
 };
 
 function pickRandom(arr) {
+  if (!Array.isArray(arr) || arr.length === 0) return null;
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
 function sampleUnique(arr, count) {
+  if (!Array.isArray(arr) || arr.length === 0 || count <= 0) return [];
   const copy = [...arr];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -42,22 +44,25 @@ function sampleUnique(arr, count) {
   return copy.slice(0, count);
 }
 
-export function generateMockExam(bank) {
-  const part1Items = sampleUnique(bank.part1 || [], Math.min(7, (bank.part1 || []).length));
-  const part2Item = pickRandom(bank.part2 || []);
+export function generateMockExam(bank = {}) {
+  const safeBank = bank || {};
+  const part1Items = sampleUnique(safeBank.part1 || [], Math.min(7, (safeBank.part1 || []).length));
+  const part2Item = pickRandom(safeBank.part2 || []);
 
-  const part3Pool = bank.part3 || [];
+  const part3Pool = safeBank.part3 || [];
   const hasEnglishCategories = PART3_ORDER.every((cat) =>
-    part3Pool.some((item) => item.category === cat)
+    part3Pool.some((item) => item?.category === cat)
   );
-  const part3Items = hasEnglishCategories
-    ? PART3_ORDER.map((category) => {
-        const pool = part3Pool.filter((item) => item.category === category);
-        return pickRandom(pool.length > 0 ? pool : part3Pool);
-      })
-    : sampleUnique(part3Pool, Math.min(5, part3Pool.length));
+  const part3Items = (
+    hasEnglishCategories
+      ? PART3_ORDER.map((category) => {
+          const pool = part3Pool.filter((item) => item?.category === category);
+          return pickRandom(pool.length > 0 ? pool : part3Pool);
+        })
+      : sampleUnique(part3Pool, Math.min(5, part3Pool.length))
+  ).filter(Boolean);
 
-  const part4Item = pickRandom(bank.part4 || []);
+  const part4Item = pickRandom(safeBank.part4 || []);
 
   return {
     id: `mock-${Date.now()}`,
@@ -87,8 +92,9 @@ export function scoreTf4(correctCount) {
 }
 
 export function formatScore(num) {
-  if (Number.isInteger(num)) return String(num);
-  return num.toFixed(1).replace(/\.0$/, '');
+  const safeNum = Number.isFinite(Number(num)) ? Number(num) : 0;
+  if (Number.isInteger(safeNum)) return String(safeNum);
+  return safeNum.toFixed(1).replace(/\.0$/, '');
 }
 
 export function ratePart(score, maxScore) {
@@ -105,11 +111,12 @@ export function getMockQuestionAnswerStatus(exam, answers) {
   let answeredQuestions = 0;
 
   // Q1–Q7: Part 1
-  exam.part1Items.forEach((item, idx) => {
+  (exam?.part1Items || []).forEach((item, idx) => {
     const qNum = idx + 1;
     const ans = answers?.part1?.[idx] || {};
-    const count = item.statements.filter((st) => Boolean(ans[st.id])).length;
-    if (count === 4) {
+    const statements = item?.statements || [];
+    const count = statements.filter((st) => Boolean(ans[st.id])).length;
+    if (statements.length > 0 && count === statements.length) {
       statuses[qNum] = 'done';
       answeredQuestions += 1;
     } else if (count > 0) {
@@ -120,10 +127,11 @@ export function getMockQuestionAnswerStatus(exam, answers) {
   });
 
   // Q8–Q9: Part 2 T/F
-  exam.part2Item.tfGroups.forEach((grp) => {
+  (exam?.part2Item?.tfGroups || []).forEach((grp) => {
     const gAns = answers?.part2?.tf?.[grp.id] || {};
-    const count = grp.statements.filter((st) => Boolean(gAns[st.id])).length;
-    if (count === 4) {
+    const statements = grp?.statements || [];
+    const count = statements.filter((st) => Boolean(gAns[st.id])).length;
+    if (statements.length > 0 && count === statements.length) {
       statuses[grp.number] = 'done';
       answeredQuestions += 1;
     } else if (count > 0) {
@@ -134,7 +142,7 @@ export function getMockQuestionAnswerStatus(exam, answers) {
   });
 
   // Q10–Q15: Part 2 MCQ
-  exam.part2Item.mcq.forEach((q) => {
+  (exam?.part2Item?.mcq || []).forEach((q) => {
     const chosen = answers?.part2?.mcq?.[q.id];
     if (chosen) {
       statuses[q.number] = 'done';
@@ -145,11 +153,12 @@ export function getMockQuestionAnswerStatus(exam, answers) {
   });
 
   // Q16–Q20: Part 3 Matching
-  exam.part3Items.forEach((item, idx) => {
+  (exam?.part3Items || []).forEach((item, idx) => {
     const qNum = 16 + idx;
     const ans = answers?.part3?.[idx] || {};
-    const count = item.prompts.filter((p) => Boolean(ans[p.id])).length;
-    if (count === 4) {
+    const prompts = item?.prompts || [];
+    const count = prompts.filter((p) => Boolean(ans[p.id])).length;
+    if (prompts.length > 0 && count === prompts.length) {
       statuses[qNum] = 'done';
       answeredQuestions += 1;
     } else if (count > 0) {
@@ -160,7 +169,7 @@ export function getMockQuestionAnswerStatus(exam, answers) {
   });
 
   // Q21–Q25: Part 4 Open Cloze
-  exam.part4Item.blanks.forEach((b) => {
+  (exam?.part4Item?.blanks || []).forEach((b) => {
     const qNum = 20 + b.id;
     const val = answers?.part4?.[b.id];
     if (typeof val === 'string' && val.trim().length > 0) {
@@ -180,7 +189,7 @@ export function gradeMockExam(exam, answers) {
   // Part 1 (Q1–Q7, max 42)
   let part1Score = 0;
   const part1WeakKinds = new Map();
-  const part1Grades = exam.part1Items.map((item, idx) => {
+  const part1Grades = (exam?.part1Items || []).map((item, idx) => {
     const res = gradePart1(item, answers?.part1?.[idx] || {});
     const pts = scoreTf4(res.correct);
     part1Score += pts;
@@ -192,13 +201,13 @@ export function gradeMockExam(exam, answers) {
   });
 
   // Part 2 (Q8–Q15, max 48)
-  const part2Grade = gradePart2(exam.part2Item, answers?.part2 || {});
+  const part2Grade = exam?.part2Item ? gradePart2(exam.part2Item, answers?.part2 || {}) : null;
   let part2Score = 0;
   let part2TfLost = 0;
   const part2WeakTypes = new Map();
 
-  exam.part2Item.tfGroups.forEach((grp) => {
-    const list = part2Grade.tfResults[grp.id] || [];
+  (exam?.part2Item?.tfGroups || []).forEach((grp) => {
+    const list = part2Grade?.tfResults?.[grp.id] || [];
     const correctCount = list.filter((r) => r.isCorrect).length;
     const pts = scoreTf4(correctCount);
     part2Score += pts;
@@ -206,8 +215,8 @@ export function gradeMockExam(exam, answers) {
     if (pts < 6) part2TfLost += 6 - pts;
   });
 
-  exam.part2Item.mcq.forEach((q, idx) => {
-    const r = part2Grade.mcqResults[idx];
+  (exam?.part2Item?.mcq || []).forEach((q, idx) => {
+    const r = part2Grade?.mcqResults?.[idx];
     const pts = r?.isCorrect ? 6 : 0;
     part2Score += pts;
     questionScores[q.number] = pts;
@@ -220,7 +229,7 @@ export function gradeMockExam(exam, answers) {
   // Part 3 (Q16–Q20, max 30)
   let part3Score = 0;
   const part3WeakCategories = [];
-  const part3Grades = exam.part3Items.map((item, idx) => {
+  const part3Grades = (exam?.part3Items || []).map((item, idx) => {
     const res = gradePart3(item, answers?.part3?.[idx] || {});
     const pts = res.correct * 1.5;
     part3Score += pts;
@@ -235,11 +244,11 @@ export function gradeMockExam(exam, answers) {
   });
 
   // Part 4 (Q21–Q25, max 30)
-  const part4Grade = gradePart4(exam.part4Item, answers?.part4 || {});
+  const part4Grade = exam?.part4Item ? gradePart4(exam.part4Item, answers?.part4 || {}) : null;
   let part4Score = 0;
   const part4WeakFocuses = [];
-  exam.part4Item.blanks.forEach((b, idx) => {
-    const r = part4Grade.results[idx];
+  (exam?.part4Item?.blanks || []).forEach((b, idx) => {
+    const r = part4Grade?.results?.[idx];
     const pts = r?.isCorrect ? 6 : 0;
     part4Score += pts;
     questionScores[21 + idx] = pts;

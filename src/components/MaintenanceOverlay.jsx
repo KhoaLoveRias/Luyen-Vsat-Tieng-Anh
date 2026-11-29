@@ -1,8 +1,12 @@
-import { useEffect } from 'react';
-import { RefreshCw, Settings, Wrench } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { LogOut, RefreshCw, Settings, Wrench } from 'lucide-react';
 import { DEFAULT_MAINTENANCE_MESSAGE } from '../config/admin';
 
-export default function MaintenanceOverlay({ message = DEFAULT_MAINTENANCE_MESSAGE }) {
+export default function MaintenanceOverlay({
+  message = DEFAULT_MAINTENANCE_MESSAGE,
+  onLogout,
+}) {
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const displayMessage =
     typeof message === 'string' && message.trim() ? message : DEFAULT_MAINTENANCE_MESSAGE;
 
@@ -71,6 +75,29 @@ export default function MaintenanceOverlay({ message = DEFAULT_MAINTENANCE_MESSA
           <RefreshCw className="h-4 w-4 shrink-0 animate-spin" style={{ animationDuration: '3s' }} strokeWidth={2.5} />
           <span>Hệ thống sẽ tự động mở lại ngay khi bảo trì hoàn tất</span>
         </div>
+
+        {onLogout && (
+          <div className="mt-4 border-t-2 border-[#E2E8F0] pt-4">
+            <button
+              type="button"
+              data-sound="tick"
+              disabled={isLoggingOut}
+              onClick={async () => {
+                if (isLoggingOut) return;
+                setIsLoggingOut(true);
+                try {
+                  await onLogout();
+                } finally {
+                  setIsLoggingOut(false);
+                }
+              }}
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-4 text-xs font-extrabold text-[#555555] hover:text-[#EA2B2B] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+              <span>{isLoggingOut ? 'Đang đăng xuất...' : 'Đăng xuất / Đổi tài khoản'}</span>
+            </button>
+          </div>
+        )}
       </section>
     </div>
   );

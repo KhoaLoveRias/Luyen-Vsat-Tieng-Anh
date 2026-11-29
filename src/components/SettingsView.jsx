@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Bot, ChevronRight, Crown, Library, Moon, Settings, Sun, User, Volume2, VolumeX } from 'lucide-react';
 import AccountInfoView from './AccountInfoView';
 import AdminPanelView from './AdminPanelView';
@@ -21,7 +21,7 @@ function Toggle3D({ checked, onToggle, label }) {
       }`}
     >
       <span
-        className={`flex h-7 w-7 items-center justify-center rounded-xl border-2 border-b-2 bg-white text-[10px] font-black shadow-sm transition-transform duration-200 ${
+        className={`switch-thumb-spring flex h-7 w-7 items-center justify-center rounded-xl border-2 border-b-2 bg-white text-[10px] font-black shadow-sm ${
           checked
             ? 'translate-x-8 border-[#E2E8F0] text-[#46A302]'
             : 'translate-x-0 border-[#CBD5E1] text-[#777777]'
@@ -46,8 +46,18 @@ export default function SettingsView({
   isAdmin = false,
   maintenanceConfig = null,
   onUpdateMaintenance,
+  vsatRounds = null,
+  onUpdateVsatRounds,
+  initialSubView = 'main',
+  initialSubViewNonce = 0,
 }) {
-  const [activeSubView, setActiveSubView] = useState('main'); // 'main' | 'account' | 'exam-bank' | 'admin'
+  const [activeSubView, setActiveSubView] = useState(initialSubView || 'main'); // 'main' | 'account' | 'exam-bank' | 'admin'
+
+  useEffect(() => {
+    if (initialSubViewNonce > 0) {
+      setActiveSubView(initialSubView || 'main');
+    }
+  }, [initialSubView, initialSubViewNonce]);
 
   if (activeSubView === 'account') {
     return (
@@ -80,6 +90,8 @@ export default function SettingsView({
       <AdminPanelView
         maintenanceConfig={maintenanceConfig}
         onUpdateMaintenance={onUpdateMaintenance}
+        vsatRounds={vsatRounds}
+        onUpdateVsatRounds={onUpdateVsatRounds}
         onBack={() => {
           setActiveSubView('main');
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -259,9 +271,9 @@ export default function SettingsView({
               }`}
             >
               {soundEnabled ? (
-                <Volume2 className="h-5 w-5" strokeWidth={2.5} />
+                <Volume2 key="sound-on" className="animate-icon-bounce-pop h-5 w-5" strokeWidth={2.5} />
               ) : (
-                <VolumeX className="h-5 w-5" strokeWidth={2.5} />
+                <VolumeX key="sound-off" className="animate-icon-bounce-pop h-5 w-5" strokeWidth={2.5} />
               )}
             </div>
             <div className="min-w-0">
@@ -324,9 +336,9 @@ export default function SettingsView({
             }`}
           >
             {darkMode ? (
-              <Moon className="h-5 w-5" strokeWidth={2.5} />
+              <Moon key="dark" className="animate-icon-spin-pop h-5 w-5" strokeWidth={2.5} />
             ) : (
-              <Sun className="h-5 w-5" strokeWidth={2.5} />
+              <Sun key="light" className="animate-icon-spin-pop h-5 w-5" strokeWidth={2.5} />
             )}
           </div>
           <div className="min-w-0">

@@ -67,7 +67,7 @@ function renderInlineMarkdown(text) {
       return (
         <code
           key={idx}
-          className="rounded bg-slate-200/80 px-1 py-0.5 font-mono text-[11px] font-semibold text-indigo-800"
+          className="rounded bg-slate-200/80 px-1 py-0.5 font-mono text-[11px] font-semibold text-indigo-800 dark:bg-slate-700 dark:text-sky-300"
         >
           {token.slice(1, -1)}
         </code>
@@ -98,7 +98,7 @@ function FormattedMessage({ content }) {
         if (/^#{1,3}\s+/.test(trimmed)) {
           const heading = trimmed.replace(/^#{1,3}\s+/, '');
           return (
-            <p key={idx} className="pt-1 text-[13px] font-bold text-indigo-900 sm:text-sm">
+            <p key={idx} className="pt-1 text-[13px] font-bold text-indigo-900 dark:text-sky-300 sm:text-sm">
               {renderInlineMarkdown(heading)}
             </p>
           );
@@ -118,7 +118,7 @@ function FormattedMessage({ content }) {
         if (numMatch) {
           return (
             <div key={idx} className="flex items-start gap-1.5 pl-1">
-              <span className="shrink-0 font-bold text-indigo-700">{numMatch[1]}</span>
+              <span className="shrink-0 font-bold text-indigo-700 dark:text-sky-400">{numMatch[1]}</span>
               <div className="min-w-0 flex-1">{renderInlineMarkdown(numMatch[2])}</div>
             </div>
           );
@@ -172,6 +172,28 @@ export default function SeonghyeonChatbox({
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState('');
+  const [chatRendered, setChatRendered] = useState(isOpen);
+  const closeTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      setChatRendered(true);
+    } else if (chatRendered) {
+      closeTimerRef.current = window.setTimeout(() => {
+        setChatRendered(false);
+        closeTimerRef.current = null;
+      }, 200);
+    }
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+      }
+    };
+  }, [isOpen, chatRendered]);
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -487,17 +509,21 @@ export default function SeonghyeonChatbox({
   return (
     <>
       {/* Responsive Chat Window / Mobile Bottom Drawer */}
-      {isOpen && (
+      {chatRendered && (
         <>
           <div
             onClick={() => onClose?.()}
-            className="fixed inset-0 z-40 bg-slate-900/30 backdrop-blur-[1px] sm:hidden"
+            className={`fixed inset-0 z-40 bg-slate-900/35 backdrop-blur-sm sm:hidden ${
+              isOpen ? 'animate-drawer-backdrop-in' : 'animate-drawer-backdrop-out'
+            }`}
           />
 
           <section
             role="dialog"
             aria-label="Chat cùng anh Seonghyeon"
-            className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t-2 border-[#E5E5E5] bg-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[400px] sm:rounded-2xl sm:border-2"
+            className={`fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border-t-2 border-[#E5E5E5] bg-[#FFFFFF] shadow-2xl dark:border-slate-700 dark:bg-slate-900 sm:inset-x-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:max-h-[82vh] sm:w-[400px] sm:rounded-2xl sm:border-2 ${
+              isOpen ? 'animate-chat-in' : 'animate-chat-out'
+            }`}
           >
             {/* Chat Header (#1CB0F6 Fresh Blue) */}
             <header className="flex shrink-0 items-center justify-between gap-2 border-b-2 border-[#1899D6] bg-[#1CB0F6] px-3.5 py-2.5 text-white">
@@ -560,7 +586,7 @@ export default function SeonghyeonChatbox({
             )}
 
             {/* Message History */}
-            <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F7F7F7] p-3">
+            <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#F7F7F7] p-3 dark:bg-slate-950">
               {messages.map((msg) => {
                 const isUser = msg.role === 'user';
                 return (
@@ -627,7 +653,7 @@ export default function SeonghyeonChatbox({
             {/* Input Bar (strictly font-size 16px / text-base to block Safari iOS zoom) */}
             <form
               onSubmit={handleSubmit}
-              className="shrink-0 border-t-2 border-[#E5E5E5] bg-white px-2.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))]"
+              className="shrink-0 border-t-2 border-[#E5E5E5] bg-[#FFFFFF] px-2.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] dark:border-slate-700 dark:bg-slate-900"
             >
               <div className="flex items-end gap-2">
                 <textarea

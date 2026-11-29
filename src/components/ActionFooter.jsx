@@ -20,6 +20,17 @@ export default function ActionFooter({
 
   return (
     <div className="sticky bottom-2 z-20 rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-white/90 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
+      <div
+        aria-hidden="true"
+        className="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E5E5] dark:bg-slate-700"
+      >
+        <div
+          className={`h-full rounded-full transition-all duration-300 ease-out ${theme.progressBar}`}
+          style={{
+            width: `${totalCount > 0 ? Math.min(100, Math.round((answeredCount / totalCount) * 100)) : 0}%`,
+          }}
+        />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!isRevealed ? (
           <>
@@ -43,7 +54,7 @@ export default function ActionFooter({
         ) : (
           <>
             <span
-              className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-extrabold ${
+              className={`animate-result-pop inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-extrabold ${
                 scorePct >= 75
                   ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
                   : scorePct >= 50

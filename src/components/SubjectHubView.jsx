@@ -1,13 +1,19 @@
 import {
   ArrowRight,
+  Atom,
   BarChart3,
   Bookmark,
   BookOpen,
+  Calculator,
   CheckCircle2,
   Clock,
+  Dna,
   FileText,
   Flame,
+  FlaskConical,
   GitCompareArrows,
+  Globe2,
+  Landmark,
   Languages,
   ListChecks,
   PenLine,
@@ -21,11 +27,18 @@ import {
 import { getDailyTaskProgress } from '../utils/dailyTask';
 import { formatStudyTimeDigital } from '../utils/stats';
 import { PART_THEMES } from '../utils/theme';
+import { useCountUp } from '../utils/useCountUp';
 import UserAvatar from './UserAvatar';
 
 const SUBJECT_ICON_MAP = {
   Languages,
   ScrollText,
+  Calculator,
+  Atom,
+  FlaskConical,
+  Dna,
+  Landmark,
+  Globe2,
 };
 
 const PART_FALLBACK_ICON = {
@@ -75,10 +88,22 @@ export default function SubjectHubView({
   const SubjectIcon = SUBJECT_ICON_MAP[subject?.iconName] || Languages;
 
   const partKeys = ['part1', 'part2', 'part3', 'part4'];
-  const accuracyDisplay =
-    accuracy?.total > 0
-      ? `${Math.min(100, Math.round((accuracy.correct / accuracy.total) * 100))}%`
-      : '--';
+  const hasAccuracy = accuracy?.total > 0;
+  const accuracyTarget = hasAccuracy
+    ? Math.min(100, Math.round((accuracy.correct / accuracy.total) * 100))
+    : 0;
+  const animatedAccuracy = useCountUp(accuracyTarget, { duration: 450, enabled: hasAccuracy });
+  const animatedDoneCount = useCountUp(lifetimeDoneCount, { duration: 450 });
+  const hasAvgScore = mockStats?.averageScore !== null && mockStats?.averageScore !== undefined;
+  const avgScoreTarget = hasAvgScore ? Number(mockStats.averageScore) : 0;
+  const animatedAvgScore = useCountUp(avgScoreTarget, {
+    duration: 450,
+    decimals: hasAvgScore && !Number.isInteger(avgScoreTarget) ? 1 : 0,
+    enabled: hasAvgScore,
+  });
+  const animatedStudySeconds = useCountUp(dailyStudySeconds, { duration: 450 });
+
+  const accuracyDisplay = hasAccuracy ? `${animatedAccuracy}%` : '--';
 
   const partsByKey = Object.fromEntries((partsList || []).map((p) => [p.key, p]));
   const dailyProgress = getDailyTaskProgress(dailyTask);
@@ -130,10 +155,7 @@ export default function SubjectHubView({
     },
   ];
 
-  const avgScoreDisplay =
-    mockStats?.averageScore !== null && mockStats?.averageScore !== undefined
-      ? `${mockStats.averageScore}/150`
-      : 'Chưa thi';
+  const avgScoreDisplay = hasAvgScore ? `${animatedAvgScore}/150` : 'Chưa thi';
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 py-1 sm:space-y-5 sm:py-3 lg:space-y-6 lg:py-4">
@@ -207,41 +229,53 @@ export default function SubjectHubView({
 
         {/* 4-tile Compact Stats Grid */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-          <div className="rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div
+            style={{ animationDelay: '0ms' }}
+            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+          >
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
               <Target className="h-3.5 w-3.5 shrink-0 text-[#1CB0F6] drop-shadow-xs" strokeWidth={2.5} />
               <span className="truncate">Độ chính xác</span>
             </div>
-            <p className="mt-1 text-base font-black text-[#3C3C3C] sm:text-lg">{accuracyDisplay}</p>
+            <p className="mt-1 text-base font-black tabular-nums text-[#3C3C3C] sm:text-lg">{accuracyDisplay}</p>
           </div>
 
-          <div className="rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div
+            style={{ animationDelay: '40ms' }}
+            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+          >
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
               <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#58CC02] drop-shadow-xs" strokeWidth={2.5} />
               <span className="truncate">Đã làm</span>
             </div>
-            <p className="mt-1 text-base font-black text-[#3C3C3C] sm:text-lg">
-              {lifetimeDoneCount} bài
+            <p className="mt-1 text-base font-black tabular-nums text-[#3C3C3C] sm:text-lg">
+              {animatedDoneCount} bài
             </p>
           </div>
 
-          <div className="rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div
+            style={{ animationDelay: '80ms' }}
+            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+          >
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
               <Trophy className="h-3.5 w-3.5 shrink-0 text-[#FF9600] drop-shadow-xs" strokeWidth={2.5} />
               <span className="truncate">Điểm TB thi thử</span>
             </div>
-            <p className="mt-1 truncate text-base font-black text-[#3C3C3C] sm:text-lg">
+            <p className="mt-1 truncate text-base font-black tabular-nums text-[#3C3C3C] sm:text-lg">
               {avgScoreDisplay}
             </p>
           </div>
 
-          <div className="rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]">
+          <div
+            style={{ animationDelay: '120ms' }}
+            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+          >
             <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
               <Clock className="h-3.5 w-3.5 shrink-0 text-[#A55EEA] drop-shadow-xs" strokeWidth={2.5} />
               <span className="truncate">Học hôm nay</span>
             </div>
-            <p className="mt-1 font-mono text-base font-black text-[#3C3C3C] sm:text-lg">
-              {formatStudyTimeDigital(dailyStudySeconds)}
+            <p className="mt-1 font-mono text-base font-black tabular-nums text-[#3C3C3C] sm:text-lg">
+              {formatStudyTimeDigital(animatedStudySeconds)}
             </p>
           </div>
         </div>
@@ -252,12 +286,13 @@ export default function SubjectHubView({
         <button
           type="button"
           onClick={() => onSelectPart?.('daily')}
-          className="group card-3d-interactive w-full rounded-2xl border-[#FFC800] bg-gradient-to-r from-[#FFF9EB] via-[#FFFDF7] to-white p-3.5 text-left hover:border-[#FF9600] cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 dark:border-[#b45309] dark:from-[#292012] dark:via-[#1e293b] dark:to-[#1e293b]"
+          style={{ animationDelay: '160ms' }}
+          className="animate-hub-stagger group card-3d-interactive w-full rounded-2xl border-[#FFC800] bg-gradient-to-r from-[#FFF9EB] via-[#FFFDF7] to-white p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#FF9600] active:translate-y-[3px] active:border-b-2 active:duration-75 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 dark:border-[#b45309] dark:from-[#292012] dark:via-[#1e293b] dark:to-[#1e293b]"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
               <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700] sm:h-12 sm:w-12">
-                <ListChecks className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+                <ListChecks className="animate-daily-float h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
               </div>
 
               <div className="min-w-0 flex-1">
@@ -300,10 +335,10 @@ export default function SubjectHubView({
               </div>
             </div>
 
-            <div className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl btn-3d btn-3d-orange px-3.5 text-xs sm:h-10 sm:self-center sm:rounded-2xl sm:px-4 sm:text-sm">
+            <div className="btn-shimmer inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl btn-3d btn-3d-orange px-3.5 text-xs sm:h-10 sm:self-center sm:rounded-2xl sm:px-4 sm:text-sm">
               <span>{dailyTask ? 'Tiếp tục' : 'Mở Daily Task'}</span>
               <ArrowRight
-                className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 sm:h-4 sm:w-4"
+                className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 sm:h-4 sm:w-4"
                 strokeWidth={2.5}
               />
             </div>
@@ -323,7 +358,7 @@ export default function SubjectHubView({
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
-          {gridCards.map((card) => {
+          {gridCards.map((card, idx) => {
             const Icon = card.Icon;
             const theme = PART_THEMES[card.key] || PART_THEMES.part1;
             const hoverBorder = CARD_HOVER_BORDER[card.key] || 'hover:border-[#1CB0F6]';
@@ -334,12 +369,13 @@ export default function SubjectHubView({
                 key={card.key}
                 type="button"
                 onClick={() => onSelectPart?.(card.key)}
-                className={`group card-3d-interactive flex min-w-0 flex-col justify-between rounded-2xl p-3.5 text-left cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 ${hoverBorder}`}
+                style={{ animationDelay: `${200 + idx * 45}ms` }}
+                className={`animate-hub-stagger group card-3d-interactive flex min-w-0 flex-col justify-between rounded-2xl p-3.5 text-left cursor-pointer transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 active:translate-y-[3px] active:border-b-2 active:duration-75 sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 ${hoverBorder}`}
               >
                 <div className="min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <div
-                      className={`icon-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${iconBoxClass}`}
+                      className={`icon-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out group-hover:scale-110 group-hover:rotate-3 sm:h-12 sm:w-12 sm:rounded-2xl ${iconBoxClass}`}
                     >
                       <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
                     </div>
@@ -359,7 +395,7 @@ export default function SubjectHubView({
                       <span className={`inline-flex shrink-0 items-center gap-0.5 ${theme.accentText}`}>
                         <span>Luyện ngay</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1"
                           strokeWidth={2.5}
                         />
                       </span>
@@ -376,7 +412,7 @@ export default function SubjectHubView({
                       <span className="inline-flex shrink-0 items-center gap-0.5 text-[#E11D48]">
                         <span>Ôn ngay</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1"
                           strokeWidth={2.5}
                         />
                       </span>
@@ -394,7 +430,7 @@ export default function SubjectHubView({
                       <span className="inline-flex shrink-0 items-center gap-0.5 text-[#EA2B2B]">
                         <span>Thi ngay</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1"
                           strokeWidth={2.5}
                         />
                       </span>
@@ -404,7 +440,7 @@ export default function SubjectHubView({
                       <span className="inline-flex shrink-0 items-center gap-0.5 text-[#00897B]">
                         <span>Mở ngay</span>
                         <ArrowRight
-                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1"
                           strokeWidth={2.5}
                         />
                       </span>

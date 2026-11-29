@@ -23,11 +23,19 @@ import {
   LogOut,
   Flame,
   Settings,
+  CalendarClock,
+  Crown,
+  Library,
+  Moon,
+  Sun,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
 import { playBackSound, playMagicPingSound } from '../utils/sound';
 import { SeonghyeonAvatar } from './SeonghyeonChatbox';
+import VsatLogo from './VsatLogo';
 
 export const PARTS = [
   {
@@ -111,7 +119,6 @@ export default function Header({
   partsList = null,
   activePart,
   onSelectPart,
-  isExamStarted = false,
   mockStatus,
   mockSecondsLeft,
   canResetCurrentPart = false,
@@ -127,8 +134,19 @@ export default function Header({
   wrongCount = 0,
   seonghyeonEnabled = true,
   displayName = 'Bạn',
+  isVsatInfoOpen = false,
+  hubSettingsView = null,
+  onOpenVsatInfo,
+  onOpenHubSettings,
+  isAdmin = false,
+  darkMode = false,
+  onSetDarkMode,
+  soundEnabled = true,
+  onToggleSound,
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [drawerRendered, setDrawerRendered] = useState(false);
+  const drawerCloseTimerRef = useRef(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [isStandalone, setIsStandalone] = useState(() => {
     if (typeof window === 'undefined') return false;
@@ -146,7 +164,6 @@ export default function Header({
   const hideSidebar = isHubView || isSubjectHubView;
   const isLowTime = mockStatus === 'running' && mockSecondsLeft < 300;
   const isExamLocked = !hideSidebar && activePart === 'mock' && mockStatus === 'running';
-  const showDesktopSidebar = !hideSidebar && !(activePart === 'mock' && isExamStarted);
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
   const activeMeta = navParts.find((p) => p.key === activePart) || navParts[0] || PARTS[0];
   const dailyProgress = getDailyTaskProgress(dailyTask);
@@ -191,19 +208,55 @@ export default function Header({
     };
   }, []);
 
+  const openDrawer = (e) => {
+    e?.stopPropagation?.();
+    if (isExamLocked) return;
+    if (drawerCloseTimerRef.current) {
+      window.clearTimeout(drawerCloseTimerRef.current);
+      drawerCloseTimerRef.current = null;
+    }
+    setDrawerRendered(true);
+    setDrawerOpen(true);
+  };
+
+  const closeDrawer = (e) => {
+    e?.stopPropagation?.();
+    setDrawerOpen(false);
+    if (drawerCloseTimerRef.current) {
+      window.clearTimeout(drawerCloseTimerRef.current);
+    }
+    drawerCloseTimerRef.current = window.setTimeout(() => {
+      setDrawerRendered(false);
+      drawerCloseTimerRef.current = null;
+    }, 210);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (drawerCloseTimerRef.current) {
+        window.clearTimeout(drawerCloseTimerRef.current);
+      }
+    };
+  }, []);
+
   useEffect(() => {
     if (isExamLocked) {
       if (drawerOpen) setDrawerOpen(false);
+      if (drawerRendered) setDrawerRendered(false);
       if (showIosInstallGuide) setShowIosInstallGuide(false);
       if (dailyPopoverOpen) onCloseDailyPopover?.();
     }
   }, [
     isExamLocked,
     drawerOpen,
+    drawerRendered,
     showIosInstallGuide,
     dailyPopoverOpen,
     onCloseDailyPopover,
   ]);
+
+  const showSeonghyeonButton =
+    seonghyeonEnabled && !isHubView && (isSubjectHubView || activePart !== 'settings');
 
   useEffect(() => {
     if (!dailyPopoverOpen) return undefined;
@@ -240,7 +293,7 @@ export default function Header({
     }
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setDrawerOpen(false);
+        closeDrawer();
         setShowIosInstallGuide(false);
       }
     };
@@ -249,7 +302,7 @@ export default function Header({
   }, [drawerOpen, showIosInstallGuide]);
 
   const handleInstallAppClick = async () => {
-    setDrawerOpen(false);
+    closeDrawer();
     if (deferredPrompt) {
       try {
         await deferredPrompt.prompt();
@@ -267,8 +320,8 @@ export default function Header({
     setShowIosInstallGuide(true);
   };
 
-  const renderNavItems = (closeOnSelect = false) =>
-    navParts.map((part) => {
+  const renderNavItems = (closeOnSelect = false, staggerInDrawer = false) =>
+    navParts.map((part, idx) => {
       const Icon = part.icon;
       const theme = PART_THEMES[part.key] || PART_THEMES.part1;
       const isActive = activePart === part.key;
@@ -292,15 +345,24 @@ export default function Header({
           type="button"
           onClick={() => {
             onSelectPart(part.key);
-            if (closeOnSelect) setDrawerOpen(false);
+            if (closeOnSelect) closeDrawer();
           }}
-          className={`flex w-full items-center justify-between gap-2 rounded-2xl px-3 py-2.5 text-left transition-all hover:-translate-y-0.5 cursor-pointer ${
-            isActive ? theme.navActive : theme.navIdle
-          }`}
+          style={staggerInDrawer && drawerOpen ? { animationDelay: `${idx * 35}ms` } : undefined}
+          className={`group relative flex w-full items-center justify-between gap-2 overflow-hidden rounded-2xl px-3 py-2.5 text-left transition-transform duration-150 ease-out hover:translate-x-1 active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+            staggerInDrawer && drawerOpen ? 'animate-drawer-item' : ''
+          } ${isActive ? theme.navActive : theme.navIdle}`}
         >
-          <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            aria-hidden="true"
+            className={`absolute left-1 top-2 bottom-2 w-1 rounded-full transition-all duration-200 ease-out ${
+              isActive
+                ? 'scale-y-100 opacity-100 bg-white/90'
+                : 'scale-y-0 opacity-0 bg-current group-hover:scale-y-50 group-hover:opacity-35'
+            }`}
+          />
+          <div className="flex min-w-0 items-center gap-2.5 pl-1">
             <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out group-hover:scale-110 ${
                 isActive ? theme.navIconActive : theme.navIconIdle
               }`}
             >
@@ -320,6 +382,180 @@ export default function Header({
         </button>
       );
     });
+
+  const renderHubMenuItems = (staggerInDrawer = false) => {
+    const hubItems = [
+      {
+        key: 'hub-home',
+        label: 'Trang chủ chọn môn',
+        subtitle: '8 môn học V-SAT',
+        icon: LayoutGrid,
+        isActive: isHubView && !isVsatInfoOpen && !hubSettingsView,
+        activeCls: 'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white',
+        idleCls:
+          'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#1CB0F6] hover:bg-[#EAF7FF]',
+        iconActiveCls: 'bg-white/20 text-white',
+        iconIdleCls: 'bg-[#DDF4FF] text-[#1899D6]',
+        onClick: () => {
+          onOpenHub?.();
+          closeDrawer();
+        },
+      },
+      {
+        key: 'hub-vsat-info',
+        label: 'Chi tiết kỳ thi V-SAT',
+        subtitle: 'Lộ trình 7 đợt & cụm thi',
+        icon: CalendarClock,
+        isActive: isHubView && isVsatInfoOpen,
+        activeCls: 'border-2 border-b-4 border-[#E58600] bg-[#FF9600] text-white',
+        idleCls:
+          'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#FF9600] hover:bg-[#FFF8EB]',
+        iconActiveCls: 'bg-white/20 text-white',
+        iconIdleCls: 'bg-[#FFF0CC] text-[#CC7700]',
+        onClick: () => {
+          onOpenVsatInfo?.();
+          closeDrawer();
+        },
+      },
+      {
+        key: 'hub-exam-bank',
+        label: 'Kho đề V-SAT',
+        subtitle: 'Xem đề & xuất PDF A4',
+        icon: Library,
+        isActive: isHubView && hubSettingsView === 'exam-bank',
+        activeCls: 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white',
+        idleCls:
+          'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#58CC02] hover:bg-[#F1FBE8]',
+        iconActiveCls: 'bg-white/20 text-white',
+        iconIdleCls: 'bg-[#D7FFB8] text-[#46A302]',
+        onClick: () => {
+          onOpenHubSettings?.('exam-bank');
+          closeDrawer();
+        },
+      },
+      {
+        key: 'hub-settings',
+        label: 'Cài đặt hệ thống',
+        subtitle: 'Tài khoản, trợ lý & giao diện',
+        icon: Settings,
+        isActive: isHubView && (hubSettingsView === 'main' || hubSettingsView === 'account'),
+        activeCls: 'border-2 border-b-4 border-[#009688] bg-[#00B8A9] text-white',
+        idleCls:
+          'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#00B8A9] hover:bg-[#E8FAF8]',
+        iconActiveCls: 'bg-white/20 text-white',
+        iconIdleCls: 'bg-[#D7F7F4] text-[#00897B]',
+        onClick: () => {
+          onOpenHubSettings?.('main');
+          closeDrawer();
+        },
+      },
+      ...(isAdmin
+        ? [
+            {
+              key: 'hub-admin',
+              label: 'Admin Panel',
+              subtitle: 'Bảo trì & lịch thi thực tế',
+              icon: Crown,
+              isActive: isHubView && hubSettingsView === 'admin',
+              activeCls: 'border-2 border-b-4 border-[#8854D0] bg-[#A55EEA] text-white',
+              idleCls:
+                'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#3C3C3C] hover:border-[#A55EEA] hover:bg-[#F7F0FF]',
+              iconActiveCls: 'bg-white/20 text-white',
+              iconIdleCls: 'bg-[#F0DEFF] text-[#7D43C7]',
+              onClick: () => {
+                onOpenHubSettings?.('admin');
+                closeDrawer();
+              },
+            },
+          ]
+        : []),
+    ];
+
+    return hubItems.map((item, idx) => {
+      const Icon = item.icon;
+      return (
+        <button
+          key={item.key}
+          type="button"
+          data-sound="nav"
+          onClick={item.onClick}
+          style={staggerInDrawer && drawerOpen ? { animationDelay: `${idx * 35}ms` } : undefined}
+          className={`group relative flex w-full items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-2.5 text-left transition-transform duration-150 ease-out hover:translate-x-1 active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+            staggerInDrawer && drawerOpen ? 'animate-drawer-item' : ''
+          } ${item.isActive ? item.activeCls : item.idleCls}`}
+        >
+          <span
+            aria-hidden="true"
+            className={`absolute left-1 top-2 bottom-2 w-1 rounded-full transition-all duration-200 ease-out ${
+              item.isActive
+                ? 'scale-y-100 opacity-100 bg-white/90'
+                : 'scale-y-0 opacity-0 bg-current group-hover:scale-y-50 group-hover:opacity-35'
+            }`}
+          />
+          <span
+            className={`ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 ease-out group-hover:scale-110 ${
+              item.isActive ? item.iconActiveCls : item.iconIdleCls
+            }`}
+          >
+            <Icon className="h-4 w-4" strokeWidth={2.5} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[13px] font-extrabold leading-tight">{item.label}</div>
+            <div
+              className={`mt-0.5 truncate text-[11px] font-bold leading-tight ${
+                item.isActive ? 'text-white/85' : 'text-[#777777] dark:text-slate-400'
+              }`}
+            >
+              {item.subtitle}
+            </div>
+          </div>
+        </button>
+      );
+    });
+  };
+
+  const renderQuickToggles = (staggerIndex = 5) => (
+    <div
+      style={drawerOpen ? { animationDelay: `${staggerIndex * 35}ms` } : undefined}
+      className={`grid grid-cols-2 gap-2 ${drawerOpen ? 'animate-drawer-item' : ''}`}
+    >
+      <button
+        type="button"
+        data-sound="none"
+        onClick={() => onSetDarkMode?.(!darkMode)}
+        aria-pressed={darkMode}
+        title={darkMode ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
+        className={`flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d px-2 text-xs font-extrabold active:translate-y-[2px] active:border-b-2 active:duration-75 cursor-pointer ${
+          darkMode ? 'btn-3d-purple' : 'btn-3d-white text-[#CC7700]'
+        }`}
+      >
+        {darkMode ? (
+          <Moon key="drawer-dark" className="animate-icon-spin-pop h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+        ) : (
+          <Sun key="drawer-light" className="animate-icon-spin-pop h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+        )}
+        <span className="truncate">{darkMode ? 'Tối' : 'Sáng'}</span>
+      </button>
+
+      <button
+        type="button"
+        data-sound="none"
+        onClick={() => onToggleSound?.()}
+        aria-pressed={soundEnabled}
+        title={soundEnabled ? 'Tắt âm thanh hiệu ứng' : 'Bật âm thanh hiệu ứng'}
+        className={`flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d px-2 text-xs font-extrabold active:translate-y-[2px] active:border-b-2 active:duration-75 cursor-pointer ${
+          soundEnabled ? 'btn-3d-green' : 'btn-3d-white text-[#777777]'
+        }`}
+      >
+        {soundEnabled ? (
+          <Volume2 key="drawer-sound-on" className="animate-icon-bounce-pop h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+        ) : (
+          <VolumeX key="drawer-sound-off" className="animate-icon-bounce-pop h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+        )}
+        <span className="truncate">{soundEnabled ? 'Âm: Bật' : 'Âm: Tắt'}</span>
+      </button>
+    </div>
+  );
 
   const renderFooterActions = ({ includeInstallApp = false } = {}) => (
     <>
@@ -348,7 +584,7 @@ export default function Header({
               onClick={() => {
                 setConfirmReset(false);
                 onResetCurrentPart?.();
-                setDrawerOpen(false);
+                closeDrawer();
               }}
               className="rounded-lg btn-3d btn-3d-coral px-2.5 py-1 text-[11px] cursor-pointer"
             >
@@ -380,7 +616,7 @@ export default function Header({
             type="button"
             onClick={() => {
               onSelectPart('settings');
-              setDrawerOpen(false);
+              closeDrawer();
             }}
             aria-label="Cài đặt"
             title="Cài đặt"
@@ -399,22 +635,6 @@ export default function Header({
 
   return (
     <>
-      {/* Persistent Fixed Left Sidebar on PC / Laptop (lg+, docked beneath Header, visible on waiting screen & hidden once MockExamView starts) */}
-      {showDesktopSidebar && (
-        <aside
-          aria-label="Thanh điều hướng V-SAT"
-          className="hidden lg:fixed lg:top-[67px] lg:bottom-0 lg:left-0 lg:z-30 lg:flex lg:w-64 xl:w-72 lg:flex-col border-r-2 border-[#E2E8F0] bg-white/90 backdrop-blur-md"
-        >
-          <nav aria-label="Danh sách phần thi" className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
-            {renderNavItems(false)}
-          </nav>
-
-          <div className="mt-auto space-y-2 border-t-2 border-[#E2E8F0] bg-[#F8FAFC] p-3">
-            {renderFooterActions({ includeInstallApp: false })}
-          </div>
-        </aside>
-      )}
-
       <header
         className={`sticky top-0 z-40 safe-area-top w-full border-b-2 bg-white/85 backdrop-blur-md shadow-[0_2px_12px_-4px_rgba(15,23,42,0.08)] ${
           !isHubView && activeSubject?.accent?.headerBorder
@@ -433,26 +653,24 @@ export default function Header({
         <div className="flex h-14 w-full items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-3 sm:px-4 lg:px-6 xl:px-8">
           {/* Left: Hamburger Menu + Brand + Seonghyeon Avatar + Quick Subject Switcher */}
           <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
-            {!hideSidebar && (
-              !isExamLocked ? (
-                <button
-                  type="button"
-                  onClick={() => setDrawerOpen(true)}
-                  aria-label="Mở menu điều hướng"
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white sm:h-9 sm:w-9 cursor-pointer ${
-                    showDesktopSidebar ? 'lg:hidden' : ''
-                  }`}
-                >
-                  <Menu className="h-4 w-4" />
-                </button>
-              ) : (
-                <span
-                  title="Menu đã khóa trong giờ thi thử"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B] sm:h-9 sm:w-9"
-                >
-                  <Lock className="h-3.5 w-3.5" />
-                </span>
-              )
+            {!isExamLocked ? (
+              <button
+                type="button"
+                data-sound="nav"
+                onClick={openDrawer}
+                aria-label="Mở menu điều hướng"
+                aria-expanded={drawerOpen}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white sm:h-9 sm:w-9 cursor-pointer"
+              >
+                <Menu className="h-4 w-4" />
+              </button>
+            ) : (
+              <span
+                title="Menu đã khóa trong giờ thi thử"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B] sm:h-9 sm:w-9"
+              >
+                <Lock className="h-3.5 w-3.5" />
+              </span>
             )}
 
             <button
@@ -460,28 +678,18 @@ export default function Header({
               onClick={() => !isExamLocked && onOpenHub?.()}
               disabled={isExamLocked}
               title={isExamLocked ? 'Đang khóa trong giờ thi' : 'Về Menu tổng chọn môn'}
-              className={`${
-                isHubView
-                  ? 'min-w-0 truncate text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl'
-                  : 'hidden min-w-0 truncate text-base font-extrabold tracking-tight text-[#3C3C3C] sm:inline-block md:text-lg lg:text-xl'
-              } ${
+              className={`min-w-0 truncate text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl ${
                 isExamLocked
                   ? 'cursor-default'
                   : `${!isHubView && activeSubject?.accent?.brandHover ? activeSubject.accent.brandHover : 'hover:text-[#1899D6]'} cursor-pointer transition-colors`
               }`}
             >
-              {isHubView ? 'V-SAT Practice' : activeSubject?.brandTitle || 'V-SAT English'}
+              {isHubView || (!isSubjectHubView && activePart === 'settings')
+                ? 'V-SAT Practice'
+                : activeSubject?.brandTitle || 'V-SAT Practice'}
             </button>
 
-            <span
-              className={`${
-                isHubView ? 'hidden sm:inline' : 'hidden lg:inline'
-              } shrink-0 whitespace-nowrap text-xs font-semibold italic text-[#FF4B4B] xl:text-sm`}
-            >
-              - JiKhoa With Love -
-            </span>
-
-            {seonghyeonEnabled && (
+            {showSeonghyeonButton && (
               <button
                 type="button"
                 data-sound="none"
@@ -504,12 +712,12 @@ export default function Header({
                       ? 'Đóng chatbox anh Seonghyeon'
                       : 'Hỏi anh Seonghyeon'
                 }
-                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition sm:h-9 sm:w-9 ${
+                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition-transform duration-150 sm:h-9 sm:w-9 ${
                   isExamLocked
                     ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
                     : chatOpen
-                      ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] cursor-pointer'
-                      : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-105 cursor-pointer'
+                      ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] scale-105 active:scale-95 cursor-pointer'
+                      : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-110 active:scale-95 cursor-pointer'
                 }`}
               >
                 <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
@@ -521,6 +729,14 @@ export default function Header({
                 )}
               </button>
             )}
+
+            <span
+              className={`${
+                isHubView ? 'hidden sm:inline' : 'hidden lg:inline'
+              } shrink-0 whitespace-nowrap text-xs font-semibold italic text-[#FF4B4B] xl:text-sm`}
+            >
+              - JiKhoa With Love -
+            </span>
           </div>
 
           {/* Right: Daily Task Checklist Button (only when subject has Daily Task) + Live Timer / Location Pill */}
@@ -567,7 +783,7 @@ export default function Header({
                 <div
                   role="dialog"
                   aria-label="Mini Checklist Daily Task"
-                  className="fixed left-2.5 right-2.5 top-[calc(3.75rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+                  className="animate-modal-pop-in fixed left-2.5 right-2.5 top-[calc(3.75rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
                 >
                   {!dailyTask ? (
                     <div className="py-2 text-center">
@@ -772,46 +988,72 @@ export default function Header({
         </div>
       </header>
 
-      {/* Slide-over Navigation Drawer (always available on mobile; also available on desktop in MockExamView) */}
-      {!hideSidebar && drawerOpen && !isExamLocked && (
+      {/* Slide-over Navigation Drawer (Hub Menu, Mobile, and Desktop) */}
+      {drawerRendered && !isExamLocked && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label="Menu điều hướng V-SAT"
-          className={`fixed inset-0 z-50 flex ${showDesktopSidebar ? 'lg:hidden' : ''}`}
+          className={`fixed inset-0 z-50 flex ${
+            drawerOpen ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
         >
           <div
-            onClick={() => setDrawerOpen(false)}
-            className={`fixed inset-0 bg-slate-900/35 backdrop-blur-[2px] ${
-              showDesktopSidebar ? 'lg:hidden' : ''
+            onClick={(e) => {
+              e.stopPropagation();
+              if (drawerOpen) closeDrawer(e);
+            }}
+            className={`fixed inset-0 bg-slate-900/40 backdrop-blur-sm ${
+              drawerOpen
+                ? 'pointer-events-auto animate-drawer-backdrop-in'
+                : 'pointer-events-none animate-drawer-backdrop-out'
             }`}
           />
 
-          <aside className="relative z-10 flex h-full w-[290px] max-w-[84vw] flex-col safe-area-top safe-area-bottom border-r-2 border-[#E5E5E5] bg-white shadow-2xl">
+          <aside
+            className={`relative z-10 flex h-full w-[290px] max-w-[84vw] flex-col safe-area-top safe-area-bottom border-r-2 border-[#E5E5E5] bg-white shadow-2xl ${
+              drawerOpen ? 'animate-drawer-panel-in' : 'animate-drawer-panel-out'
+            }`}
+          >
             <div className="flex h-12 items-center justify-between gap-2 border-b-2 border-[#E5E5E5] px-3.5">
               <div className="flex min-w-0 items-baseline gap-1.5">
                 <span className="truncate text-sm font-black text-[#3C3C3C]">
-                  {activeSubject?.brandTitle || 'V-SAT English'}
+                  {isHubView ? 'V-SAT Practice' : activeSubject?.brandTitle || 'V-SAT Practice'}
                 </span>
-                <span className="shrink-0 text-[11px] font-extrabold text-[#1CB0F6]">Menu</span>
+                <span className="shrink-0 text-[11px] font-extrabold text-[#1CB0F6]">
+                  {hideSidebar ? 'Menu tổng' : 'Menu'}
+                </span>
               </div>
               <button
                 type="button"
                 data-sound="back"
-                onClick={() => setDrawerOpen(false)}
+                onClick={closeDrawer}
                 aria-label="Đóng menu"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#E5E5E5] text-[#777777] transition hover:bg-[#F7F7F7] hover:text-[#3C3C3C] cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#E5E5E5] text-[#777777] transition hover:bg-[#F7F7F7] hover:text-[#3C3C3C] active:translate-y-[1px] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <nav aria-label="Danh sách phần thi" className="flex-1 space-y-2 overflow-y-auto p-3">
-              {renderNavItems(true)}
+            <nav aria-label="Danh sách điều hướng" className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
+              {hideSidebar ? renderHubMenuItems(true) : renderNavItems(true, true)}
             </nav>
 
             <div className="mt-auto space-y-2 border-t-2 border-[#E5E5E5] bg-[#F7F7F7] p-3">
-              {renderFooterActions({ includeInstallApp: true })}
+              {renderQuickToggles(hideSidebar ? (isAdmin ? 5 : 4) : navParts.length)}
+              {!hideSidebar && renderFooterActions({ includeInstallApp: true })}
+              {hideSidebar && !isStandalone && (
+                <button
+                  type="button"
+                  onClick={handleInstallAppClick}
+                  className="flex h-10 w-full items-center justify-center gap-2 rounded-xl btn-3d btn-3d-blue px-3 text-xs cursor-pointer"
+                >
+                  <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-white/20 p-1">
+                    <Smartphone className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
+                  </span>
+                  <span>Cài thành App</span>
+                </button>
+              )}
             </div>
           </aside>
         </div>
@@ -827,17 +1069,13 @@ export default function Header({
         >
           <div
             onClick={() => setShowIosInstallGuide(false)}
-            className="fixed inset-0 bg-slate-900/35 backdrop-blur-[2px]"
+            className="animate-drawer-backdrop-in fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
           />
 
-          <div className="relative z-10 w-full max-w-sm rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 shadow-2xl">
+          <div className="animate-modal-pop-in relative z-10 w-full max-w-sm rounded-2xl border-2 border-[#E5E5E5] bg-white p-4 shadow-2xl">
             <div className="flex items-start justify-between gap-2.5 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <img
-                  src="/apple-touch-icon.png"
-                  alt="V-SAT Eng"
-                  className="h-9 w-9 shrink-0 rounded-xl border border-slate-200 object-cover"
-                />
+                <VsatLogo variant="icon" size="sm" className="shrink-0" ariaLabel="V-SAT Eng" />
                 <div>
                   <h2 className="text-sm font-bold text-slate-900">Cài V-SAT Eng thành App</h2>
                   <p className="text-[11px] text-slate-500">

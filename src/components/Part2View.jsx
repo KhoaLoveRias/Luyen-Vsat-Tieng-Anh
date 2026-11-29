@@ -396,7 +396,7 @@ export default function Part2View({
                           data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleMcqSelect(q.id, letter)}
-                          className={`flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left text-[13.5px] font-bold transition sm:text-sm ${
+                          className={`flex w-full items-start gap-2.5 rounded-xl p-2.5 text-left text-[13.5px] font-bold transition active:duration-75 sm:text-sm ${
                             examLargeDesktop
                               ? 'lg:items-center lg:gap-3.5 lg:rounded-2xl lg:px-5 lg:py-3.5 lg:text-base xl:text-[17px]'
                               : ''

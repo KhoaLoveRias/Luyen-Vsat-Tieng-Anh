@@ -153,7 +153,7 @@ export default function Part3View({
                   return (
                     <div
                       key={key}
-                      className={`font-reading flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-medium transition sm:text-[13px] ${
+                      className={`font-reading flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
                         examLargeDesktop
                           ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
                           : ''
@@ -161,7 +161,7 @@ export default function Part3View({
                         isDistractor
                           ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
                           : isSelectedSomewhere && !isRevealed
-                            ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75]'
+                            ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75] ring-2 ring-[#84D8FF]/70'
                             : 'border-[#ECE7DC] bg-white/85 text-[#2D2A26]'
                       }`}
                     >
@@ -282,7 +282,9 @@ export default function Part3View({
                           data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleToggleOption(p.id, letter)}
-                          className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition ${
+                          className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition active:duration-75 ${
+                            !isRevealed && isChosen ? 'animate-match-pop' : ''
+                          } ${
                             examLargeDesktop
                               ? 'lg:h-10 lg:w-10 xl:h-11 xl:w-11 lg:rounded-2xl lg:text-base'
                               : ''

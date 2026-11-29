@@ -156,7 +156,13 @@ export default function Part4View({
                       value={val}
                       onChange={(e) => handleInputChange(blankId, e.target.value)}
                       onKeyDown={(e) => handleKeyDown(e, blankId, inputRefs)}
-                      className={`h-8 w-28 rounded-xl border-2 px-2 py-0.5 text-center text-base font-extrabold leading-normal transition focus:outline-none sm:w-32 ${inputCls}`}
+                      className={`h-8 w-28 rounded-xl border-2 px-2 py-0.5 text-center text-base font-extrabold leading-normal transition focus:outline-none sm:w-32 ${
+                        isRevealed && res
+                          ? res.isCorrect
+                            ? 'animate-answer-pop'
+                            : 'animate-answer-shake'
+                          : ''
+                      } ${inputCls}`}
                     />
 
                     {isRevealed &&
@@ -301,7 +307,7 @@ export default function Part4View({
                     value={val}
                     onChange={(e) => handleInputChange(b.id, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, b.id, desktopInputRefs)}
-                    className={`h-9 w-48 rounded-xl border-2 px-3 text-center text-sm font-extrabold transition focus:outline-none ${
+                    className={`h-9 w-48 rounded-xl border-2 px-3 text-center text-sm font-extrabold transition-[transform,border-color,background-color,box-shadow] duration-150 focus:-translate-y-0.5 focus:outline-none ${
                       examLargeDesktop ? 'lg:h-12 lg:w-56 xl:w-64 lg:rounded-2xl lg:px-4 lg:text-base' : ''
                     } ${inputCls}`}
                   />

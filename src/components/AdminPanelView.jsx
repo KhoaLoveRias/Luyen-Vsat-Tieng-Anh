@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  CalendarClock,
   CheckCircle2,
   Clock,
   Crown,
@@ -17,6 +18,11 @@ import {
   playSuccessChimeSound,
   playSwitchSnapSound,
 } from '../utils/sound';
+import {
+  DEFAULT_VSAT_ROUNDS,
+  normalizeVsatRounds,
+  padTwo,
+} from '../utils/vsatSchedule';
 
 function formatUpdatedAt(updatedAt) {
   if (!updatedAt) return '';
@@ -54,7 +60,7 @@ function MaintenanceToggle3D({ checked, disabled, onToggle }) {
       }`}
     >
       <span
-        className={`flex h-8 w-9 items-center justify-center rounded-xl border-2 border-b-2 bg-white text-[11px] font-black shadow-sm transition-transform duration-200 ${
+        className={`switch-thumb-spring flex h-8 w-9 items-center justify-center rounded-xl border-2 border-b-2 bg-white text-[11px] font-black shadow-sm ${
           checked
             ? 'translate-x-9 border-[#FECACA] text-[#EA2B2B]'
             : 'translate-x-0 border-[#CBD5E1] text-[#64748B] dark:border-slate-500 dark:text-slate-600'
@@ -69,6 +75,8 @@ function MaintenanceToggle3D({ checked, disabled, onToggle }) {
 export default function AdminPanelView({
   maintenanceConfig = null,
   onUpdateMaintenance,
+  vsatRounds = null,
+  onUpdateVsatRounds,
   onBack,
   subjectConfig = null,
   userProfile = null,
@@ -88,6 +96,14 @@ export default function AdminPanelView({
   const isUpdatingRef = useRef(false);
   const feedbackTimerRef = useRef(null);
 
+  const normalizedRemoteRounds = normalizeVsatRounds(vsatRounds);
+  const [draftRounds, setDraftRounds] = useState(() => normalizedRemoteRounds);
+  const [isEditingRounds, setIsEditingRounds] = useState(false);
+  const [isSavingRounds, setIsSavingRounds] = useState(false);
+  const [scheduleFeedback, setScheduleFeedback] = useState(null);
+  const isSavingRoundsRef = useRef(false);
+  const scheduleFeedbackTimerRef = useRef(null);
+
   useEffect(() => {
     if (!isEditingMessage) {
       setDraftMessage(remoteMessage);
@@ -95,8 +111,15 @@ export default function AdminPanelView({
   }, [remoteMessage, isEditingMessage]);
 
   useEffect(() => {
+    if (!isEditingRounds) {
+      setDraftRounds(normalizeVsatRounds(vsatRounds));
+    }
+  }, [vsatRounds, isEditingRounds]);
+
+  useEffect(() => {
     return () => {
       if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+      if (scheduleFeedbackTimerRef.current) clearTimeout(scheduleFeedbackTimerRef.current);
     };
   }, []);
 
@@ -181,6 +204,58 @@ export default function AdminPanelView({
     setIsEditingMessage(true);
     setDraftMessage(DEFAULT_MAINTENANCE_MESSAGE);
   };
+
+  const showScheduleFeedback = (type, text) => {
+    setScheduleFeedback({ type, text });
+    if (scheduleFeedbackTimerRef.current) clearTimeout(scheduleFeedbackTimerRef.current);
+    scheduleFeedbackTimerRef.current = setTimeout(() => setScheduleFeedback(null), 3500);
+  };
+
+  const handleRoundFieldChange = (roundNumber, field, rawValue) => {
+    const parsed = Number(rawValue);
+    if (!Number.isInteger(parsed)) return;
+    setIsEditingRounds(true);
+    setDraftRounds((prev) =>
+      prev.map((item) =>
+        item.round === roundNumber ? { ...item, [field]: parsed } : item
+      )
+    );
+  };
+
+  const handleResetDefaultRounds = () => {
+    setIsEditingRounds(true);
+    setDraftRounds(DEFAULT_VSAT_ROUNDS.map((item) => ({ ...item })));
+    setScheduleFeedback(null);
+  };
+
+  const handleSaveRounds = async () => {
+    if (isSavingRoundsRef.current || isSavingRounds) return;
+    isSavingRoundsRef.current = true;
+    setIsSavingRounds(true);
+    setScheduleFeedback(null);
+
+    try {
+      const sanitized = normalizeVsatRounds(draftRounds);
+      const result = await onUpdateVsatRounds?.(sanitized);
+
+      if (result?.ok) {
+        setDraftRounds(sanitized);
+        setIsEditingRounds(false);
+        showScheduleFeedback('success', 'Đã cập nhật lịch thi V-SAT');
+      } else {
+        playLockThudSound();
+        showScheduleFeedback(
+          'error',
+          result?.error || 'Không thể lưu lịch thi V-SAT lên Firestore.'
+        );
+      }
+    } finally {
+      isSavingRoundsRef.current = false;
+      setIsSavingRounds(false);
+    }
+  };
+
+  const YEAR_OPTIONS = [2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032];
 
   const formattedUpdatedAt = formatUpdatedAt(maintenanceConfig?.updatedAt);
 
@@ -351,7 +426,7 @@ export default function AdminPanelView({
             <div
               role="status"
               aria-live="polite"
-              className={`mt-4 flex items-start gap-2.5 rounded-2xl border-2 p-3 text-xs font-extrabold sm:text-[13px] ${
+              className={`animate-toast-in mt-4 flex items-start gap-2.5 rounded-2xl border-2 p-3 text-xs font-extrabold sm:text-[13px] ${
                 feedback.type === 'success'
                   ? 'border-[#89E219] bg-[#D7FFB8] text-[#2B6600]'
                   : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
@@ -366,6 +441,124 @@ export default function AdminPanelView({
             </div>
           )}
         </div>
+      </section>
+
+      {/* V-SAT 7-Round Schedule Manager Card */}
+      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+        <div className="flex items-start gap-3.5 sm:items-center">
+          <div className="icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]">
+            <CalendarClock className="h-5 w-5" strokeWidth={2.5} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="text-sm font-black text-[#3C3C3C] dark:text-slate-100 sm:text-base">
+              Quản lý lịch 7 đợt thi V-SAT
+            </h2>
+            <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] dark:text-slate-400 sm:text-[13px]">
+              Thiết lập mốc Tháng/Năm cho từng đợt thi. Hệ thống đếm ngược sẽ tự động đồng bộ theo thời gian thực.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4 space-y-2.5 border-t-2 border-[#E2E8F0] pt-4 dark:border-slate-700 sm:mt-5 sm:pt-5">
+          {draftRounds.map((item) => {
+            const yearChoices = YEAR_OPTIONS.includes(item.year)
+              ? YEAR_OPTIONS
+              : [...YEAR_OPTIONS, item.year].sort((a, b) => a - b);
+
+            return (
+              <div
+                key={item.round}
+                className="flex flex-col gap-2.5 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70 sm:flex-row sm:items-center sm:justify-between sm:px-4"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-8 min-w-[72px] items-center justify-center rounded-xl border-2 border-[#FFCF80] bg-[#FFF0CC] px-2.5 text-xs font-black text-[#9A5300] dark:border-amber-500/45 dark:bg-amber-500/15 dark:text-amber-300">
+                    Đợt {item.round}
+                  </span>
+                  <span className="text-xs font-bold text-[#777777] dark:text-slate-400">
+                    Tháng {padTwo(item.month)}/{item.year}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                  <select
+                    aria-label={`Chọn tháng cho Đợt ${item.round}`}
+                    value={item.month}
+                    disabled={isSavingRounds}
+                    onChange={(e) => handleRoundFieldChange(item.round, 'month', e.target.value)}
+                    className="h-10 rounded-xl border-2 border-[#E2E8F0] bg-white px-2.5 text-xs font-extrabold text-[#3C3C3C] outline-none transition focus:border-[#1CB0F6] disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 sm:w-32 sm:text-sm"
+                  >
+                    {Array.from({ length: 12 }, (_, idx) => idx + 1).map((m) => (
+                      <option key={m} value={m}>
+                        Tháng {padTwo(m)}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    aria-label={`Chọn năm cho Đợt ${item.round}`}
+                    value={item.year}
+                    disabled={isSavingRounds}
+                    onChange={(e) => handleRoundFieldChange(item.round, 'year', e.target.value)}
+                    className="h-10 rounded-xl border-2 border-[#E2E8F0] bg-white px-2.5 text-xs font-extrabold text-[#3C3C3C] outline-none transition focus:border-[#1CB0F6] disabled:opacity-60 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 sm:w-28 sm:text-sm"
+                  >
+                    {yearChoices.map((y) => (
+                      <option key={y} value={y}>
+                        {y}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:flex-row sm:items-center sm:justify-end">
+          <button
+            type="button"
+            data-sound="tick"
+            disabled={isSavingRounds}
+            onClick={handleResetDefaultRounds}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-white px-4 text-xs sm:text-sm disabled:opacity-60 cursor-pointer"
+          >
+            <RotateCcw className="h-4 w-4" strokeWidth={2.5} />
+            <span>Khôi phục mặc định</span>
+          </button>
+
+          <button
+            type="button"
+            data-sound="success"
+            disabled={isSavingRounds}
+            onClick={handleSaveRounds}
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green px-5 text-xs sm:text-sm disabled:opacity-60 cursor-pointer"
+          >
+            {isSavingRounds ? (
+              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={2.5} />
+            ) : (
+              <Save className="h-4 w-4" strokeWidth={2.5} />
+            )}
+            <span>{isSavingRounds ? 'Đang lưu...' : 'Lưu lịch thi'}</span>
+          </button>
+        </div>
+
+        {scheduleFeedback && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`animate-toast-in mt-4 flex items-start gap-2.5 rounded-2xl border-2 p-3 text-xs font-extrabold sm:text-[13px] ${
+              scheduleFeedback.type === 'success'
+                ? 'border-[#89E219] bg-[#D7FFB8] text-[#2B6600]'
+                : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+            }`}
+          >
+            {scheduleFeedback.type === 'success' ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />
+            ) : (
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />
+            )}
+            <span>{scheduleFeedback.text}</span>
+          </div>
+        )}
       </section>
     </div>
   );

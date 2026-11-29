@@ -182,7 +182,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
         </section>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {SUBJECTS.map((subject) => {
+          {SUBJECTS.map((subject, idx) => {
             const Icon = SUBJECT_ICON_MAP[subject.iconName] || BookOpen;
             return (
               <button
@@ -193,7 +193,8 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                   setSelectedSubjectId(subject.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className={`group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-4 sm:active:translate-y-[3px] sm:active:border-b-4 lg:p-5 ${
+                style={{ animationDelay: `${idx * 40}ms` }}
+                className={`animate-hub-stagger group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left cursor-pointer transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 active:translate-y-[3px] active:border-b-2 active:duration-75 sm:rounded-3xl sm:border-b-8 sm:p-4 sm:active:translate-y-[3px] sm:active:border-b-4 lg:p-5 ${
                   subject.accent?.cardBorderHover || 'hover:border-[#1CB0F6]'
                 }`}
               >
@@ -326,10 +327,10 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
         >
           <div
             onClick={() => setPreviewExam(null)}
-            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
+            className="animate-drawer-backdrop-in fixed inset-0 bg-slate-900/45 backdrop-blur-sm"
           />
 
-          <div className="card-3d relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-b-4 shadow-2xl">
+          <div className="animate-modal-pop-in card-3d relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-b-4 shadow-2xl">
             <div className="flex items-center justify-between gap-3 border-b-2 border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 sm:px-6">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">

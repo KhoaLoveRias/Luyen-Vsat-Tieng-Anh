@@ -25,6 +25,7 @@ import {
 import AuthView from './components/AuthView';
 import Header, { PARTS } from './components/Header';
 import MainHubView from './components/MainHubView';
+import VsatInfoView from './components/VsatInfoView';
 import SubjectHubView from './components/SubjectHubView';
 import ExerciseToolbar from './components/ExerciseToolbar';
 import ActionFooter from './components/ActionFooter';
@@ -121,6 +122,10 @@ import {
   generateMockExam,
   gradeMockExam,
 } from './utils/mockExam';
+import {
+  DEFAULT_VSAT_ROUNDS,
+  normalizeVsatRounds,
+} from './utils/vsatSchedule';
 
 function mapPasswordUpdateError(error) {
   const code = error?.code || '';
@@ -178,9 +183,13 @@ export default function App() {
     maintenanceMessage: DEFAULT_MAINTENANCE_MESSAGE,
     updatedAt: null,
   });
+  const [vsatRounds, setVsatRounds] = useState(DEFAULT_VSAT_ROUNDS);
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
   const [isSubjectHubOpen, setIsSubjectHubOpen] = useState(false);
+  const [showVsatInfo, setShowVsatInfo] = useState(false);
+  const [hubSettingsView, setHubSettingsView] = useState(null); // null | 'main' | 'exam-bank' | 'admin'
+  const [hubSettingsNonce, setHubSettingsNonce] = useState(0);
   const isMainHubView = activeSubjectId === null;
   const isSubjectHubView = activeSubjectId !== null && isSubjectHubOpen;
   const isAnyHubView = isMainHubView || isSubjectHubView;
@@ -280,6 +289,7 @@ export default function App() {
             maintenanceMessage: DEFAULT_MAINTENANCE_MESSAGE,
             updatedAt: null,
           });
+          setVsatRounds(DEFAULT_VSAT_ROUNDS);
           return;
         }
         const data = snap.data() || {};
@@ -292,6 +302,7 @@ export default function App() {
           maintenanceMessage: message,
           updatedAt: data.updatedAt || null,
         });
+        setVsatRounds(normalizeVsatRounds(data.vsatRounds));
       },
       (err) => {
         console.debug('[Maintenance] listener error:', err?.message);
@@ -766,7 +777,6 @@ export default function App() {
   const isSoloPart = SOLO_PART_KEYS.includes(activePart);
   const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = !isAnyHubView && isMockTab && mockStatus === 'running';
-  const showDesktopSidebar = !isAnyHubView && !(isMockTab && isExamStarted);
 
   const currentState = isSoloPart ? partStates[activePart] : null;
   const currentItem = currentState?.item || null;
@@ -988,6 +998,8 @@ export default function App() {
 
       setActiveSubjectId(nextSubject.id);
       setIsSubjectHubOpen(Boolean(openSubjectHub));
+      setShowVsatInfo(false);
+      setHubSettingsView(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [isExamLocked, activePart, showToast]
@@ -1000,14 +1012,40 @@ export default function App() {
       return;
     }
     setDailyPopoverOpen(false);
+    setChatOpen(false);
     setIsExamStarted(false);
     if (mockStatus === 'submitted') {
       setMockStatus('idle');
     }
     setIsSubjectHubOpen(false);
     setActiveSubjectId(null);
+    setShowVsatInfo(false);
+    setHubSettingsView(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [isExamLocked, mockStatus, showToast]);
+
+  const handleOpenHubSettings = useCallback(
+    (subView = 'main') => {
+      if (isExamLocked) {
+        playLockThudSound();
+        showToast('error', 'Không thể rời phòng thi khi đang làm bài!');
+        return;
+      }
+      setDailyPopoverOpen(false);
+      setChatOpen(false);
+      setIsExamStarted(false);
+      if (mockStatus === 'submitted') {
+        setMockStatus('idle');
+      }
+      setIsSubjectHubOpen(false);
+      setActiveSubjectId(null);
+      setShowVsatInfo(false);
+      setHubSettingsView(subView);
+      setHubSettingsNonce((n) => n + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [isExamLocked, mockStatus, showToast]
+  );
 
   useEffect(() => {
     if (!isExamLocked && confirmExitToSubjectHub) {
@@ -1057,6 +1095,9 @@ export default function App() {
         if (mockStatus === 'submitted') {
           setMockStatus('idle');
         }
+      }
+      if (key === 'settings') {
+        setChatOpen(false);
       }
       setActivePart(key);
       setIsSubjectHubOpen(false);
@@ -1308,8 +1349,9 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleLogout = useCallback(async () => {
-    if (isExamLocked) {
+  const handleLogout = useCallback(async (options) => {
+    const force = Boolean(options && typeof options === 'object' && options.force === true);
+    if (!force && isExamLocked) {
       playLockThudSound();
       showToast('error', 'Không thể đăng xuất khi đang trong giờ làm bài thi!');
       return;
@@ -1329,6 +1371,8 @@ export default function App() {
     reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
     setActiveSubjectId(null);
     setIsSubjectHubOpen(false);
+    setShowVsatInfo(false);
+    setHubSettingsView(null);
     setActivePart('part1');
     setChatOpen(false);
     setChatRequest(null);
@@ -1357,7 +1401,7 @@ export default function App() {
   );
 
   const showMaintenanceOverlay =
-    !authLoading && maintenanceConfig.isMaintenance && !isAdmin;
+    Boolean(user) && !authLoading && maintenanceConfig.isMaintenance && !isAdmin;
 
   const handleUpdateMaintenance = useCallback(
     async ({ isMaintenance, maintenanceMessage }) => {
@@ -1395,14 +1439,47 @@ export default function App() {
     [isAdmin, showToast]
   );
 
+  const handleUpdateVsatRounds = useCallback(
+    async (nextRounds) => {
+      if (!isAdmin || !isFirebaseConfigured) {
+        return { ok: false, error: 'Bạn không có quyền quản trị hoặc Firebase chưa được cấu hình.' };
+      }
+      const sanitized = normalizeVsatRounds(nextRounds);
+      try {
+        await setDoc(
+          doc(firestoreDb, 'system', 'config'),
+          {
+            vsatRounds: sanitized,
+            updatedAt: serverTimestamp(),
+          },
+          { merge: true }
+        );
+        setVsatRounds(sanitized);
+        return { ok: true };
+      } catch (err) {
+        const msg = err?.message || 'Không thể lưu lịch thi V-SAT lên Firestore.';
+        showToast('error', msg);
+        return { ok: false, error: msg };
+      }
+    },
+    [isAdmin, showToast]
+  );
+
   const canvasClass = isMainHubView
     ? 'bg-study-canvas'
     : activeSubject?.accent?.canvasClass || 'bg-study-canvas';
   const viewKey = isMainHubView
-    ? 'main-hub'
+    ? hubSettingsView
+      ? 'hub-settings'
+      : showVsatInfo
+        ? 'vsat-info'
+        : 'main-hub'
     : isSubjectHubView
       ? `subject-hub-${activeSubjectId}`
       : `${activeSubjectId}-${activePart}`;
+
+  const canShowSeonghyeon =
+    seonghyeonEnabled && !isMainHubView && (isSubjectHubView || activePart !== 'settings');
 
   if (authLoading) {
     return (
@@ -1425,16 +1502,11 @@ export default function App() {
 
   if (!user) {
     return (
-      <>
-        <AuthView
-          onPendingProfile={(profile) => {
-            pendingProfileRef.current = profile;
-          }}
-        />
-        {showMaintenanceOverlay && (
-          <MaintenanceOverlay message={maintenanceConfig.maintenanceMessage} />
-        )}
-      </>
+      <AuthView
+        onPendingProfile={(profile) => {
+          pendingProfileRef.current = profile;
+        }}
+      />
     );
   }
 
@@ -1458,7 +1530,6 @@ export default function App() {
         partsList={activePartsList}
         activePart={activePart}
         onSelectPart={handleSelectPart}
-        isExamStarted={isExamStarted}
         mockStatus={mockStatus}
         mockSecondsLeft={mockSecondsLeft}
         canResetCurrentPart={isSoloPart && doneCount > 0}
@@ -1486,9 +1557,25 @@ export default function App() {
         wrongCount={wrongIds.length}
         seonghyeonEnabled={seonghyeonEnabled}
         displayName={userProfile.displayName}
+        isVsatInfoOpen={isMainHubView && showVsatInfo}
+        hubSettingsView={isMainHubView ? hubSettingsView : null}
+        onOpenVsatInfo={() => {
+          setChatOpen(false);
+          setActiveSubjectId(null);
+          setIsSubjectHubOpen(false);
+          setHubSettingsView(null);
+          setShowVsatInfo(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        onOpenHubSettings={handleOpenHubSettings}
+        isAdmin={isAdmin}
+        darkMode={darkMode}
+        onSetDarkMode={handleSetDarkMode}
+        soundEnabled={soundEnabled}
+        onToggleSound={handleToggleSound}
       />
 
-      <div className={`flex flex-1 flex-col ${showDesktopSidebar ? 'lg:pl-64 xl:pl-72' : ''}`}>
+      <div className="flex flex-1 flex-col">
         <main
           className={
             !isAnyHubView && isMockTab && isExamStarted
@@ -1498,13 +1585,48 @@ export default function App() {
         >
         <div key={viewKey} className="animate-view-enter space-y-3">
         {isMainHubView ? (
-          <MainHubView
-            subjects={SUBJECTS}
-            onSelectSubject={(id) => handleSelectSubject(id, { openSubjectHub: true })}
-            displayName={userProfile.displayName}
-            avatarId={userProfile.avatar}
-            onLogout={handleLogout}
-          />
+          hubSettingsView ? (
+            <SettingsView
+              soundEnabled={soundEnabled}
+              onToggleSound={handleToggleSound}
+              seonghyeonEnabled={seonghyeonEnabled}
+              onToggleSeonghyeon={handleToggleSeonghyeon}
+              darkMode={darkMode}
+              onSetDarkMode={handleSetDarkMode}
+              subjectConfig={activeSubject}
+              userProfile={userProfile}
+              onSaveProfile={handleUpdateUserProfile}
+              isAdmin={isAdmin}
+              maintenanceConfig={maintenanceConfig}
+              onUpdateMaintenance={handleUpdateMaintenance}
+              vsatRounds={vsatRounds}
+              onUpdateVsatRounds={handleUpdateVsatRounds}
+              initialSubView={hubSettingsView}
+              initialSubViewNonce={hubSettingsNonce}
+            />
+          ) : showVsatInfo ? (
+            <VsatInfoView
+              vsatRounds={vsatRounds}
+              onBack={() => {
+                setShowVsatInfo(false);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          ) : (
+            <MainHubView
+              subjects={SUBJECTS}
+              vsatRounds={vsatRounds}
+              onSelectSubject={(id) => handleSelectSubject(id, { openSubjectHub: true })}
+              onOpenVsatInfo={() => {
+                setHubSettingsView(null);
+                setShowVsatInfo(true);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              displayName={userProfile.displayName}
+              avatarId={userProfile.avatar}
+              onLogout={handleLogout}
+            />
+          )
         ) : isSubjectHubView ? (
           <SubjectHubView
             subject={activeSubject}
@@ -1534,6 +1656,7 @@ export default function App() {
             onRetrySame={handleRetrySameMock}
             onNewExam={handleStartNewMock}
             onExit={handleExitMock}
+            onBack={handleOpenSubjectHub}
             onChangeAnswers={setMockAnswers}
             onSubmit={handleSubmitMock}
             subjectConfig={activeSubject}
@@ -1580,6 +1703,8 @@ export default function App() {
             isAdmin={isAdmin}
             maintenanceConfig={maintenanceConfig}
             onUpdateMaintenance={handleUpdateMaintenance}
+            vsatRounds={vsatRounds}
+            onUpdateVsatRounds={handleUpdateVsatRounds}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -1658,7 +1783,7 @@ export default function App() {
                   </button>
                 </div>
               ) : (
-                <div key={`${activePart}-${currentItem?.code || 'empty'}`} className="animate-view-enter p-3 sm:p-4">
+                <div key={`${activePart}-${currentItem?.code || 'empty'}`} className="animate-question-slide p-3 sm:p-4">
                   {activePart === 'part1' && (
                     <Part1View
                       embedded
@@ -1737,9 +1862,9 @@ export default function App() {
         >
           <div
             onClick={() => setConfirmExitToSubjectHub(false)}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px]"
+            className="animate-drawer-backdrop-in fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
           />
-          <div className="relative z-10 w-full max-w-sm rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-2xl">
+          <div className="animate-modal-pop-in relative z-10 w-full max-w-sm rounded-2xl border-2 border-[#E5E5E5] bg-white p-5 shadow-2xl">
             <div className="flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]">
                 <LogOut className="h-5 w-5" strokeWidth={2.5} />
@@ -1775,9 +1900,10 @@ export default function App() {
 
       {toast && (
         <div
+          key={toast.text}
           role="status"
           aria-live="polite"
-          className={`fixed bottom-16 right-4 z-50 flex items-center gap-2 rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold shadow-lg ${
+          className={`animate-toast-in fixed top-16 right-4 z-50 flex items-center gap-2 rounded-2xl border-2 border-b-4 px-3.5 py-2.5 text-xs font-extrabold shadow-lg sm:top-20 ${
             toast.type === 'success'
               ? 'border-[#46A302] bg-[#58CC02] text-white'
               : 'border-[#EA2B2B] bg-[#FF4B4B] text-white'
@@ -1792,7 +1918,7 @@ export default function App() {
         </div>
       )}
 
-      {seonghyeonEnabled && (
+      {canShowSeonghyeon && (
         <SeonghyeonChatbox
           key={user.uid}
           isOpen={chatOpen}
@@ -1810,7 +1936,10 @@ export default function App() {
       )}
 
       {showMaintenanceOverlay && (
-        <MaintenanceOverlay message={maintenanceConfig.maintenanceMessage} />
+        <MaintenanceOverlay
+          message={maintenanceConfig.maintenanceMessage}
+          onLogout={() => handleLogout({ force: true })}
+        />
       )}
     </div>
   );
