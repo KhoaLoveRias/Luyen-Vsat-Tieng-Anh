@@ -43,15 +43,21 @@ function sampleUnique(arr, count) {
 }
 
 export function generateMockExam(bank) {
-  const part1Items = sampleUnique(bank.part1, 7);
-  const part2Item = pickRandom(bank.part2);
+  const part1Items = sampleUnique(bank.part1 || [], Math.min(7, (bank.part1 || []).length));
+  const part2Item = pickRandom(bank.part2 || []);
 
-  const part3Items = PART3_ORDER.map((category) => {
-    const pool = bank.part3.filter((item) => item.category === category);
-    return pickRandom(pool.length > 0 ? pool : bank.part3);
-  });
+  const part3Pool = bank.part3 || [];
+  const hasEnglishCategories = PART3_ORDER.every((cat) =>
+    part3Pool.some((item) => item.category === cat)
+  );
+  const part3Items = hasEnglishCategories
+    ? PART3_ORDER.map((category) => {
+        const pool = part3Pool.filter((item) => item.category === category);
+        return pickRandom(pool.length > 0 ? pool : part3Pool);
+      })
+    : sampleUnique(part3Pool, Math.min(5, part3Pool.length));
 
-  const part4Item = pickRandom(bank.part4);
+  const part4Item = pickRandom(bank.part4 || []);
 
   return {
     id: `mock-${Date.now()}`,

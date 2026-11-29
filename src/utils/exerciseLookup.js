@@ -1,4 +1,4 @@
-import vsatBank from '../data/vsatBank.json';
+import { DEFAULT_SUBJECT_ID, SUBJECTS } from '../config/subjects';
 
 export const SOLO_PART_KEYS = ['part1', 'part2', 'part3', 'part4'];
 
@@ -18,31 +18,51 @@ export const PART_LABEL_BY_KEY = {
 
 const PART3_CATEGORY_LABELS = {
   social: 'Giao tiếp xã hội',
-  cause_effect: 'Nguyên nhân – Kết quả',
-  inversion_conditional: 'Đảo ngữ & Điều kiện',
-  relative_clause: 'Mệnh đề quan hệ',
-  cleft_sentence: 'Câu chẻ nhấn mạnh',
+  'cause-effect': 'Nguyên nhân – Kết quả',
+  'inversion-conditional': 'Đảo ngữ & Điều kiện',
+  'relative-clause': 'Mệnh đề quan hệ',
+  cleft: 'Câu chẻ & Nhấn mạnh',
+  'author-work': 'Tác giả – Tác phẩm',
+  rhetoric: 'Biện pháp tu từ',
+  style: 'Phong cách ngôn ngữ',
+  genre: 'Thể loại văn học',
+  discourse: 'Phương thức biểu đạt',
 };
 
-const BY_CODE = new Map();
-const CODE_BY_ID = new Map();
+const BY_SUBJECT_CODE = new Map();
+const BY_SUBJECT_LEGACY_ID = new Map();
+const BY_GLOBAL_CODE = new Map();
 
-for (const partKey of SOLO_PART_KEYS) {
-  const list = Array.isArray(vsatBank[partKey]) ? vsatBank[partKey] : [];
-  list.forEach((item, index) => {
-    if (!item?.code) return;
-    const normalized = String(item.code).trim().toLowerCase();
-    BY_CODE.set(normalized, {
-      code: item.code,
-      partKey,
-      partLabel: PART_LABEL_BY_KEY[partKey],
-      index,
-      item,
+for (const subject of SUBJECTS) {
+  const codeMap = new Map();
+  const idMap = new Map();
+  const bank = subject.bank || {};
+
+  for (const partKey of SOLO_PART_KEYS) {
+    const list = Array.isArray(bank[partKey]) ? bank[partKey] : [];
+    list.forEach((item, index) => {
+      if (!item?.code) return;
+      const normalized = String(item.code).trim().toLowerCase();
+      const entry = {
+        subjectId: subject.id,
+        code: item.code,
+        partKey,
+        partLabel: subject.partMeta?.[partKey]?.shortBadge || PART_LABEL_BY_KEY[partKey],
+        index,
+        item,
+      };
+      codeMap.set(normalized, entry);
+      if (!BY_GLOBAL_CODE.has(normalized)) {
+        BY_GLOBAL_CODE.set(normalized, entry);
+      }
+      if (item.id) {
+        idMap.set(item.id, item.code);
+      }
     });
-    if (item.id) {
-      CODE_BY_ID.set(item.id, item.code);
-    }
-  });
+  }
+
+  BY_SUBJECT_CODE.set(subject.id, codeMap);
+  BY_SUBJECT_LEGACY_ID.set(subject.id, idMap);
 }
 
 export function normalizeExerciseCode(rawCode) {
@@ -54,15 +74,18 @@ export function normalizeExerciseCode(rawCode) {
     .replace(/[\s_-]+/g, '');
 }
 
-export function findExerciseByCode(rawCode) {
+export function findExerciseByCode(rawCode, subjectId = null) {
   const code = normalizeExerciseCode(rawCode);
   if (!code) return null;
-  return BY_CODE.get(code) || null;
+  if (subjectId) {
+    return BY_SUBJECT_CODE.get(subjectId)?.get(code) || null;
+  }
+  return BY_GLOBAL_CODE.get(code) || null;
 }
 
-export function getCodeByLegacyId(id) {
+export function getCodeByLegacyId(id, subjectId = DEFAULT_SUBJECT_ID) {
   if (!id) return null;
-  return CODE_BY_ID.get(id) || null;
+  return BY_SUBJECT_LEGACY_ID.get(subjectId)?.get(id) || null;
 }
 
 function truncateText(text, maxLen = 140) {
@@ -84,7 +107,10 @@ export function getExercisePreview(partKey, item) {
 
   if (partKey === 'part2') {
     const firstParagraphs = Array.isArray(item.paragraphs)
-      ? item.paragraphs.map((p) => p?.text || '').join(' ')
+      ? item.paragraphs
+          .map((p) => (typeof p === 'string' ? p : p?.text || ''))
+          .filter(Boolean)
+          .join(' ')
       : '';
     return {
       title: item.title || item.source || item.code,

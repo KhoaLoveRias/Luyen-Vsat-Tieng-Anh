@@ -56,7 +56,10 @@ export default function MockExamView({
   onExit,
   onChangeAnswers,
   onSubmit,
+  subjectConfig = null,
 }) {
+  const partMeta = subjectConfig?.partMeta;
+  const subjectName = subjectConfig?.name || 'V-SAT';
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [activeQuestion, setActiveQuestion] = useState(1);
@@ -85,8 +88,6 @@ export default function MockExamView({
   const { statuses, answeredQuestions } = getMockQuestionAnswerStatus(exam, answers);
   const isLowTime = status === 'running' && secondsLeft < 300;
   const elapsedSeconds = MOCK_DURATION_SECONDS - secondsLeft;
-  const timeLeftPct = Math.max(0, Math.min(100, Math.round((secondsLeft / MOCK_DURATION_SECONDS) * 100)));
-  const progressPct = Math.round((answeredQuestions / 25) * 100);
 
   const handleExportPdf = async () => {
     if (isExportingPdf || !exam || !result) return;
@@ -132,7 +133,7 @@ export default function MockExamView({
         <div className="border-b-2 border-[#E5E5E5] bg-[#FFF5F5] p-4 sm:p-5">
           <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-white px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
             <Timer className="h-3.5 w-3.5" />
-            Phòng thi thử chuẩn Ma trận V-SAT
+            Phòng thi thử chuẩn Ma trận V-SAT {subjectConfig ? `• ${subjectName}` : ''}
           </div>
           <h2 className="mt-2.5 text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl">
             Đề Thi Tổng Hợp 25 Câu • 60 Phút • 150 Điểm
@@ -147,22 +148,30 @@ export default function MockExamView({
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] p-3">
               <p className="text-[11px] font-extrabold uppercase text-[#1899D6]">Part 1 • Câu 1–7</p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">7 bài Thông báo</p>
+              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+                {partMeta?.part1?.waitingTitle || '7 bài Thông báo'}
+              </p>
               <p className="text-[11px] font-bold text-[#777777]">Tối đa 42 điểm</p>
             </div>
             <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-3">
               <p className="text-[11px] font-extrabold uppercase text-[#46A302]">Part 2 • Câu 8–15</p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">Đọc hiểu 8 câu</p>
+              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+                {partMeta?.part2?.waitingTitle || 'Đọc hiểu 8 câu'}
+              </p>
               <p className="text-[11px] font-bold text-[#777777]">Tối đa 48 điểm</p>
             </div>
             <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3">
               <p className="text-[11px] font-extrabold uppercase text-[#CC7700]">Part 3 • Câu 16–20</p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">5 bảng Nối câu</p>
+              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+                {partMeta?.part3?.waitingTitle || '5 bảng Nối câu'}
+              </p>
               <p className="text-[11px] font-bold text-[#777777]">Tối đa 30 điểm</p>
             </div>
             <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] p-3">
               <p className="text-[11px] font-extrabold uppercase text-[#7D43C7]">Part 4 • Câu 21–25</p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">Điền từ 5 ô</p>
+              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+                {partMeta?.part4?.waitingTitle || 'Điền từ 5 ô'}
+              </p>
               <p className="text-[11px] font-bold text-[#777777]">Tối đa 30 điểm</p>
             </div>
           </div>
@@ -228,73 +237,47 @@ export default function MockExamView({
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="grid flex-1 grid-cols-3 gap-2">
             {/* Điểm số (Orange #FF9600) */}
-            <div className="rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-1.5">
-              <div className="flex items-center justify-between gap-1">
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#CC7700]">
-                  <Trophy className="h-3 w-3 text-[#FF9600]" />
-                  Điểm số
-                </span>
-                <span className="text-[11px] font-black text-[#3C3C3C]">
-                  {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
-                </span>
-              </div>
-              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#F0F0F0]">
-                <div
-                  className="h-full rounded-full bg-[#FF9600] transition-all duration-500"
-                  style={{ width: `${isSubmitted ? result?.overallPct ?? 0 : 0}%` }}
-                />
-              </div>
+            <div className="flex items-center justify-between gap-1 rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-2">
+              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#CC7700]">
+                <Trophy className="h-3 w-3 text-[#FF9600]" />
+                Điểm số
+              </span>
+              <span className="text-[11px] font-black text-[#3C3C3C]">
+                {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
+              </span>
             </div>
 
             {/* Tiến độ (Green #58CC02) */}
-            <div className="rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-1.5">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
-                <span className="text-[11px] font-black text-[#3C3C3C]">
-                  {answeredQuestions}/25
-                </span>
-              </div>
-              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#F0F0F0]">
-                <div
-                  className="h-full rounded-full bg-[#58CC02] transition-all duration-300"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
+            <div className="flex items-center justify-between gap-1 rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-2">
+              <span className="text-[10px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
+              <span className="text-[11px] font-black text-[#3C3C3C]">
+                {answeredQuestions}/25
+              </span>
             </div>
 
             {/* Thời gian (Blue #1CB0F6 / Coral #FF4B4B when low) */}
             <div
-              className={`rounded-xl border-2 px-2.5 py-1.5 ${
+              className={`flex items-center justify-between gap-1 rounded-xl border-2 px-2.5 py-2 ${
                 isLowTime
                   ? 'border-[#FF4B4B] bg-[#FFF5F5] animate-pulse'
                   : 'border-[#E5E5E5] bg-white'
               }`}
             >
-              <div className="flex items-center justify-between gap-1">
-                <span
-                  className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase ${
-                    isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
-                  }`}
-                >
-                  <Clock className="h-3 w-3" />
-                  Thời gian
-                </span>
-                <span
-                  className={`text-[11px] font-black ${
-                    isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
-                  }`}
-                >
-                  {isSubmitted ? 'Đã nộp' : formatTimeMMSS(secondsLeft)}
-                </span>
-              </div>
-              <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#F0F0F0]">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    isLowTime ? 'bg-[#FF4B4B]' : 'bg-[#1CB0F6]'
-                  }`}
-                  style={{ width: `${isSubmitted ? 100 : timeLeftPct}%` }}
-                />
-              </div>
+              <span
+                className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase ${
+                  isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
+                }`}
+              >
+                <Clock className="h-3 w-3" />
+                Thời gian
+              </span>
+              <span
+                className={`text-[11px] font-black ${
+                  isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
+                }`}
+              >
+                {isSubmitted ? 'Đã nộp' : formatTimeMMSS(secondsLeft)}
+              </span>
             </div>
           </div>
 
@@ -482,12 +465,6 @@ export default function MockExamView({
                     : part.tier === 'fair'
                       ? 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]'
                       : 'bg-[#FFDFE0] text-[#EA2B2B] border-[#FF9E9E]';
-                const barCls =
-                  part.tier === 'good'
-                    ? 'bg-[#58CC02]'
-                    : part.tier === 'fair'
-                      ? 'bg-[#FF9600]'
-                      : 'bg-[#FF4B4B]';
 
                 return (
                   <div
@@ -509,12 +486,6 @@ export default function MockExamView({
                       >
                         {part.label}
                       </span>
-                    </div>
-                    <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#E5E5E5]">
-                      <div
-                        className={`h-full rounded-full transition-all duration-500 ${barCls}`}
-                        style={{ width: `${part.pct}%` }}
-                      />
                     </div>
                   </div>
                 );
@@ -585,10 +556,10 @@ export default function MockExamView({
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm lg:text-base xl:text-[17px]">
-            PART 1 – Câu 1–7: Đọc thông báo / tin nhắn (True / False)
+            {partMeta?.part1?.mockTitle || 'PART 1 – Câu 1–7: Đọc thông báo / tin nhắn (True / False)'}
           </h3>
           <p className="text-[11px] font-bold text-[#1899D6] lg:text-sm">
-            Thang điểm: 1 ý = 1đ, 2 ý = 2đ, 3 ý = 3đ, 4 ý = 6đ (tối đa 42đ).
+            {partMeta?.part1?.mockSub || 'Thang điểm: 1 ý = 1đ, 2 ý = 2đ, 3 ý = 3đ, 4 ý = 6đ (tối đa 42đ).'}
           </p>
         </div>
 
@@ -610,6 +581,7 @@ export default function MockExamView({
             scoreBadge={renderScoreBadge(idx + 1)}
             showHints={false}
             examLargeDesktop
+            subjectConfig={subjectConfig}
           />
         ))}
       </section>
@@ -618,10 +590,12 @@ export default function MockExamView({
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#2B6600] sm:text-sm lg:text-base xl:text-[17px]">
-            PART 2 – Câu 8–15: Đọc hiểu học thuật (T/F &amp; Trắc nghiệm A/B/C/D)
+            {partMeta?.part2?.mockTitle ||
+              'PART 2 – Câu 8–15: Đọc hiểu học thuật (T/F & Trắc nghiệm A/B/C/D)'}
           </h3>
           <p className="text-[11px] font-bold text-[#46A302] lg:text-sm">
-            Câu 8–9 theo thang 1/2/3/6đ; Câu 10–15 mỗi câu 6đ (tối đa 48đ).
+            {partMeta?.part2?.mockSub ||
+              'Câu 8–9 theo thang 1/2/3/6đ; Câu 10–15 mỗi câu 6đ (tối đa 48đ).'}
           </p>
         </div>
 
@@ -641,6 +615,7 @@ export default function MockExamView({
           questionScores={result?.questionScores ?? null}
           showHints={false}
           examLargeDesktop
+          subjectConfig={subjectConfig}
         />
       </section>
 
@@ -648,10 +623,10 @@ export default function MockExamView({
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#7A4400] sm:text-sm lg:text-base xl:text-[17px]">
-            PART 3 – Câu 16–20: Nối cột Matching 4×6
+            {partMeta?.part3?.mockTitle || 'PART 3 – Câu 16–20: Nối cột Matching 4×6'}
           </h3>
           <p className="text-[11px] font-bold text-[#CC7700] lg:text-sm">
-            Mỗi cặp ghép đúng = 1.5đ, tối đa 6đ/câu (tổng 30đ).
+            {partMeta?.part3?.mockSub || 'Mỗi cặp ghép đúng = 1.5đ, tối đa 6đ/câu (tổng 30đ).'}
           </p>
         </div>
 
@@ -681,9 +656,12 @@ export default function MockExamView({
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm lg:text-base xl:text-[17px]">
-            PART 4 – Câu 21–25: Điền từ đoạn văn Open Cloze (ONE word)
+            {partMeta?.part4?.mockTitle ||
+              'PART 4 – Câu 21–25: Điền từ đoạn văn Open Cloze (ONE word)'}
           </h3>
-          <p className="text-[11px] font-bold text-[#7D43C7] lg:text-sm">Mỗi ô đúng = 6đ (tổng 30đ).</p>
+          <p className="text-[11px] font-bold text-[#7D43C7] lg:text-sm">
+            {partMeta?.part4?.mockSub || 'Mỗi ô đúng = 6đ (tổng 30đ).'}
+          </p>
         </div>
 
         <Part4View
@@ -703,6 +681,7 @@ export default function MockExamView({
           questionScores={result?.questionScores ?? null}
           showHints={false}
           examLargeDesktop
+          subjectConfig={subjectConfig}
         />
       </section>
         </div>
@@ -751,14 +730,6 @@ export default function MockExamView({
                     {isSubmitted ? 'Đã nộp' : formatTimeMMSS(secondsLeft)}
                   </span>
                 </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-white/80 p-0.5">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      isLowTime ? 'bg-[#FF4B4B]' : 'bg-[#1CB0F6]'
-                    }`}
-                    style={{ width: `${isSubmitted ? 100 : timeLeftPct}%` }}
-                  />
-                </div>
               </div>
 
               <div className="rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9EB] p-2.5 xl:p-3">
@@ -771,12 +742,6 @@ export default function MockExamView({
                 <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
                   {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
                 </p>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
-                  <div
-                    className="h-full rounded-full bg-[#FF9600] transition-all duration-500"
-                    style={{ width: `${isSubmitted ? result?.overallPct ?? 0 : 0}%` }}
-                  />
-                </div>
               </div>
 
               <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-2.5 xl:p-3">
@@ -784,12 +749,6 @@ export default function MockExamView({
                 <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
                   {answeredQuestions}/25
                 </p>
-                <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/80">
-                  <div
-                    className="h-full rounded-full bg-[#58CC02] transition-all duration-300"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
               </div>
             </div>
 

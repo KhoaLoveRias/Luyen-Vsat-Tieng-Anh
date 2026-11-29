@@ -49,6 +49,36 @@ const KIND_STYLES = {
     headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
     badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
   },
+  poem: {
+    label: 'Thơ ca',
+    icon: Megaphone,
+    headerBg: 'bg-[#F0DEFF]/60 border-[#CE82FF] text-[#4C1D95]',
+    badge: 'bg-white text-[#7D43C7] border border-[#CE82FF]',
+  },
+  prose: {
+    label: 'Văn xuôi',
+    icon: Mail,
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+  },
+  essay: {
+    label: 'Nghị luận',
+    icon: FileWarning,
+    headerBg: 'bg-[#FFF0CC]/70 border-[#FFC800] text-[#7A4400]',
+    badge: 'bg-white text-[#B86800] border border-[#FFC800]',
+  },
+  folklore: {
+    label: 'Ca dao / Dân gian',
+    icon: Home,
+    headerBg: 'bg-[#E8FAF8] border-[#99F6E4] text-[#005B52]',
+    badge: 'bg-white text-[#00897B] border border-[#64DFD3]',
+  },
+  informational: {
+    label: 'Văn bản thông tin',
+    icon: Bell,
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+  },
 };
 
 export default function Part1View({
@@ -63,8 +93,18 @@ export default function Part1View({
   showHints = true,
   embedded = false,
   examLargeDesktop = false,
+  subjectConfig = null,
 }) {
   const theme = PART_THEMES.part1;
+  const tfLabels = subjectConfig?.tfLabels || {
+    T: 'True',
+    F: 'False',
+    TUpper: 'TRUE',
+    FUpper: 'FALSE',
+  };
+  const instructionText =
+    subjectConfig?.partMeta?.part1?.instruction ||
+    'Read the notice/message/advertisement and decide if the statements (1–4) are TRUE or FALSE.';
   const kindMeta = KIND_STYLES[item.kind] || KIND_STYLES.notice;
   const KindIcon = kindMeta.icon;
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
@@ -121,7 +161,7 @@ export default function Part1View({
               examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
             }`}
           >
-            Read the notice/message/advertisement and decide if the statements (1–4) are TRUE or FALSE.
+            {instructionText}
           </p>
 
           <div
@@ -210,7 +250,7 @@ export default function Part1View({
                   >
                     {['T', 'F'].map((val) => {
                       const isChosen = selected === val;
-                      const label = val === 'T' ? 'True' : 'False';
+                      const label = val === 'T' ? tfLabels.T : tfLabels.F;
 
                       let btnCls =
                         'border-2 border-b-4 border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-[2px] active:border-b-2';
@@ -264,7 +304,7 @@ export default function Part1View({
                         <X className="h-4 w-4" />
                         {res.userAnswer ? 'Chưa đúng' : 'Chưa chọn'} — Đáp án:{' '}
                         <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
-                          {res.correctAnswer === 'T' ? 'TRUE' : 'FALSE'}
+                          {res.correctAnswer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                         </strong>
                       </span>
                     )}
@@ -317,7 +357,7 @@ export default function Part1View({
                           : 'bg-[#FFF0CC] text-[#B86800]'
                       }`}
                     >
-                      {st.answer === 'T' ? 'TRUE' : 'FALSE'}
+                      {st.answer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                     </span>
                     <span className="font-semibold italic text-[#777777]">{st.text}</span>
                   </div>

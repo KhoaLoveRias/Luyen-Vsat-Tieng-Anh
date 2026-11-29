@@ -1,10 +1,59 @@
-export const DAILY_STUDY_KEY = 'vsat_daily_study';
-export const TOTAL_STUDY_KEY = 'vsat_total_study_seconds';
-export const COMPLETED_EXERCISES_KEY = 'vsat_completed_exercises';
-export const MOCK_HISTORY_KEY = 'vsat_mock_history';
-export const LIFETIME_EXERCISES_KEY = 'vsat_lifetime_exercises_count';
-export const LIFETIME_VOCAB_KEY = 'vsat_lifetime_vocab_count';
-export const LIFETIME_PV_KEY = 'vsat_lifetime_pv_count';
+import { DEFAULT_SUBJECT_ID } from '../config/subjects';
+
+const LEGACY_STATS_KEYS = {
+  dailyStudy: 'vsat_daily_study',
+  totalStudy: 'vsat_total_study_seconds',
+  completedExercises: 'vsat_completed_exercises',
+  mockHistory: 'vsat_mock_history',
+  lifetimeExercises: 'vsat_lifetime_exercises_count',
+  lifetimeVocab: 'vsat_lifetime_vocab_count',
+  lifetimePv: 'vsat_lifetime_pv_count',
+};
+
+export function getStatsKeys(subjectId = DEFAULT_SUBJECT_ID) {
+  return {
+    dailyStudy: `vsat_${subjectId}_daily_study`,
+    totalStudy: `vsat_${subjectId}_total_study_seconds`,
+    completedExercises: `vsat_${subjectId}_completed_exercises`,
+    mockHistory: `vsat_${subjectId}_mock_history`,
+    lifetimeExercises: `vsat_${subjectId}_lifetime_done`,
+    lifetimeVocab: `vsat_${subjectId}_lifetime_vocab_count`,
+    lifetimePv: `vsat_${subjectId}_lifetime_pv_count`,
+    accuracy: `vsat_${subjectId}_accuracy`,
+  };
+}
+
+const migratedSubjects = new Set();
+
+function ensureLegacyEnglishStatsMigrated(subjectId = DEFAULT_SUBJECT_ID) {
+  if (migratedSubjects.has(subjectId) || typeof window === 'undefined') return;
+  migratedSubjects.add(subjectId);
+  try {
+    const targetKeys = getStatsKeys(subjectId);
+    // Migrate previous vsat_<subject>_lifetime_exercises_count -> vsat_<subject>_lifetime_done
+    const prevCounterKey = `vsat_${subjectId}_lifetime_exercises_count`;
+    if (window.localStorage.getItem(targetKeys.lifetimeExercises) === null) {
+      const prevVal = window.localStorage.getItem(prevCounterKey);
+      if (prevVal !== null) {
+        window.localStorage.setItem(targetKeys.lifetimeExercises, prevVal);
+      }
+    }
+
+    if (subjectId !== 'english') return;
+    for (const field of Object.keys(LEGACY_STATS_KEYS)) {
+      const oldKey = LEGACY_STATS_KEYS[field];
+      const newKey = targetKeys[field];
+      if (newKey && window.localStorage.getItem(newKey) === null) {
+        const legacyVal = window.localStorage.getItem(oldKey);
+        if (legacyVal !== null) {
+          window.localStorage.setItem(newKey, legacyVal);
+        }
+      }
+    }
+  } catch {
+    // Ignore storage quota / private mode failures gracefully
+  }
+}
 
 /**
  * Returns local calendar date in YYYY-MM-DD (never UTC).
@@ -39,33 +88,36 @@ export function formatStudyTimeVietnamese(totalSeconds) {
   return `${secs} giây`;
 }
 
-export function saveDailyStudy(dailyObj) {
+export function saveDailyStudy(dailyObj, subjectId = DEFAULT_SUBJECT_ID) {
   if (typeof window === 'undefined') return;
   try {
+    const { dailyStudy } = getStatsKeys(subjectId);
     const normalized = {
       date: typeof dailyObj?.date === 'string' ? dailyObj.date : getLocalDateKey(),
       seconds: Math.max(0, Math.floor(Number(dailyObj?.seconds) || 0)),
     };
-    window.localStorage.setItem(DAILY_STUDY_KEY, JSON.stringify(normalized));
+    window.localStorage.setItem(dailyStudy, JSON.stringify(normalized));
   } catch {
     // Ignore storage quota / private mode failures gracefully
   }
 }
 
-export function loadDailyStudy() {
+export function loadDailyStudy(subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
   const today = getLocalDateKey();
   const fallback = { date: today, seconds: 0 };
   if (typeof window === 'undefined') return fallback;
 
   try {
-    const raw = window.localStorage.getItem(DAILY_STUDY_KEY);
+    const { dailyStudy } = getStatsKeys(subjectId);
+    const raw = window.localStorage.getItem(dailyStudy);
     if (!raw) {
-      saveDailyStudy(fallback);
+      saveDailyStudy(fallback, subjectId);
       return fallback;
     }
     const parsed = JSON.parse(raw);
     if (!parsed || parsed.date !== today) {
-      saveDailyStudy(fallback);
+      saveDailyStudy(fallback, subjectId);
       return fallback;
     }
     return {
@@ -73,15 +125,17 @@ export function loadDailyStudy() {
       seconds: Math.max(0, Math.floor(Number(parsed.seconds) || 0)),
     };
   } catch {
-    saveDailyStudy(fallback);
+    saveDailyStudy(fallback, subjectId);
     return fallback;
   }
 }
 
-export function loadTotalStudySeconds() {
+export function loadTotalStudySeconds(subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
   if (typeof window === 'undefined') return 0;
   try {
-    const raw = window.localStorage.getItem(TOTAL_STUDY_KEY);
+    const { totalStudy } = getStatsKeys(subjectId);
+    const raw = window.localStorage.getItem(totalStudy);
     if (!raw) return 0;
     const n = Number(raw);
     return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0;
@@ -90,31 +144,35 @@ export function loadTotalStudySeconds() {
   }
 }
 
-export function saveTotalStudySeconds(seconds) {
+export function saveTotalStudySeconds(seconds, subjectId = DEFAULT_SUBJECT_ID) {
   if (typeof window === 'undefined') return;
   try {
+    const { totalStudy } = getStatsKeys(subjectId);
     const safe = Math.max(0, Math.floor(Number(seconds) || 0));
-    window.localStorage.setItem(TOTAL_STUDY_KEY, String(safe));
+    window.localStorage.setItem(totalStudy, String(safe));
   } catch {
     // Ignore storage quota / private mode failures gracefully
   }
 }
 
-function saveCompletedExercises(list) {
+function saveCompletedExercises(list, subjectId = DEFAULT_SUBJECT_ID) {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(COMPLETED_EXERCISES_KEY, JSON.stringify(list));
+    const { completedExercises } = getStatsKeys(subjectId);
+    window.localStorage.setItem(completedExercises, JSON.stringify(list));
   } catch {
     // Ignore storage quota / private mode failures gracefully
   }
 }
 
-export function loadCompletedExercises(seedCodes = []) {
+export function loadCompletedExercises(seedCodes = [], subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
   const seed = Array.isArray(seedCodes) ? seedCodes.filter((c) => typeof c === 'string' && c) : [];
   if (typeof window === 'undefined') return [...new Set(seed)];
 
   try {
-    const raw = window.localStorage.getItem(COMPLETED_EXERCISES_KEY);
+    const { completedExercises } = getStatsKeys(subjectId);
+    const raw = window.localStorage.getItem(completedExercises);
     const parsed = raw ? JSON.parse(raw) : [];
     const stored = Array.isArray(parsed)
       ? parsed.filter((c) => typeof c === 'string' && c.trim().length > 0)
@@ -122,50 +180,61 @@ export function loadCompletedExercises(seedCodes = []) {
 
     const merged = [...new Set([...stored, ...seed])];
     if (!raw || merged.length !== stored.length) {
-      saveCompletedExercises(merged);
+      saveCompletedExercises(merged, subjectId);
     }
     return merged;
   } catch {
     const fallback = [...new Set(seed)];
-    saveCompletedExercises(fallback);
+    saveCompletedExercises(fallback, subjectId);
     return fallback;
   }
 }
 
-export function recordCompletedExercise(code, currentList = []) {
+export function recordCompletedExercise(
+  code,
+  currentList = [],
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   if (typeof code !== 'string' || !code.trim()) return currentList;
   const clean = code.trim();
   const base = Array.isArray(currentList) ? currentList : [];
   if (base.includes(clean)) return base;
 
   const next = [...base, clean];
-  saveCompletedExercises(next);
+  saveCompletedExercises(next, subjectId);
   return next;
 }
 
-export function mergeCompletedExercises(codes, currentList = []) {
+export function mergeCompletedExercises(
+  codes,
+  currentList = [],
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   const incoming = Array.isArray(codes) ? codes.filter((c) => typeof c === 'string' && c.trim()) : [];
   const base = Array.isArray(currentList) ? currentList : [];
   const merged = [...new Set([...base, ...incoming])];
   if (merged.length !== base.length) {
-    saveCompletedExercises(merged);
+    saveCompletedExercises(merged, subjectId);
   }
   return merged;
 }
 
-function saveMockHistory(history) {
+function saveMockHistory(history, subjectId = DEFAULT_SUBJECT_ID) {
   if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(MOCK_HISTORY_KEY, JSON.stringify(history));
+    const { mockHistory } = getStatsKeys(subjectId);
+    window.localStorage.setItem(mockHistory, JSON.stringify(history));
   } catch {
     // Ignore storage quota / private mode failures gracefully
   }
 }
 
-export function loadMockHistory() {
+export function loadMockHistory(subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(MOCK_HISTORY_KEY);
+    const { mockHistory } = getStatsKeys(subjectId);
+    const raw = window.localStorage.getItem(mockHistory);
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -186,7 +255,7 @@ export function loadMockHistory() {
 export function recordMockAttempt(
   score,
   currentHistory = [],
-  { maxScore = 150, autoSubmitted = false } = {}
+  { maxScore = 150, autoSubmitted = false, subjectId = DEFAULT_SUBJECT_ID } = {}
 ) {
   const numericScore = Number(score);
   if (!Number.isFinite(numericScore)) return currentHistory;
@@ -200,7 +269,7 @@ export function recordMockAttempt(
 
   const base = Array.isArray(currentHistory) ? currentHistory : [];
   const next = [...base, entry];
-  saveMockHistory(next);
+  saveMockHistory(next, subjectId);
   return next;
 }
 
@@ -251,45 +320,104 @@ function saveIntegerCounter(key, value) {
   }
 }
 
-export function loadLifetimeExercisesCount(seedCodes = []) {
-  const existing = readIntegerCounter(LIFETIME_EXERCISES_KEY);
+export function loadLifetimeExercisesCount(seedCodes = [], subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
+  const { lifetimeExercises } = getStatsKeys(subjectId);
+  const existing = readIntegerCounter(lifetimeExercises);
   if (existing !== null) return existing;
 
   const uniqueSeed = Array.isArray(seedCodes)
     ? new Set(seedCodes.filter((c) => typeof c === 'string' && c.trim().length > 0)).size
     : 0;
-  const completedLen = loadCompletedExercises(seedCodes).length;
+  const completedLen = loadCompletedExercises(seedCodes, subjectId).length;
   const initial = Math.max(completedLen, uniqueSeed);
-  saveIntegerCounter(LIFETIME_EXERCISES_KEY, initial);
+  saveIntegerCounter(lifetimeExercises, initial);
   return initial;
 }
 
-export function saveLifetimeExercisesCount(count) {
-  saveIntegerCounter(LIFETIME_EXERCISES_KEY, count);
+export function saveLifetimeExercisesCount(count, subjectId = DEFAULT_SUBJECT_ID) {
+  const { lifetimeExercises } = getStatsKeys(subjectId);
+  saveIntegerCounter(lifetimeExercises, count);
 }
 
-export function loadLifetimeVocabCount(fallbackCount = 0) {
-  const existing = readIntegerCounter(LIFETIME_VOCAB_KEY);
+export function loadLifetimeVocabCount(fallbackCount = 0, subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
+  const { lifetimeVocab } = getStatsKeys(subjectId);
+  const existing = readIntegerCounter(lifetimeVocab);
   if (existing !== null) return existing;
 
   const initial = Math.max(0, Math.floor(Number(fallbackCount) || 0));
-  saveIntegerCounter(LIFETIME_VOCAB_KEY, initial);
+  saveIntegerCounter(lifetimeVocab, initial);
   return initial;
 }
 
-export function saveLifetimeVocabCount(count) {
-  saveIntegerCounter(LIFETIME_VOCAB_KEY, count);
+export function saveLifetimeVocabCount(count, subjectId = DEFAULT_SUBJECT_ID) {
+  const { lifetimeVocab } = getStatsKeys(subjectId);
+  saveIntegerCounter(lifetimeVocab, count);
 }
 
-export function loadLifetimePvCount(fallbackCount = 0) {
-  const existing = readIntegerCounter(LIFETIME_PV_KEY);
+export function loadLifetimePvCount(fallbackCount = 0, subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
+  const { lifetimePv } = getStatsKeys(subjectId);
+  const existing = readIntegerCounter(lifetimePv);
   if (existing !== null) return existing;
 
   const initial = Math.max(0, Math.floor(Number(fallbackCount) || 0));
-  saveIntegerCounter(LIFETIME_PV_KEY, initial);
+  saveIntegerCounter(lifetimePv, initial);
   return initial;
 }
 
-export function saveLifetimePvCount(count) {
-  saveIntegerCounter(LIFETIME_PV_KEY, count);
+export function saveLifetimePvCount(count, subjectId = DEFAULT_SUBJECT_ID) {
+  const { lifetimePv } = getStatsKeys(subjectId);
+  saveIntegerCounter(lifetimePv, count);
+}
+
+export function loadSubjectAccuracy(subjectId = DEFAULT_SUBJECT_ID) {
+  ensureLegacyEnglishStatsMigrated(subjectId);
+  const fallback = { correct: 0, total: 0 };
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const { accuracy } = getStatsKeys(subjectId);
+    const raw = window.localStorage.getItem(accuracy);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    const correct = Math.max(0, Math.floor(Number(parsed?.correct) || 0));
+    const total = Math.max(0, Math.floor(Number(parsed?.total) || 0));
+    return { correct: Math.min(correct, total), total };
+  } catch {
+    return fallback;
+  }
+}
+
+export function recordSubjectAccuracy(
+  correctDelta,
+  totalDelta,
+  current = { correct: 0, total: 0 },
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const addTotal = Math.max(0, Math.floor(Number(totalDelta) || 0));
+  const addCorrect = Math.max(0, Math.min(addTotal, Math.floor(Number(correctDelta) || 0)));
+  if (addTotal <= 0) return current;
+
+  const next = {
+    correct: Math.max(0, Math.floor(Number(current?.correct) || 0)) + addCorrect,
+    total: Math.max(0, Math.floor(Number(current?.total) || 0)) + addTotal,
+  };
+
+  if (typeof window !== 'undefined') {
+    try {
+      const { accuracy } = getStatsKeys(subjectId);
+      window.localStorage.setItem(accuracy, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota / private mode failures gracefully
+    }
+  }
+  return next;
+}
+
+export function getAccuracyPercent(accuracy) {
+  const total = Number(accuracy?.total) || 0;
+  if (total <= 0) return null;
+  const correct = Number(accuracy?.correct) || 0;
+  return Math.min(100, Math.max(0, Math.round((correct / total) * 100)));
 }

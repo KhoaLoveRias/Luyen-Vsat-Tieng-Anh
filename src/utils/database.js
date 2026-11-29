@@ -1,3 +1,4 @@
+import { DEFAULT_SUBJECT_ID } from '../config/subjects';
 import {
   SOLO_PART_KEYS,
   findExerciseByCode,
@@ -5,12 +6,14 @@ import {
   normalizeExerciseCode,
 } from './exerciseLookup';
 
-const DB_STORAGE_KEY = 'vsat_english_db_v2';
 const LEGACY_COMPLETED_KEY = 'vsat_english_completed_v1';
-
-let memoryStorageFallback = null;
+const memoryStorageFallbacks = new Map();
 
 export { findExerciseByCode, normalizeExerciseCode };
+
+export function getDatabaseStorageKey(subjectId = DEFAULT_SUBJECT_ID) {
+  return `vsat_${subjectId}_db_v2`;
+}
 
 function getStorage() {
   try {
@@ -32,7 +35,7 @@ function createEmptyDatabase() {
   };
 }
 
-function sanitizeCodeList(list) {
+function sanitizeCodeList(list, subjectId = DEFAULT_SUBJECT_ID) {
   if (!Array.isArray(list)) return { valid: [], ignoredCount: 0 };
   const seen = new Set();
   const valid = [];
@@ -40,7 +43,7 @@ function sanitizeCodeList(list) {
 
   for (const raw of list) {
     const normalized = normalizeExerciseCode(raw);
-    const found = normalized ? findExerciseByCode(normalized) : null;
+    const found = normalized ? findExerciseByCode(normalized, subjectId) : null;
     if (!found) {
       ignoredCount += 1;
       continue;
@@ -54,8 +57,8 @@ function sanitizeCodeList(list) {
   return { valid, ignoredCount };
 }
 
-function migrateLegacyCompletedCodes(storage) {
-  if (!storage) return [];
+function migrateLegacyCompletedCodes(storage, subjectId = DEFAULT_SUBJECT_ID) {
+  if (!storage || subjectId !== 'english') return [];
   try {
     const raw = storage.getItem(LEGACY_COMPLETED_KEY);
     if (!raw) return [];
@@ -67,7 +70,7 @@ function migrateLegacyCompletedCodes(storage) {
     for (const partKey of SOLO_PART_KEYS) {
       const ids = Array.isArray(parsed[partKey]) ? parsed[partKey] : [];
       for (const id of ids) {
-        const code = getCodeByLegacyId(id);
+        const code = getCodeByLegacyId(id, subjectId);
         if (code && !seen.has(code)) {
           seen.add(code);
           migrated.push(code);
@@ -80,18 +83,19 @@ function migrateLegacyCompletedCodes(storage) {
   }
 }
 
-export function loadDatabase() {
+export function loadDatabase(subjectId = DEFAULT_SUBJECT_ID) {
+  const storageKey = getDatabaseStorageKey(subjectId);
   const storage = getStorage();
   try {
-    const raw = storage ? storage.getItem(DB_STORAGE_KEY) : memoryStorageFallback;
+    const raw = storage ? storage.getItem(storageKey) : memoryStorageFallbacks.get(subjectId);
     if (!raw) {
-      const migratedCompleted = migrateLegacyCompletedCodes(storage);
+      const migratedCompleted = migrateLegacyCompletedCodes(storage, subjectId);
       const initial = {
         ...createEmptyDatabase(),
         completedCodes: migratedCompleted,
       };
       if (migratedCompleted.length > 0) {
-        saveDatabase(initial);
+        saveDatabase(initial, subjectId);
       }
       return initial;
     }
@@ -103,8 +107,8 @@ export function loadDatabase() {
 
     return {
       version: 2,
-      completedCodes: sanitizeCodeList(parsed.completedCodes).valid,
-      savedCodes: sanitizeCodeList(parsed.savedCodes).valid,
+      completedCodes: sanitizeCodeList(parsed.completedCodes, subjectId).valid,
+      savedCodes: sanitizeCodeList(parsed.savedCodes, subjectId).valid,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
     };
   } catch {
@@ -112,11 +116,12 @@ export function loadDatabase() {
   }
 }
 
-export function saveDatabase(db) {
+export function saveDatabase(db, subjectId = DEFAULT_SUBJECT_ID) {
+  const storageKey = getDatabaseStorageKey(subjectId);
   const normalized = {
     version: 2,
-    completedCodes: sanitizeCodeList(db?.completedCodes).valid,
-    savedCodes: sanitizeCodeList(db?.savedCodes).valid,
+    completedCodes: sanitizeCodeList(db?.completedCodes, subjectId).valid,
+    savedCodes: sanitizeCodeList(db?.savedCodes, subjectId).valid,
     updatedAt: new Date().toISOString(),
   };
 
@@ -124,30 +129,41 @@ export function saveDatabase(db) {
   const storage = getStorage();
   if (storage) {
     try {
-      storage.setItem(DB_STORAGE_KEY, serialized);
+      storage.setItem(storageKey, serialized);
     } catch {
-      memoryStorageFallback = serialized;
+      memoryStorageFallbacks.set(subjectId, serialized);
     }
   } else {
-    memoryStorageFallback = serialized;
+    memoryStorageFallbacks.set(subjectId, serialized);
   }
 
   return normalized;
 }
 
-export function markCodeCompleted(rawCode, currentDb = loadDatabase()) {
-  const found = findExerciseByCode(rawCode);
+export function markCodeCompleted(
+  rawCode,
+  currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const found = findExerciseByCode(rawCode, subjectId);
   if (!found) return currentDb;
   if (currentDb.completedCodes.includes(found.code)) return currentDb;
 
-  return saveDatabase({
-    ...currentDb,
-    completedCodes: [...currentDb.completedCodes, found.code],
-  });
+  return saveDatabase(
+    {
+      ...currentDb,
+      completedCodes: [...currentDb.completedCodes, found.code],
+    },
+    subjectId
+  );
 }
 
-export function toggleSavedCode(rawCode, currentDb = loadDatabase()) {
-  const found = findExerciseByCode(rawCode);
+export function toggleSavedCode(
+  rawCode,
+  currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const found = findExerciseByCode(rawCode, subjectId);
   if (!found) return currentDb;
 
   const exists = currentDb.savedCodes.includes(found.code);
@@ -155,56 +171,88 @@ export function toggleSavedCode(rawCode, currentDb = loadDatabase()) {
     ? currentDb.savedCodes.filter((code) => code !== found.code)
     : [found.code, ...currentDb.savedCodes];
 
-  return saveDatabase({
-    ...currentDb,
-    savedCodes: nextSaved,
-  });
+  return saveDatabase(
+    {
+      ...currentDb,
+      savedCodes: nextSaved,
+    },
+    subjectId
+  );
 }
 
-export function removeSavedCode(rawCode, currentDb = loadDatabase()) {
-  const found = findExerciseByCode(rawCode);
+export function removeSavedCode(
+  rawCode,
+  currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const found = findExerciseByCode(rawCode, subjectId);
   if (!found) return currentDb;
   if (!currentDb.savedCodes.includes(found.code)) return currentDb;
 
-  return saveDatabase({
-    ...currentDb,
-    savedCodes: currentDb.savedCodes.filter((code) => code !== found.code),
-  });
+  return saveDatabase(
+    {
+      ...currentDb,
+      savedCodes: currentDb.savedCodes.filter((code) => code !== found.code),
+    },
+    subjectId
+  );
 }
 
-export function resetPartCompletedCodes(partKey, currentDb = loadDatabase()) {
+export function resetPartCompletedCodes(
+  partKey,
+  currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   if (!SOLO_PART_KEYS.includes(partKey)) return currentDb;
 
   const nextCompleted = currentDb.completedCodes.filter((code) => {
-    const entry = findExerciseByCode(code);
+    const entry = findExerciseByCode(code, subjectId);
     return entry && entry.partKey !== partKey;
   });
 
   // Intentionally preserves savedCodes when resetting part progress
-  return saveDatabase({
-    ...currentDb,
-    completedCodes: nextCompleted,
-  });
+  return saveDatabase(
+    {
+      ...currentDb,
+      completedCodes: nextCompleted,
+    },
+    subjectId
+  );
 }
 
-export function getCompletedCodesForPart(partKey, db = loadDatabase()) {
+export function getCompletedCodesForPart(
+  partKey,
+  db = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   if (!SOLO_PART_KEYS.includes(partKey)) return [];
   const completed = Array.isArray(db?.completedCodes) ? db.completedCodes : [];
-  return completed.filter((code) => findExerciseByCode(code)?.partKey === partKey);
+  return completed.filter((code) => findExerciseByCode(code, subjectId)?.partKey === partKey);
 }
 
-export function isPartFullyCompleted(partKey, items = [], db = loadDatabase()) {
+export function isPartFullyCompleted(
+  partKey,
+  items = [],
+  db = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   if (!Array.isArray(items) || items.length === 0) return false;
-  const completedSet = new Set(getCompletedCodesForPart(partKey, db));
+  const completedSet = new Set(getCompletedCodesForPart(partKey, db, subjectId));
   return items.every((item) => item?.code && completedSet.has(item.code));
 }
 
-export function pickNextUncompletedExercise(partKey, items = [], currentCode = null, db = loadDatabase()) {
+export function pickNextUncompletedExercise(
+  partKey,
+  items = [],
+  currentCode = null,
+  db = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   if (!Array.isArray(items) || items.length === 0) {
     return { item: null, allCompleted: false, isLastRemaining: false };
   }
 
-  const completedSet = new Set(getCompletedCodesForPart(partKey, db));
+  const completedSet = new Set(getCompletedCodesForPart(partKey, db, subjectId));
   const uncompleted = items.filter((item) => item?.code && !completedSet.has(item.code));
 
   if (uncompleted.length === 0) {
@@ -227,12 +275,16 @@ export function pickNextUncompletedExercise(partKey, items = [], currentCode = n
   };
 }
 
-export function exportDatabaseJSON(currentDb = loadDatabase()) {
-  const db = saveDatabase(currentDb);
+export function exportDatabaseJSON(
+  currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const db = saveDatabase(currentDb, subjectId);
   const now = new Date();
   const dateStamp = now.toISOString().slice(0, 10);
   const payload = {
-    app: 'vsat-english-practice',
+    app: 'vsat-practice',
+    subject: subjectId,
     version: 2,
     exportedAt: now.toISOString(),
     completedCodes: db.completedCodes,
@@ -240,13 +292,17 @@ export function exportDatabaseJSON(currentDb = loadDatabase()) {
   };
 
   return {
-    filename: `vsat-progress-backup-${dateStamp}.json`,
+    filename: `vsat-${subjectId}-backup-${dateStamp}.json`,
     jsonString: JSON.stringify(payload, null, 2),
     payload,
   };
 }
 
-export function importDatabaseJSON(rawInput, mode = 'replace') {
+export function importDatabaseJSON(
+  rawInput,
+  mode = 'replace',
+  subjectId = DEFAULT_SUBJECT_ID
+) {
   let parsed = rawInput;
   if (typeof rawInput === 'string') {
     try {
@@ -264,23 +320,26 @@ export function importDatabaseJSON(rawInput, mode = 'replace') {
     throw new Error('File sao lưu thiếu trường completedCodes hoặc savedCodes.');
   }
 
-  const completedCheck = sanitizeCodeList(parsed.completedCodes || []);
-  const savedCheck = sanitizeCodeList(parsed.savedCodes || []);
+  const completedCheck = sanitizeCodeList(parsed.completedCodes || [], subjectId);
+  const savedCheck = sanitizeCodeList(parsed.savedCodes || [], subjectId);
 
   let nextCompleted = completedCheck.valid;
   let nextSaved = savedCheck.valid;
 
   if (mode === 'merge') {
-    const existing = loadDatabase();
+    const existing = loadDatabase(subjectId);
     nextCompleted = Array.from(new Set([...existing.completedCodes, ...completedCheck.valid]));
     nextSaved = Array.from(new Set([...savedCheck.valid, ...existing.savedCodes]));
   }
 
-  const savedDb = saveDatabase({
-    version: 2,
-    completedCodes: nextCompleted,
-    savedCodes: nextSaved,
-  });
+  const savedDb = saveDatabase(
+    {
+      version: 2,
+      completedCodes: nextCompleted,
+      savedCodes: nextSaved,
+    },
+    subjectId
+  );
 
   return {
     db: savedDb,

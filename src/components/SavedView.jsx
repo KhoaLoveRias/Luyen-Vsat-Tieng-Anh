@@ -62,11 +62,12 @@ async function copyCodeToClipboard(code) {
 
 export default function SavedView({
   db,
-  totalBankCount,
   onOpenExercise,
   onRemoveSaved,
   onExportDatabase,
   onImportDatabaseFile,
+  subjectId = 'english',
+  subjectConfig = null,
 }) {
   const [filterPart, setFilterPart] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -84,11 +85,34 @@ export default function SavedView({
   const savedTheme = PART_THEMES.saved;
   const completedSet = useMemo(() => new Set(db?.completedCodes || []), [db?.completedCodes]);
 
+  const filterOptions = useMemo(() => {
+    const pm = subjectConfig?.partMeta;
+    if (!pm) return FILTER_OPTIONS;
+    return [
+      { key: 'all', label: 'Tất cả' },
+      { key: 'part1', label: pm.part1?.filterLabel || 'Part 1' },
+      { key: 'part2', label: pm.part2?.filterLabel || 'Part 2' },
+      { key: 'part3', label: pm.part3?.filterLabel || 'Part 3' },
+      { key: 'part4', label: pm.part4?.filterLabel || 'Part 4' },
+    ];
+  }, [subjectConfig]);
+
+  const partShortNames = useMemo(() => {
+    const pm = subjectConfig?.partMeta;
+    if (!pm) return PART_SHORT_NAMES;
+    return {
+      part1: pm.part1?.shortBadge || PART_SHORT_NAMES.part1,
+      part2: pm.part2?.shortBadge || PART_SHORT_NAMES.part2,
+      part3: pm.part3?.shortBadge || PART_SHORT_NAMES.part3,
+      part4: pm.part4?.shortBadge || PART_SHORT_NAMES.part4,
+    };
+  }, [subjectConfig]);
+
   const savedEntries = useMemo(() => {
     const codes = Array.isArray(db?.savedCodes) ? db.savedCodes : [];
     return codes
       .map((code) => {
-        const entry = findExerciseByCode(code);
+        const entry = findExerciseByCode(code, subjectId);
         if (!entry) return null;
         const preview = getExercisePreview(entry.partKey, entry.item);
         return {
@@ -98,17 +122,7 @@ export default function SavedView({
         };
       })
       .filter(Boolean);
-  }, [db?.savedCodes, completedSet]);
-
-  const countsByFilter = useMemo(() => {
-    const counts = { all: savedEntries.length, part1: 0, part2: 0, part3: 0, part4: 0 };
-    savedEntries.forEach((entry) => {
-      if (counts[entry.partKey] !== undefined) {
-        counts[entry.partKey] += 1;
-      }
-    });
-    return counts;
-  }, [savedEntries]);
+  }, [db?.savedCodes, completedSet, subjectId]);
 
   const filteredEntries = useMemo(() => {
     const rawQuery = searchQuery.trim().toLowerCase();
@@ -157,9 +171,6 @@ export default function SavedView({
               <Bookmark className="h-3 w-3" />
               Bài tập đã lưu
             </span>
-            <span className="rounded-full border-2 border-[#E5E5E5] bg-[#F7F7F7] px-2.5 py-0.5 text-xs font-bold text-[#555555]">
-              Tiến độ chung: <strong>{completedSet.size}/{totalBankCount}</strong>
-            </span>
           </div>
 
           <div className="relative w-full sm:w-64">
@@ -185,7 +196,7 @@ export default function SavedView({
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {FILTER_OPTIONS.map((opt) => {
+          {filterOptions.map((opt) => {
             const active = filterPart === opt.key;
             return (
               <button
@@ -199,13 +210,6 @@ export default function SavedView({
                 }`}
               >
                 <span>{opt.label}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-black ${
-                    active ? 'bg-white/25 text-white' : 'bg-[#F0F0F0] text-[#555555]'
-                  }`}
-                >
-                  {countsByFilter[opt.key]}
-                </span>
               </button>
             );
           })}
@@ -240,7 +244,7 @@ export default function SavedView({
             }}
             className="mt-3 inline-flex h-9 items-center rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
           >
-            Xem tất cả ({savedEntries.length} bài)
+            Xem tất cả
           </button>
         </div>
       ) : (
@@ -279,7 +283,7 @@ export default function SavedView({
                       <span
                         className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-extrabold ${pTheme.pillBadge}`}
                       >
-                        {PART_SHORT_NAMES[entry.partKey]}
+                        {partShortNames[entry.partKey]}
                       </span>
                     </div>
 

@@ -1,0 +1,366 @@
+import {
+  ArrowRight,
+  BarChart3,
+  Bookmark,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  FileText,
+  GitCompareArrows,
+  Languages,
+  ListChecks,
+  PenLine,
+  ScrollText,
+  Sparkles,
+  Target,
+  Timer,
+  Trophy,
+} from 'lucide-react';
+import { getDailyTaskProgress } from '../utils/dailyTask';
+import { formatStudyTimeDigital } from '../utils/stats';
+import { PART_THEMES } from '../utils/theme';
+
+const SUBJECT_ICON_MAP = {
+  Languages,
+  ScrollText,
+};
+
+const PART_FALLBACK_ICON = {
+  part1: FileText,
+  part2: BookOpen,
+  part3: GitCompareArrows,
+  part4: PenLine,
+  mock: Timer,
+  saved: Bookmark,
+};
+
+const CARD_HOVER_BORDER = {
+  part1: 'hover:border-[#1CB0F6]',
+  part2: 'hover:border-[#58CC02]',
+  part3: 'hover:border-[#FF9600]',
+  part4: 'hover:border-[#A55EEA]',
+  mock: 'hover:border-[#FF4B4B]',
+  saved: 'hover:border-[#00B8A9]',
+};
+
+const CARD_ICON_RING = {
+  part1: 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]',
+  part2: 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]',
+  part3: 'border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]',
+  part4: 'border-[#CE82FF] bg-[#F0DEFF] text-[#8854D0]',
+  mock: 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]',
+  saved: 'border-[#64DFD3] bg-[#D7F7F4] text-[#00897B]',
+};
+
+export default function SubjectHubView({
+  subject,
+  partsList = [],
+  lifetimeDoneCount = 0,
+  accuracy = { correct: 0, total: 0 },
+  mockStats = { count: 0, averageScore: null, averageLabel: 'Chưa có dữ liệu', bestScore: null },
+  dailyStudySeconds = 0,
+  dailyTask = null,
+  dailyStats = { vocabTotal: 0, vocabLearned: 0, phrasalTotal: 0, phrasalLearned: 0 },
+  onSelectPart,
+}) {
+  const SubjectIcon = SUBJECT_ICON_MAP[subject?.iconName] || Languages;
+
+  const partKeys = ['part1', 'part2', 'part3', 'part4'];
+  const accuracyDisplay =
+    accuracy?.total > 0
+      ? `${Math.min(100, Math.round((accuracy.correct / accuracy.total) * 100))}%`
+      : '--';
+
+  const partsByKey = Object.fromEntries((partsList || []).map((p) => [p.key, p]));
+  const dailyProgress = getDailyTaskProgress(dailyTask);
+
+  const soloCards = partKeys.map((key) => {
+    const meta = partsByKey[key] || {};
+
+    return {
+      kind: 'part',
+      key,
+      Icon: meta.icon || PART_FALLBACK_ICON[key],
+      shortTitle: meta.shortTitle || key.toUpperCase(),
+      label: meta.label || key,
+      subtitle: meta.subtitle || '',
+    };
+  });
+
+  const mockMeta = partsByKey.mock || {};
+  const savedMeta = partsByKey.saved || {};
+
+  const gridCards = [
+    ...soloCards,
+    {
+      kind: 'mock',
+      key: 'mock',
+      Icon: mockMeta.icon || Timer,
+      shortTitle: 'Thi thử',
+      label: 'Thi thử (60p)',
+      subtitle: mockMeta.subtitle || 'Đề tổng hợp 25 câu • 150đ',
+    },
+    {
+      kind: 'saved',
+      key: 'saved',
+      Icon: savedMeta.icon || Bookmark,
+      shortTitle: 'Đã lưu',
+      label: 'Đã lưu & Ôn tập',
+      subtitle: savedMeta.subtitle || 'Xem lại bài đã lưu & sao lưu',
+    },
+  ];
+
+  const avgScoreDisplay =
+    mockStats?.averageScore !== null && mockStats?.averageScore !== undefined
+      ? `${mockStats.averageScore}/150`
+      : 'Chưa thi';
+
+  return (
+    <div className="mx-auto w-full max-w-5xl space-y-4 py-1 sm:space-y-5 sm:py-3 lg:space-y-6 lg:py-4">
+      {/* 1. Header chào mừng & Thông số môn học */}
+      <section className="rounded-2xl border-2 border-b-[5px] border-[#E5E5E5] bg-white p-3.5 sm:rounded-3xl sm:border-b-8 sm:p-5 lg:p-6">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 sm:h-14 sm:w-14 ${
+                subject?.accent?.iconBox || 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
+              }`}
+            >
+              <SubjectIcon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${
+                    subject?.accent?.badge || 'border-[#84D8FF] bg-[#EAF7FF] text-[#1899D6]'
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3 shrink-0" />
+                  <span>{subject?.badgeLabel || '4 phần • 150 điểm'}</span>
+                </span>
+              </div>
+              <h1 className="mt-1.5 text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+                Xin chào! Ôn luyện {subject?.name}
+              </h1>
+              <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
+                {subject?.subtitle}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-auto sm:min-w-[250px] sm:self-start">
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('stats')}
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#009973] cursor-pointer sm:h-10"
+            >
+              <BarChart3 className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+              <span>Thông số</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('saved')}
+              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#00897B] cursor-pointer sm:h-10"
+            >
+              <Bookmark className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+              <span>Đã lưu</span>
+            </button>
+          </div>
+        </div>
+
+        {/* 4-tile Compact Stats Grid */}
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
+              <Target className="h-3.5 w-3.5 shrink-0 text-[#1CB0F6]" strokeWidth={2.5} />
+              <span className="truncate">Độ chính xác</span>
+            </div>
+            <p className="mt-1 text-base font-black text-[#3C3C3C] sm:text-lg">{accuracyDisplay}</p>
+          </div>
+
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
+              <span className="truncate">Đã làm</span>
+            </div>
+            <p className="mt-1 text-base font-black text-[#3C3C3C] sm:text-lg">
+              {lifetimeDoneCount} bài
+            </p>
+          </div>
+
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
+              <Trophy className="h-3.5 w-3.5 shrink-0 text-[#FF9600]" strokeWidth={2.5} />
+              <span className="truncate">Điểm TB thi thử</span>
+            </div>
+            <p className="mt-1 truncate text-base font-black text-[#3C3C3C] sm:text-lg">
+              {avgScoreDisplay}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border-2 border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5">
+            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777]">
+              <Clock className="h-3.5 w-3.5 shrink-0 text-[#A55EEA]" strokeWidth={2.5} />
+              <span className="truncate">Học hôm nay</span>
+            </div>
+            <p className="mt-1 font-mono text-base font-black text-[#3C3C3C] sm:text-lg">
+              {formatStudyTimeDigital(dailyStudySeconds)}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Daily Task (Chỉ hiện khi môn học có cấu hình Daily Task) */}
+      {subject?.hasDailyTask && (
+        <button
+          type="button"
+          onClick={() => onSelectPart?.('daily')}
+          className="group w-full rounded-2xl border-2 border-b-[5px] border-[#FFC800] bg-gradient-to-r from-[#FFF9EB] via-[#FFFDF7] to-white p-3.5 text-left transition-all hover:-translate-y-0.5 hover:border-[#FF9600] active:translate-y-[2px] active:border-b-2 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 border-[#FFC800] bg-[#FFF0CC] text-[#CC7700] sm:h-12 sm:w-12">
+                <ListChecks className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#CC7700]">
+                    Daily Task
+                  </span>
+                  {dailyTask ? (
+                    <span className="text-xs font-extrabold text-[#B86800]">
+                      Đang ghim: {dailyTask.title} ({dailyProgress.checkedCount}/
+                      {dailyProgress.totalCount})
+                    </span>
+                  ) : (
+                    <span className="text-xs font-bold text-[#777777]">
+                      Nhiệm vụ hằng ngày • Tiếng Anh
+                    </span>
+                  )}
+                </div>
+
+                <h2 className="mt-1 text-sm font-black text-[#3C3C3C] sm:text-base">
+                  {dailyTask
+                    ? `Hoàn thành ${dailyProgress.percent}% nhiệm vụ hôm nay`
+                    : 'Ghim 10 Từ Vựng hoặc 5 Phrasal Verb ngẫu nhiên mỗi ngày'}
+                </h2>
+
+                {dailyTask ? (
+                  <div className="mt-2 h-2.5 w-full max-w-md overflow-hidden rounded-full bg-[#FFE8B3] p-[1px]">
+                    <div
+                      className="daily-progress-flow h-full rounded-full transition-all duration-300"
+                      style={{ width: `${dailyProgress.percent}%` }}
+                    />
+                  </div>
+                ) : (
+                  <p className="mt-0.5 text-xs font-bold text-[#777777]">
+                    Đã thuộc {dailyStats.vocabLearned}/{dailyStats.vocabTotal} từ vựng •{' '}
+                    {dailyStats.phrasalLearned}/{dailyStats.phrasalTotal} cụm động từ
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl btn-3d btn-3d-orange px-3.5 text-xs sm:h-10 sm:self-center sm:rounded-2xl sm:px-4 sm:text-sm">
+              <span>{dailyTask ? 'Tiếp tục' : 'Mở Daily Task'}</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 sm:h-4 sm:w-4"
+                strokeWidth={2.5}
+              />
+            </div>
+          </div>
+        </button>
+      )}
+
+      {/* 3. Lưới thẻ chọn mục luyện tập (2 cột Mobile, 3 cột Laptop/PC) */}
+      <section className="space-y-2.5 sm:space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h2 className="text-xs font-black uppercase tracking-wider text-[#777777] sm:text-sm">
+            Chọn phần luyện tập
+          </h2>
+          <span className="text-[11px] font-bold text-[#999999] sm:text-xs">
+            Bấm vào thẻ để bắt đầu ngay
+          </span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5">
+          {gridCards.map((card) => {
+            const Icon = card.Icon;
+            const theme = PART_THEMES[card.key] || PART_THEMES.part1;
+            const hoverBorder = CARD_HOVER_BORDER[card.key] || 'hover:border-[#1CB0F6]';
+            const iconBoxClass = CARD_ICON_RING[card.key] || 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]';
+
+            return (
+              <button
+                key={card.key}
+                type="button"
+                onClick={() => onSelectPart?.(card.key)}
+                className={`group flex min-w-0 flex-col justify-between rounded-2xl border-2 border-b-[5px] border-[#E5E5E5] bg-white p-3.5 text-left transition-all hover:-translate-y-0.5 active:translate-y-[2px] active:border-b-2 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 ${hoverBorder}`}
+              >
+                <div className="min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 sm:h-12 sm:w-12 sm:rounded-2xl ${iconBoxClass}`}
+                    >
+                      <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+                    </div>
+                  </div>
+
+                  <h3 className="mt-3 text-sm font-black tracking-tight text-[#3C3C3C] sm:mt-4 sm:text-base lg:text-lg">
+                    {card.label}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-[11px] font-bold leading-snug text-[#777777] sm:text-xs">
+                    {card.subtitle}
+                  </p>
+                </div>
+
+                <div className="mt-3.5 border-t-2 border-[#F0F0F0] pt-2.5 sm:mt-4 sm:pt-3">
+                  {card.kind === 'part' ? (
+                    <div className="flex items-center justify-end text-[11px] font-extrabold sm:text-xs">
+                      <span className={`inline-flex shrink-0 items-center gap-0.5 ${theme.accentText}`}>
+                        <span>Luyện ngay</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          strokeWidth={2.5}
+                        />
+                      </span>
+                    </div>
+                  ) : card.kind === 'mock' ? (
+                    <div className="flex items-center justify-between gap-2 text-[11px] font-extrabold sm:text-xs">
+                      <span className="truncate text-[#777777]">
+                        Cao nhất:{' '}
+                        <strong className="text-[#EA2B2B]">
+                          {mockStats?.bestScore !== null && mockStats?.bestScore !== undefined
+                            ? `${mockStats.bestScore}/150`
+                            : '--'}
+                        </strong>
+                      </span>
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[#EA2B2B]">
+                        <span>Thi ngay</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          strokeWidth={2.5}
+                        />
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-end text-[11px] font-extrabold sm:text-xs">
+                      <span className="inline-flex shrink-0 items-center gap-0.5 text-[#00897B]">
+                        <span>Mở ngay</span>
+                        <ArrowRight
+                          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                          strokeWidth={2.5}
+                        />
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

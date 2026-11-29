@@ -18,8 +18,10 @@ export default function StatsView({
   dailyStudySeconds = 0,
   totalStudySeconds = 0,
   completedExercisesCount = 0,
+  showDailyTaskStats = true,
+  subjectName = 'Tiếng Anh',
 }) {
-  const cards = [
+  const allCards = [
     {
       id: 'vocab',
       label: 'Từ vựng đã học',
@@ -109,6 +111,10 @@ export default function StatsView({
     },
   ];
 
+  const cards = showDailyTaskStats
+    ? allCards
+    : allCards.filter((card) => card.id !== 'vocab' && card.id !== 'phrasal');
+
   return (
     <div className="space-y-4">
       <section className="rounded-2xl border-2 border-[#E5E5E5] border-t-4 border-t-[#00CD9C] bg-white p-4 sm:p-5">
@@ -118,7 +124,7 @@ export default function StatsView({
               <BarChart3 className="h-5 w-5" strokeWidth={2.5} />
             </div>
             <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-              Thông Số Học Tập
+              Thông Số Học Tập • {subjectName}
             </h1>
           </div>
           <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#6BE5C7] bg-[#D6FAF0] px-3 py-1 text-[11px] font-black text-[#009973]">

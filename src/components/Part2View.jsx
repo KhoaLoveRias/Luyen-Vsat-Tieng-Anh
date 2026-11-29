@@ -10,6 +10,10 @@ const MCQ_TYPE_LABELS = {
   'paragraph-summary': 'Tóm tắt đoạn',
   inference: 'Suy luận',
   'passage-summary': 'Tóm tắt toàn bài',
+  rhetoric: 'Biện pháp tu từ',
+  tone: 'Giọng điệu văn bản',
+  theme: 'Chủ đề & tư tưởng',
+  structure: 'Bố cục & liên kết',
 };
 
 function renderParagraphWithMarkers(text) {
@@ -40,7 +44,17 @@ export default function Part2View({
   showHints = true,
   embedded = false,
   examLargeDesktop = false,
+  subjectConfig = null,
 }) {
+  const tfLabels = subjectConfig?.tfLabels || {
+    T: 'True',
+    F: 'False',
+    TUpper: 'TRUE',
+    FUpper: 'FALSE',
+  };
+  const instructionText =
+    subjectConfig?.partMeta?.part2?.instruction ||
+    'Read the passage carefully and answer the True/False and Multiple Choice questions on the right.';
   const tfAns = answers?.tf || {};
   const mcqAns = answers?.mcq || {};
 
@@ -105,7 +119,7 @@ export default function Part2View({
               examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
             }`}
           >
-            Read the passage carefully and answer the True/False and Multiple Choice questions on the right.
+            {instructionText}
           </p>
 
           <article
@@ -254,7 +268,7 @@ export default function Part2View({
                                       : ''
                                   } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
                                 >
-                                  {val === 'T' ? 'True' : 'False'}
+                                  {val === 'T' ? tfLabels.T : tfLabels.F}
                                 </button>
                               );
                             })}
@@ -274,7 +288,7 @@ export default function Part2View({
                             <X className="h-4 w-4" />
                             {res.userAnswer ? 'Sai' : 'Chưa chọn'} — Đáp án đúng:{' '}
                             <span className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
-                              {res.correctAnswer === 'T' ? 'TRUE' : 'FALSE'}
+                              {res.correctAnswer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                             </span>
                           </div>
                         )}
@@ -469,7 +483,7 @@ export default function Part2View({
                                 : 'bg-[#FFF0CC] text-[#B86800]'
                             }`}
                           >
-                            {st.answer === 'T' ? 'TRUE' : 'FALSE'}
+                            {st.answer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                           </span>
                         </div>
                         <p className="font-semibold leading-relaxed text-[#4B4B4B]">

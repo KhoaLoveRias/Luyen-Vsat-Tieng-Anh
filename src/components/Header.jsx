@@ -21,6 +21,8 @@ import {
   BarChart3,
   Smartphone,
   CheckCircle2,
+  LayoutGrid,
+  LogOut,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
@@ -93,11 +95,14 @@ export function formatTimeMMSS(totalSeconds) {
 }
 
 export default function Header({
+  activeSubject = null,
+  isHubView = false,
+  isSubjectHubView = false,
+  onOpenHub,
+  onOpenSubjectHub,
+  partsList = null,
   activePart,
   onSelectPart,
-  counts,
-  completedMap,
-  savedCount = 0,
   isExamStarted = false,
   mockStatus,
   mockSecondsLeft,
@@ -128,11 +133,14 @@ export default function Header({
   const importInputRef = useRef(null);
   const dailyPopoverContainerRef = useRef(null);
 
+  const hasDailyTask = activeSubject?.hasDailyTask !== false;
+  const navParts = (partsList || PARTS).filter((part) => hasDailyTask || part.key !== 'daily');
+  const hideSidebar = isHubView || isSubjectHubView;
   const isLowTime = mockStatus === 'running' && mockSecondsLeft < 300;
-  const isExamLocked = activePart === 'mock' && mockStatus === 'running';
-  const showDesktopSidebar = !(activePart === 'mock' && isExamStarted);
+  const isExamLocked = !hideSidebar && activePart === 'mock' && mockStatus === 'running';
+  const showDesktopSidebar = !hideSidebar && !(activePart === 'mock' && isExamStarted);
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
-  const activeMeta = PARTS.find((p) => p.key === activePart) || PARTS[0];
+  const activeMeta = navParts.find((p) => p.key === activePart) || navParts[0] || PARTS[0];
   const dailyProgress = getDailyTaskProgress(dailyTask);
 
   useEffect(() => {
@@ -181,7 +189,13 @@ export default function Header({
       if (showIosInstallGuide) setShowIosInstallGuide(false);
       if (dailyPopoverOpen) onCloseDailyPopover?.();
     }
-  }, [isExamLocked, drawerOpen, showIosInstallGuide, dailyPopoverOpen, onCloseDailyPopover]);
+  }, [
+    isExamLocked,
+    drawerOpen,
+    showIosInstallGuide,
+    dailyPopoverOpen,
+    onCloseDailyPopover,
+  ]);
 
   useEffect(() => {
     if (!dailyPopoverOpen) return undefined;
@@ -245,20 +259,6 @@ export default function Header({
     setShowIosInstallGuide(true);
   };
 
-  const activeDone = completedMap[activePart]?.length || 0;
-  const activeTotal = counts[activePart] || 0;
-
-  let statusPillLabel = `${activeMeta.shortTitle} • ${activeDone}/${activeTotal}`;
-  if (activePart === 'saved') {
-    statusPillLabel = `Đã lưu • ${savedCount}`;
-  } else if (activePart === 'daily') {
-    statusPillLabel = `Daily Task • ${dailyProgress.percent}%`;
-  } else if (activePart === 'stats') {
-    statusPillLabel = 'Thông Số';
-  } else if (activePart === 'mock') {
-    statusPillLabel = 'Thi thử • 60p';
-  }
-
   const handleImportChange = (e) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -268,28 +268,20 @@ export default function Header({
   };
 
   const renderNavItems = (closeOnSelect = false) =>
-    PARTS.map((part) => {
+    navParts.map((part) => {
       const Icon = part.icon;
       const theme = PART_THEMES[part.key] || PART_THEMES.part1;
       const isActive = activePart === part.key;
       const isMock = part.key === 'mock';
-      const isSaved = part.key === 'saved';
       const isDaily = part.key === 'daily';
-      const isStats = part.key === 'stats';
-      const doneCount = completedMap[part.key]?.length || 0;
-      const totalCount = counts[part.key] || 0;
 
       const badgeText = isMock
         ? mockStatus === 'running'
           ? formatTimeMMSS(mockSecondsLeft)
           : '60p'
-        : isSaved
-          ? `${savedCount}`
-          : isDaily
-            ? `${dailyProgress.percent}%`
-            : isStats
-              ? '7 mục'
-              : `${doneCount}/${totalCount}`;
+        : isDaily
+          ? `${dailyProgress.percent}%`
+          : null;
 
       return (
         <button
@@ -313,13 +305,15 @@ export default function Header({
             </span>
             <span className="truncate text-[13px] font-extrabold">{part.label}</span>
           </div>
-          <span
-            className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
-              isActive ? theme.navBadgeActive : theme.navBadgeIdle
-            }`}
-          >
-            {badgeText}
-          </span>
+          {badgeText !== null && (
+            <span
+              className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${
+                isActive ? theme.navBadgeActive : theme.navBadgeIdle
+              }`}
+            >
+              {badgeText}
+            </span>
+          )}
         </button>
       );
     });
@@ -415,8 +409,8 @@ export default function Header({
       {/* Persistent Fixed Left Sidebar on PC / Laptop (lg+, docked beneath Header, visible on waiting screen & hidden once MockExamView starts) */}
       {showDesktopSidebar && (
         <aside
-          aria-label="Thanh điều hướng V-SAT English"
-          className="hidden lg:fixed lg:top-16 lg:bottom-0 lg:left-0 lg:z-30 lg:flex lg:w-72 lg:flex-col border-r-2 border-[#E5E5E5] bg-white"
+          aria-label="Thanh điều hướng V-SAT"
+          className="hidden lg:fixed lg:top-16 lg:bottom-0 lg:left-0 lg:z-30 lg:flex lg:w-64 xl:w-72 lg:flex-col border-r-2 border-[#E5E5E5] bg-white"
         >
           <nav aria-label="Danh sách phần thi" className="custom-scrollbar flex-1 space-y-2 overflow-y-auto p-3">
             {renderNavItems(false)}
@@ -429,71 +423,88 @@ export default function Header({
       )}
 
       <header className="sticky top-0 z-40 safe-area-top w-full border-b-2 border-[#E5E5E5] bg-white/95 backdrop-blur-md">
-        <div className="flex h-16 w-full items-center justify-between gap-2 px-3 sm:px-4 lg:px-6">
-          {/* Left: Hamburger Menu (hidden on lg+ when Desktop Sidebar active) + Brand + Seonghyeon Avatar */}
-          <div className="flex min-w-0 items-center gap-2 lg:gap-3">
-            {!isExamLocked ? (
-              <button
-                type="button"
-                onClick={() => setDrawerOpen(true)}
-                aria-label="Mở menu điều hướng"
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white cursor-pointer ${
-                  showDesktopSidebar ? 'lg:hidden' : ''
-                }`}
-              >
-                <Menu className="h-4 w-4" />
-              </button>
-            ) : (
-              <span
-                title="Menu đã khóa trong giờ thi thử"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]"
-              >
-                <Lock className="h-3.5 w-3.5" />
-              </span>
+        <div className="flex h-14 w-full items-center justify-between gap-2 px-2.5 sm:h-16 sm:gap-3 sm:px-4 lg:px-6 xl:px-8">
+          {/* Left: Hamburger Menu + Brand + Seonghyeon Avatar + Quick Subject Switcher */}
+          <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
+            {!hideSidebar && (
+              !isExamLocked ? (
+                <button
+                  type="button"
+                  onClick={() => setDrawerOpen(true)}
+                  aria-label="Mở menu điều hướng"
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white sm:h-9 sm:w-9 cursor-pointer ${
+                    showDesktopSidebar ? 'lg:hidden' : ''
+                  }`}
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+              ) : (
+                <span
+                  title="Menu đã khóa trong giờ thi thử"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B] sm:h-9 sm:w-9"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                </span>
+              )
             )}
 
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
-              <span className="shrink-0 whitespace-nowrap text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl">
-                V-SAT English
-              </span>
-              <span className="truncate text-[10px] font-semibold italic text-[#FF4B4B] sm:text-xs lg:text-sm">
-                - JiKhoa With Love -
-              </span>
-              <button
-                type="button"
-                disabled={isExamLocked}
-                onClick={() => !isExamLocked && onToggleChat?.()}
-                aria-label="Mở hoặc đóng chat cùng anh Seonghyeon"
-                aria-pressed={chatOpen && !isExamLocked}
-                title={
-                  isExamLocked
-                    ? 'Trợ giảng đã khóa trong giờ thi thử'
-                    : chatOpen
-                      ? 'Đóng chatbox anh Seonghyeon'
-                      : 'Hỏi anh Seonghyeon'
-                }
-                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition lg:h-9 lg:w-9 ${
-                  isExamLocked
-                    ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
-                    : chatOpen
-                      ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] cursor-pointer'
-                      : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-105 cursor-pointer'
-                }`}
-              >
-                <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
-                {!isExamLocked && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]"
-                  />
-                )}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => !isExamLocked && onOpenHub?.()}
+              disabled={isExamLocked}
+              title={isExamLocked ? 'Đang khóa trong giờ thi' : 'Về Menu tổng chọn môn'}
+              className={`${
+                isHubView
+                  ? 'min-w-0 truncate text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl'
+                  : 'hidden min-w-0 truncate text-base font-extrabold tracking-tight text-[#3C3C3C] sm:inline-block md:text-lg lg:text-xl'
+              } ${isExamLocked ? 'cursor-default' : 'hover:text-[#1899D6] cursor-pointer'}`}
+            >
+              {isHubView ? 'V-SAT Practice' : activeSubject?.brandTitle || 'V-SAT English'}
+            </button>
+
+            <span
+              className={`${
+                isHubView ? 'hidden sm:inline' : 'hidden lg:inline'
+              } shrink-0 whitespace-nowrap text-xs font-semibold italic text-[#FF4B4B] xl:text-sm`}
+            >
+              - JiKhoa With Love -
+            </span>
+
+            <button
+              type="button"
+              disabled={isExamLocked}
+              onClick={() => !isExamLocked && onToggleChat?.()}
+              aria-label="Mở hoặc đóng chat cùng anh Seonghyeon"
+              aria-pressed={chatOpen && !isExamLocked}
+              title={
+                isExamLocked
+                  ? 'Trợ giảng đã khóa trong giờ thi thử'
+                  : chatOpen
+                    ? 'Đóng chatbox anh Seonghyeon'
+                    : 'Hỏi anh Seonghyeon'
+              }
+              className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition sm:h-9 sm:w-9 ${
+                isExamLocked
+                  ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
+                  : chatOpen
+                    ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] cursor-pointer'
+                    : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-105 cursor-pointer'
+              }`}
+            >
+              <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
+              {!isExamLocked && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]"
+                />
+              )}
+            </button>
           </div>
 
-          {/* Right: Daily Task Checklist Button + Live Timer / Location Pill */}
-          <div className="flex shrink-0 items-center gap-2 lg:gap-3">
+          {/* Right: Daily Task Checklist Button (only when subject has Daily Task) + Live Timer / Location Pill */}
+          <div className="flex items-center gap-2 shrink-0 sm:gap-2.5">
             {/* Daily Task Mini Checklist Button & Popover */}
+            {!isHubView && hasDailyTask && (
             <div ref={dailyPopoverContainerRef} className="relative shrink-0">
               <button
                 type="button"
@@ -506,7 +517,7 @@ export default function Header({
                     ? 'Daily Task tạm khóa trong giờ thi thử'
                     : 'Daily Task hôm nay'
                 }
-                className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 transition-all ${
+                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 transition-all sm:h-9 sm:w-9 ${
                   isExamLocked
                     ? 'border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
                     : dailyTask
@@ -518,11 +529,11 @@ export default function Header({
                         }`
                 }`}
               >
-                <ListChecks className="h-[18px] w-[18px] stroke-[2.5]" />
+                <ListChecks className="h-4 w-4 stroke-[2.5] sm:h-[18px] sm:w-[18px]" />
                 {!isExamLocked && dailyTask && (
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -right-2 -top-1.5 rounded-full border-2 border-white bg-[#58CC02] px-1.5 py-0.5 text-[9px] font-black leading-none text-white shadow-sm"
+                    className="pointer-events-none absolute -right-1.5 -top-1.5 rounded-full border-2 border-white bg-[#58CC02] px-1 py-0.5 text-[9px] font-black leading-none text-white shadow-sm"
                   >
                     {dailyProgress.checkedCount}/{dailyProgress.totalCount}
                   </span>
@@ -533,7 +544,7 @@ export default function Header({
                 <div
                   role="dialog"
                   aria-label="Mini Checklist Daily Task"
-                  className="fixed left-2.5 right-2.5 top-[calc(4.15rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
+                  className="fixed left-2.5 right-2.5 top-[calc(3.75rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
                 >
                   {!dailyTask ? (
                     <div className="py-2 text-center">
@@ -675,13 +686,14 @@ export default function Header({
                 </div>
               )}
             </div>
+            )}
 
-            {mockStatus === 'running' ? (
+            {!isHubView && mockStatus === 'running' && (
               <button
                 type="button"
                 onClick={() => onSelectPart('mock')}
                 title="Đồng hồ đếm ngược bài thi thử"
-                className={`inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-full border-2 px-3 text-xs font-extrabold transition ${
+                className={`inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-2 px-2.5 text-[11px] font-extrabold transition sm:px-3 sm:text-xs ${
                   isExamLocked ? 'cursor-default' : 'cursor-pointer'
                 } ${
                   isLowTime
@@ -690,29 +702,54 @@ export default function Header({
                 }`}
               >
                 {isLowTime ? (
-                  <AlertCircle className="h-3.5 w-3.5" />
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 ) : (
-                  <Timer className="h-3.5 w-3.5" />
+                  <Timer className="h-3.5 w-3.5 shrink-0" />
                 )}
                 <span>{formatTimeMMSS(mockSecondsLeft)}</span>
               </button>
-            ) : (
-              <span
-                className={`inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-[11px] font-extrabold md:text-xs ${activeTheme.pillBadge}`}
-              >
-                {statusPillLabel}
-              </span>
             )}
+
+            <div className="flex items-center gap-2 shrink-0">
+              {!hideSidebar && (
+                <button
+                  type="button"
+                  onClick={() => onOpenSubjectHub?.()}
+                  aria-label="Về menu mục"
+                  title="Về menu mục"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white text-[#555555] hover:text-[#1899D6] sm:h-9 sm:w-9 cursor-pointer"
+                >
+                  <LogOut className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
+                </button>
+              )}
+
+              <button
+                type="button"
+                disabled={isExamLocked}
+                onClick={() => !isExamLocked && onOpenHub?.()}
+                aria-label="Menu tổng"
+                title={isExamLocked ? 'Menu tổng tạm khóa trong giờ thi thử' : 'Về Menu tổng'}
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d sm:h-9 sm:w-9 ${
+                  isExamLocked
+                    ? 'border-2 border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
+                    : isHubView
+                      ? 'btn-3d-blue text-white cursor-pointer'
+                      : 'btn-3d-white text-[#1899D6] cursor-pointer'
+                }`}
+              >
+                <LayoutGrid className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
       {/* Slide-over Navigation Drawer (always available on mobile; also available on desktop in MockExamView) */}
-      {drawerOpen && !isExamLocked && (
+      {!hideSidebar && drawerOpen && !isExamLocked && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Menu điều hướng V-SAT English"
+          aria-label="Menu điều hướng V-SAT"
           className={`fixed inset-0 z-50 flex ${showDesktopSidebar ? 'lg:hidden' : ''}`}
         >
           <div
@@ -723,16 +760,18 @@ export default function Header({
           />
 
           <aside className="relative z-10 flex h-full w-[290px] max-w-[84vw] flex-col safe-area-top safe-area-bottom border-r-2 border-[#E5E5E5] bg-white shadow-2xl">
-            <div className="flex h-12 items-center justify-between border-b-2 border-[#E5E5E5] px-3.5">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-sm font-black text-[#3C3C3C]">V-SAT English</span>
-                <span className="text-[11px] font-extrabold text-[#1CB0F6]">Menu</span>
+            <div className="flex h-12 items-center justify-between gap-2 border-b-2 border-[#E5E5E5] px-3.5">
+              <div className="flex min-w-0 items-baseline gap-1.5">
+                <span className="truncate text-sm font-black text-[#3C3C3C]">
+                  {activeSubject?.brandTitle || 'V-SAT English'}
+                </span>
+                <span className="shrink-0 text-[11px] font-extrabold text-[#1CB0F6]">Menu</span>
               </div>
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Đóng menu"
-                className="flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#E5E5E5] text-[#777777] transition hover:bg-[#F7F7F7] hover:text-[#3C3C3C] cursor-pointer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#E5E5E5] text-[#777777] transition hover:bg-[#F7F7F7] hover:text-[#3C3C3C] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>

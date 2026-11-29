@@ -72,9 +72,10 @@ export function gradePart4(item, answers = {}) {
   const results = item.blanks.map((b) => {
     const raw = typeof answers[b.id] === 'string' ? answers[b.id] : '';
     const trimmed = raw.trim();
-    const normalized = trimmed.toLowerCase();
-    const isSingleWord = normalized.length > 0 && !/\s/.test(normalized);
-    const acceptList = b.accept.map((a) => a.trim().toLowerCase());
+    const normalized = trimmed.toLowerCase().replace(/\s+/g, ' ');
+    const acceptList = b.accept.map((a) => a.trim().toLowerCase().replace(/\s+/g, ' '));
+    const requiresSingleWord = !acceptList.some((a) => /\s/.test(a));
+    const isSingleWord = normalized.length > 0 && (!requiresSingleWord || !/\s/.test(normalized));
     const isCorrect = isSingleWord && acceptList.includes(normalized);
     return {
       id: b.id,

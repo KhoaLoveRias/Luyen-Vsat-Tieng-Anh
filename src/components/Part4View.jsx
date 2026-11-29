@@ -14,11 +14,18 @@ export default function Part4View({
   showHints = true,
   embedded = false,
   examLargeDesktop = false,
+  subjectConfig = null,
 }) {
   const inputRefs = useRef({});
   const desktopInputRefs = useRef({});
   const blankMap = new Map(item.blanks.map((b) => [b.id, b]));
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
+  const allowsMultiWord = item.blanks.some((b) =>
+    (b.accept || []).some((a) => /\s/.test(String(a).trim()))
+  );
+  const part4Meta = subjectConfig?.partMeta?.part4;
+  const part4Badge = part4Meta?.badge || 'Open Cloze • 5 ô';
+  const part4Placeholder = part4Meta?.placeholder || 'Nhập 1 từ...';
 
   const handleInputChange = (blankId, value) => {
     if (isRevealed) return;
@@ -62,13 +69,22 @@ export default function Part4View({
                   {item.title}
                 </h2>
                 <p className={`text-xs font-semibold text-[#777777] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
-                  Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
-                  {startNumber + item.blanks.length - 1}).
+                  {allowsMultiWord ? (
+                    <>
+                      Điền <strong>từ hoặc cụm từ phù hợp</strong> cho mỗi ô ({startNumber})–(
+                      {startNumber + item.blanks.length - 1}).
+                    </>
+                  ) : (
+                    <>
+                      Điền duy nhất <strong>1 từ (ONE word)</strong> cho mỗi ô ({startNumber})–(
+                      {startNumber + item.blanks.length - 1}).
+                    </>
+                  )}
                 </p>
               </div>
             </div>
             <span className="rounded-full border-2 border-[#CE82FF] bg-[#F0DEFF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#7D43C7]">
-              Open Cloze • 5 ô
+              {part4Badge}
             </span>
           </div>
 
@@ -184,6 +200,7 @@ export default function Part4View({
           </div>
 
           {!isRevealed &&
+            !allowsMultiWord &&
             item.blanks.some((b) => /\s/.test((answers?.[b.id] || '').trim())) && (
               <p className="text-xs font-extrabold text-[#CC7700]">
                 Lưu ý: Chỉ điền <strong>duy nhất 1 từ</strong> (không có khoảng trắng) vào mỗi ô trống.
@@ -210,13 +227,14 @@ export default function Part4View({
         {/* Right Column (Desktop PC/Laptop): Numbered Answer Inputs & Hints */}
         <div className={`hidden space-y-2.5 lg:block lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
           <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
-            Câu trả lời ({startNumber})–({startNumber + item.blanks.length - 1}) • 1 từ mỗi ô
+            Câu trả lời ({startNumber})–({startNumber + item.blanks.length - 1}) •{' '}
+            {allowsMultiWord ? 'Điền từ / cụm từ' : '1 từ mỗi ô'}
           </h3>
 
           {item.blanks.map((b) => {
             const displayNum = startNumber + b.id - 1;
             const val = answers?.[b.id] ?? '';
-            const hasSpace = /\s/.test(val.trim());
+            const hasSpace = !allowsMultiWord && /\s/.test(val.trim());
             const res = resultMap.get(b.id);
 
             let cardCls = 'border-[#E5E5E5] bg-white';
@@ -269,7 +287,7 @@ export default function Part4View({
                     spellCheck={false}
                     disabled={isRevealed}
                     aria-label={`Đáp án ô trống số ${displayNum}`}
-                    placeholder="Nhập 1 từ..."
+                    placeholder={part4Placeholder}
                     value={val}
                     onChange={(e) => handleInputChange(b.id, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, b.id, desktopInputRefs)}

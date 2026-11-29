@@ -23,6 +23,26 @@ const CATEGORY_META = {
     label: 'Câu chẻ & Nhấn mạnh',
     badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
+  'author-work': {
+    label: 'Tác giả – Tác phẩm',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+  },
+  rhetoric: {
+    label: 'Biện pháp tu từ',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+  },
+  style: {
+    label: 'Phong cách ngôn ngữ',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+  },
+  genre: {
+    label: 'Thể loại văn học',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+  },
+  discourse: {
+    label: 'Phương thức biểu đạt',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+  },
 };
 
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
