@@ -50,6 +50,7 @@ export default function ExerciseToolbar({
   onRollNew,
   onResetHistory,
   onAskSeonghyeon,
+  seonghyeonEnabled = true,
 }) {
   const [copiedCode, setCopiedCode] = useState(null);
   const copyTimerRef = useRef(null);
@@ -116,7 +117,7 @@ export default function ExerciseToolbar({
 
         {/* Right: Tactile 3D Action Buttons */}
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {exerciseCode && (
+          {seonghyeonEnabled && exerciseCode && (
             <button
               type="button"
               onClick={() => onAskSeonghyeon?.(exerciseCode)}

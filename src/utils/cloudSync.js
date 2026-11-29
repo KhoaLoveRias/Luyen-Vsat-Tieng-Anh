@@ -1,6 +1,6 @@
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { DEFAULT_AVATAR_ID } from '../config/avatars';
-import { SUBJECTS } from '../config/subjects';
+import { SYNCABLE_SUBJECTS } from '../config/subjects';
 import { db as firestoreDb, isFirebaseConfigured } from '../firebase';
 import {
   getDailyBankStats,
@@ -11,6 +11,12 @@ import {
 } from './dailyTask';
 import { loadDatabase, saveDatabase } from './database';
 import { loadSoundEnabled, saveSoundEnabled } from './sound';
+import {
+  loadDarkMode,
+  loadSeonghyeonEnabled,
+  saveDarkMode,
+  saveSeonghyeonEnabled,
+} from './settings';
 import {
   createEmptyPartAccuracy,
   getLocalDateKey,
@@ -80,12 +86,14 @@ export function collectSubjectFromLocalStorage(subjectId) {
 
 export function collectAllSubjectsFromLocalStorage() {
   const subjects = {};
-  for (const subject of SUBJECTS) {
+  for (const subject of SYNCABLE_SUBJECTS) {
     subjects[subject.id] = collectSubjectFromLocalStorage(subject.id);
   }
   return {
     preferences: {
       soundEnabled: loadSoundEnabled(),
+      seonghyeonEnabled: loadSeonghyeonEnabled(),
+      darkMode: loadDarkMode(),
     },
     subjects,
   };
@@ -175,7 +183,7 @@ function mergeDailyStudy(cloudDaily, localDaily) {
 export function mergeSnapshots(cloudSubjects = {}, localSubjects = {}) {
   const merged = {};
 
-  for (const subject of SUBJECTS) {
+  for (const subject of SYNCABLE_SUBJECTS) {
     const sid = subject.id;
     const c = cloudSubjects?.[sid] || {};
     const l = localSubjects?.[sid] || {};
@@ -239,9 +247,13 @@ export function hydrateLocalStorageFromCloud(uid, cloudData = {}) {
 
   const soundEnabled = cloudData?.preferences?.soundEnabled !== false;
   saveSoundEnabled(soundEnabled);
+  const seonghyeonEnabled = cloudData?.preferences?.seonghyeonEnabled !== false;
+  saveSeonghyeonEnabled(seonghyeonEnabled);
+  const darkMode = cloudData?.preferences?.darkMode === true;
+  saveDarkMode(darkMode);
 
   const subjects = cloudData?.subjects || {};
-  for (const subject of SUBJECTS) {
+  for (const subject of SYNCABLE_SUBJECTS) {
     const sid = subject.id;
     const s = subjects[sid] || {};
 
@@ -372,7 +384,11 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
       : mergeSnapshots({}, {});
     const initialDoc = {
       profile,
-      preferences: unownedLocal?.preferences || { soundEnabled: true },
+      preferences: unownedLocal?.preferences || {
+        soundEnabled: true,
+        seonghyeonEnabled: true,
+        darkMode: false,
+      },
       subjects: initialSubjects,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -416,7 +432,11 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
 
   const finalDoc = {
     profile,
-    preferences: cloudData.preferences || { soundEnabled: true },
+    preferences: cloudData.preferences || {
+      soundEnabled: true,
+      seonghyeonEnabled: true,
+      darkMode: false,
+    },
     subjects: finalSubjects,
   };
   hydrateLocalStorageFromCloud(uid, finalDoc);

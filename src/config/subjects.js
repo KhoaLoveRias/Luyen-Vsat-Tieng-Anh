@@ -8,6 +8,7 @@ export const SUBJECTS = [
     id: 'english',
     name: 'Tiếng Anh',
     shortName: 'Tiếng Anh',
+    locked: false,
     brandTitle: 'V-SAT English',
     subtitle: 'Thông báo T/F, Đọc hiểu, Nối câu 4×6 & Điền từ Open Cloze',
     badgeLabel: '4 phần • 150 điểm',
@@ -54,8 +55,8 @@ export const SUBJECTS = [
       titleAccent: 'bg-gradient-to-r from-[#0284C7] via-[#0EA5E9] to-[#059669] bg-clip-text text-transparent',
       heroBorder: 'border-[#BAE6FD] border-b-[#7DD3FC]',
       cardBorderHover: 'hover:border-[#1CB0F6]',
-      iconBox: 'border-[#7DD3FC] border-b-[#38BDF8] bg-gradient-to-br from-[#E0F2FE] to-[#D1FAE5] text-[#0284C7]',
-      badge: 'border-[#6EE7B7] bg-gradient-to-r from-[#E0F2FE] to-[#ECFDF5] text-[#047857]',
+      iconBox: 'border-[#7DD3FC] border-b-[#38BDF8] bg-gradient-to-br from-[#E0F2FE] to-[#D1FAE5] text-[#0284C7] dark:border-[#0284C7]/60 dark:border-b-[#0369A1] dark:from-[#0c4a6e] dark:to-[#064e3b] dark:text-[#7dd3fc]',
+      badge: 'border-[#6EE7B7] bg-gradient-to-r from-[#E0F2FE] to-[#ECFDF5] text-[#047857] dark:border-[#10b981]/40 dark:from-[#0c4a6e]/60 dark:to-[#064e3b]/60 dark:text-[#6ee7b7]',
       progressBar: 'bg-[#1CB0F6]',
       buttonClass: 'btn-3d-blue',
       brandHover: 'hover:text-[#0284C7]',
@@ -120,8 +121,9 @@ export const SUBJECTS = [
   },
   {
     id: 'literature',
-    name: 'Ngữ Văn',
-    shortName: 'Ngữ Văn',
+    name: 'Ngữ văn',
+    shortName: 'Ngữ văn',
+    locked: true,
     brandTitle: 'V-SAT Literature',
     subtitle: 'Đọc hiểu ngữ liệu văn học, thông tin, ghép nối & điền từ',
     badgeLabel: '4 phần • 150 điểm',
@@ -168,8 +170,8 @@ export const SUBJECTS = [
       titleAccent: 'bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EA580C] bg-clip-text text-transparent',
       heroBorder: 'border-[#DDD6FE] border-b-[#C4B5FD]',
       cardBorderHover: 'hover:border-[#A55EEA]',
-      iconBox: 'border-[#D8B4FE] border-b-[#C084FC] bg-gradient-to-br from-[#F3E8FF] to-[#FFEDD5] text-[#7C3AED]',
-      badge: 'border-[#FDBA74] bg-gradient-to-r from-[#F3E8FF] to-[#FFF7ED] text-[#9A3412]',
+      iconBox: 'border-[#D8B4FE] border-b-[#C084FC] bg-gradient-to-br from-[#F3E8FF] to-[#FFEDD5] text-[#7C3AED] dark:border-[#9333EA]/60 dark:border-b-[#7E22CE] dark:from-[#3b0764] dark:to-[#431407] dark:text-[#d8b4fe]',
+      badge: 'border-[#FDBA74] bg-gradient-to-r from-[#F3E8FF] to-[#FFF7ED] text-[#9A3412] dark:border-[#f97316]/40 dark:from-[#3b0764]/60 dark:to-[#431407]/60 dark:text-[#fdba74]',
       progressBar: 'bg-[#A55EEA]',
       buttonClass: 'btn-3d-purple',
       brandHover: 'hover:text-[#7C3AED]',
@@ -232,7 +234,111 @@ export const SUBJECTS = [
       },
     },
   },
+  {
+    id: 'math',
+    name: 'Toán học',
+    shortName: 'Toán học',
+    locked: true,
+    subtitle: 'Đại số, Giải tích & Hình học không gian',
+    iconName: 'Calculator',
+    storagePrefix: 'vsat_math',
+    hasDailyTask: false,
+    bank: null,
+    accent: {
+      stripeColor: '#3B82F6',
+      headerGlow: 'from-[#3B82F6] via-[#6366F1] to-[#8B5CF6]',
+      iconBox:
+        'border-[#93C5FD] border-b-[#60A5FA] bg-gradient-to-br from-[#DBEAFE] to-[#E0E7FF] text-[#2563EB] dark:border-[#3B82F6]/60 dark:border-b-[#2563EB] dark:from-[#1e3a8a] dark:to-[#312e81] dark:text-[#93c5fd]',
+    },
+  },
+  {
+    id: 'physics',
+    name: 'Vật lí',
+    shortName: 'Vật lí',
+    locked: true,
+    subtitle: 'Cơ học, Điện từ, Quang học & Vật lí hạt nhân',
+    iconName: 'Atom',
+    storagePrefix: 'vsat_physics',
+    hasDailyTask: false,
+    bank: null,
+    accent: {
+      stripeColor: '#06B6D4',
+      headerGlow: 'from-[#06B6D4] via-[#0EA5E9] to-[#3B82F6]',
+      iconBox:
+        'border-[#67E8F9] border-b-[#22D3EE] bg-gradient-to-br from-[#CFFAFE] to-[#E0F2FE] text-[#0891B2] dark:border-[#06B6D4]/60 dark:border-b-[#0891B2] dark:from-[#164e63] dark:to-[#0c4a6e] dark:text-[#67e8f9]',
+    },
+  },
+  {
+    id: 'chemistry',
+    name: 'Hóa học',
+    shortName: 'Hóa học',
+    locked: true,
+    subtitle: 'Hóa học vô cơ, Hữu cơ & Thực nghiệm',
+    iconName: 'FlaskConical',
+    storagePrefix: 'vsat_chemistry',
+    hasDailyTask: false,
+    bank: null,
+    accent: {
+      stripeColor: '#10B981',
+      headerGlow: 'from-[#10B981] via-[#14B8A6] to-[#06B6D4]',
+      iconBox:
+        'border-[#6EE7B7] border-b-[#34D399] bg-gradient-to-br from-[#D1FAE5] to-[#CCFBF1] text-[#059669] dark:border-[#10B981]/60 dark:border-b-[#059669] dark:from-[#064e3b] dark:to-[#134e4a] dark:text-[#6ee7b7]',
+    },
+  },
+  {
+    id: 'biology',
+    name: 'Sinh học',
+    shortName: 'Sinh học',
+    locked: true,
+    subtitle: 'Di truyền, Tiến hóa & Sinh thái học',
+    iconName: 'Dna',
+    storagePrefix: 'vsat_biology',
+    hasDailyTask: false,
+    bank: null,
+    accent: {
+      stripeColor: '#84CC16',
+      headerGlow: 'from-[#84CC16] via-[#22C55E] to-[#10B981]',
+      iconBox:
+        'border-[#BEF264] border-b-[#A3E635] bg-gradient-to-br from-[#ECFCCB] to-[#DCFCE7] text-[#4D7C0F] dark:border-[#84CC16]/60 dark:border-b-[#65A30D] dark:from-[#365314] dark:to-[#14532d] dark:text-[#bef264]',
+    },
+  },
+  {
+    id: 'history',
+    name: 'Lịch sử',
+    shortName: 'Lịch sử',
+    locked: true,
+    subtitle: 'Lịch sử Việt Nam & Thế giới hiện đại',
+    iconName: 'Landmark',
+    storagePrefix: 'vsat_history',
+    hasDailyTask: false,
+    bank: null,
+    accent: {
+      stripeColor: '#F59E0B',
+      headerGlow: 'from-[#F59E0B] via-[#F97316] to-[#EF4444]',
+      iconBox:
+        'border-[#FCD34D] border-b-[#FBBF24] bg-gradient-to-br from-[#FEF3C7] to-[#FFEDD5] text-[#B45309] dark:border-[#F59E0B]/60 dark:border-b-[#D97706] dark:from-[#78350f] dark:to-[#7c2d12] dark:text-[#fcd34d]',
+    },
+  },
+  {
+    id: 'geography',
+    name: 'Địa lí',
+    shortName: 'Địa lí',
+    locked: true,
+    subtitle: 'Địa lí tự nhiên, Kinh tế & Xã hội',
+    iconName: 'Globe2',
+    storagePrefix: 'vsat_geography',
+    hasDailyTask: false,
+    bank: null,
+    accent: {
+      stripeColor: '#EC4899',
+      headerGlow: 'from-[#EC4899] via-[#F43F5E] to-[#F97316]',
+      iconBox:
+        'border-[#F9A8D4] border-b-[#F472B6] bg-gradient-to-br from-[#FCE7F3] to-[#FFE4E6] text-[#BE185D] dark:border-[#EC4899]/60 dark:border-b-[#DB2777] dark:from-[#831843] dark:to-[#881337] dark:text-[#f9a8d4]',
+    },
+  },
 ];
+
+export const SYNCABLE_SUBJECTS = SUBJECTS.filter((s) => Boolean(s.bank));
 
 export const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map((s) => [s.id, s]));
 

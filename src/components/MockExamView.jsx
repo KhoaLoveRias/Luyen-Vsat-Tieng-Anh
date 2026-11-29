@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   ArrowLeftRight,
@@ -67,11 +68,13 @@ export default function MockExamView({
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState('');
   const [showConvertModal, setShowConvertModal] = useState(false);
+  const [showScale30Inline, setShowScale30Inline] = useState(false);
 
   useEffect(() => {
     setConfirmExit(false);
     if (status !== 'submitted') {
       setShowConvertModal(false);
+      setShowScale30Inline(false);
     }
   }, [status]);
 
@@ -199,6 +202,8 @@ export default function MockExamView({
   }
 
   const isSubmitted = status === 'submitted';
+  const convertedScore =
+    isSubmitted && result ? convertVsatToScale30(result.totalScore) : null;
 
   const getQuestionBtnVisual = (qNum) => {
     const isActive = qNum === activeQuestion;
@@ -378,21 +383,21 @@ export default function MockExamView({
           )}
 
           <div className="space-y-3 border-b-2 border-[#F0F0F0] pb-4">
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-[#FFDFE0] px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
                 <ClipboardCheck className="h-3.5 w-3.5 text-[#EA2B2B]" strokeWidth={2.5} />
                 <span>Kết quả thi thử V-SAT</span>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowConvertModal(true)}
                   title="Quy đổi điểm V-SAT sang thang 30"
-                  className="inline-flex shrink-0 items-center gap-1.5 border-2 border-[#FF9600] border-b-4 border-b-[#E58600] bg-[#FF9600] text-white font-extrabold rounded-xl px-3 py-1.5 text-xs active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-3 py-1.5 text-xs cursor-pointer"
                 >
                   <ArrowLeftRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-                  <span>Quy Đổi</span>
+                  <span>Quy đổi thang 30</span>
                 </button>
 
                 <button
@@ -436,18 +441,48 @@ export default function MockExamView({
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-2.5">
                 <div>
                   <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#CC7700]">
-                    Tổng điểm
+                    {showScale30Inline ? 'Điểm quy đổi thang 30' : 'Tổng điểm'}
                   </p>
                   <p className="text-2xl font-black text-[#3C3C3C]">
-                    {formatScore(result.totalScore)}
-                    <span className="text-sm font-extrabold text-[#AFAFAF]"> / 150</span>
+                    {showScale30Inline && convertedScore ? (
+                      <>
+                        {convertedScore.score30}
+                        <span className="text-sm font-extrabold text-[#AFAFAF]"> / 30</span>
+                      </>
+                    ) : (
+                      <>
+                        {formatScore(result.totalScore)}
+                        <span className="text-sm font-extrabold text-[#AFAFAF]"> / 150</span>
+                      </>
+                    )}
                   </p>
+                  {convertedScore && (
+                    <p className="mt-0.5 text-[11px] font-extrabold text-[#B86800]">
+                      {showScale30Inline
+                        ? `Thang 150: ${formatScore(result.totalScore)}/150 • ${convertedScore.rank}`
+                        : `Thang 30: ${convertedScore.score30}/30 • ${convertedScore.rank}`}
+                    </p>
+                  )}
                 </div>
-                <div className="rounded-xl border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-1 text-xs font-black text-white">
-                  {result.overallPct}%
+
+                <div className="flex items-center gap-2">
+                  {convertedScore && (
+                    <button
+                      type="button"
+                      onClick={() => setShowScale30Inline((prev) => !prev)}
+                      title={showScale30Inline ? 'Xem lại thang 150' : 'Chuyển nhanh sang thang 30'}
+                      className="inline-flex h-8 items-center gap-1 rounded-xl btn-3d btn-3d-white px-2.5 text-[11px] text-[#CC7700] cursor-pointer"
+                    >
+                      <ArrowLeftRight className="h-3 w-3 shrink-0" strokeWidth={2.5} />
+                      <span>{showScale30Inline ? 'Thang 150' : 'Thang 30'}</span>
+                    </button>
+                  )}
+                  <div className="rounded-xl border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-1 text-xs font-black text-white">
+                    {result.overallPct}%
+                  </div>
                 </div>
               </div>
             </div>
@@ -941,11 +976,14 @@ export default function MockExamView({
         </aside>
       </div>
 
-      {showConvertModal && status === 'submitted' && result && (() => {
-        const converted = convertVsatToScale30(result.totalScore);
-        return (
+      {showConvertModal &&
+        isSubmitted &&
+        result &&
+        convertedScore &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
             role="dialog"
             aria-modal="true"
             aria-labelledby="vsat-convert-modal-title"
@@ -977,14 +1015,14 @@ export default function MockExamView({
                     Điểm V-SAT: {formatScore(result.totalScore)} / 150
                   </span>
                   <span className="rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] px-3 py-1 text-xs font-extrabold text-[#CC7700]">
-                    {converted.rank}
+                    {convertedScore.rank}
                   </span>
                 </div>
 
                 <div className="mt-5 rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9F0] px-4 py-6">
                   <div className="flex items-baseline justify-center gap-1.5">
                     <span className="text-5xl font-black tracking-tight text-[#FF9600]">
-                      {converted.score30}
+                      {convertedScore.score30}
                     </span>
                     <span className="text-lg font-extrabold text-[#AFAFAF]">
                       / 30
@@ -992,14 +1030,14 @@ export default function MockExamView({
                   </div>
                 </div>
 
-                <p className="text-xs text-gray-400 text-center mt-4">
-                  Đây chỉ là điểm kham thảo
+                <p className="mt-4 text-center text-xs text-gray-400">
+                  Đây chỉ là điểm tham khảo
                 </p>
               </div>
             </div>
-          </div>
-        );
-      })()}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

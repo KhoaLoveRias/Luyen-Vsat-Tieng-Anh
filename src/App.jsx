@@ -28,6 +28,7 @@ import DailyTaskView from './components/DailyTaskView';
 import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
 import WrongReviewView from './components/WrongReviewView';
+import SettingsView from './components/SettingsView';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
   findExerciseByCode,
@@ -84,6 +85,13 @@ import {
   playWrongSound,
   saveSoundEnabled,
 } from './utils/sound';
+import {
+  applyDarkModeClass,
+  loadDarkMode,
+  loadSeonghyeonEnabled,
+  saveDarkMode,
+  saveSeonghyeonEnabled,
+} from './utils/settings';
 import { launchConfetti } from './utils/confetti';
 import { applyPracticeAnswerShortcut, isTypingElement } from './utils/keyboardPractice';
 import {
@@ -170,8 +178,10 @@ export default function App() {
   const [dailyPopoverOpen, setDailyPopoverOpen] = useState(false);
   const dailyClearTimerRef = useRef(null);
 
-  // Sound feedback & Wrong answers queue
+  // Sound feedback, Settings & Wrong answers queue
   const [soundEnabled, setSoundEnabled] = useState(() => loadSoundEnabled());
+  const [seonghyeonEnabled, setSeonghyeonEnabled] = useState(() => loadSeonghyeonEnabled());
+  const [darkMode, setDarkMode] = useState(() => loadDarkMode());
   const [wrongIds, setWrongIds] = useState(() => loadWrongIds(DEFAULT_SUBJECT_ID));
 
   // Study Stats & Real-Time Timer state (persisted per subject in localStorage)
@@ -243,6 +253,8 @@ export default function App() {
     setSubjectAccuracy(loadSubjectAccuracy(subj.id));
     setPartAccuracy(loadPartAccuracy(subj.id));
     setSoundEnabled(loadSoundEnabled());
+    setSeonghyeonEnabled(loadSeonghyeonEnabled());
+    setDarkMode(loadDarkMode());
   }, []);
 
   const scheduleCloudSync = useCallback(({ immediate = false } = {}) => {
@@ -387,6 +399,8 @@ export default function App() {
     lifetimeVocabCount,
     lifetimePvCount,
     soundEnabled,
+    seonghyeonEnabled,
+    darkMode,
     scheduleCloudSync,
   ]);
 
@@ -420,12 +434,34 @@ export default function App() {
     }
   }, [lifetimePvCount, isMainHubView, effectiveSubjectId]);
 
+  useEffect(() => {
+    applyDarkModeClass(darkMode);
+  }, [darkMode]);
+
   const handleToggleSound = useCallback(() => {
     setSoundEnabled((prev) => {
       const next = !prev;
       saveSoundEnabled(next);
       return next;
     });
+  }, []);
+
+  const handleToggleSeonghyeon = useCallback(() => {
+    setSeonghyeonEnabled((prev) => {
+      const next = !prev;
+      saveSeonghyeonEnabled(next);
+      if (!next) {
+        setChatOpen(false);
+        setChatRequest(null);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleSetDarkMode = useCallback((nextValue) => {
+    const next = Boolean(nextValue);
+    setDarkMode(next);
+    saveDarkMode(next);
   }, []);
 
   const handlePinDailyTask = useCallback(
@@ -561,6 +597,7 @@ export default function App() {
   const isWrongTab = activePart === 'wrong';
   const isDailyTab = activePart === 'daily' && activeSubject.hasDailyTask;
   const isStatsTab = activePart === 'stats';
+  const isSettingsTab = activePart === 'settings';
   const isSoloPart = SOLO_PART_KEYS.includes(activePart);
   const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = !isAnyHubView && isMockTab && mockStatus === 'running';
@@ -748,6 +785,9 @@ export default function App() {
       }
 
       const nextSubject = getSubjectById(nextSubjectId);
+      if (nextSubject?.locked) {
+        return;
+      }
       const nextDb = loadDatabase(nextSubject.id);
 
       loadedSubjectRef.current = nextSubject.id;
@@ -1217,8 +1257,7 @@ export default function App() {
         onCloseDailyPopover={() => setDailyPopoverOpen(false)}
         onToggleDailyItem={handleToggleDailyItem}
         wrongCount={wrongIds.length}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
+        seonghyeonEnabled={seonghyeonEnabled}
         displayName={userProfile.displayName}
       />
 
@@ -1298,6 +1337,17 @@ export default function App() {
             onRevealWrong={handleRevealWrong}
             onSelectPart={handleSelectPart}
             shortcutsBlocked={chatOpen || dailyPopoverOpen}
+            seonghyeonEnabled={seonghyeonEnabled}
+          />
+        ) : isSettingsTab ? (
+          <SettingsView
+            soundEnabled={soundEnabled}
+            onToggleSound={handleToggleSound}
+            seonghyeonEnabled={seonghyeonEnabled}
+            onToggleSeonghyeon={handleToggleSeonghyeon}
+            darkMode={darkMode}
+            onSetDarkMode={handleSetDarkMode}
+            subjectConfig={activeSubject}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -1351,6 +1401,7 @@ export default function App() {
                   setChatRequest({ code, nonce: Date.now() });
                   setChatOpen(true);
                 }}
+                seonghyeonEnabled={seonghyeonEnabled}
               />
 
               {!currentItem ? (
@@ -1507,20 +1558,22 @@ export default function App() {
         </div>
       )}
 
-      <SeonghyeonChatbox
-        key={user.uid}
-        isOpen={chatOpen}
-        onOpen={() => {
-          setDailyPopoverOpen(false);
-          setChatOpen(true);
-        }}
-        onClose={() => setChatOpen(false)}
-        isExamLocked={isExamLocked}
-        requestedExercise={chatRequest}
-        subjectId={effectiveSubjectId}
-        subjectName={activeSubject.name}
-        displayName={userProfile.displayName}
-      />
+      {seonghyeonEnabled && (
+        <SeonghyeonChatbox
+          key={user.uid}
+          isOpen={chatOpen}
+          onOpen={() => {
+            setDailyPopoverOpen(false);
+            setChatOpen(true);
+          }}
+          onClose={() => setChatOpen(false)}
+          isExamLocked={isExamLocked}
+          requestedExercise={chatRequest}
+          subjectId={effectiveSubjectId}
+          subjectName={activeSubject.name}
+          displayName={userProfile.displayName}
+        />
+      )}
     </div>
   );
 }

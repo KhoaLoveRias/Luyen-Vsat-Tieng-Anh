@@ -22,8 +22,7 @@ import {
   LayoutGrid,
   LogOut,
   Flame,
-  Volume2,
-  VolumeX,
+  Settings,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
@@ -125,8 +124,7 @@ export default function Header({
   onCloseDailyPopover,
   onToggleDailyItem,
   wrongCount = 0,
-  soundEnabled = true,
-  onToggleSound,
+  seonghyeonEnabled = true,
   displayName = 'Bạn',
 }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -364,15 +362,34 @@ export default function Header({
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          disabled={!canResetCurrentPart}
-          onClick={() => setConfirmReset(true)}
-          className="flex h-9 w-full items-center gap-2 rounded-xl btn-3d btn-3d-white px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
-        >
-          <RotateCcw className="h-3.5 w-3.5 text-[#777777]" />
-          <span>Reset lịch sử phần này</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            disabled={!canResetCurrentPart}
+            onClick={() => setConfirmReset(true)}
+            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl btn-3d btn-3d-white px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+          >
+            <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[#777777]" />
+            <span className="truncate">Reset lịch sử phần này</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              onSelectPart('settings');
+              setDrawerOpen(false);
+            }}
+            aria-label="Cài đặt"
+            title="Cài đặt"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d cursor-pointer ${
+              activePart === 'settings'
+                ? 'btn-3d-blue text-white'
+                : 'btn-3d-white text-[#555555] hover:text-[#1899D6]'
+            }`}
+          >
+            <Settings className="h-4 w-4" strokeWidth={2.5} />
+          </button>
+        </div>
       )}
     </>
   );
@@ -461,35 +478,37 @@ export default function Header({
               - JiKhoa With Love -
             </span>
 
-            <button
-              type="button"
-              disabled={isExamLocked}
-              onClick={() => !isExamLocked && onToggleChat?.()}
-              aria-label="Mở hoặc đóng chat cùng anh Seonghyeon"
-              aria-pressed={chatOpen && !isExamLocked}
-              title={
-                isExamLocked
-                  ? 'Trợ giảng đã khóa trong giờ thi thử'
-                  : chatOpen
-                    ? 'Đóng chatbox anh Seonghyeon'
-                    : 'Hỏi anh Seonghyeon'
-              }
-              className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition sm:h-9 sm:w-9 ${
-                isExamLocked
-                  ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
-                  : chatOpen
-                    ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] cursor-pointer'
-                    : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-105 cursor-pointer'
-              }`}
-            >
-              <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
-              {!isExamLocked && (
-                <span
-                  aria-hidden="true"
-                  className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]"
-                />
-              )}
-            </button>
+            {seonghyeonEnabled && (
+              <button
+                type="button"
+                disabled={isExamLocked}
+                onClick={() => !isExamLocked && onToggleChat?.()}
+                aria-label="Mở hoặc đóng chat cùng anh Seonghyeon"
+                aria-pressed={chatOpen && !isExamLocked}
+                title={
+                  isExamLocked
+                    ? 'Trợ giảng đã khóa trong giờ thi thử'
+                    : chatOpen
+                      ? 'Đóng chatbox anh Seonghyeon'
+                      : 'Hỏi anh Seonghyeon'
+                }
+                className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition sm:h-9 sm:w-9 ${
+                  isExamLocked
+                    ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
+                    : chatOpen
+                      ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] cursor-pointer'
+                      : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-105 cursor-pointer'
+                }`}
+              >
+                <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
+                {!isExamLocked && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]"
+                  />
+                )}
+              </button>
+            )}
           </div>
 
           {/* Right: Daily Task Checklist Button (only when subject has Daily Task) + Live Timer / Location Pill */}
@@ -706,24 +725,6 @@ export default function Header({
             )}
 
             <div className="flex items-center gap-1.5 shrink-0 sm:gap-2">
-              <button
-                type="button"
-                onClick={() => onToggleSound?.()}
-                aria-label={soundEnabled ? 'Tắt âm thanh' : 'Bật âm thanh'}
-                title={soundEnabled ? 'Âm thanh: Đang bật (bấm để tắt)' : 'Âm thanh: Đang tắt (bấm để bật)'}
-                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d sm:h-9 sm:w-9 cursor-pointer ${
-                  soundEnabled
-                    ? 'btn-3d-white text-[#58CC02]'
-                    : 'btn-3d-white text-[#AFAFAF]'
-                }`}
-              >
-                {soundEnabled ? (
-                  <Volume2 className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
-                ) : (
-                  <VolumeX className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
-                )}
-              </button>
-
               {!hideSidebar && (
                 <button
                   type="button"

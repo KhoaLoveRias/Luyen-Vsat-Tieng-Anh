@@ -39,6 +39,7 @@ export default function WrongReviewView({
   onRevealWrong,
   onSelectPart,
   shortcutsBlocked = false,
+  seonghyeonEnabled = true,
 }) {
   const subjectId = subject?.id || 'english';
   const [activeEntry, setActiveEntry] = useState(() =>
@@ -236,6 +237,7 @@ export default function WrongReviewView({
           onRollNew={handleRollNew}
           onResetHistory={() => {}}
           onAskSeonghyeon={onAskSeonghyeon}
+          seonghyeonEnabled={seonghyeonEnabled}
         />
 
         <div key={activeEntry.code} className="animate-view-enter p-3 sm:p-4">

@@ -12,6 +12,7 @@ import {
   ListChecks,
   PenLine,
   ScrollText,
+  Settings,
   Sparkles,
   Target,
   Timer,
@@ -175,11 +176,11 @@ export default function SubjectHubView({
             </div>
           </div>
 
-          <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:w-auto sm:min-w-[250px] sm:self-start">
+          <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:min-w-[270px] sm:self-start">
             <button
               type="button"
               onClick={() => onSelectPart?.('stats')}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#009973] cursor-pointer sm:h-10"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#009973] cursor-pointer sm:h-10"
             >
               <BarChart3 className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
               <span>Thông số</span>
@@ -187,10 +188,19 @@ export default function SubjectHubView({
             <button
               type="button"
               onClick={() => onSelectPart?.('saved')}
-              className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#00897B] cursor-pointer sm:h-10"
+              className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#00897B] cursor-pointer sm:h-10"
             >
               <Bookmark className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
               <span>Đã lưu</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('settings')}
+              aria-label="Cài đặt"
+              title="Cài đặt"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white text-[#555555] hover:text-[#1899D6] cursor-pointer sm:h-10 sm:w-10"
+            >
+              <Settings className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.5} />
             </button>
           </div>
         </div>
@@ -242,7 +252,7 @@ export default function SubjectHubView({
         <button
           type="button"
           onClick={() => onSelectPart?.('daily')}
-          className="group card-3d-interactive w-full rounded-2xl border-[#FFC800] bg-gradient-to-r from-[#FFF9EB] via-[#FFFDF7] to-white p-3.5 text-left hover:border-[#FF9600] cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4"
+          className="group card-3d-interactive w-full rounded-2xl border-[#FFC800] bg-gradient-to-r from-[#FFF9EB] via-[#FFFDF7] to-white p-3.5 text-left hover:border-[#FF9600] cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 dark:border-[#b45309] dark:from-[#292012] dark:via-[#1e293b] dark:to-[#1e293b]"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
