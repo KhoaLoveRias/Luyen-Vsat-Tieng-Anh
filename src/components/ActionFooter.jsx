@@ -1,4 +1,4 @@
-import { CheckCircle2, Eye, RotateCw, Shuffle } from 'lucide-react';
+import { CheckCircle2, Eye, Loader2, RotateCw, Send, Shuffle } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 
 export default function ActionFooter({
@@ -7,14 +7,18 @@ export default function ActionFooter({
   totalCount,
   isRevealed,
   gradeResult,
-  allCompletedInPart = false,
+  isEssay = false,
+  isGrading = false,
+  wordCount = 0,
+  disableRollNew = false,
   onReveal,
   onRetry,
   onRollNew,
 }) {
   const theme = PART_THEMES[partKey] || PART_THEMES.part1;
-  const scorePct =
-    gradeResult && gradeResult.total > 0
+  const scorePct = isEssay && gradeResult
+    ? Math.round(((gradeResult.totalScore || 0) / (gradeResult.maxScore || 30)) * 100)
+    : gradeResult && gradeResult.total > 0
       ? Math.round((gradeResult.correct / gradeResult.total) * 100)
       : 0;
 
@@ -35,20 +39,46 @@ export default function ActionFooter({
         {!isRevealed ? (
           <>
             <div className="text-xs font-bold text-[#777777]">
-              Đã làm{' '}
-              <span className={`font-black ${theme.accentText}`}>
-                {answeredCount}/{totalCount}
-              </span>{' '}
-              ý
+              {isEssay ? (
+                <>
+                  Dung lượng hiện tại:{' '}
+                  <span className={`font-black ${theme.accentText}`}>{wordCount}/200 chữ</span>
+                </>
+              ) : (
+                <>
+                  Đã làm{' '}
+                  <span className={`font-black ${theme.accentText}`}>
+                    {answeredCount}/{totalCount}
+                  </span>{' '}
+                  ý
+                </>
+              )}
             </div>
             <button
               type="button"
-              data-sound="none"
+              data-sound={isEssay ? 'nav' : 'none'}
+              disabled={isGrading}
               onClick={onReveal}
-              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-sm cursor-pointer"
+              className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d px-4 text-xs sm:text-sm cursor-pointer disabled:cursor-wait disabled:opacity-65 ${
+                isEssay ? 'btn-3d-purple' : 'btn-3d-green'
+              }`}
             >
-              <Eye className="h-4 w-4" />
-              <span>Hiện kết quả</span>
+              {isGrading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Đang chấm bài...</span>
+                </>
+              ) : isEssay ? (
+                <>
+                  <Send className="h-4 w-4" />
+                  <span>Nộp bài &amp; Chấm điểm</span>
+                </>
+              ) : (
+                <>
+                  <Eye className="h-4 w-4" />
+                  <span>Hiện kết quả</span>
+                </>
+              )}
             </button>
           </>
         ) : (
@@ -63,7 +93,9 @@ export default function ActionFooter({
               }`}
             >
               <CheckCircle2 className="h-4 w-4" />
-              {gradeResult?.correct}/{gradeResult?.total} đúng ({scorePct}%)
+              {isEssay
+                ? `${gradeResult?.totalScore ?? 0}/${gradeResult?.maxScore ?? 30}đ (${scorePct}%)`
+                : `${gradeResult?.correct}/${gradeResult?.total} đúng (${scorePct}%)`}
             </span>
 
             <div className="flex items-center gap-2">
@@ -79,7 +111,7 @@ export default function ActionFooter({
               <button
                 type="button"
                 data-sound="tick"
-                disabled={allCompletedInPart}
+                disabled={disableRollNew}
                 onClick={onRollNew}
                 className={`inline-flex h-10 items-center gap-1 rounded-xl px-4 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
               >

@@ -1,102 +1,107 @@
-import { useEffect, useState } from 'react';
-import { BookOpen, Check, CheckCircle2, Layers, ListChecks, RotateCcw } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Check, CheckCircle2, ListChecks, Sparkles } from 'lucide-react';
 import { getDailyTaskProgress } from '../utils/dailyTask';
 import { isTypingElement } from '../utils/keyboardPractice';
 
-const DEFAULT_OPTIONS = [
-  {
-    type: 'vocab',
-    title: 'Từ Vựng',
-    countLabel: '10 từ vựng ngẫu nhiên',
-    listHeading: 'Danh sách Từ Vựng hôm nay',
-    confirmText: 'Bạn có muốn chọn Từ vựng để ghim vào daily task?',
-  },
-  {
-    type: 'phrasal',
-    title: 'Phrasal Verb',
-    countLabel: '5 cụm động từ ngẫu nhiên',
-    listHeading: 'Danh sách Phrasal Verb hôm nay',
-    confirmText: 'Bạn có muốn chọn Phrasal verb để ghim vào daily task?',
-  },
-];
-
 export default function DailyTaskView({
   dailyTask,
+  dailyBanksLoaded = true,
   isCompleting = false,
   subjectConfig = null,
   shortcutsBlocked = false,
-  onPinTask,
   onToggleItem,
-  onCancelTask,
   displayName = 'Bạn',
 }) {
-  const [pendingType, setPendingType] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const items = useMemo(
+    () => (Array.isArray(dailyTask?.items) ? dailyTask.items : []),
+    [dailyTask]
+  );
+  const hasItems = items.length > 0;
   const progress = getDailyTaskProgress(dailyTask);
-  const hasPinnedTask = Boolean(dailyTask);
-  const options = subjectConfig?.dailyTaskMeta?.options || DEFAULT_OPTIONS;
-  const primaryOpt = options[0] || DEFAULT_OPTIONS[0];
-  const secondaryOpt = options[1] || DEFAULT_OPTIONS[1];
-  const isPrimaryTask = dailyTask?.type === primaryOpt.type;
-  const activeOption = isPrimaryTask ? primaryOpt : secondaryOpt;
+  const isDone = isCompleting || progress.isComplete;
 
   useEffect(() => {
-    if (!pendingType) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setPendingType(null);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [pendingType]);
+    if (!hasItems) {
+      setSelectedId(null);
+      return;
+    }
+    setSelectedId((prev) => (prev && items.some((it) => it.id === prev) ? prev : items[0].id));
+  }, [hasItems, items]);
 
-  // Keyboard shortcuts for Daily Task checklist (1-9 / A-D to toggle item, Enter to toggle next unchecked)
+  // Keyboard shortcuts for Daily Task checklist (1-9 to toggle item, Enter to toggle next unchecked)
   useEffect(() => {
-    if (!hasPinnedTask || isCompleting || pendingType || shortcutsBlocked) return undefined;
+    if (!hasItems || isCompleting || shortcutsBlocked) return undefined;
 
     const handleKeyDown = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (isTypingElement(document.activeElement)) return;
 
-      const items = dailyTask?.items || [];
-      if (items.length === 0) return;
-
       const key = String(event.key || '');
-      const lower = key.toLowerCase();
-
       if (key === 'Enter') {
         const nextUnchecked = items.find((item) => !dailyTask.checkedIds.includes(item.id));
         if (nextUnchecked) {
           event.preventDefault();
+          setSelectedId(nextUnchecked.id);
           onToggleItem?.(nextUnchecked.id);
         }
         return;
       }
 
-      let idx = -1;
       if (/^[1-9]$/.test(key)) {
-        idx = Number(key) - 1;
-      } else if (lower === 'a' || lower === 'b' || lower === 'c' || lower === 'd') {
-        idx = { a: 0, b: 1, c: 2, d: 3 }[lower];
-      }
-
-      if (idx >= 0 && idx < items.length) {
-        event.preventDefault();
-        onToggleItem?.(items[idx].id);
+        const idx = Number(key) - 1;
+        if (idx >= 0 && idx < items.length) {
+          event.preventDefault();
+          setSelectedId(items[idx].id);
+          onToggleItem?.(items[idx].id);
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [hasPinnedTask, isCompleting, pendingType, shortcutsBlocked, dailyTask, onToggleItem]);
+  }, [hasItems, isCompleting, shortcutsBlocked, items, dailyTask, onToggleItem]);
 
-  const pendingOption = options.find((opt) => opt.type === pendingType);
-  const confirmText =
-    pendingOption?.confirmText ||
-    `Bạn có muốn chọn ${pendingOption?.title || 'mục này'} để ghim vào daily task?`;
+  if (!dailyBanksLoaded) {
+    return (
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+        <section className="card-3d flex min-h-[240px] flex-col items-center justify-center rounded-3xl p-8 text-center">
+          <div className="icon-3d mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+            <ListChecks className="h-7 w-7 animate-pulse" strokeWidth={2.5} />
+          </div>
+          <p className="text-sm font-extrabold text-[#777777]">Đang tải nhiệm vụ hằng ngày...</p>
+        </section>
+      </div>
+    );
+  }
+
+  if (!hasItems) {
+    return (
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
+        <section className="card-3d flex min-h-[280px] flex-col items-center justify-center rounded-3xl p-8 text-center sm:p-10">
+          <div className="icon-3d mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+            <ListChecks className="h-8 w-8" strokeWidth={2.5} />
+          </div>
+          <h1 className="text-lg font-black text-[#3C3C3C] sm:text-xl">
+            {subjectConfig?.dailyTaskMeta?.subtitle || `Nhiệm vụ hằng ngày • ${subjectConfig?.name || ''}`}
+          </h1>
+          <p className="mt-2 max-w-md text-sm font-bold leading-relaxed text-[#777777]">
+            Hiện chưa có nhiệm vụ hằng ngày cho môn này — nội dung mới sẽ sớm được cập nhật.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
+  const selectedItem = items.find((it) => it.id === selectedId) || items[0];
+  const selectedIndex = items.findIndex((it) => it.id === selectedItem?.id);
+  const selectedChecked = selectedItem ? dailyTask.checkedIds.includes(selectedItem.id) : false;
+  const listHeading =
+    subjectConfig?.dailyTaskMeta?.options?.[0]?.listHeading || 'Danh sách Daily Task hôm nay';
+  const hasMultipleGroups = (dailyTask?.totalGroups || 1) > 1;
 
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col gap-6 lg:min-h-0 lg:gap-0">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-5">
       {/* Top Daily Task Progress Card */}
       <section className="card-3d rounded-2xl p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -105,31 +110,30 @@ export default function DailyTaskView({
               <ListChecks className="h-5 w-5" strokeWidth={2.5} />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-                Tiến độ Daily Task
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+                  Tiến độ Daily Task
+                </h1>
+                {hasMultipleGroups && (
+                  <span className="rounded-lg border border-[#FFCF80] bg-[#FFF4E0] px-2 py-0.5 text-[11px] font-black text-[#CC7700]">
+                    Đợt {(dailyTask.groupIndex || 0) + 1}/{dailyTask.totalGroups}
+                  </span>
+                )}
+              </div>
               <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
-                {isCompleting ? (
+                {isDone ? (
                   <span className="inline-flex items-center gap-1.5 text-[#46A302]">
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
                     <span>Tuyệt vời {displayName}, đã xong mục tiêu hôm nay!</span>
                   </span>
-                ) : hasPinnedTask ? (
-                  `Đang thực hiện: ${dailyTask.title} (${progress.checkedCount}/${progress.totalCount} mục)`
                 ) : (
-                  'Chưa ghim nhiệm vụ nào — chọn 1 trong 2 mục bên dưới để bắt đầu'
+                  `${dailyTask.title || 'Nhiệm vụ hôm nay'} (${progress.checkedCount}/${progress.totalCount} mục)`
                 )}
               </p>
             </div>
           </div>
 
-          <span
-            className={`shrink-0 rounded-xl border-2 px-3 py-1 text-xs font-black sm:text-sm ${
-              hasPinnedTask
-                ? 'border-[#FFC800] bg-[#FFF4E0] text-[#FF9600]'
-                : 'border-[#E5E5E5] bg-[#F7F7F7] text-[#9CA3AF]'
-            }`}
-          >
+          <span className="shrink-0 rounded-xl border-2 border-[#FFC800] bg-[#FFF4E0] px-3 py-1 text-xs font-black text-[#FF9600] sm:text-sm">
             {progress.percent}/100%
           </span>
         </div>
@@ -142,246 +146,242 @@ export default function DailyTaskView({
           aria-label="Tiến độ Daily Task"
           className="mt-3.5 h-4 w-full overflow-hidden rounded-full bg-[#E5E5E5] p-0.5"
         >
-          {hasPinnedTask && (
-            <div
-              className="daily-progress-flow h-full rounded-full transition-all duration-300 ease-out"
-              style={{ width: `${progress.percent}%` }}
-            />
-          )}
+          <div
+            className="daily-progress-flow h-full rounded-full transition-all duration-300 ease-out"
+            style={{ width: `${progress.percent}%` }}
+          />
         </div>
       </section>
 
-      {!hasPinnedTask ? (
-        /* Unpinned State: Enlarged 2 Square Tactile 3D Cards */
-        <div className="flex flex-1 flex-col justify-center py-2 sm:py-4 lg:mt-6 lg:block lg:flex-none lg:justify-start lg:py-0">
-          <div className="my-auto grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:my-0 lg:gap-8">
-            <button
-              type="button"
-              onClick={() => setPendingType(primaryOpt.type)}
-              className="card-3d-interactive relative flex aspect-square min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl p-8 text-center hover:border-[#FF9600] sm:min-h-[300px] sm:border-b-8 sm:active:translate-y-[3px] sm:active:border-b-4 lg:min-h-[350px]"
-            >
-              <div className="icon-3d mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600] lg:h-24 lg:w-24">
-                <BookOpen className="h-10 w-10 lg:h-12 lg:w-12" strokeWidth={2.5} />
-              </div>
-              <span className="text-2xl font-extrabold text-[#3C3C3C] lg:text-3xl">
-                {primaryOpt.title}
-              </span>
-              <span className="mt-2 text-sm font-bold text-[#777777] lg:text-base">
-                {primaryOpt.countLabel}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setPendingType(secondaryOpt.type)}
-              className="card-3d-interactive relative flex aspect-square min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-3xl p-8 text-center hover:border-[#FF9600] sm:min-h-[300px] sm:border-b-8 sm:active:translate-y-[3px] sm:active:border-b-4 lg:min-h-[350px]"
-            >
-              <div className="icon-3d mb-5 flex h-20 w-20 items-center justify-center rounded-3xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] lg:h-24 lg:w-24">
-                <Layers className="h-10 w-10 lg:h-12 lg:w-12" strokeWidth={2.5} />
-              </div>
-              <span className="text-2xl font-extrabold text-[#3C3C3C] lg:text-3xl">
-                {secondaryOpt.title}
-              </span>
-              <span className="mt-2 text-sm font-bold text-[#777777] lg:text-base">
-                {secondaryOpt.countLabel}
-              </span>
-            </button>
+      {/* Main Checklist Board */}
+      <section className="card-3d w-full rounded-3xl p-5 sm:border-b-8 sm:p-6 lg:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#F0F0F0] pb-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+              <BookOpen className="h-5 w-5" strokeWidth={2.5} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-lg font-black text-[#3C3C3C] sm:text-xl">{listHeading}</h2>
+              <p className="text-xs font-bold text-[#777777] sm:text-sm">
+                Đã hoàn thành{' '}
+                <span className="font-black text-[#FF9600]">
+                  {progress.checkedCount}/{progress.totalCount}
+                </span>{' '}
+                mục • Chọn thẻ để xem chi tiết hoặc tick để đánh dấu đã học
+              </p>
+            </div>
           </div>
         </div>
-      ) : (
-        /* Pinned State: Full Enlarged Gamified 3D Checklist Board */
-        <section className="card-3d w-full rounded-3xl p-5 sm:border-b-8 sm:p-6 lg:mt-6 lg:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#F0F0F0] pb-4">
-            <div className="flex min-w-0 items-center gap-3">
-              <div
-                className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                  isPrimaryTask
-                    ? 'border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]'
-                    : 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
-                }`}
-              >
-                {isPrimaryTask ? (
-                  <BookOpen className="h-5 w-5" strokeWidth={2.5} />
-                ) : (
-                  <Layers className="h-5 w-5" strokeWidth={2.5} />
-                )}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-lg font-black text-[#3C3C3C] sm:text-xl">
-                  {activeOption.listHeading}
-                </h2>
-                <p className="text-xs font-bold text-[#777777] sm:text-sm">
-                  Đã hoàn thành{' '}
-                  <span className="font-black text-[#FF9600]">
-                    {progress.checkedCount}/{progress.totalCount}
-                  </span>{' '}
-                  mục • Bấm vào thẻ để đánh dấu đã học
-                </p>
-              </div>
-            </div>
 
-            <button
-              type="button"
-              data-sound="back"
-              disabled={isCompleting}
-              onClick={() => onCancelTask?.()}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3 text-xs text-[#777777] hover:text-[#3C3C3C] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-            >
-              <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.5} />
-              <span>Đổi task / Hủy</span>
-            </button>
+        {isDone && (
+          <div className="mt-5 flex items-center justify-center gap-2.5 rounded-2xl border-2 border-[#89E219] bg-[#D7FFB8] px-4 py-3 text-sm font-black text-[#46A302] sm:text-base">
+            <CheckCircle2 className="h-5 w-5 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
+            <span>Tuyệt vời {displayName}, đã xong mục tiêu hôm nay!</span>
           </div>
+        )}
 
-          {isCompleting && (
-            <div className="mt-5 flex items-center justify-center gap-2.5 rounded-2xl border-2 border-[#89E219] bg-[#D7FFB8] px-4 py-3 text-sm font-black text-[#46A302] sm:text-base">
-              <CheckCircle2 className="h-5 w-5 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
-              <span>Tuyệt vời {displayName}, đã xong mục tiêu hôm nay!</span>
-            </div>
-          )}
+        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {items.map((item, idx) => {
+            const isChecked = dailyTask.checkedIds.includes(item.id);
+            const isSelected = selectedItem?.id === item.id;
+            const badgeText = item.badge || item.pos || '';
+            const phoneticText = item.phonetic || item.ipa || '';
 
-          <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
-            {dailyTask.items.map((item, idx) => {
-              const isChecked = dailyTask.checkedIds.includes(item.id);
-              return (
-                <label
-                  key={item.id}
-                  className={`flex items-start gap-3.5 rounded-2xl border-2 border-b-4 p-4 transition-all cursor-pointer ${
-                    isChecked
+            return (
+              <div
+                key={item.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => setSelectedId(item.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setSelectedId(item.id);
+                  }
+                }}
+                className={`flex items-start gap-3.5 rounded-2xl border-2 border-b-4 p-4 text-left transition-all cursor-pointer ${
+                  isSelected
+                    ? isChecked
+                      ? 'border-[#58CC02] bg-[#E8FBD6] ring-2 ring-[#89E219]/40'
+                      : 'border-[#FF9600] bg-[#FFF8EB] ring-2 ring-[#FFCF80]/60'
+                    : isChecked
                       ? 'border-[#89E219] bg-[#F1FBE8]'
                       : 'border-[#E5E5E5] bg-white hover:border-[#FFCF80] hover:bg-[#FFFDF8]'
-                  } ${isCompleting ? 'pointer-events-none opacity-85' : ''}`}
+                }`}
+              >
+                <button
+                  type="button"
+                  aria-label={isChecked ? `Bỏ đánh dấu ${item.term}` : `Đánh dấu đã học ${item.term}`}
+                  aria-pressed={isChecked}
+                  disabled={isCompleting}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedId(item.id);
+                    onToggleItem?.(item.id);
+                  }}
+                  className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-b-4 transition-all cursor-pointer disabled:cursor-not-allowed ${
+                    isChecked
+                      ? 'animate-answer-pop border-[#46A302] bg-[#58CC02] text-white'
+                      : 'border-[#D4D4D4] bg-white text-transparent hover:border-[#FF9600]'
+                  }`}
                 >
-                  <input
-                    type="checkbox"
-                    checked={isChecked}
-                    disabled={isCompleting}
-                    onChange={() => onToggleItem?.(item.id)}
-                    className="sr-only"
-                  />
+                  <Check className="h-4 w-4" strokeWidth={3} />
+                </button>
 
-                  <span
-                    aria-hidden="true"
-                    className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-b-4 transition-all ${
-                      isChecked
-                        ? 'animate-answer-pop border-[#46A302] bg-[#58CC02] text-white'
-                        : 'border-[#D4D4D4] bg-white text-transparent'
-                    }`}
-                  >
-                    <Check className="h-4 w-4" strokeWidth={3} />
-                  </span>
-
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                      <span className="hidden rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[10px] font-black text-[#9CA3AF] lg:inline-block">
-                        {idx + 1}
-                      </span>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <span className="hidden rounded bg-[#F3F4F6] px-1.5 py-0.5 font-mono text-[10px] font-black text-[#9CA3AF] lg:inline-block">
+                      {idx + 1}
+                    </span>
+                    <span
+                      className={`text-base font-black leading-snug sm:text-lg ${
+                        isChecked ? 'line-through text-gray-400' : 'text-[#3C3C3C]'
+                      }`}
+                    >
+                      {item.term}
+                    </span>
+                    {badgeText && (
                       <span
-                        className={`text-base font-black leading-snug sm:text-lg ${
-                          isChecked ? 'line-through text-gray-400' : 'text-[#3C3C3C]'
+                        className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
+                          isChecked
+                            ? 'bg-white/80 text-gray-400'
+                            : 'bg-[#FFF4E0] text-[#CC7700]'
                         }`}
                       >
-                        {item.term}
+                        {badgeText}
                       </span>
-                      {item.pos && (
-                        <span
-                          className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                            isChecked
-                              ? 'bg-white/80 text-gray-400'
-                              : isPrimaryTask
-                                ? 'bg-[#FFF4E0] text-[#CC7700]'
-                                : 'bg-[#DDF4FF] text-[#1899D6]'
-                          }`}
-                        >
-                          {item.pos}
-                        </span>
-                      )}
-                      {item.ipa && (
-                        <span
-                          className={`font-mono text-xs ${
-                            isChecked ? 'text-gray-400' : 'text-[#777777]'
-                          }`}
-                        >
-                          {item.ipa}
-                        </span>
-                      )}
-                    </div>
+                    )}
+                    {phoneticText && (
+                      <span
+                        className={`font-mono text-xs ${
+                          isChecked ? 'text-gray-400' : 'text-[#777777]'
+                        }`}
+                      >
+                        {phoneticText}
+                      </span>
+                    )}
+                  </div>
 
+                  {item.meaning && (
                     <p
-                      className={`text-sm font-bold leading-snug ${
+                      className={`text-sm font-bold leading-snug whitespace-pre-line ${
                         isChecked ? 'text-gray-400' : 'text-[#3C3C3C]'
                       }`}
                     >
                       {item.meaning}
                     </p>
+                  )}
 
-                    {item.usage && (
-                      <p
-                        className={`text-xs font-semibold leading-relaxed ${
-                          isChecked ? 'text-gray-400' : 'text-[#777777]'
-                        }`}
-                      >
-                        {item.usage}
-                      </p>
-                    )}
-                  </div>
-                </label>
-              );
-            })}
-          </div>
+                  {item.usage && (
+                    <p
+                      className={`text-xs font-semibold leading-relaxed whitespace-pre-line ${
+                        isChecked ? 'text-gray-400' : 'text-[#777777]'
+                      }`}
+                    >
+                      {item.usage}
+                    </p>
+                  )}
 
-          <p className="mt-4 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
-            Phím tắt: 1–{Math.min(9, dailyTask.items.length)} đánh dấu thẻ • Enter đánh dấu thẻ tiếp theo
-          </p>
-        </section>
-      )}
-
-      {/* Confirmation Popup Modal */}
-      {pendingType && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="daily-task-confirm-title"
-          onClick={() => setPendingType(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[2px]"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl border-2 border-[#E5E5E5] border-b-4 bg-white p-6 text-center shadow-2xl"
-          >
-            <div className="mx-auto mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
-              <ListChecks className="h-6 w-6" strokeWidth={2.5} />
-            </div>
-
-            <h2
-              id="daily-task-confirm-title"
-              className="text-base font-black leading-snug text-[#3C3C3C]"
-            >
-              {confirmText}
-            </h2>
-
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                data-sound="back"
-                onClick={() => setPendingType(null)}
-                className="h-11 rounded-xl btn-3d btn-3d-white px-4 text-sm cursor-pointer"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                data-sound="success"
-                onClick={() => {
-                  onPinTask?.(pendingType);
-                  setPendingType(null);
-                }}
-                className="h-11 rounded-xl btn-3d btn-3d-orange px-4 text-sm cursor-pointer"
-              >
-                Ghim task
-              </button>
-            </div>
-          </div>
+                  {item.example && (
+                    <p
+                      className={`text-xs italic leading-relaxed whitespace-pre-line ${
+                        isChecked ? 'text-gray-400' : 'text-[#555555]'
+                      }`}
+                    >
+                      VD: {item.example}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
+
+        <p className="mt-4 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
+          Phím tắt: 1–{Math.min(9, items.length)} đánh dấu thẻ • Enter đánh dấu thẻ tiếp theo
+        </p>
+      </section>
+
+      {/* Bottom Detail View Card */}
+      {selectedItem && (
+        <section className="card-3d rounded-3xl border-[#BAE6FD] bg-gradient-to-br from-white to-[#F8FAFC] p-5 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b-2 border-[#F0F0F0] pb-3.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
+                <Sparkles className="h-4 w-4" strokeWidth={2.5} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#9CA3AF]">
+                  Chi tiết mục #{selectedIndex + 1}
+                </p>
+                <div className="flex flex-wrap items-baseline gap-2">
+                  <h3 className="text-lg font-black text-[#3C3C3C] sm:text-xl">
+                    {selectedItem.term}
+                  </h3>
+                  {(selectedItem.badge || selectedItem.pos) && (
+                    <span className="rounded-lg bg-[#FFF4E0] px-2.5 py-0.5 text-xs font-extrabold text-[#CC7700]">
+                      {selectedItem.badge || selectedItem.pos}
+                    </span>
+                  )}
+                  {(selectedItem.phonetic || selectedItem.ipa) && (
+                    <span className="font-mono text-xs font-semibold text-[#777777]">
+                      {selectedItem.phonetic || selectedItem.ipa}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={isCompleting}
+              onClick={() => onToggleItem?.(selectedItem.id)}
+              className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl px-3.5 text-xs font-black cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 ${
+                selectedChecked
+                  ? 'btn-3d btn-3d-green'
+                  : 'btn-3d btn-3d-orange'
+              }`}
+            >
+              <Check className="h-3.5 w-3.5" strokeWidth={3} />
+              <span>{selectedChecked ? 'Đã hoàn thành' : 'Đánh dấu đã học'}</span>
+            </button>
+          </div>
+
+          <div className="mt-4 space-y-3">
+            {selectedItem.meaning && (
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#9CA3AF]">
+                  Nghĩa / Nội dung cốt lõi
+                </p>
+                <p className="mt-0.5 text-sm font-bold leading-relaxed text-[#3C3C3C] whitespace-pre-line sm:text-base">
+                  {selectedItem.meaning}
+                </p>
+              </div>
+            )}
+
+            {selectedItem.usage && (
+              <div>
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#9CA3AF]">
+                  Cách dùng / Vận dụng
+                </p>
+                <p className="mt-0.5 text-sm font-semibold leading-relaxed text-[#555555] whitespace-pre-line">
+                  {selectedItem.usage}
+                </p>
+              </div>
+            )}
+
+            {selectedItem.example && (
+              <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5">
+                <p className="text-[11px] font-black uppercase tracking-wider text-[#9CA3AF]">
+                  Ví dụ / Dẫn chứng minh họa
+                </p>
+                <p className="mt-1 text-sm italic leading-relaxed text-[#3C3C3C] whitespace-pre-line">
+                  {selectedItem.example}
+                </p>
+              </div>
+            )}
+          </div>
+        </section>
       )}
     </div>
   );

@@ -1,8 +1,11 @@
 import dns from 'node:dns';
+import path from 'node:path';
 import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { handleChatRequest } from './api/chat.js';
+import { handleGradeEssayRequest } from './api/grade-essay.js';
+import { syncAllDailyTasks, syncAllExams } from './scripts/syncExams.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -77,6 +80,132 @@ function attachChatMiddleware(middlewares, env) {
       );
     }
   });
+
+  middlewares.use('/api/grade-essay', async (req, res, next) => {
+    if (req.url && req.url !== '/' && !req.url.startsWith('/?')) {
+      next();
+      return;
+    }
+
+    if (req.method === 'OPTIONS') {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.statusCode = 405;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: 'Method Not Allowed. Chỉ hỗ trợ POST.' }));
+      return;
+    }
+
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch {
+      res.statusCode = 400;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: 'JSON body không hợp lệ.' }));
+      return;
+    }
+
+    const geminiApiKey =
+      env.GEMINI_API_KEY ||
+      env.VITE_GEMINI_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      process.env.VITE_GEMINI_API_KEY;
+    const groqApiKey =
+      env.GROQ_API_KEY ||
+      env.VITE_GROQ_API_KEY ||
+      process.env.GROQ_API_KEY ||
+      process.env.VITE_GROQ_API_KEY;
+
+    try {
+      const result = await handleGradeEssayRequest(body, { geminiApiKey, groqApiKey });
+      res.statusCode = result.status;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify(result.data));
+    } catch {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(JSON.stringify({ error: 'Lỗi nội bộ khi chấm bài tự luận.' }));
+    }
+  });
+}
+
+function examSyncWatcherPlugin() {
+  return {
+    name: 'exam-sync-watcher',
+    configureServer(server) {
+      const examsDir = path.resolve(process.cwd(), 'public/exams');
+      const dailyTasksDir = path.resolve(process.cwd(), 'public/daily-tasks');
+      server.watcher.add([examsDir, dailyTasksDir]);
+
+      const createDebouncedRunner = (syncFn, eventName, label) => {
+        let timer = null;
+        let running = false;
+        let pending = false;
+
+        const runSync = async () => {
+          if (running) {
+            pending = true;
+            return;
+          }
+          running = true;
+          try {
+            await syncFn({ quiet: false });
+            server.ws.send({
+              type: 'custom',
+              event: eventName,
+              data: { timestamp: Date.now() },
+            });
+          } catch (err) {
+            console.warn(`[${label}] sync error:`, err?.message || err);
+          } finally {
+            running = false;
+            if (pending) {
+              pending = false;
+              runSync();
+            }
+          }
+        };
+
+        return () => {
+          if (timer) clearTimeout(timer);
+          timer = setTimeout(() => {
+            timer = null;
+            runSync();
+          }, 300);
+        };
+      };
+
+      const scheduleExamSync = createDebouncedRunner(
+        (opts) => syncAllExams({ ...opts, strict: false }),
+        'vsat:exams-updated',
+        'exam-sync-watcher'
+      );
+      const scheduleDailyTaskSync = createDebouncedRunner(
+        syncAllDailyTasks,
+        'vsat:daily-tasks-updated',
+        'daily-task-sync-watcher'
+      );
+
+      const handlePdfChange = (filePath) => {
+        if (!filePath || !/\.pdf$/i.test(filePath)) return;
+        const normalized = path.resolve(filePath);
+        if (normalized.startsWith(examsDir)) {
+          scheduleExamSync();
+        } else if (normalized.startsWith(dailyTasksDir)) {
+          scheduleDailyTaskSync();
+        }
+      };
+
+      server.watcher.on('add', handlePdfChange);
+      server.watcher.on('unlink', handlePdfChange);
+      server.watcher.on('change', handlePdfChange);
+    },
+  };
 }
 
 function localApiChatPlugin(env) {
@@ -94,6 +223,6 @@ function localApiChatPlugin(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), tailwindcss(), localApiChatPlugin(env)],
+    plugins: [react(), tailwindcss(), localApiChatPlugin(env), examSyncWatcherPlugin()],
   };
 });

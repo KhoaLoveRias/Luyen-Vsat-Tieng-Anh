@@ -1,0 +1,313 @@
+import { SUBJECTS } from '../config/subjects';
+import { registerDynamicExercises } from './exerciseLookup';
+
+export const EMPTY_PRACTICE_BANK = {
+  part1: [],
+  part2: [],
+  part3: [],
+  part4: [],
+};
+
+export const EXAM_STORE_EVENT = 'vsat-exams-store-updated';
+
+const cacheBySubject = new Map();
+const inflightBySubject = new Map();
+
+export function normalizeTfValue(val) {
+  if (val === true) return 'T';
+  if (val === false) return 'F';
+  if (val === null || val === undefined) return null;
+  const s = String(val).trim().toUpperCase();
+  if (s === 'T' || s === 'TRUE' || s === 'Đ' || s === 'ĐÚNG') return 'T';
+  if (s === 'F' || s === 'FALSE' || s === 'S' || s === 'SAI') return 'F';
+  return null;
+}
+
+export function getStatementAnswer(st) {
+  return normalizeTfValue(st?.correctAnswer ?? st?.answer);
+}
+
+export function getExplanationVi(obj) {
+  return obj?.explanationVi || obj?.explanation || '';
+}
+
+export function buildExamPreviewSections(exam, subject = null) {
+  if (!exam) return [];
+  if (Array.isArray(exam.sections) && exam.sections.length > 0) {
+    return exam.sections;
+  }
+  const parts = exam.parts;
+  if (!parts) return [];
+
+  const isEnglish = (exam.subjectId || subject?.id) === 'english';
+  const isLiterature = (exam.subjectId || subject?.id) === 'literature';
+  const pm = subject?.partMeta || {};
+  const sections = [];
+
+  if (Array.isArray(parts.part1) && parts.part1.length > 0) {
+    sections.push({
+      title: pm.part1?.mockTitle || (isEnglish ? 'PART 1. SHORT NOTICES & MESSAGES' : 'PHẦN I. ĐÚNG / SAI'),
+      description: pm.part1?.subtitle || '',
+      questions: parts.part1.map((it, idx) => ({
+        number: it.number ?? idx + 1,
+        type: 'tf',
+        prompt: it.title,
+        passage: it.text,
+        statements: (it.statements || []).map((st, sIdx) => ({
+          label: st.label || String.fromCharCode(97 + sIdx),
+          text: st.text,
+          answer: getStatementAnswer(st) === 'T',
+          explanationVi: getExplanationVi(st),
+        })),
+        explanation: (it.statements || [])
+          .map((st, sIdx) => `${st.label || String.fromCharCode(97 + sIdx)}) ${getExplanationVi(st)}`)
+          .filter(Boolean)
+          .join('\n'),
+      })),
+    });
+  }
+
+  if (Array.isArray(parts.part2) && parts.part2.length > 0) {
+    const p2Questions = [];
+    for (const cluster of parts.part2) {
+      for (const grp of cluster.tfGroups || []) {
+        p2Questions.push({
+          number: grp.number,
+          type: 'tf',
+          prompt: `Câu ${grp.number} (Đúng / Sai)`,
+          statements: (grp.statements || []).map((st, sIdx) => ({
+            label: st.label || String.fromCharCode(97 + sIdx),
+            text: st.text,
+            answer: getStatementAnswer(st) === 'T',
+            explanationVi: getExplanationVi(st),
+          })),
+          explanation: (grp.statements || [])
+            .map((st, sIdx) => `${st.label || String.fromCharCode(97 + sIdx)}) ${getExplanationVi(st)}`)
+            .filter(Boolean)
+            .join('\n'),
+        });
+      }
+      for (const q of cluster.mcq || []) {
+        p2Questions.push({
+          number: q.number,
+          type: 'mcq',
+          prompt: q.question,
+          options: q.options,
+          answer: q.correctAnswer ?? q.answer,
+          explanation: getExplanationVi(q),
+        });
+      }
+    }
+
+    const passageJoined = parts.part2
+      .map((c, idx) =>
+        parts.part2.length > 1 && c.paragraphs?.length
+          ? `[Cụm ${idx + 1}] ${c.paragraphs.join('\n\n')}`
+          : (c.paragraphs || []).join('\n\n')
+      )
+      .filter(Boolean)
+      .join('\n\n');
+
+    sections.push({
+      title: pm.part2?.mockTitle || (isEnglish ? 'PART 2. ACADEMIC READING' : 'PHẦN II. TRẮC NGHIỆM 4 LỰA CHỌN'),
+      description: pm.part2?.subtitle || '',
+      passage: passageJoined,
+      questions: p2Questions,
+    });
+  }
+
+  if (Array.isArray(parts.part3) && parts.part3.length > 0) {
+    sections.push({
+      title: pm.part3?.mockTitle || (isEnglish ? 'PART 3. MATCHING 4×6' : 'PHẦN III. GHÉP NỐI 4×6'),
+      description: pm.part3?.subtitle || '',
+      questions: parts.part3.map((it, idx) => ({
+        number: it.number ?? 16 + idx,
+        type: 'matching',
+        prompt: it.instruction,
+        passage: it.passage || '',
+        leftItems: (it.prompts || []).map((p) => ({ id: p.id, text: p.text })),
+        rightOptions: it.options || {},
+        answer: Object.fromEntries((it.prompts || []).map((p) => [p.id, p.correctAnswer ?? p.answer])),
+        explanation: (it.prompts || [])
+          .map((p) => `${p.id} → ${p.correctAnswer ?? p.answer}: ${getExplanationVi(p)}`)
+          .join('\n'),
+      })),
+    });
+  }
+
+  if (Array.isArray(parts.part4) && parts.part4.length > 0) {
+    const p4 = parts.part4[0];
+    if (p4?.type === 'essay') {
+      sections.push({
+        title: pm.part4?.mockTitle || 'PHẦN IV. TỰ LUẬN VIẾT VĂN',
+        description: pm.part4?.subtitle || '',
+        questions: [
+          {
+            number: p4.number ?? 21,
+            type: 'essay',
+            prompt: p4.prompt,
+            rubric: p4.rubric,
+          },
+        ],
+      });
+    } else if (p4) {
+      sections.push({
+        title: pm.part4?.mockTitle || (isEnglish ? 'PART 4. OPEN CLOZE' : 'PHẦN IV. TRẢ LỜI NGẮN'),
+        description: pm.part4?.subtitle || '',
+        passage: p4.text || '',
+        questions: (p4.blanks || []).map((b, idx) => ({
+          number: b.number ?? 21 + idx,
+          type: 'short',
+          prompt: b.prompt || `Blank (${b.number ?? 21 + idx})`,
+          answer: b.correctAnswer ?? b.answer ?? '—',
+          explanation: getExplanationVi(b),
+        })),
+      });
+    }
+  }
+
+  if (isLiterature && sections.length === 0) return [];
+  return sections;
+}
+
+function createEmptySubjectData(subjectId) {
+  return {
+    subjectId,
+    examCount: 0,
+    exams: [],
+    practice: {
+      part1: [],
+      part2: [],
+      part3: [],
+      part4: [],
+    },
+  };
+}
+
+function derivePracticeFromExams(exams = []) {
+  const practice = {
+    part1: [],
+    part2: [],
+    part3: [],
+    part4: [],
+  };
+  for (const exam of exams) {
+    const parts = exam?.parts;
+    if (!parts) continue;
+    if (Array.isArray(parts.part1)) practice.part1.push(...parts.part1);
+    if (Array.isArray(parts.part2)) practice.part2.push(...parts.part2);
+    if (Array.isArray(parts.part3)) practice.part3.push(...parts.part3);
+    if (Array.isArray(parts.part4)) practice.part4.push(...parts.part4);
+  }
+  return practice;
+}
+
+function normalizeSubjectPayload(subjectId, raw) {
+  if (!raw || typeof raw !== 'object') {
+    return createEmptySubjectData(subjectId);
+  }
+  const exams = Array.isArray(raw.exams) ? raw.exams : [];
+  const hasCanonicalParts = exams.some((e) => e?.parts && typeof e.parts === 'object');
+  const rawPractice = raw.practice || {};
+  const practice = hasCanonicalParts
+    ? derivePracticeFromExams(exams)
+    : {
+        part1: Array.isArray(rawPractice.part1) ? rawPractice.part1 : [],
+        part2: Array.isArray(rawPractice.part2) ? rawPractice.part2 : [],
+        part3: Array.isArray(rawPractice.part3) ? rawPractice.part3 : [],
+        part4: Array.isArray(rawPractice.part4) ? rawPractice.part4 : [],
+      };
+
+  return {
+    subjectId: raw.subjectId || subjectId,
+    examCount: Number.isFinite(Number(raw.examCount)) ? Number(raw.examCount) : exams.length,
+    exams,
+    practice,
+  };
+}
+
+export function getCachedSubjectExamData(subjectId) {
+  return cacheBySubject.get(subjectId) || createEmptySubjectData(subjectId);
+}
+
+export async function loadSubjectExamData(subjectId, { force = false } = {}) {
+  if (!subjectId) return createEmptySubjectData('');
+
+  if (!force && cacheBySubject.has(subjectId)) {
+    return cacheBySubject.get(subjectId);
+  }
+
+  if (!force && inflightBySubject.has(subjectId)) {
+    return inflightBySubject.get(subjectId);
+  }
+
+  const promise = (async () => {
+    try {
+      const res = await fetch(`/generated/exams/${encodeURIComponent(subjectId)}.json`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        const empty = createEmptySubjectData(subjectId);
+        cacheBySubject.set(subjectId, empty);
+        registerDynamicExercises(subjectId, empty.practice, { replace: true });
+        return empty;
+      }
+      const json = await res.json().catch(() => null);
+      const normalized = normalizeSubjectPayload(subjectId, json);
+      cacheBySubject.set(subjectId, normalized);
+      registerDynamicExercises(subjectId, normalized.practice, { replace: true });
+      return normalized;
+    } catch {
+      const empty = createEmptySubjectData(subjectId);
+      cacheBySubject.set(subjectId, empty);
+      registerDynamicExercises(subjectId, empty.practice, { replace: true });
+      return empty;
+    } finally {
+      inflightBySubject.delete(subjectId);
+    }
+  })();
+
+  inflightBySubject.set(subjectId, promise);
+  return promise;
+}
+
+export async function loadAllActiveSubjectsData({ force = false } = {}) {
+  const activeSubjects = SUBJECTS.filter((s) => !s.locked || Boolean(s.examFolder));
+  const results = await Promise.all(
+    activeSubjects.map((s) => loadSubjectExamData(s.id, { force }))
+  );
+  const map = {};
+  for (const data of results) {
+    if (data?.subjectId) {
+      map[data.subjectId] = data;
+    }
+  }
+  return map;
+}
+
+export function subscribeExamsUpdated(callback) {
+  if (typeof callback !== 'function') return () => {};
+
+  const handleCustomEvent = () => callback();
+  if (typeof window !== 'undefined') {
+    window.addEventListener(EXAM_STORE_EVENT, handleCustomEvent);
+  }
+
+  let hmrHandler = null;
+  if (import.meta?.hot) {
+    hmrHandler = () => {
+      cacheBySubject.clear();
+      callback();
+    };
+    import.meta.hot.on('vsat:exams-updated', hmrHandler);
+  }
+
+  return () => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener(EXAM_STORE_EVENT, handleCustomEvent);
+    }
+    if (import.meta?.hot && hmrHandler && typeof import.meta.hot.off === 'function') {
+      import.meta.hot.off('vsat:exams-updated', hmrHandler);
+    }
+  };
+}

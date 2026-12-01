@@ -9,8 +9,8 @@ import {
   X,
   BookOpenCheck,
 } from 'lucide-react';
-import HintBox from './HintBox';
 import { PART_THEMES } from '../utils/theme';
+import { getExplanationVi, getStatementAnswer } from '../utils/examStore';
 
 const KIND_STYLES = {
   notice: {
@@ -79,6 +79,24 @@ const KIND_STYLES = {
     headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
     badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
   },
+  question: {
+    label: 'Câu hỏi Đúng/Sai',
+    icon: Bell,
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+  },
+  problem: {
+    label: 'Bài toán / Dữ kiện',
+    icon: FileWarning,
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+  },
+  statement: {
+    label: 'Nhận định Đúng/Sai',
+    icon: Bell,
+    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
+    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+  },
 };
 
 export default function Part1View({
@@ -90,7 +108,6 @@ export default function Part1View({
   questionNumber = null,
   anchorId = null,
   scoreBadge = null,
-  showHints = true,
   embedded = false,
   examLargeDesktop = false,
   subjectConfig = null,
@@ -174,13 +191,20 @@ export default function Part1View({
                 examLargeDesktop ? 'lg:px-5 lg:py-3.5' : ''
               }`}
             >
-              <h2
-                className={`text-sm font-black tracking-tight sm:text-[15px] ${
-                  examLargeDesktop ? 'lg:text-base xl:text-lg' : ''
-                }`}
-              >
-                {item.title}
-              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                {embedded && questionNumber === null && (
+                  <span className="rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2 py-0.5 text-[11px] font-extrabold text-white">
+                    Câu 1
+                  </span>
+                )}
+                <h2
+                  className={`text-sm font-black tracking-tight sm:text-[15px] ${
+                    examLargeDesktop ? 'lg:text-base xl:text-lg' : ''
+                  }`}
+                >
+                  {item.title}
+                </h2>
+              </div>
               <span
                 className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
               >
@@ -298,10 +322,6 @@ export default function Part1View({
                   </div>
                 </div>
 
-                {showHints && !isRevealed && (
-                  <HintBox key={`${item.id}-${st.id}`} hint={st.hint} className="mt-2" />
-                )}
-
                 {isRevealed && res && (
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
                     {res.isCorrect ? (
@@ -346,6 +366,8 @@ export default function Part1View({
           <div className="space-y-2">
             {item.statements.map((st) => {
               const res = resultMap.get(st.id);
+              const stdAns = getStatementAnswer(st);
+              const expVi = getExplanationVi(st);
               return (
                 <div
                   key={st.id}
@@ -361,16 +383,18 @@ export default function Part1View({
                     <span className="font-extrabold text-[#3C3C3C]">Ý {st.id}:</span>
                     <span
                       className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
-                        st.answer === 'T'
+                        stdAns === 'T'
                           ? 'bg-[#D7FFB8] text-[#46A302]'
                           : 'bg-[#FFF0CC] text-[#B86800]'
                       }`}
                     >
-                      {st.answer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
+                      {stdAns === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                     </span>
                     <span className="font-semibold italic text-[#777777]">{st.text}</span>
                   </div>
-                  <p className="font-semibold leading-relaxed text-[#4B4B4B]">{st.explanation}</p>
+                  <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
+                    {expVi}
+                  </p>
                 </div>
               );
             })}

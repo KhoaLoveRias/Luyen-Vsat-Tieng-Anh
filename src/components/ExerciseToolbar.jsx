@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   RotateCw,
-  RotateCcw,
   CheckCircle2,
   Bookmark,
   Copy,
@@ -43,12 +42,10 @@ export default function ExerciseToolbar({
   partMeta,
   item,
   isCompletedCurrent,
-  allCompletedInPart,
-  isLastRemaining,
+  disableRollNew = false,
   isSaved,
   onToggleSave,
   onRollNew,
-  onResetHistory,
   onAskSeonghyeon,
   seonghyeonEnabled = true,
 }) {
@@ -135,7 +132,7 @@ export default function ExerciseToolbar({
             <button
               type="button"
               data-sound="magic"
-              onClick={() => onToggleSave?.(exerciseCode)}
+              onClick={() => onToggleSave?.(exerciseCode, item, partKey)}
               title={isSaved ? 'Bỏ khỏi danh sách Đã lưu' : 'Lưu bài tập này'}
               className={`inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-xs btn-3d cursor-pointer ${
                 isSaved ? 'btn-3d-orange' : 'btn-3d-white'
@@ -153,13 +150,9 @@ export default function ExerciseToolbar({
           <button
             type="button"
             data-sound="tick"
-            disabled={allCompletedInPart}
+            disabled={disableRollNew}
             onClick={onRollNew}
-            title={
-              allCompletedInPart
-                ? 'Bạn đã hoàn thành tất cả bài trong phần này'
-                : 'Chọn ngẫu nhiên bài chưa làm'
-            }
+            title="Đổi sang bài ngẫu nhiên khác"
             className={`inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-xs transition disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
           >
             <RotateCw className="h-3 w-3" />
@@ -167,33 +160,6 @@ export default function ExerciseToolbar({
           </button>
         </div>
       </div>
-
-      {allCompletedInPart && (
-        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#89E219] bg-[#D7FFB8]/65 px-3 py-2 text-xs font-extrabold text-[#2B6600]">
-          <span className="flex items-center gap-1.5">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-[#46A302]" strokeWidth={2.5} />
-            <span>
-              Bạn đã hoàn thành tất cả bài tập của phần này! Bấm &apos;Reset lịch sử&apos; nếu muốn
-              luyện lại từ đầu.
-            </span>
-          </span>
-          <button
-            type="button"
-            data-sound="back"
-            onClick={onResetHistory}
-            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-xl btn-3d btn-3d-green px-3 text-xs cursor-pointer"
-          >
-            <RotateCcw className="h-3 w-3" />
-            Reset lịch sử
-          </button>
-        </div>
-      )}
-
-      {!allCompletedInPart && isLastRemaining && (
-        <p className="mt-1.5 text-[11px] font-extrabold text-[#1899D6]">
-          Đây là bài cuối cùng bạn chưa làm trong phần này.
-        </p>
-      )}
 
       {copiedCode && (
         <div

@@ -105,19 +105,36 @@ export default function SavedView({
 
   const savedEntries = useMemo(() => {
     const codes = Array.isArray(db?.savedCodes) ? db.savedCodes : [];
+    const savedItems = db?.savedItems && typeof db.savedItems === 'object' ? db.savedItems : {};
     return codes
       .map((code) => {
         const entry = findExerciseByCode(code, subjectId);
-        if (!entry) return null;
-        const preview = getExercisePreview(entry.partKey, entry.item);
+        if (entry) {
+          const preview = getExercisePreview(entry.partKey, entry.item);
+          return {
+            ...entry,
+            preview,
+            isCompleted: completedSet.has(entry.code),
+          };
+        }
+        const normCode = normalizeExerciseCode(code);
+        const snapshot =
+          savedItems[code] ||
+          Object.values(savedItems).find((s) => normalizeExerciseCode(s?.code) === normCode);
+        if (!snapshot?.item) return null;
+        const partKey = snapshot.partKey || 'part1';
+        const preview = getExercisePreview(partKey, snapshot.item);
         return {
-          ...entry,
+          subjectId: snapshot.subjectId || subjectId,
+          code: snapshot.code || code,
+          partKey,
+          item: snapshot.item,
           preview,
-          isCompleted: completedSet.has(entry.code),
+          isCompleted: completedSet.has(snapshot.code || code),
         };
       })
       .filter(Boolean);
-  }, [db?.savedCodes, completedSet, subjectId]);
+  }, [db?.savedCodes, db?.savedItems, completedSet, subjectId]);
 
   const filteredEntries = useMemo(() => {
     const rawQuery = searchQuery.trim().toLowerCase();
@@ -133,7 +150,7 @@ export default function SavedView({
 
       return (
         haystack.includes(rawQuery) ||
-        (normalizedCodeQuery && entry.code.toLowerCase().includes(normalizedCodeQuery))
+        (normalizedCodeQuery && normalizeExerciseCode(entry.code).includes(normalizedCodeQuery))
       );
     });
   }, [savedEntries, filterPart, searchQuery]);

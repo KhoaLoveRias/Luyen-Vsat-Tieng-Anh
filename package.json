@@ -4,12 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "sync-exams": "node scripts/syncExams.mjs",
+    "sync:exams": "node scripts/syncExams.mjs",
+    "test:parser": "node scripts/testParser.mjs",
+    "predev": "node scripts/syncExams.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/syncExams.mjs",
     "build": "vite build",
-    "preview": "vite preview",
-    "validate": "node scripts/build-bank.mjs --check",
-    "bank": "node scripts/build-bank.mjs",
-    "hints": "node scripts/add-hints.mjs"
+    "preview": "vite preview"
   },
   "dependencies": {
     "firebase": "^13.4.0",
@@ -17,6 +19,7 @@
     "html2pdf.js": "^0.14.0",
     "jspdf": "^4.2.1",
     "lucide-react": "^0.468.0",
+    "pdfjs-dist": "^5.6.205",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

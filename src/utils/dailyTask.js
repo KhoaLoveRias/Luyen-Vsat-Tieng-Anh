@@ -1,12 +1,10 @@
-import { PHRASAL_VERB_BANK, VOCABULARY_BANK } from '../data/dailyTaskBank.js';
-import { LIT_QUOTES_BANK, LIT_RHETORIC_BANK } from '../data/literature/dailyTaskBank.js';
+import { getCachedSubjectDailyTasks } from './dailyTaskStore';
 
 export const DAILY_TASK_STORAGE_KEY = 'vsat_daily_task_v1';
 export const LEARNED_VOCAB_KEY = 'vsat_learned_vocab_ids';
 export const LEARNED_PV_KEY = 'vsat_learned_pv_ids';
 export const DAILY_TASK_LEARNED_KEY = 'vsat_daily_task_learned_v1';
-
-export { VOCABULARY_BANK, PHRASAL_VERB_BANK, LIT_RHETORIC_BANK, LIT_QUOTES_BANK };
+export const DAILY_BATCH_SIZE = 10;
 
 const SUBJECT_DAILY_CONFIGS = {
   english: {
@@ -15,18 +13,14 @@ const SUBJECT_DAILY_CONFIGS = {
     primary: {
       type: 'vocab',
       title: 'Từ Vựng',
-      count: 10,
+      count: DAILY_BATCH_SIZE,
       learnedKey: LEARNED_VOCAB_KEY,
-      bank: VOCABULARY_BANK,
-      validSet: new Set(VOCABULARY_BANK.map((item) => item.id)),
     },
     secondary: {
       type: 'phrasal',
       title: 'Phrasal Verb',
-      count: 5,
+      count: DAILY_BATCH_SIZE,
       learnedKey: LEARNED_PV_KEY,
-      bank: PHRASAL_VERB_BANK,
-      validSet: new Set(PHRASAL_VERB_BANK.map((item) => item.id)),
     },
   },
   literature: {
@@ -34,19 +28,15 @@ const SUBJECT_DAILY_CONFIGS = {
     legacyLearnedKey: null,
     primary: {
       type: 'lit_rhetoric',
-      title: 'Tu từ & Thuật ngữ',
-      count: 5,
+      title: 'Kiến thức Ngữ văn',
+      count: DAILY_BATCH_SIZE,
       learnedKey: 'vsat_literature_learned_rhetoric_ids',
-      bank: LIT_RHETORIC_BANK,
-      validSet: new Set(LIT_RHETORIC_BANK.map((item) => item.id)),
     },
     secondary: {
       type: 'lit_quotes',
       title: 'Nhận định văn học',
-      count: 5,
+      count: DAILY_BATCH_SIZE,
       learnedKey: 'vsat_literature_learned_quotes_ids',
-      bank: LIT_QUOTES_BANK,
-      validSet: new Set(LIT_QUOTES_BANK.map((item) => item.id)),
     },
   },
 };
@@ -61,23 +51,19 @@ function getSlotByType(subjectId, type) {
   return type === cfg.secondary.type ? cfg.secondary : cfg.primary;
 }
 
-function shuffleItems(list) {
-  const arr = [...list];
-  for (let i = arr.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
+function sanitizeIdList(list) {
+  if (!Array.isArray(list)) return [];
+  return [...new Set(list.filter((id) => typeof id === 'string' && id.trim().length > 0))];
 }
 
-function readIdArray(key, validSet) {
+function readIdArray(key) {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(key);
     if (raw === null) return null;
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return [...new Set(parsed.filter((id) => validSet.has(id)))];
+    return sanitizeIdList(parsed);
   } catch {
     return [];
   }
@@ -99,11 +85,8 @@ export function saveLearnedDailyIds(data, subjectId = 'english') {
         ? data.secondary
         : [];
 
-    const primaryClean = [...new Set(primaryIds.filter((id) => cfg.primary.validSet.has(id)))];
-    const secondaryClean = [...new Set(secondaryIds.filter((id) => cfg.secondary.validSet.has(id)))];
-
-    window.localStorage.setItem(cfg.primary.learnedKey, JSON.stringify(primaryClean));
-    window.localStorage.setItem(cfg.secondary.learnedKey, JSON.stringify(secondaryClean));
+    window.localStorage.setItem(cfg.primary.learnedKey, JSON.stringify(sanitizeIdList(primaryIds)));
+    window.localStorage.setItem(cfg.secondary.learnedKey, JSON.stringify(sanitizeIdList(secondaryIds)));
   } catch {
     // Ignore storage quota / private mode failures gracefully
   }
@@ -119,8 +102,8 @@ export function loadLearnedDailyIds(subjectId = 'english') {
   if (typeof window === 'undefined') return empty;
 
   try {
-    const existingPrimary = readIdArray(cfg.primary.learnedKey, cfg.primary.validSet);
-    const existingSecondary = readIdArray(cfg.secondary.learnedKey, cfg.secondary.validSet);
+    const existingPrimary = readIdArray(cfg.primary.learnedKey);
+    const existingSecondary = readIdArray(cfg.secondary.learnedKey);
 
     if (existingPrimary !== null || existingSecondary !== null) {
       return {
@@ -134,12 +117,8 @@ export function loadLearnedDailyIds(subjectId = 'english') {
       if (legacyRaw) {
         const parsed = JSON.parse(legacyRaw);
         const migrated = {
-          [cfg.primary.type]: Array.isArray(parsed?.vocab)
-            ? [...new Set(parsed.vocab.filter((id) => cfg.primary.validSet.has(id)))]
-            : [],
-          [cfg.secondary.type]: Array.isArray(parsed?.phrasal)
-            ? [...new Set(parsed.phrasal.filter((id) => cfg.secondary.validSet.has(id)))]
-            : [],
+          [cfg.primary.type]: sanitizeIdList(parsed?.vocab),
+          [cfg.secondary.type]: sanitizeIdList(parsed?.phrasal),
         };
         saveLearnedDailyIds(migrated, subjectId);
         return migrated;
@@ -161,7 +140,7 @@ export function markDailyItemsLearned(type, itemIds, subjectId = 'english') {
   const current = loadLearnedDailyIds(subjectId);
   const merged = new Set(current[slot.type] || []);
   for (const id of itemIds) {
-    if (slot.validSet.has(id)) {
+    if (typeof id === 'string' && id.trim().length > 0) {
       merged.add(id);
     }
   }
@@ -188,7 +167,7 @@ export function unmarkDailyItemLearned(type, itemId, subjectId = 'english') {
   return next;
 }
 
-export function getDailyBankStats(subjectId = 'english') {
+export function getDailyBankStats(subjectId = 'english', bankItems = null) {
   const cfg = getSubjectDailyConfig(subjectId);
   if (!cfg) {
     return {
@@ -202,51 +181,107 @@ export function getDailyBankStats(subjectId = 'english') {
       phrasalLearned: 0,
     };
   }
+  const items = Array.isArray(bankItems)
+    ? bankItems
+    : getCachedSubjectDailyTasks(subjectId)?.items || [];
   const learned = loadLearnedDailyIds(subjectId);
   const primaryLearned = (learned[cfg.primary.type] || []).length;
   const secondaryLearned = (learned[cfg.secondary.type] || []).length;
 
   return {
-    primaryTotal: cfg.primary.bank.length,
+    primaryTotal: items.length,
     primaryLearned,
-    secondaryTotal: cfg.secondary.bank.length,
+    secondaryTotal: 0,
     secondaryLearned,
-    vocabTotal: cfg.primary.bank.length,
+    vocabTotal: items.length,
     vocabLearned: primaryLearned,
-    phrasalTotal: cfg.secondary.bank.length,
+    phrasalTotal: 0,
     phrasalLearned: secondaryLearned,
   };
 }
 
-export function createDailyTask(type, subjectId = 'english') {
-  const slot = getSlotByType(subjectId, type);
-  if (!slot) return null;
-  const learnedSet = new Set(loadLearnedDailyIds(subjectId)[slot.type] || []);
-  const unlearned = [];
-  const learned = [];
+function getLocalDateKeyFallback() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
 
-  for (const item of slot.bank) {
-    if (learnedSet.has(item.id)) {
-      learned.push(item);
-    } else {
-      unlearned.push(item);
-    }
+function getDayIndexFromDateKey(dateKey) {
+  const match = String(dateKey || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) {
+    return Math.floor(Date.now() / 86400000);
   }
+  const utcDay = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  return Math.floor(utcDay / 86400000);
+}
 
-  const picked = shuffleItems(unlearned).slice(0, slot.count);
-  if (picked.length < slot.count) {
-    const remaining = slot.count - picked.length;
-    picked.push(...shuffleItems(learned).slice(0, remaining));
-  }
+function normalizeTaskItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  const id = typeof item.id === 'string' ? item.id.trim() : '';
+  const term = typeof item.term === 'string' ? item.term.trim() : '';
+  if (!id || !term) return null;
+
+  const badge = typeof item.badge === 'string'
+    ? item.badge.trim()
+    : typeof item.pos === 'string'
+      ? item.pos.trim()
+      : '';
+  const phonetic = typeof item.phonetic === 'string'
+    ? item.phonetic.trim()
+    : typeof item.ipa === 'string'
+      ? item.ipa.trim()
+      : '';
+  const meaning = typeof item.meaning === 'string' ? item.meaning.trim() : '';
+  const usage = typeof item.usage === 'string' ? item.usage.trim() : '';
+  const example = typeof item.example === 'string' ? item.example.trim() : '';
+
+  const normalized = { id, term, meaning };
+  if (badge) normalized.badge = badge;
+  if (phonetic) normalized.phonetic = phonetic;
+  if (usage) normalized.usage = usage;
+  if (example) normalized.example = example;
+  return normalized;
+}
+
+export function buildDailyTaskForDate(items = [], subjectConfig = null, { dateKey, previousTask } = {}) {
+  const cleanItems = Array.isArray(items) ? items.map(normalizeTaskItem).filter(Boolean) : [];
+  if (cleanItems.length === 0) return null;
+
+  const subjectId = subjectConfig?.id || 'english';
+  const cfg = getSubjectDailyConfig(subjectId);
+  const primaryType = subjectConfig?.dailyTaskMeta?.options?.[0]?.type || cfg?.primary?.type || 'vocab';
+  const title = subjectConfig?.dailyTaskMeta?.options?.[0]?.title || cfg?.primary?.title || 'Daily Task';
+
+  const resolvedDateKey = dateKey || getLocalDateKeyFallback();
+  const totalGroups = Math.max(1, Math.ceil(cleanItems.length / DAILY_BATCH_SIZE));
+  const groupIndex = totalGroups > 1 ? getDayIndexFromDateKey(resolvedDateKey) % totalGroups : 0;
+  const batchItems = cleanItems.slice(
+    groupIndex * DAILY_BATCH_SIZE,
+    (groupIndex + 1) * DAILY_BATCH_SIZE
+  );
+
+  const batchIdSet = new Set(batchItems.map((item) => item.id));
+  const prevChecked =
+    previousTask && previousTask.dateKey === resolvedDateKey && Array.isArray(previousTask.checkedIds)
+      ? previousTask.checkedIds.filter((id) => batchIdSet.has(id))
+      : [];
+
+  const learnedSet = new Set(loadLearnedDailyIds(subjectId)[primaryType] || []);
 
   return {
-    type: slot.type,
+    type: primaryType,
     subjectId,
-    title: slot.title,
-    createdAt: Date.now(),
-    items: picked,
-    checkedIds: [],
-    preLearnedIds: picked.filter((item) => learnedSet.has(item.id)).map((item) => item.id),
+    title,
+    dateKey: resolvedDateKey,
+    groupIndex,
+    totalGroups,
+    totalBankCount: cleanItems.length,
+    createdAt: previousTask?.dateKey === resolvedDateKey ? previousTask.createdAt || Date.now() : Date.now(),
+    items: batchItems,
+    checkedIds: [...new Set(prevChecked)],
+    preLearnedIds: batchItems.filter((item) => learnedSet.has(item.id)).map((item) => item.id),
   };
 }
 
@@ -322,22 +357,21 @@ export function loadDailyTask(subjectId = 'english') {
     }
 
     const slot = getSlotByType(subjectId, parsed.type);
-    const normalized = {
+    return {
       type: slot.type,
       subjectId,
-      title: slot.title,
+      title: parsed.title || slot.title,
+      dateKey: typeof parsed.dateKey === 'string' ? parsed.dateKey : '',
+      groupIndex: Number.isFinite(Number(parsed.groupIndex)) ? Number(parsed.groupIndex) : 0,
+      totalGroups: Number.isFinite(Number(parsed.totalGroups)) ? Number(parsed.totalGroups) : 1,
+      totalBankCount: Number.isFinite(Number(parsed.totalBankCount))
+        ? Number(parsed.totalBankCount)
+        : parsed.items.length,
       createdAt: Number(parsed.createdAt) || Date.now(),
-      items: parsed.items,
+      items: parsed.items.map(normalizeTaskItem).filter(Boolean),
       checkedIds: Array.isArray(parsed.checkedIds) ? parsed.checkedIds : [],
       preLearnedIds: Array.isArray(parsed.preLearnedIds) ? parsed.preLearnedIds : [],
     };
-
-    if (getDailyTaskProgress(normalized).isComplete) {
-      window.localStorage.removeItem(cfg.taskStorageKey);
-      return null;
-    }
-
-    return normalized;
   } catch {
     return null;
   }

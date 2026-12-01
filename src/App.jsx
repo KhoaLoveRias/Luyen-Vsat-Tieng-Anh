@@ -8,7 +8,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
-import { Award, CheckCircle2, RotateCcw, AlertCircle, LogOut, Loader2, Sparkles, Wrench } from 'lucide-react';
+import { CheckCircle2, AlertCircle, FileText, ArrowLeft, LogOut, Loader2, Sparkles, Wrench } from 'lucide-react';
 import { auth, db as firestoreDb, isFirebaseConfigured } from './firebase';
 import { DEFAULT_MAINTENANCE_MESSAGE, isAdminUser } from './config/admin';
 import { DEFAULT_AVATAR_ID } from './config/avatars';
@@ -43,19 +43,21 @@ import MaintenanceOverlay from './components/MaintenanceOverlay';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import {
   findExerciseByCode,
-  getCompletedCodesForPart,
-  isPartFullyCompleted,
   loadDatabase,
   markCodeCompleted,
-  pickNextUncompletedExercise,
+  normalizeExerciseCode,
+  pickRandomExercise,
   removeSavedCode,
-  resetPartCompletedCodes,
   toggleSavedCode,
 } from './utils/database';
 import { SOLO_PART_KEYS } from './utils/exerciseLookup';
 import { PART_THEMES } from './utils/theme';
 import {
-  createDailyTask,
+  loadAllActiveDailyTasks,
+  subscribeDailyTasksUpdated,
+} from './utils/dailyTaskStore';
+import {
+  buildDailyTaskForDate,
   getDailyBankStats,
   loadDailyTask,
   markDailyItemsLearned,
@@ -117,11 +119,18 @@ import {
   gradePart4,
 } from './utils/grading';
 import {
+  LITERATURE_MOCK_DURATION_SECONDS,
   MOCK_DURATION_SECONDS,
   createEmptyMockAnswers,
-  generateMockExam,
   gradeMockExam,
+  pickFullMockExam,
 } from './utils/mockExam';
+import { countVietnameseWords, formatRubricToText, gradeEssay } from './utils/essayGrader';
+import {
+  EMPTY_PRACTICE_BANK,
+  loadAllActiveSubjectsData,
+  subscribeExamsUpdated,
+} from './utils/examStore';
 import {
   DEFAULT_VSAT_ROUNDS,
   normalizeVsatRounds,
@@ -146,20 +155,11 @@ function mapPasswordUpdateError(error) {
   }
 }
 
-function createInitialPartState(bank, db, subjectId = DEFAULT_SUBJECT_ID) {
+function createInitialPartState(bank) {
   const state = {};
   for (const key of SOLO_PART_KEYS) {
-    const { item, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
-      key,
-      bank[key],
-      null,
-      db,
-      subjectId
-    );
     state[key] = {
-      item,
-      allCompleted,
-      isLastRemaining,
+      item: pickRandomExercise(bank[key], null),
       answers: {},
       isRevealed: false,
       gradeResult: null,
@@ -195,16 +195,21 @@ export default function App() {
   const isAnyHubView = isMainHubView || isSubjectHubView;
   const effectiveSubjectId = activeSubjectId || DEFAULT_SUBJECT_ID;
   const activeSubject = useMemo(() => getSubjectById(effectiveSubjectId), [effectiveSubjectId]);
-  const activeBank = activeSubject.bank;
+  const [examDataBySubject, setExamDataBySubject] = useState({});
+  const [dailyBankBySubject, setDailyBankBySubject] = useState({});
+  const [dailyBanksLoaded, setDailyBanksLoaded] = useState(false);
+  const [selectedMockExamId, setSelectedMockExamId] = useState('');
+  const [isGradingEssay, setIsGradingEssay] = useState(false);
+  const [isSubmittingMock, setIsSubmittingMock] = useState(false);
+
+  const activeSubjectData = examDataBySubject[effectiveSubjectId] || null;
+  const activeBank = activeSubjectData?.practice || EMPTY_PRACTICE_BANK;
+  const activeSubjectExams = activeSubjectData?.exams || [];
 
   const [activePart, setActivePart] = useState('part1');
   const [db, setDb] = useState(() => loadDatabase(DEFAULT_SUBJECT_ID));
   const [partStates, setPartStates] = useState(() =>
-    createInitialPartState(
-      getSubjectById(DEFAULT_SUBJECT_ID).bank,
-      loadDatabase(DEFAULT_SUBJECT_ID),
-      DEFAULT_SUBJECT_ID
-    )
+    createInitialPartState(EMPTY_PRACTICE_BANK)
   );
   const [toast, setToast] = useState(null); // { type: 'success' | 'error', text: string }
   const [chatOpen, setChatOpen] = useState(false);
@@ -221,7 +226,7 @@ export default function App() {
   userProfileRef.current = userProfile;
 
   // Daily Task state (persisted per subject in localStorage)
-  const [dailyTask, setDailyTask] = useState(() => loadDailyTask(DEFAULT_SUBJECT_ID));
+  const [dailyTask, setDailyTask] = useState(null);
   const [dailyStats, setDailyStats] = useState(() => getDailyBankStats(DEFAULT_SUBJECT_ID));
   const [isDailyCompleting, setIsDailyCompleting] = useState(false);
   const [dailyPopoverOpen, setDailyPopoverOpen] = useState(false);
@@ -275,6 +280,108 @@ export default function App() {
 
   useEffect(() => installGlobalButtonSoundListener(), []);
 
+  // Hydrate unified folder-based exam data for all active subjects
+  useEffect(() => {
+    let active = true;
+
+    const refreshAllExams = async (force = false) => {
+      const map = await loadAllActiveSubjectsData({ force });
+      if (!active) return;
+      setExamDataBySubject(map);
+    };
+
+    refreshAllExams(false);
+    const unsubscribe = subscribeExamsUpdated(() => refreshAllExams(true));
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  // Hydrate folder-based Daily Task data for all active subjects
+  useEffect(() => {
+    let active = true;
+
+    const refreshAllDailyTasks = async (force = false) => {
+      const map = await loadAllActiveDailyTasks({ force });
+      if (!active) return;
+      setDailyBankBySubject(map);
+      setDailyBanksLoaded(true);
+    };
+
+    refreshAllDailyTasks(false);
+    const unsubscribe = subscribeDailyTasksUpdated(() => refreshAllDailyTasks(true));
+
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, []);
+
+  // Synchronize today's Daily Task batch from dynamic PDF bank
+  useEffect(() => {
+    if (!dailyBanksLoaded) return;
+    if (!activeSubject?.hasDailyTask) {
+      setDailyTask(null);
+      setDailyStats(getDailyBankStats(effectiveSubjectId, []));
+      return;
+    }
+
+    const activeDailyItems = dailyBankBySubject[effectiveSubjectId]?.items || [];
+    const nextStats = getDailyBankStats(effectiveSubjectId, activeDailyItems);
+    setDailyStats(nextStats);
+
+    if (activeDailyItems.length === 0) {
+      setDailyTask(null);
+      return;
+    }
+
+    const todayKey = getLocalDateKey();
+    const previousTask = loadDailyTask(effectiveSubjectId);
+    const nextTask = buildDailyTaskForDate(activeDailyItems, activeSubject, {
+      dateKey: todayKey,
+      previousTask,
+    });
+    setDailyTask(nextTask);
+    saveDailyTask(nextTask, effectiveSubjectId);
+  }, [dailyBanksLoaded, dailyBankBySubject, effectiveSubjectId, activeSubject]);
+
+  // Keep practice partStates synchronized when exam catalog loads or updates
+  useEffect(() => {
+    setPartStates((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const key of SOLO_PART_KEYS) {
+        const list = Array.isArray(activeBank[key]) ? activeBank[key] : [];
+        const prevItem = prev[key]?.item || null;
+        if (list.length === 0) {
+          if (prevItem !== null) {
+            next[key] = {
+              item: null,
+              answers: {},
+              isRevealed: false,
+              gradeResult: null,
+            };
+            changed = true;
+          }
+        } else {
+          const stillExists = prevItem?.code && list.some((it) => it?.code === prevItem.code);
+          if (!stillExists) {
+            next[key] = {
+              item: pickRandomExercise(list, null),
+              answers: {},
+              isRevealed: false,
+              gradeResult: null,
+            };
+            changed = true;
+          }
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [activeBank]);
+
   // Real-time Maintenance Mode listener on Firestore system/config
   useEffect(() => {
     if (!isFirebaseConfigured) return undefined;
@@ -320,16 +427,27 @@ export default function App() {
     };
   }, []);
 
-  const reloadSubjectStateFromStorage = useCallback((subjectId = DEFAULT_SUBJECT_ID) => {
-    const subj = getSubjectById(subjectId);
-    const nextDb = loadDatabase(subj.id);
-    const nextDailyStats = getDailyBankStats(subj.id);
+  const reloadSubjectStateFromStorage = useCallback(
+    (subjectId = DEFAULT_SUBJECT_ID) => {
+      const subj = getSubjectById(subjectId);
+      const nextDb = loadDatabase(subj.id);
+      const bankItems = dailyBankBySubject[subj.id]?.items || [];
+      const nextDailyStats = getDailyBankStats(subj.id, bankItems);
+      const bankForSubject = examDataBySubject[subj.id]?.practice || EMPTY_PRACTICE_BANK;
 
-    loadedSubjectRef.current = subj.id;
-    setDb(nextDb);
-    setPartStates(createInitialPartState(subj.bank, nextDb, subj.id));
-    setDailyTask(loadDailyTask(subj.id));
-    setDailyStats(nextDailyStats);
+      loadedSubjectRef.current = subj.id;
+      setDb(nextDb);
+      setPartStates(createInitialPartState(bankForSubject));
+      if (dailyBanksLoaded) {
+        const nextTask = buildDailyTaskForDate(bankItems, subj, {
+          dateKey: getLocalDateKey(),
+          previousTask: loadDailyTask(subj.id),
+        });
+        setDailyTask(nextTask);
+      } else {
+        setDailyTask(null);
+      }
+      setDailyStats(nextDailyStats);
     setIsDailyCompleting(false);
     setWrongIds(loadWrongIds(subj.id));
     setDailyStudy(loadDailyStudy(subj.id));
@@ -343,7 +461,7 @@ export default function App() {
     setSoundEnabled(loadSoundEnabled());
     setSeonghyeonEnabled(loadSeonghyeonEnabled());
     setDarkMode(loadDarkMode());
-  }, []);
+  }, [examDataBySubject, dailyBankBySubject, dailyBanksLoaded]);
 
   const scheduleCloudSync = useCallback(({ immediate = false } = {}) => {
     const currentUser = userRef.current;
@@ -639,29 +757,6 @@ export default function App() {
     [showToast]
   );
 
-  const handlePinDailyTask = useCallback(
-    (type) => {
-      if (dailyClearTimerRef.current) {
-        clearTimeout(dailyClearTimerRef.current);
-        dailyClearTimerRef.current = null;
-      }
-      if (dailyTask?.checkedIds?.length > 0) {
-        markDailyItemsLearned(dailyTask.type, dailyTask.checkedIds, effectiveSubjectId);
-      }
-      setIsDailyCompleting(false);
-      const nextTask = createDailyTask(type, effectiveSubjectId);
-      setDailyTask(nextTask);
-      saveDailyTask(nextTask, effectiveSubjectId);
-      setDailyStats(getDailyBankStats(effectiveSubjectId));
-      const matchedOpt = activeSubject?.dailyTaskMeta?.options?.find((o) => o.type === type);
-      showToast(
-        'success',
-        matchedOpt?.toastText || `Đã ghim Daily Task: ${nextTask.title}!`
-      );
-    },
-    [dailyTask, effectiveSubjectId, activeSubject, showToast]
-  );
-
   const handleToggleDailyItem = useCallback(
     (itemId) => {
       if (!dailyTask || isDailyCompleting) return;
@@ -678,12 +773,14 @@ export default function App() {
         checkedIds: nextCheckedIds,
       };
 
+      const activeDailyItems = dailyBankBySubject[effectiveSubjectId]?.items || [];
+
       setDailyTask(nextTask);
       saveDailyTask(nextTask, effectiveSubjectId);
 
       if (!exists) {
         markDailyItemsLearned(dailyTask.type, [itemId], effectiveSubjectId);
-        setDailyStats(getDailyBankStats(effectiveSubjectId));
+        setDailyStats(getDailyBankStats(effectiveSubjectId, activeDailyItems));
         if (isPrimary) {
           setLifetimeVocabCount((prev) => prev + 1);
         } else {
@@ -696,7 +793,7 @@ export default function App() {
         playTickSound();
         if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
           unmarkDailyItemLearned(dailyTask.type, itemId, effectiveSubjectId);
-          setDailyStats(getDailyBankStats(effectiveSubjectId));
+          setDailyStats(getDailyBankStats(effectiveSubjectId, activeDailyItems));
         }
         if (isPrimary) {
           setLifetimeVocabCount((prev) => Math.max(0, prev - 1));
@@ -711,41 +808,18 @@ export default function App() {
           nextTask.items.map((item) => item.id),
           effectiveSubjectId
         );
-        setDailyStats(getDailyBankStats(effectiveSubjectId));
+        setDailyStats(getDailyBankStats(effectiveSubjectId, activeDailyItems));
         playDailyCompleteSound(soundEnabled);
         launchConfetti({ intensity: 'high' });
         setIsDailyCompleting(true);
         if (dailyClearTimerRef.current) clearTimeout(dailyClearTimerRef.current);
         dailyClearTimerRef.current = setTimeout(() => {
-          setDailyTask(null);
-          saveDailyTask(null, effectiveSubjectId);
           setIsDailyCompleting(false);
           dailyClearTimerRef.current = null;
         }, 1200);
       }
     },
-    [dailyTask, isDailyCompleting, effectiveSubjectId, activeSubject, soundEnabled]
-  );
-
-  const handleCancelDailyTask = useCallback(() => {
-    if (isDailyCompleting) return;
-    if (dailyClearTimerRef.current) {
-      clearTimeout(dailyClearTimerRef.current);
-      dailyClearTimerRef.current = null;
-    }
-    setIsDailyCompleting(false);
-    setDailyTask(null);
-    saveDailyTask(null, effectiveSubjectId);
-  }, [isDailyCompleting, effectiveSubjectId]);
-
-  const completedMap = useMemo(
-    () => ({
-      part1: getCompletedCodesForPart('part1', db, effectiveSubjectId),
-      part2: getCompletedCodesForPart('part2', db, effectiveSubjectId),
-      part3: getCompletedCodesForPart('part3', db, effectiveSubjectId),
-      part4: getCompletedCodesForPart('part4', db, effectiveSubjectId),
-    }),
-    [db, effectiveSubjectId]
+    [dailyTask, isDailyCompleting, effectiveSubjectId, activeSubject, soundEnabled, dailyBankBySubject]
   );
 
   const activePartsList = useMemo(() => {
@@ -781,15 +855,15 @@ export default function App() {
   const currentState = isSoloPart ? partStates[activePart] : null;
   const currentItem = currentState?.item || null;
 
-  const doneCount = isSoloPart ? completedMap[activePart]?.length || 0 : 0;
-  const allCompletedInPart = isSoloPart
-    ? isPartFullyCompleted(activePart, activeBank[activePart], db, effectiveSubjectId)
-    : false;
   const isCompletedCurrent = Boolean(
     isSoloPart && currentItem?.code && db.completedCodes.includes(currentItem.code)
   );
   const isSavedCurrent = Boolean(
-    isSoloPart && currentItem?.code && db.savedCodes.includes(currentItem.code)
+    isSoloPart &&
+      currentItem?.code &&
+      db.savedCodes.some(
+        (c) => normalizeExerciseCode(c) === normalizeExerciseCode(currentItem.code)
+      )
   );
 
   const { answered: answeredCount, total: totalSubQuestions } = useMemo(
@@ -801,104 +875,138 @@ export default function App() {
   );
 
   const handleSubmitMock = useCallback(
-    (isAuto = false) => {
-      if (!mockExam) return;
-      const graded = gradeMockExam(mockExam, mockAnswers);
-      setMockResult(graded);
-      setMockAutoSubmitted(Boolean(isAuto));
-      setMockStatus('submitted');
-      if (recordedMockAttemptRef.current !== mockAttempt) {
-        recordedMockAttemptRef.current = mockAttempt;
-        setMockHistory((prev) =>
-          recordMockAttempt(graded.totalScore, prev, {
-            maxScore: graded.maxScore || 150,
-            autoSubmitted: Boolean(isAuto),
-            subjectId: effectiveSubjectId,
-          })
-        );
-        let mockCorrect = 0;
-        let mockTotal = 0;
-        let p1Correct = 0;
-        let p1Total = 0;
-        let p2Correct = 0;
-        let p2Total = 0;
-        let p3Correct = 0;
-        let p3Total = 0;
-        let p4Correct = 0;
-        let p4Total = 0;
-        const missedCodes = [];
+    async (isAuto = false) => {
+      if (!mockExam || isSubmittingMock) return;
+      setIsSubmittingMock(true);
 
-        (graded.part1Grades || []).forEach((g, idx) => {
-          const c = g?.correct || 0;
-          const t = g?.total || 0;
-          p1Correct += c;
-          p1Total += t;
-          mockCorrect += c;
-          mockTotal += t;
-          if (t > 0 && c < t && mockExam.part1Items?.[idx]?.code) {
-            missedCodes.push(mockExam.part1Items[idx].code);
-          }
-        });
-        if (graded.part2Grade) {
-          p2Correct = graded.part2Grade.correct || 0;
-          p2Total = graded.part2Grade.total || 0;
-          mockCorrect += p2Correct;
-          mockTotal += p2Total;
-          if (p2Total > 0 && p2Correct < p2Total && mockExam.part2Item?.code) {
-            missedCodes.push(mockExam.part2Item.code);
-          }
-        }
-        (graded.part3Grades || []).forEach((g, idx) => {
-          const c = g?.correct || 0;
-          const t = g?.total || 0;
-          p3Correct += c;
-          p3Total += t;
-          mockCorrect += c;
-          mockTotal += t;
-          if (t > 0 && c < t && mockExam.part3Items?.[idx]?.code) {
-            missedCodes.push(mockExam.part3Items[idx].code);
-          }
-        });
-        if (graded.part4Grade) {
-          p4Correct = graded.part4Grade.correct || 0;
-          p4Total = graded.part4Grade.total || 0;
-          mockCorrect += p4Correct;
-          mockTotal += p4Total;
-          if (p4Total > 0 && p4Correct < p4Total && mockExam.part4Item?.code) {
-            missedCodes.push(mockExam.part4Item.code);
-          }
+      try {
+        let essayGradeResult = null;
+        if (mockExam.subjectId === 'literature' && mockExam.part4Item) {
+          essayGradeResult = await gradeEssay({
+            prompt: mockExam.part4Item.prompt || '',
+            rubric: mockExam.part4Item.rubric,
+            keywords: mockExam.part4Item.keywords || [],
+            outlineHint: mockExam.part4Item.outlineHint || '',
+            essayText: mockAnswers?.part4?.text || '',
+          });
         }
 
-        if (mockTotal > 0) {
-          setSubjectAccuracy((prev) =>
-            recordSubjectAccuracy(mockCorrect, mockTotal, prev, effectiveSubjectId)
+        const graded = gradeMockExam(mockExam, mockAnswers, { essayGradeResult });
+        setMockResult(graded);
+        setMockAutoSubmitted(Boolean(isAuto));
+        setMockStatus('submitted');
+        if (recordedMockAttemptRef.current !== mockAttempt) {
+          recordedMockAttemptRef.current = mockAttempt;
+          setMockHistory((prev) =>
+            recordMockAttempt(graded.totalScore, prev, {
+              maxScore: graded.maxScore || 150,
+              autoSubmitted: Boolean(isAuto),
+              subjectId: effectiveSubjectId,
+            })
           );
-          setPartAccuracy((prev) =>
-            recordMultiPartAccuracy(
-              {
-                part1: { correct: p1Correct, total: p1Total },
-                part2: { correct: p2Correct, total: p2Total },
-                part3: { correct: p3Correct, total: p3Total },
-                part4: { correct: p4Correct, total: p4Total },
-              },
-              prev,
-              effectiveSubjectId
-            )
-          );
+          let mockCorrect = 0;
+          let mockTotal = 0;
+          let p1Correct = 0;
+          let p1Total = 0;
+          let p2Correct = 0;
+          let p2Total = 0;
+          let p3Correct = 0;
+          let p3Total = 0;
+          let p4Correct = 0;
+          let p4Total = 0;
+          const missedCodes = [];
+
+          (graded.part1Grades || []).forEach((g, idx) => {
+            const c = g?.correct || 0;
+            const t = g?.total || 0;
+            p1Correct += c;
+            p1Total += t;
+            mockCorrect += c;
+            mockTotal += t;
+            if (t > 0 && c < t && mockExam.part1Items?.[idx]?.code) {
+              missedCodes.push(mockExam.part1Items[idx].code);
+            }
+          });
+          if (graded.part2Grade) {
+            p2Correct = graded.part2Grade.correct || 0;
+            p2Total = graded.part2Grade.total || 0;
+            mockCorrect += p2Correct;
+            mockTotal += p2Total;
+            if (p2Total > 0 && p2Correct < p2Total && mockExam.part2Item?.code) {
+              missedCodes.push(mockExam.part2Item.code);
+            }
+          } else if (Array.isArray(graded.part2ClusterGrades)) {
+            graded.part2ClusterGrades.forEach((cg, idx) => {
+              const c = cg?.correct || 0;
+              const t = cg?.total || 0;
+              p2Correct += c;
+              p2Total += t;
+              mockCorrect += c;
+              mockTotal += t;
+              if (t > 0 && c < t && mockExam.part2Clusters?.[idx]?.code) {
+                missedCodes.push(mockExam.part2Clusters[idx].code);
+              }
+            });
+          }
+          (graded.part3Grades || []).forEach((g, idx) => {
+            const c = g?.correct || 0;
+            const t = g?.total || 0;
+            p3Correct += c;
+            p3Total += t;
+            mockCorrect += c;
+            mockTotal += t;
+            if (t > 0 && c < t && mockExam.part3Items?.[idx]?.code) {
+              missedCodes.push(mockExam.part3Items[idx].code);
+            }
+          });
+          if (graded.part4Grade) {
+            if (mockExam.subjectId === 'literature') {
+              p4Correct = graded.part4Grade.totalScore || 0;
+              p4Total = graded.part4Grade.maxScore || 30;
+            } else {
+              p4Correct = graded.part4Grade.correct || 0;
+              p4Total = graded.part4Grade.total || 0;
+              if (p4Total > 0 && p4Correct < p4Total && mockExam.part4Item?.code) {
+                missedCodes.push(mockExam.part4Item.code);
+              }
+            }
+            mockCorrect += p4Correct;
+            mockTotal += p4Total;
+          }
+
+          if (mockTotal > 0) {
+            setSubjectAccuracy((prev) =>
+              recordSubjectAccuracy(mockCorrect, mockTotal, prev, effectiveSubjectId)
+            );
+            setPartAccuracy((prev) =>
+              recordMultiPartAccuracy(
+                {
+                  part1: { correct: p1Correct, total: p1Total },
+                  part2: { correct: p2Correct, total: p2Total },
+                  part3: { correct: p3Correct, total: p3Total },
+                  part4: { correct: p4Correct, total: p4Total },
+                },
+                prev,
+                effectiveSubjectId
+              )
+            );
+          }
+          if (missedCodes.length > 0) {
+            setWrongIds((prev) => addWrongIds(missedCodes, prev, effectiveSubjectId));
+          }
+          if (graded.totalScore >= (graded.maxScore || 150) / 2) {
+            playDailyCompleteSound(soundEnabled);
+          } else {
+            playWrongSound(soundEnabled);
+          }
+          launchConfetti({ intensity: 'high' });
         }
-        if (missedCodes.length > 0) {
-          setWrongIds((prev) => addWrongIds(missedCodes, prev, effectiveSubjectId));
-        }
-        if (graded.totalScore >= (graded.maxScore || 150) / 2) {
-          playDailyCompleteSound(soundEnabled);
-        } else {
-          playWrongSound(soundEnabled);
-        }
-        launchConfetti({ intensity: 'high' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } finally {
+        setIsSubmittingMock(false);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [mockExam, mockAnswers, mockAttempt, effectiveSubjectId, soundEnabled]
+    [mockExam, mockAnswers, mockAttempt, effectiveSubjectId, soundEnabled, isSubmittingMock]
   );
 
   useEffect(() => {
@@ -928,11 +1036,25 @@ export default function App() {
   }, [activePart, isExamStarted]);
 
   const handleStartNewMock = () => {
-    const newExam = generateMockExam(activeBank);
+    const newExam = pickFullMockExam(
+      activeSubjectExams,
+      selectedMockExamId || null,
+      mockExam,
+      activeSubject
+    );
+    if (!newExam) {
+      showToast('error', `Hiện chưa có đề thi cho môn ${activeSubject.name}.`);
+      return;
+    }
+    const duration =
+      newExam.durationSeconds ||
+      activeSubject?.mockDurationSeconds ||
+      (effectiveSubjectId === 'literature' ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS);
+
     setMockExam(newExam);
     setMockAttempt((a) => a + 1);
-    setMockAnswers(createEmptyMockAnswers());
-    setMockSecondsLeft(MOCK_DURATION_SECONDS);
+    setMockAnswers(createEmptyMockAnswers(effectiveSubjectId, newExam));
+    setMockSecondsLeft(duration);
     setMockResult(null);
     setMockAutoSubmitted(false);
     setMockStatus('running');
@@ -942,9 +1064,10 @@ export default function App() {
 
   const handleRetrySameMock = () => {
     if (!mockExam) return;
+    const isLit = mockExam.subjectId === 'literature';
     setMockAttempt((a) => a + 1);
-    setMockAnswers(createEmptyMockAnswers());
-    setMockSecondsLeft(MOCK_DURATION_SECONDS);
+    setMockAnswers(createEmptyMockAnswers(mockExam.subjectId || (isLit ? 'literature' : 'english'), mockExam));
+    setMockSecondsLeft(mockExam.durationSeconds || (isLit ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS));
     setMockResult(null);
     setMockAutoSubmitted(false);
     setMockStatus('running');
@@ -975,11 +1098,24 @@ export default function App() {
       setMockAutoSubmitted(false);
       setMockAnswers(createEmptyMockAnswers());
       setMockSecondsLeft(MOCK_DURATION_SECONDS);
+      setSelectedMockExamId('');
 
-      const nextDailyStats = getDailyBankStats(nextSubject.id);
+      const bankItems = dailyBankBySubject[nextSubject.id]?.items || [];
+      const nextDailyStats = getDailyBankStats(nextSubject.id, bankItems);
+      const bankForSubject = examDataBySubject[nextSubject.id]?.practice || EMPTY_PRACTICE_BANK;
       setDb(nextDb);
-      setPartStates(createInitialPartState(nextSubject.bank, nextDb, nextSubject.id));
-      setDailyTask(loadDailyTask(nextSubject.id));
+      setPartStates(createInitialPartState(bankForSubject));
+      if (dailyBanksLoaded) {
+        const nextTask = nextSubject.hasDailyTask
+          ? buildDailyTaskForDate(bankItems, nextSubject, {
+              dateKey: getLocalDateKey(),
+              previousTask: loadDailyTask(nextSubject.id),
+            })
+          : null;
+        setDailyTask(nextTask);
+      } else {
+        setDailyTask(null);
+      }
       setDailyStats(nextDailyStats);
       setIsDailyCompleting(false);
       setWrongIds(loadWrongIds(nextSubject.id));
@@ -1002,7 +1138,7 @@ export default function App() {
       setHubSettingsView(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [isExamLocked, activePart, showToast]
+    [isExamLocked, activePart, examDataBySubject, dailyBankBySubject, dailyBanksLoaded, showToast]
   );
 
   const handleOpenHub = useCallback(() => {
@@ -1117,8 +1253,50 @@ export default function App() {
     }));
   };
 
-  const handleReveal = useCallback(() => {
-    if (!currentItem || !isSoloPart || currentState?.isRevealed) return;
+  const handleReveal = useCallback(async () => {
+    if (!currentItem || !isSoloPart || currentState?.isRevealed || isGradingEssay) return;
+
+    if (activePart === 'part4' && currentItem?.type === 'essay') {
+      setIsGradingEssay(true);
+      try {
+        const essayRes = await gradeEssay({
+          prompt: currentItem.prompt || '',
+          rubric: currentItem.rubric,
+          keywords: currentItem.keywords || [],
+          outlineHint: currentItem.outlineHint || '',
+          essayText: currentState?.answers?.text || '',
+        });
+        const result = {
+          ...essayRes,
+          correct: essayRes.totalScore,
+          total: essayRes.maxScore || 30,
+        };
+        setDb((prevDb) => markCodeCompleted(currentItem.code, prevDb, effectiveSubjectId));
+        setLifetimeExercisesCount((prev) => prev + 1);
+        setSubjectAccuracy((prev) =>
+          recordSubjectAccuracy(result.correct, result.total, prev, effectiveSubjectId)
+        );
+        setPartAccuracy((prev) =>
+          recordPartAccuracy(activePart, result.correct, result.total, prev, effectiveSubjectId)
+        );
+        if (result.totalScore >= 15) {
+          playCorrectSound(soundEnabled);
+        } else {
+          playWrongSound(soundEnabled);
+        }
+        setPartStates((prev) => ({
+          ...prev,
+          [activePart]: {
+            ...prev[activePart],
+            isRevealed: true,
+            gradeResult: result,
+          },
+        }));
+      } finally {
+        setIsGradingEssay(false);
+      }
+      return;
+    }
 
     let result = null;
     if (activePart === 'part1') result = gradePart1(currentItem, currentState.answers);
@@ -1154,7 +1332,7 @@ export default function App() {
         gradeResult: result,
       },
     }));
-  }, [currentItem, isSoloPart, currentState, activePart, effectiveSubjectId, soundEnabled]);
+  }, [currentItem, isSoloPart, currentState, activePart, effectiveSubjectId, soundEnabled, isGradingEssay]);
 
   const handleRevealWrong = useCallback(
     (entry, result) => {
@@ -1195,27 +1373,19 @@ export default function App() {
 
   const handleRollNew = useCallback(() => {
     if (!isSoloPart) return;
-    const { item: nextItem, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
-      activePart,
-      activeBank[activePart],
-      currentItem?.code ?? null,
-      db,
-      effectiveSubjectId
-    );
+    const nextItem = pickRandomExercise(activeBank[activePart], currentItem?.code ?? null);
 
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
         item: nextItem,
-        allCompleted,
-        isLastRemaining,
         answers: {},
         isRevealed: false,
         gradeResult: null,
       },
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [isSoloPart, activePart, activeBank, currentItem?.code, db, effectiveSubjectId]);
+  }, [isSoloPart, activePart, activeBank, currentItem?.code]);
 
   // High-speed keyboard shortcuts for Solo Part 1–4 on Laptop/PC
   useEffect(() => {
@@ -1235,10 +1405,8 @@ export default function App() {
       if (isTypingElement(document.activeElement)) return;
 
       if (e.key === 'ArrowRight') {
-        if (!allCompletedInPart) {
-          e.preventDefault();
-          handleRollNew();
-        }
+        e.preventDefault();
+        handleRollNew();
         return;
       }
 
@@ -1279,73 +1447,67 @@ export default function App() {
     chatOpen,
     dailyPopoverOpen,
     confirmExitToSubjectHub,
-    allCompletedInPart,
     currentState,
     activePart,
     handleRollNew,
     handleReveal,
   ]);
 
-  const handleResetHistory = () => {
-    if (!isSoloPart) return;
-    const nextDb = resetPartCompletedCodes(activePart, db, effectiveSubjectId);
-    setDb(nextDb);
+  const handleToggleSave = (code, itemOverride = null, partKeyOverride = null) => {
+    const resolvedItem = itemOverride || (currentItem?.code === code ? currentItem : null);
+    const resolvedPartKey = partKeyOverride || (isSoloPart ? activePart : null);
+    const normCode = normalizeExerciseCode(code);
+    const wasSaved = db.savedCodes.some((c) => normalizeExerciseCode(c) === normCode);
 
-    const { item: nextItem, allCompleted, isLastRemaining } = pickNextUncompletedExercise(
-      activePart,
-      activeBank[activePart],
-      currentItem?.code ?? null,
-      nextDb,
-      effectiveSubjectId
+    setDb((prevDb) =>
+      toggleSavedCode(
+        code,
+        prevDb,
+        effectiveSubjectId,
+        resolvedItem ? { item: resolvedItem, partKey: resolvedPartKey } : null
+      )
     );
-
-    setPartStates((prev) => ({
-      ...prev,
-      [activePart]: {
-        item: nextItem,
-        allCompleted,
-        isLastRemaining,
-        answers: {},
-        isRevealed: false,
-        gradeResult: null,
-      },
-    }));
-    showToast('success', `Đã đặt lại tiến độ ${activeMeta?.shortTitle || activePart}.`);
-  };
-
-  const handleToggleSave = (code) => {
-    setDb((prevDb) => toggleSavedCode(code, prevDb, effectiveSubjectId));
+    showToast(
+      'success',
+      wasSaved ? 'Đã bỏ lưu câu hỏi.' : 'Đã lưu câu hỏi vào mục Đã lưu!'
+    );
   };
 
   const handleRemoveSaved = (code) => {
     setDb((prevDb) => removeSavedCode(code, prevDb, effectiveSubjectId));
+    showToast('success', 'Đã bỏ lưu câu hỏi.');
   };
 
   const handleOpenSavedExercise = (rawCode) => {
     const found = findExerciseByCode(rawCode, effectiveSubjectId);
-    if (!found) return;
+    let targetItem = found?.item || null;
+    let targetPartKey = found?.partKey || null;
 
-    const completedSet = new Set(getCompletedCodesForPart(found.partKey, db, effectiveSubjectId));
-    const totalInPart = activeBank[found.partKey]?.length || 0;
-    const remainingCount = Math.max(0, totalInPart - completedSet.size);
+    if (!targetItem) {
+      const norm = normalizeExerciseCode(rawCode);
+      const savedItems = db?.savedItems || {};
+      const snapshot =
+        savedItems[rawCode] ||
+        Object.values(savedItems).find((s) => normalizeExerciseCode(s?.code) === norm);
+      if (snapshot?.item) {
+        targetItem = snapshot.item;
+        targetPartKey = snapshot.partKey || 'part1';
+      }
+    }
 
+    if (!targetItem || !targetPartKey) return;
+
+    setIsSubjectHubOpen(false);
     setPartStates((prev) => ({
       ...prev,
-      [found.partKey]: {
-        item: found.item,
-        allCompleted: isPartFullyCompleted(
-          found.partKey,
-          activeBank[found.partKey],
-          db,
-          effectiveSubjectId
-        ),
-        isLastRemaining: remainingCount === 1 && !completedSet.has(found.code),
+      [targetPartKey]: {
+        item: targetItem,
         answers: {},
         isRevealed: false,
         gradeResult: null,
       },
     }));
-    setActivePart(found.partKey);
+    setActivePart(targetPartKey);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -1532,8 +1694,6 @@ export default function App() {
         onSelectPart={handleSelectPart}
         mockStatus={mockStatus}
         mockSecondsLeft={mockSecondsLeft}
-        canResetCurrentPart={isSoloPart && doneCount > 0}
-        onResetCurrentPart={handleResetHistory}
         chatOpen={chatOpen}
         onToggleChat={() => {
           setChatOpen((prev) => {
@@ -1652,6 +1812,10 @@ export default function App() {
             secondsLeft={mockSecondsLeft}
             result={mockResult}
             autoSubmitted={mockAutoSubmitted}
+            isSubmittingMock={isSubmittingMock}
+            availableExams={activeSubjectExams}
+            selectedExamId={selectedMockExamId}
+            onSelectExamId={setSelectedMockExamId}
             onStart={handleStartNewMock}
             onRetrySame={handleRetrySameMock}
             onNewExam={handleStartNewMock}
@@ -1665,13 +1829,11 @@ export default function App() {
         ) : isDailyTab ? (
           <DailyTaskView
             dailyTask={dailyTask}
-            dailyStats={dailyStats}
+            dailyBanksLoaded={dailyBanksLoaded}
             isCompleting={isDailyCompleting}
             subjectConfig={activeSubject}
             shortcutsBlocked={chatOpen || dailyPopoverOpen}
-            onPinTask={handlePinDailyTask}
             onToggleItem={handleToggleDailyItem}
-            onCancelTask={handleCancelDailyTask}
             displayName={userProfile.displayName}
           />
         ) : isWrongTab ? (
@@ -1748,12 +1910,10 @@ export default function App() {
                 partMeta={activeMeta}
                 item={currentItem}
                 isCompletedCurrent={isCompletedCurrent}
-                allCompletedInPart={allCompletedInPart}
-                isLastRemaining={Boolean(currentState?.isLastRemaining)}
+                disableRollNew={!currentItem}
                 isSaved={isSavedCurrent}
                 onToggleSave={handleToggleSave}
                 onRollNew={handleRollNew}
-                onResetHistory={handleResetHistory}
                 onAskSeonghyeon={(code) => {
                   setChatRequest({ code, nonce: Date.now() });
                   setChatOpen(true);
@@ -1762,24 +1922,24 @@ export default function App() {
               />
 
               {!currentItem ? (
-                <div className="p-6 text-center sm:p-8">
-                  <div className="mx-auto mb-2.5 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#89E219] bg-[#D7FFB8] text-[#46A302]">
-                    <Award className="h-6 w-6" />
+                <div className="flex flex-col items-center justify-center px-4 py-10 text-center sm:px-8 sm:py-14">
+                  <div className="icon-3d mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+                    <FileText className="h-7 w-7" strokeWidth={2.5} />
                   </div>
-                  <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
-                    Bạn đã hoàn thành tất cả bài tập của phần này!
+                  <h2 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+                    Hiện chưa có đề thi cho môn {activeSubject.name}
                   </h2>
-                  <p className="mx-auto mt-1 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
-                    Bấm <strong>&apos;Reset lịch sử&apos;</strong> nếu muốn luyện lại từ đầu (danh
-                    sách bài đã lưu vẫn được giữ nguyên).
+                  <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+                    Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
                   </p>
                   <button
                     type="button"
-                    onClick={handleResetHistory}
-                    className="mt-4 inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs cursor-pointer"
+                    data-sound="back"
+                    onClick={handleOpenSubjectHub}
+                    className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-4 text-xs font-extrabold text-[#3C3C3C] cursor-pointer"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Reset lịch sử phần này
+                    <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+                    <span>Quay lại</span>
                   </button>
                 </div>
               ) : (
@@ -1826,7 +1986,9 @@ export default function App() {
                       answers={currentState.answers}
                       isRevealed={currentState.isRevealed}
                       gradeResult={currentState.gradeResult}
+                      isGrading={isGradingEssay}
                       onChange={handleAnswerChange}
+                      onGradeEssay={handleReveal}
                       subjectConfig={activeSubject}
                     />
                   )}
@@ -1841,7 +2003,13 @@ export default function App() {
                 totalCount={totalSubQuestions}
                 isRevealed={Boolean(currentState?.isRevealed)}
                 gradeResult={currentState?.gradeResult}
-                allCompletedInPart={allCompletedInPart}
+                isEssay={activePart === 'part4' && currentItem?.type === 'essay'}
+                isGrading={isGradingEssay}
+                wordCount={
+                  activePart === 'part4' && currentItem?.type === 'essay'
+                    ? countVietnameseWords(currentState?.answers?.text || '')
+                    : 0
+                }
                 onReveal={handleReveal}
                 onRetry={handleRetry}
                 onRollNew={handleRollNew}

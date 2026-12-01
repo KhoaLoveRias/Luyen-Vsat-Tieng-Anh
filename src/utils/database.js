@@ -3,6 +3,7 @@ import {
   SOLO_PART_KEYS,
   findExerciseByCode,
   getCodeByLegacyId,
+  isSubjectCatalogLoaded,
   normalizeExerciseCode,
 } from './exerciseLookup';
 
@@ -31,25 +32,79 @@ function createEmptyDatabase() {
     version: 2,
     completedCodes: [],
     savedCodes: [],
+    savedItems: {},
     updatedAt: new Date().toISOString(),
   };
 }
 
-function sanitizeCodeList(list, subjectId = DEFAULT_SUBJECT_ID) {
+function sanitizeSavedItems(rawMap) {
+  if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return {};
+  const clean = {};
+  for (const [key, val] of Object.entries(rawMap)) {
+    if (!val || typeof val !== 'object' || !val.item) continue;
+    const code = String(val.code || key || '').trim();
+    if (!code) continue;
+    clean[code] = {
+      code,
+      subjectId: val.subjectId || DEFAULT_SUBJECT_ID,
+      partKey: val.partKey || 'part1',
+      examTitle: val.examTitle || val.item?.source || '',
+      savedAt: val.savedAt || new Date().toISOString(),
+      item: val.item,
+    };
+  }
+  return clean;
+}
+
+function findSavedSnapshot(savedItems, rawCode) {
+  if (!savedItems || typeof savedItems !== 'object') return null;
+  if (savedItems[rawCode]) return savedItems[rawCode];
+  const norm = normalizeExerciseCode(rawCode);
+  if (!norm) return null;
+  for (const entry of Object.values(savedItems)) {
+    if (normalizeExerciseCode(entry?.code) === norm) {
+      return entry;
+    }
+  }
+  return null;
+}
+
+function sanitizeCodeList(list, subjectId = DEFAULT_SUBJECT_ID, savedItems = {}) {
   if (!Array.isArray(list)) return { valid: [], ignoredCount: 0 };
   const seen = new Set();
   const valid = [];
   let ignoredCount = 0;
+  const catalogLoaded = isSubjectCatalogLoaded(subjectId);
 
   for (const raw of list) {
     const normalized = normalizeExerciseCode(raw);
-    const found = normalized ? findExerciseByCode(normalized, subjectId) : null;
-    if (!found) {
+    if (!normalized) {
       ignoredCount += 1;
       continue;
     }
-    if (!seen.has(found.code)) {
-      seen.add(found.code);
+
+    const snapshot = findSavedSnapshot(savedItems, raw);
+    if (!catalogLoaded) {
+      const cleanRaw = snapshot?.code || String(raw).trim();
+      if (cleanRaw && !seen.has(normalized)) {
+        seen.add(normalized);
+        valid.push(cleanRaw);
+      }
+      continue;
+    }
+
+    const found = findExerciseByCode(normalized, subjectId);
+    if (!found) {
+      if (snapshot?.code && !seen.has(normalized)) {
+        seen.add(normalized);
+        valid.push(snapshot.code);
+      } else {
+        ignoredCount += 1;
+      }
+      continue;
+    }
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
       valid.push(found.code);
     }
   }
@@ -105,10 +160,12 @@ export function loadDatabase(subjectId = DEFAULT_SUBJECT_ID) {
       return createEmptyDatabase();
     }
 
+    const cleanSavedItems = sanitizeSavedItems(parsed.savedItems);
     return {
       version: 2,
-      completedCodes: sanitizeCodeList(parsed.completedCodes, subjectId).valid,
-      savedCodes: sanitizeCodeList(parsed.savedCodes, subjectId).valid,
+      completedCodes: sanitizeCodeList(parsed.completedCodes, subjectId, cleanSavedItems).valid,
+      savedCodes: sanitizeCodeList(parsed.savedCodes, subjectId, cleanSavedItems).valid,
+      savedItems: cleanSavedItems,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
     };
   } catch {
@@ -118,10 +175,12 @@ export function loadDatabase(subjectId = DEFAULT_SUBJECT_ID) {
 
 export function saveDatabase(db, subjectId = DEFAULT_SUBJECT_ID) {
   const storageKey = getDatabaseStorageKey(subjectId);
+  const cleanSavedItems = sanitizeSavedItems(db?.savedItems);
   const normalized = {
     version: 2,
-    completedCodes: sanitizeCodeList(db?.completedCodes, subjectId).valid,
-    savedCodes: sanitizeCodeList(db?.savedCodes, subjectId).valid,
+    completedCodes: sanitizeCodeList(db?.completedCodes, subjectId, cleanSavedItems).valid,
+    savedCodes: sanitizeCodeList(db?.savedCodes, subjectId, cleanSavedItems).valid,
+    savedItems: cleanSavedItems,
     updatedAt: new Date().toISOString(),
   };
 
@@ -161,20 +220,46 @@ export function markCodeCompleted(
 export function toggleSavedCode(
   rawCode,
   currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
-  subjectId = DEFAULT_SUBJECT_ID
+  subjectId = DEFAULT_SUBJECT_ID,
+  fallbackPayload = null
 ) {
   const found = findExerciseByCode(rawCode, subjectId);
-  if (!found) return currentDb;
+  const resolvedCode = found?.code || fallbackPayload?.item?.code || String(rawCode || '').trim();
+  const resolvedItem = found?.item || fallbackPayload?.item || null;
+  const resolvedPartKey = found?.partKey || fallbackPayload?.partKey || 'part1';
 
-  const exists = currentDb.savedCodes.includes(found.code);
+  if (!resolvedCode || (!found && !resolvedItem)) return currentDb;
+
+  const normTarget = normalizeExerciseCode(resolvedCode);
+  const currentSaved = Array.isArray(currentDb?.savedCodes) ? currentDb.savedCodes : [];
+  const exists = currentSaved.some((c) => normalizeExerciseCode(c) === normTarget);
   const nextSaved = exists
-    ? currentDb.savedCodes.filter((code) => code !== found.code)
-    : [found.code, ...currentDb.savedCodes];
+    ? currentSaved.filter((c) => normalizeExerciseCode(c) !== normTarget)
+    : [resolvedCode, ...currentSaved];
+
+  const nextSavedItems = { ...(currentDb?.savedItems || {}) };
+  if (exists) {
+    for (const key of Object.keys(nextSavedItems)) {
+      if (normalizeExerciseCode(key) === normTarget) {
+        delete nextSavedItems[key];
+      }
+    }
+  } else if (resolvedItem) {
+    nextSavedItems[resolvedCode] = {
+      code: resolvedCode,
+      subjectId,
+      partKey: resolvedPartKey,
+      examTitle: resolvedItem.source || '',
+      savedAt: new Date().toISOString(),
+      item: resolvedItem,
+    };
+  }
 
   return saveDatabase(
     {
       ...currentDb,
       savedCodes: nextSaved,
+      savedItems: nextSavedItems,
     },
     subjectId
   );
@@ -185,14 +270,23 @@ export function removeSavedCode(
   currentDb = loadDatabase(DEFAULT_SUBJECT_ID),
   subjectId = DEFAULT_SUBJECT_ID
 ) {
-  const found = findExerciseByCode(rawCode, subjectId);
-  if (!found) return currentDb;
-  if (!currentDb.savedCodes.includes(found.code)) return currentDb;
+  const normTarget = normalizeExerciseCode(rawCode);
+  if (!normTarget) return currentDb;
+  const currentSaved = Array.isArray(currentDb?.savedCodes) ? currentDb.savedCodes : [];
+  if (!currentSaved.some((c) => normalizeExerciseCode(c) === normTarget)) return currentDb;
+
+  const nextSavedItems = { ...(currentDb?.savedItems || {}) };
+  for (const key of Object.keys(nextSavedItems)) {
+    if (normalizeExerciseCode(key) === normTarget) {
+      delete nextSavedItems[key];
+    }
+  }
 
   return saveDatabase(
     {
       ...currentDb,
-      savedCodes: currentDb.savedCodes.filter((code) => code !== found.code),
+      savedCodes: currentSaved.filter((c) => normalizeExerciseCode(c) !== normTarget),
+      savedItems: nextSavedItems,
     },
     subjectId
   );
@@ -241,36 +335,34 @@ export function isPartFullyCompleted(
   return items.every((item) => item?.code && completedSet.has(item.code));
 }
 
-export function pickNextUncompletedExercise(
-  partKey,
-  items = [],
-  currentCode = null,
-  db = loadDatabase(DEFAULT_SUBJECT_ID),
-  subjectId = DEFAULT_SUBJECT_ID
-) {
+export function pickRandomExercise(items = [], currentCode = null) {
   if (!Array.isArray(items) || items.length === 0) {
-    return { item: null, allCompleted: false, isLastRemaining: false };
+    return null;
   }
 
-  const completedSet = new Set(getCompletedCodesForPart(partKey, db, subjectId));
-  const uncompleted = items.filter((item) => item?.code && !completedSet.has(item.code));
-
-  if (uncompleted.length === 0) {
-    return { item: null, allCompleted: true, isLastRemaining: false };
+  const validItems = items.filter((item) => item && item.code);
+  if (validItems.length === 0) {
+    return null;
   }
 
   const normalizedCurrent = normalizeExerciseCode(currentCode);
   const candidates =
-    uncompleted.length > 1 && normalizedCurrent
-      ? uncompleted.filter((item) => item.code !== normalizedCurrent)
-      : uncompleted;
+    validItems.length > 1 && normalizedCurrent
+      ? validItems.filter((item) => normalizeExerciseCode(item.code) !== normalizedCurrent)
+      : validItems;
 
-  const pool = candidates.length > 0 ? candidates : uncompleted;
-  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  const pool = candidates.length > 0 ? candidates : validItems;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
 
+export function pickNextUncompletedExercise(
+  _partKey,
+  items = [],
+  currentCode = null
+) {
   return {
-    item: chosen,
+    item: pickRandomExercise(items, currentCode),
     allCompleted: false,
-    isLastRemaining: uncompleted.length === 1,
+    isLastRemaining: false,
   };
 }

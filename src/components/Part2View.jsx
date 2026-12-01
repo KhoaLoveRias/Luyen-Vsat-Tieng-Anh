@@ -1,11 +1,11 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
-import HintBox from './HintBox';
+import { getExplanationVi, getStatementAnswer } from '../utils/examStore';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
   reference: 'Từ quy chiếu',
   insertion: 'Điền câu [I]–[IV]',
-  detail: 'Thông tin chi tiết',
+  detail: 'Đoạn đọc',
   'not-mentioned': 'Không đề cập',
   'paragraph-summary': 'Tóm tắt đoạn',
   inference: 'Suy luận',
@@ -41,7 +41,6 @@ export default function Part2View({
   onChange,
   anchorPrefix = null,
   questionScores = null,
-  showHints = true,
   embedded = false,
   examLargeDesktop = false,
   subjectConfig = null,
@@ -84,6 +83,9 @@ export default function Part2View({
   };
 
   const mcqResultMap = new Map((gradeResult?.mcqResults || []).map((r) => [r.id, r]));
+  const isSoloMode = embedded && !anchorPrefix;
+  const tfCount = Array.isArray(item?.tfGroups) ? item.tfGroups.length : 0;
+  const hasPassage = Array.isArray(item?.paragraphs) && item.paragraphs.length > 0;
 
   const renderScoreChip = (qNum) => {
     if (!isRevealed || !questionScores || questionScores[qNum] === undefined) return null;
@@ -112,7 +114,8 @@ export default function Part2View({
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
-        {/* Left Column: Academic Passage (Sticky on Desktop) */}
+        {/* Left Column: Academic Passage (Sticky on Desktop, hidden when no shared passage) */}
+        {hasPassage && (
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
           <p
             className={`rounded-xl border border-[#89E219] bg-[#F5FCEE] px-3 py-2 text-xs font-bold leading-relaxed text-[#2B6600] ${
@@ -166,11 +169,13 @@ export default function Part2View({
             </div>
           </article>
         </div>
+        )}
 
-        {/* Right Column: T/F Groups + 6 Multiple Choice Questions */}
-        <div className={`space-y-3.5 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
-          {/* True/False Groups (Questions 8 & 9) */}
-          {item.tfGroups.map((group) => {
+        {/* Right Column: T/F Groups + Multiple Choice Questions */}
+        <div className={`space-y-3.5 ${hasPassage ? 'lg:col-span-6' : 'lg:col-span-12'} ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
+          {/* True/False Groups */}
+          {(item.tfGroups || []).map((group, gIdx) => {
+            const displayGroupNum = isSoloMode ? gIdx + 1 : group.number;
             const gAnswers = tfAns[group.id] || {};
             const gResults = new Map(
               ((gradeResult?.tfResults && gradeResult.tfResults[group.id]) || []).map((r) => [
@@ -194,7 +199,7 @@ export default function Part2View({
                         examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
                       }`}
                     >
-                      Câu {group.number} — True / False
+                      Câu {displayGroupNum} — True / False
                     </h3>
                     <span className="rounded-full border-2 border-[#89E219] bg-[#D7FFB8] px-2.5 py-0.5 text-[11px] font-extrabold text-[#46A302]">
                       Đoạn {group.paragraph}
@@ -285,14 +290,6 @@ export default function Part2View({
                           </div>
                         </div>
 
-                        {showHints && !isRevealed && (
-                          <HintBox
-                            key={`${item.id}-${group.id}-${st.id}`}
-                            hint={st.hint}
-                            className="mt-2"
-                          />
-                        )}
-
                         {isRevealed && res && !res.isCorrect && (
                           <div className="mt-2 flex items-center gap-1 text-xs font-extrabold text-[#EA2B2B]">
                             <X className="h-4 w-4" />
@@ -315,9 +312,10 @@ export default function Part2View({
             );
           })}
 
-          {/* 6 Multiple Choice Questions (Questions 10–15) */}
+          {/* Multiple Choice Questions */}
           <div className={`space-y-3 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
-            {item.mcq.map((q) => {
+            {item.mcq.map((q, mIdx) => {
+              const displayMcqNum = isSoloMode ? tfCount + mIdx + 1 : q.number;
               const selected = mcqAns[q.id] ?? null;
               const res = mcqResultMap.get(q.id);
 
@@ -345,7 +343,7 @@ export default function Part2View({
                           examLargeDesktop ? 'lg:text-sm' : ''
                         }`}
                       >
-                        Câu {q.number}
+                        Câu {displayMcqNum}
                       </span>
                       <span className="rounded-full border border-[#E5E5E5] bg-[#F7F7F7] px-2.5 py-0.5 text-[11px] font-bold text-[#777777]">
                         {MCQ_TYPE_LABELS[q.type] || q.type}
@@ -415,10 +413,6 @@ export default function Part2View({
                     })}
                   </div>
 
-                  {showHints && !isRevealed && (
-                    <HintBox key={`${item.id}-${q.id}`} hint={q.hint} className="mt-2.5" />
-                  )}
-
                   {isRevealed && res && (
                     <div className="mt-2.5 text-xs font-extrabold">
                       {res.isCorrect ? (
@@ -461,7 +455,8 @@ export default function Part2View({
             </h3>
           </div>
 
-          {item.tfGroups.map((group) => {
+          {(item.tfGroups || []).map((group, gIdx) => {
+            const displayGroupNum = isSoloMode ? gIdx + 1 : group.number;
             const gResults = new Map(
               ((gradeResult?.tfResults && gradeResult.tfResults[group.id]) || []).map((r) => [
                 r.id,
@@ -471,11 +466,13 @@ export default function Part2View({
             return (
               <div key={group.id} className="space-y-1.5">
                 <h4 className="text-xs font-extrabold text-[#46A302]">
-                  Câu {group.number} (Đoạn {group.paragraph})
+                  Câu {displayGroupNum} (Đoạn {group.paragraph})
                 </h4>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {group.statements.map((st) => {
                     const res = gResults.get(st.id);
+                    const stdAns = getStatementAnswer(st);
+                    const expVi = getExplanationVi(st);
                     return (
                       <div
                         key={st.id}
@@ -487,20 +484,21 @@ export default function Part2View({
                             : 'border-[#FF9E9E] bg-[#FFF5F5]'
                         }`}
                       >
-                        <div className="mb-0.5 flex items-center gap-1.5">
+                        <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
                           <span className="font-extrabold text-[#3C3C3C]">Ý {st.id}:</span>
                           <span
                             className={`rounded-lg px-1.5 py-0.5 text-[11px] font-extrabold ${
-                              st.answer === 'T'
+                              stdAns === 'T'
                                 ? 'bg-[#D7FFB8] text-[#46A302]'
                                 : 'bg-[#FFF0CC] text-[#B86800]'
                             }`}
                           >
-                            {st.answer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
+                            {stdAns === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                           </span>
+                          <span className="font-semibold italic text-[#777777]">{st.text}</span>
                         </div>
-                        <p className="font-semibold leading-relaxed text-[#4B4B4B]">
-                          {st.explanation}
+                        <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
+                          {expVi}
                         </p>
                       </div>
                     );
@@ -512,11 +510,18 @@ export default function Part2View({
 
           <div className="space-y-1.5">
             <h4 className="text-xs font-extrabold text-[#46A302]">
-              Câu 10–15 (Trắc nghiệm đọc hiểu)
+              {item.mcq?.length > 0
+                ? isSoloMode
+                  ? `Câu ${tfCount + 1}–${tfCount + item.mcq.length} (Trắc nghiệm đọc hiểu)`
+                  : `Câu ${item.mcq[0].number}–${item.mcq[item.mcq.length - 1].number} (Trắc nghiệm đọc hiểu)`
+                : 'Trắc nghiệm đọc hiểu'}
             </h4>
             <div className="space-y-2">
-              {item.mcq.map((q) => {
+              {item.mcq.map((q, mIdx) => {
+                const displayMcqNum = isSoloMode ? tfCount + mIdx + 1 : q.number;
                 const res = mcqResultMap.get(q.id);
+                const stdMcqAns = q.correctAnswer ?? q.answer;
+                const expVi = getExplanationVi(q);
                 return (
                   <div
                     key={q.id}
@@ -527,15 +532,17 @@ export default function Part2View({
                     }`}
                   >
                     <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                      <span className="font-extrabold text-[#3C3C3C]">Câu {q.number}:</span>
+                      <span className="font-extrabold text-[#3C3C3C]">Câu {displayMcqNum}:</span>
                       <span className="rounded-lg bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]">
-                        Đáp án {q.answer}
+                        Đáp án {stdMcqAns}
                       </span>
                       <span className="text-[11px] font-bold text-[#777777]">
                         {MCQ_TYPE_LABELS[q.type] || q.type}
                       </span>
                     </div>
-                    <p className="font-semibold leading-relaxed text-[#4B4B4B]">{q.explanation}</p>
+                    <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
+                      {expVi}
+                    </p>
                   </div>
                 );
               })}

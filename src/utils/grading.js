@@ -1,16 +1,20 @@
+import { countVietnameseWords, formatRubricToText, gradeEssayOfflineFallback, runTier1EssayCheck } from './essayGrader.js';
+import { getStatementAnswer } from './examStore.js';
+
 export function gradePart1(item, answers = {}) {
-  const results = item.statements.map((st) => {
+  const results = (item?.statements || []).map((st) => {
     const userAnswer = answers[st.id] ?? null;
-    const isCorrect = userAnswer === st.answer;
+    const correctAnswer = getStatementAnswer(st);
+    const isCorrect = Boolean(correctAnswer) && userAnswer === correctAnswer;
     return {
       id: st.id,
       userAnswer,
-      correctAnswer: st.answer,
+      correctAnswer,
       isCorrect,
     };
   });
   const correct = results.filter((r) => r.isCorrect).length;
-  return { correct, total: item.statements.length, results };
+  return { correct, total: results.length, results };
 }
 
 export function gradePart2(item, answers = {}) {
@@ -21,31 +25,33 @@ export function gradePart2(item, answers = {}) {
   let correct = 0;
   let total = 0;
 
-  for (const group of item.tfGroups) {
+  for (const group of item?.tfGroups || []) {
     const gMap = tfAns[group.id] || {};
-    tfResults[group.id] = group.statements.map((st) => {
+    tfResults[group.id] = (group.statements || []).map((st) => {
       total += 1;
       const userAnswer = gMap[st.id] ?? null;
-      const isCorrect = userAnswer === st.answer;
+      const correctAnswer = getStatementAnswer(st);
+      const isCorrect = Boolean(correctAnswer) && userAnswer === correctAnswer;
       if (isCorrect) correct += 1;
       return {
         id: st.id,
         userAnswer,
-        correctAnswer: st.answer,
+        correctAnswer,
         isCorrect,
       };
     });
   }
 
-  const mcqResults = item.mcq.map((q) => {
+  const mcqResults = (item?.mcq || []).map((q) => {
     total += 1;
     const userAnswer = mcqAns[q.id] ?? null;
-    const isCorrect = userAnswer === q.answer;
+    const correctAnswer = q.correctAnswer ?? q.answer ?? null;
+    const isCorrect = Boolean(correctAnswer) && userAnswer === correctAnswer;
     if (isCorrect) correct += 1;
     return {
       id: q.id,
       userAnswer,
-      correctAnswer: q.answer,
+      correctAnswer,
       isCorrect,
     };
   });
@@ -54,48 +60,88 @@ export function gradePart2(item, answers = {}) {
 }
 
 export function gradePart3(item, answers = {}) {
-  const results = item.prompts.map((p) => {
+  const results = (item?.prompts || []).map((p) => {
     const userAnswer = answers[p.id] ?? '';
-    const isCorrect = userAnswer === p.answer;
+    const correctAnswer = p.correctAnswer ?? p.answer ?? '';
+    const isCorrect = Boolean(correctAnswer) && userAnswer === correctAnswer;
     return {
       id: p.id,
       userAnswer,
-      correctAnswer: p.answer,
+      correctAnswer,
       isCorrect,
     };
   });
   const correct = results.filter((r) => r.isCorrect).length;
-  return { correct, total: item.prompts.length, results };
+  return { correct, total: results.length, results };
+}
+
+function normalizeShortValue(str) {
+  return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 export function gradePart4(item, answers = {}) {
-  const results = item.blanks.map((b) => {
+  if (item?.type === 'essay') {
+    const text = typeof answers?.text === 'string' ? answers.text : '';
+    const t1 = runTier1EssayCheck(text, item.prompt || '');
+    if (!t1.passed) {
+      return { ...t1.result, correct: 0, total: 30 };
+    }
+    const res = gradeEssayOfflineFallback({
+      prompt: item.prompt || '',
+      rubric: item.rubric,
+      keywords: item.keywords || [],
+      outlineHint: item.outlineHint || '',
+      essayText: text,
+      wordCount: t1.wordCount,
+      paragraphCount: t1.paragraphCount,
+    });
+    return { ...res, correct: res.totalScore, total: res.maxScore || 30 };
+  }
+
+  const blanks = Array.isArray(item?.blanks) ? item.blanks : [];
+  const isShortAnswer = item?.type === 'short-answer';
+  const results = blanks.map((b) => {
     const raw = typeof answers[b.id] === 'string' ? answers[b.id] : '';
     const trimmed = raw.trim();
-    const normalized = trimmed.toLowerCase().replace(/\s+/g, ' ');
-    const acceptList = b.accept.map((a) => a.trim().toLowerCase().replace(/\s+/g, ' '));
-    const requiresSingleWord = !acceptList.some((a) => /\s/.test(a));
+    const normalized = normalizeShortValue(trimmed);
+    const stdAnswer = b.correctAnswer ?? b.answer ?? '';
+    const rawAccept = Array.isArray(b.accept) && b.accept.length > 0 ? b.accept : stdAnswer ? [stdAnswer] : [];
+    const acceptList = rawAccept.map(normalizeShortValue).filter(Boolean);
+    if (/^-?\d+[.,]\d+$/.test(normalized)) {
+      const alt = normalized.includes(',') ? normalized.replace(',', '.') : normalized.replace('.', ',');
+      if (!acceptList.includes(alt) && acceptList.includes(normalized)) {
+        acceptList.push(alt);
+      }
+    }
+    const requiresSingleWord = !isShortAnswer && !acceptList.some((a) => /\s/.test(a));
     const isSingleWord = normalized.length > 0 && (!requiresSingleWord || !/\s/.test(normalized));
-    const isCorrect = isSingleWord && acceptList.includes(normalized);
+    const normalizedAlt = /^-?\d+[.,]\d+$/.test(normalized)
+      ? normalized.includes(',')
+        ? normalized.replace(',', '.')
+        : normalized.replace('.', ',')
+      : normalized;
+    const isCorrect =
+      isSingleWord && (acceptList.includes(normalized) || acceptList.includes(normalizedAlt));
     return {
       id: b.id,
       userAnswer: trimmed,
-      correctAnswer: b.answer,
-      accept: b.accept,
+      correctAnswer: stdAnswer,
+      accept: rawAccept,
       isSingleWord,
       isCorrect,
     };
   });
   const correct = results.filter((r) => r.isCorrect).length;
-  return { correct, total: item.blanks.length, results };
+  return { correct, total: blanks.length, results };
 }
 
 export function countAnswered(partKey, item, answers = {}) {
   if (!item) return { answered: 0, total: 0 };
 
   if (partKey === 'part1') {
-    const answered = item.statements.filter((st) => Boolean(answers[st.id])).length;
-    return { answered, total: item.statements.length };
+    const statements = item.statements || [];
+    const answered = statements.filter((st) => Boolean(answers[st.id])).length;
+    return { answered, total: statements.length };
   }
 
   if (partKey === 'part2') {
@@ -103,26 +149,32 @@ export function countAnswered(partKey, item, answers = {}) {
     const mcqAns = answers.mcq || {};
     let answered = 0;
     let total = 0;
-    for (const grp of item.tfGroups) {
+    for (const grp of item.tfGroups || []) {
       const gMap = tfAns[grp.id] || {};
-      total += grp.statements.length;
-      answered += grp.statements.filter((st) => Boolean(gMap[st.id])).length;
+      total += (grp.statements || []).length;
+      answered += (grp.statements || []).filter((st) => Boolean(gMap[st.id])).length;
     }
-    total += item.mcq.length;
-    answered += item.mcq.filter((q) => Boolean(mcqAns[q.id])).length;
+    total += (item.mcq || []).length;
+    answered += (item.mcq || []).filter((q) => Boolean(mcqAns[q.id])).length;
     return { answered, total };
   }
 
   if (partKey === 'part3') {
-    const answered = item.prompts.filter((p) => Boolean(answers[p.id])).length;
-    return { answered, total: item.prompts.length };
+    const prompts = item.prompts || [];
+    const answered = prompts.filter((p) => Boolean(answers[p.id])).length;
+    return { answered, total: prompts.length };
   }
 
   if (partKey === 'part4') {
-    const answered = item.blanks.filter(
+    if (item?.type === 'essay') {
+      const wc = countVietnameseWords(answers?.text || '');
+      return { answered: wc > 0 ? 1 : 0, total: 1, wordCount: wc };
+    }
+    const blanks = Array.isArray(item?.blanks) ? item.blanks : [];
+    const answered = blanks.filter(
       (b) => typeof answers[b.id] === 'string' && answers[b.id].trim().length > 0
     ).length;
-    return { answered, total: item.blanks.length };
+    return { answered, total: blanks.length };
   }
 
   return { answered: 0, total: 0 };

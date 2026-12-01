@@ -60,32 +60,18 @@ export function resetAllCompleted() {
 }
 
 /**
- * Randomly selects an unseen item (excluding currentId).
- * If all items have been completed, falls back to picking a different item from the full pool
- * and marks `allCompleted: true`.
+ * Randomly selects an item from the full pool (excluding currentId when 2+ items exist).
  */
-export function rollNextItem(items, completedIds = [], currentId = null) {
+export function rollNextItem(items, _completedIds = [], currentId = null) {
   if (!Array.isArray(items) || items.length === 0) {
     return { item: null, allCompleted: false };
   }
 
-  const completedSet = new Set(completedIds);
-  const unseen = items.filter((it) => !completedSet.has(it.id) && it.id !== currentId);
-
-  if (unseen.length > 0) {
-    const picked = unseen[Math.floor(Math.random() * unseen.length)];
-    return { item: picked, allCompleted: false };
-  }
-
-  // Check if the only unseen item happens to be currentId
-  const allUnseen = items.filter((it) => !completedSet.has(it.id));
-  if (allUnseen.length > 0) {
-    return { item: allUnseen[0], allCompleted: false };
-  }
-
-  // All items in this part have been completed; pick any item other than currentId
-  const candidates = items.filter((it) => it.id !== currentId);
+  const candidates =
+    items.length > 1 && currentId !== null && currentId !== undefined
+      ? items.filter((it) => it.id !== currentId)
+      : items;
   const pool = candidates.length > 0 ? candidates : items;
   const picked = pool[Math.floor(Math.random() * pool.length)];
-  return { item: picked, allCompleted: true };
+  return { item: picked, allCompleted: false };
 }

@@ -36,7 +36,7 @@ import {
 import { exportMockExamToPdf } from '../utils/exportMockPdf';
 import { useCountUp } from '../utils/useCountUp';
 
-const QUESTION_NUMBERS = Array.from({ length: 25 }, (_, i) => i + 1);
+const DEFAULT_QUESTION_NUMBERS = Array.from({ length: 25 }, (_, i) => i + 1);
 
 function formatDurationVietnamese(seconds) {
   const s = Math.max(0, Math.round(seconds));
@@ -54,6 +54,10 @@ export default function MockExamView({
   secondsLeft = MOCK_DURATION_SECONDS,
   result = null,
   autoSubmitted = false,
+  isSubmittingMock = false,
+  availableExams = [],
+  selectedExamId = '',
+  onSelectExamId = null,
   onStart,
   onRetrySame,
   onNewExam,
@@ -66,6 +70,11 @@ export default function MockExamView({
 }) {
   const partMeta = subjectConfig?.partMeta;
   const subjectName = subjectConfig?.name || 'V-SAT';
+  const isLiterature = subjectConfig?.id === 'literature' || exam?.subjectId === 'literature';
+  const totalQuestions = exam?.totalQuestions || subjectConfig?.mockQuestionCount || (isLiterature ? 21 : 25);
+  const totalDurationSeconds = exam?.durationSeconds || subjectConfig?.mockDurationSeconds || MOCK_DURATION_SECONDS;
+  const durationMinutes = Math.round(totalDurationSeconds / 60);
+  const questionNumbers = Array.from({ length: totalQuestions }, (_, i) => i + 1);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [activeQuestion, setActiveQuestion] = useState(1);
@@ -93,10 +102,10 @@ export default function MockExamView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showConvertModal]);
 
-  const safeSecondsLeft = Number.isFinite(secondsLeft) ? secondsLeft : MOCK_DURATION_SECONDS;
+  const safeSecondsLeft = Number.isFinite(secondsLeft) ? secondsLeft : totalDurationSeconds;
   const { statuses, answeredQuestions } = getMockQuestionAnswerStatus(exam, answers);
   const isLowTime = status === 'running' && safeSecondsLeft < 300;
-  const elapsedSeconds = MOCK_DURATION_SECONDS - safeSecondsLeft;
+  const elapsedSeconds = Math.max(0, totalDurationSeconds - safeSecondsLeft);
 
   const isSubmitted = status === 'submitted';
   const convertedScore =
@@ -107,20 +116,18 @@ export default function MockExamView({
     enabled: Boolean(isSubmitted && result),
   });
 
-  const bank = subjectConfig?.bank;
-  const hasBankData = !bank
-    ? true
-    : Boolean(
-        (bank.part1?.length || 0) > 0 ||
-          (bank.part2?.length || 0) > 0 ||
-          (bank.part3?.length || 0) > 0 ||
-          (bank.part4?.length || 0) > 0
-      );
+  const hasBankData = Array.isArray(availableExams) && availableExams.length > 0;
 
   const part1Items = exam?.part1Items || [];
+  const part2Clusters = exam?.part2Clusters || [];
   const part3Items = exam?.part3Items || [];
   const hasExamItems = Boolean(
-    exam && (part1Items.length > 0 || exam.part2Item || part3Items.length > 0 || exam.part4Item)
+    exam &&
+      (part1Items.length > 0 ||
+        exam.part2Item ||
+        part2Clusters.length > 0 ||
+        part3Items.length > 0 ||
+        exam.part4Item)
   );
 
   const handleExportPdf = async () => {
@@ -147,15 +154,16 @@ export default function MockExamView({
   const renderScoreBadge = (qNum) => {
     if (status !== 'submitted' || !result) return null;
     const pts = result?.questionScores?.[qNum] ?? 0;
+    const maxPts = isLiterature && qNum === 21 ? 30 : 6;
     const cls =
-      pts === 6
+      pts >= maxPts * 0.8
         ? 'bg-[#D7FFB8] text-[#46A302] border-[#89E219]'
         : pts > 0
           ? 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]'
           : 'bg-[#FFDFE0] text-[#EA2B2B] border-[#FF9E9E]';
     return (
       <span className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cls}`}>
-        +{formatScore(pts)}/6đ
+        +{formatScore(pts)}/{maxPts}đ
       </span>
     );
   };
@@ -168,10 +176,10 @@ export default function MockExamView({
           <AlertCircle className="h-7 w-7" strokeWidth={2.5} />
         </div>
         <h2 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-          Chưa có dữ liệu đề thi thử cho môn {subjectName}
+          Hiện chưa có đề thi cho môn {subjectName}
         </h2>
         <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
-          Ngân hàng câu hỏi thi thử cho môn học này hiện đang được cập nhật. Bạn vui lòng quay lại để luyện tập các phần khác nhé!
+          Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
         </p>
         {handleFallbackBack && (
           <button
@@ -198,50 +206,100 @@ export default function MockExamView({
             Phòng thi thử chuẩn Ma trận V-SAT {subjectConfig ? `• ${subjectName}` : ''}
           </div>
           <h2 className="mt-2.5 text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl">
-            Đề Thi Tổng Hợp 25 Câu • 60 Phút • 150 Điểm
+            {partMeta?.mock?.waitingHeadline ||
+              `Đề Thi Tổng Hợp ${totalQuestions} Câu • ${durationMinutes} Phút • 150 Điểm`}
           </h2>
           <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
-            Hệ thống sẽ rút ngẫu nhiên một đề 25 câu chuẩn cấu trúc V-SAT và bật đồng hồ đếm ngược{' '}
-            <strong>60:00</strong>.
+            {partMeta?.mock?.waitingDesc || (
+              <>
+                Hệ thống sẽ rút ngẫu nhiên một đề {totalQuestions} câu chuẩn cấu trúc V-SAT và bật đồng hồ đếm ngược{' '}
+                <strong>{durationMinutes}:00</strong>.
+              </>
+            )}
           </p>
         </div>
 
         <div className="space-y-4 p-4 sm:p-5">
           <div className="grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#1899D6]">Part 1 • Câu 1–7</p>
+              <p className="text-[11px] font-extrabold uppercase text-[#1899D6]">
+                {partMeta?.part1?.waitingRange || 'Part 1 • Câu 1–7'}
+              </p>
               <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
                 {partMeta?.part1?.waitingTitle || '7 bài Thông báo'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">Tối đa 42 điểm</p>
+              <p className="text-[11px] font-bold text-[#777777]">
+                {partMeta?.part1?.waitingPoints || 'Tối đa 42 điểm'}
+              </p>
             </div>
             <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#46A302]">Part 2 • Câu 8–15</p>
+              <p className="text-[11px] font-extrabold uppercase text-[#46A302]">
+                {partMeta?.part2?.waitingRange || 'Part 2 • Câu 8–15'}
+              </p>
               <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
                 {partMeta?.part2?.waitingTitle || 'Đọc hiểu 8 câu'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">Tối đa 48 điểm</p>
+              <p className="text-[11px] font-bold text-[#777777]">
+                {partMeta?.part2?.waitingPoints || 'Tối đa 48 điểm'}
+              </p>
             </div>
             <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#CC7700]">Part 3 • Câu 16–20</p>
+              <p className="text-[11px] font-extrabold uppercase text-[#CC7700]">
+                {partMeta?.part3?.waitingRange || 'Part 3 • Câu 16–20'}
+              </p>
               <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
                 {partMeta?.part3?.waitingTitle || '5 bảng Nối câu'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">Tối đa 30 điểm</p>
+              <p className="text-[11px] font-bold text-[#777777]">
+                {partMeta?.part3?.waitingPoints || 'Tối đa 30 điểm'}
+              </p>
             </div>
             <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#7D43C7]">Part 4 • Câu 21–25</p>
+              <p className="text-[11px] font-extrabold uppercase text-[#7D43C7]">
+                {partMeta?.part4?.waitingRange || 'Part 4 • Câu 21–25'}
+              </p>
               <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
                 {partMeta?.part4?.waitingTitle || 'Điền từ 5 ô'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">Tối đa 30 điểm</p>
+              <p className="text-[11px] font-bold text-[#777777]">
+                {partMeta?.part4?.waitingPoints || 'Tối đa 30 điểm'}
+              </p>
             </div>
           </div>
+
+          {availableExams.length > 0 && onSelectExamId && (
+            <div className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-slate-700 dark:bg-slate-800/80">
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-xs font-black text-[#3C3C3C] dark:text-slate-100">
+                    Chọn đề thi thử ({availableExams.length} đề sẵn sàng)
+                  </p>
+                  <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
+                    Làm trọn vẹn đề thi gốc hoặc để hệ thống chọn ngẫu nhiên.
+                  </p>
+                </div>
+
+                <select
+                  value={selectedExamId}
+                  onChange={(e) => onSelectExamId(e.target.value)}
+                  aria-label={`Chọn đề thi thử ${subjectName}`}
+                  className="h-9 rounded-xl border-2 border-[#CBD5E1] bg-white px-3 text-xs font-extrabold text-[#3C3C3C] focus:border-[#1CB0F6] focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  <option value="">Ngẫu nhiên trong {availableExams.length} đề</option>
+                  {availableExams.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.code} — {ex.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-3.5 sm:flex-row sm:items-center">
             <div className="space-y-1 text-xs font-semibold text-[#555555]">
               <p className="font-black text-[#3C3C3C]">Chế độ phòng thi tập trung:</p>
-              <p>• Ẩn nút Gợi ý &amp; khóa Menu chuyển tab trong suốt 60 phút làm bài.</p>
+              <p>• Khóa Menu chuyển tab trong suốt {durationMinutes} phút làm bài.</p>
               <p>• Cảnh báo đỏ dưới 5 phút và tự động thu bài khi hết giờ.</p>
             </div>
 
@@ -275,7 +333,8 @@ export default function MockExamView({
       }
     } else if (result) {
       const pts = result.questionScores[qNum] ?? 0;
-      if (pts === 6) {
+      const maxPts = isLiterature && qNum === 21 ? 30 : 6;
+      if (pts >= maxPts * 0.85) {
         btnCls = 'border-[#46A302] bg-[#58CC02] text-white';
         badgeType = 'check';
       } else if (pts > 0) {
@@ -312,13 +371,13 @@ export default function MockExamView({
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[10px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
                 <span className="text-[11px] font-black text-[#3C3C3C]">
-                  {answeredQuestions}/25
+                  {answeredQuestions}/{totalQuestions}
                 </span>
               </div>
               <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E5E5] dark:bg-slate-700">
                 <div
                   className="h-full rounded-full bg-[#58CC02] transition-all duration-300 ease-out"
-                  style={{ width: `${Math.min(100, Math.round((answeredQuestions / 25) * 100))}%` }}
+                  style={{ width: `${Math.min(100, Math.round((answeredQuestions / totalQuestions) * 100))}%` }}
                 />
               </div>
             </div>
@@ -354,7 +413,7 @@ export default function MockExamView({
               {confirmSubmit ? (
                 <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-1.5">
                   <span className="text-[11px] font-extrabold text-[#EA2B2B]">
-                    Còn {25 - answeredQuestions} câu, nộp?
+                    Còn {totalQuestions - answeredQuestions} câu, nộp?
                   </span>
                   <button
                     type="button"
@@ -380,27 +439,37 @@ export default function MockExamView({
                 <button
                   type="button"
                   data-sound="none"
+                  disabled={isSubmittingMock}
                   onClick={() => {
-                    if (answeredQuestions < 25) {
+                    if (answeredQuestions < totalQuestions) {
                       playLockThudSound();
                       setConfirmSubmit(true);
                     } else {
                       onSubmit(false);
                     }
                   }}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-[13px] cursor-pointer"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-[13px] cursor-pointer disabled:cursor-wait disabled:opacity-65"
                 >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>Nộp bài</span>
+                  {isSubmittingMock ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <span>Đang chấm...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-3.5 w-3.5" />
+                      <span>Nộp bài</span>
+                    </>
+                  )}
                 </button>
               )}
             </div>
           )}
         </div>
 
-        {/* 25-Question Tactile 3D Strip (Mobile) */}
+        {/* Question Tactile 3D Strip (Mobile) */}
         <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t-2 border-[#F0F0F0] pt-2.5">
-          {QUESTION_NUMBERS.map((qNum) => {
+          {questionNumbers.map((qNum) => {
             const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
 
             return (
@@ -659,7 +728,7 @@ export default function MockExamView({
         </section>
       )}
 
-      {/* PART 1: Questions 1–7 (No hints) */}
+      {/* PART 1: Questions 1–7 */}
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm lg:text-base xl:text-[17px]">
@@ -686,14 +755,13 @@ export default function MockExamView({
             questionNumber={idx + 1}
             anchorId={`mock-q-${idx + 1}`}
             scoreBadge={renderScoreBadge(idx + 1)}
-            showHints={false}
             examLargeDesktop
             subjectConfig={subjectConfig}
           />
         ))}
       </section>
 
-      {/* PART 2: Questions 8–15 (No hints) */}
+      {/* PART 2: Questions 8–15 */}
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#2B6600] sm:text-sm lg:text-base xl:text-[17px]">
@@ -706,29 +774,57 @@ export default function MockExamView({
           </p>
         </div>
 
-        {exam?.part2Item && (
-          <Part2View
-            key={`${exam.id}-${attempt}-p2`}
-            item={exam.part2Item}
-            answers={answers?.part2 || { tf: {}, mcq: {} }}
-            isRevealed={isSubmitted}
-            gradeResult={result?.part2Grade ?? null}
-            onChange={(nextAns) =>
-              onChangeAnswers({
-                ...(answers || {}),
-                part2: nextAns,
-              })
-            }
-            anchorPrefix="mock-q-"
-            questionScores={result?.questionScores ?? null}
-            showHints={false}
-            examLargeDesktop
-            subjectConfig={subjectConfig}
-          />
+        {part2Clusters.length > 0 ? (
+          <div className="space-y-4 lg:space-y-6">
+            {part2Clusters.map((cluster, cIdx) => (
+              <Part2View
+                key={`${exam.id}-${attempt}-p2-c${cIdx}`}
+                item={cluster}
+                answers={answers?.part2Clusters?.[cIdx] || { tf: {}, mcq: {} }}
+                isRevealed={isSubmitted}
+                gradeResult={result?.part2ClusterGrades?.[cIdx] ?? null}
+                onChange={(nextAns) => {
+                  const prevClusters = Array.isArray(answers?.part2Clusters)
+                    ? answers.part2Clusters
+                    : [{ mcq: {} }, { mcq: {} }];
+                  const nextClusters = [...prevClusters];
+                  nextClusters[cIdx] = nextAns;
+                  onChangeAnswers({
+                    ...(answers || {}),
+                    part2Clusters: nextClusters,
+                  });
+                }}
+                anchorPrefix="mock-q-"
+                questionScores={result?.questionScores ?? null}
+                examLargeDesktop
+                subjectConfig={subjectConfig}
+              />
+            ))}
+          </div>
+        ) : (
+          exam?.part2Item && (
+            <Part2View
+              key={`${exam.id}-${attempt}-p2`}
+              item={exam.part2Item}
+              answers={answers?.part2 || { tf: {}, mcq: {} }}
+              isRevealed={isSubmitted}
+              gradeResult={result?.part2Grade ?? null}
+              onChange={(nextAns) =>
+                onChangeAnswers({
+                  ...(answers || {}),
+                  part2: nextAns,
+                })
+              }
+              anchorPrefix="mock-q-"
+              questionScores={result?.questionScores ?? null}
+              examLargeDesktop
+              subjectConfig={subjectConfig}
+            />
+          )
         )}
       </section>
 
-      {/* PART 3: Questions 16–20 (No hints) */}
+      {/* PART 3: Questions 16–20 */}
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#7A4400] sm:text-sm lg:text-base xl:text-[17px]">
@@ -755,13 +851,12 @@ export default function MockExamView({
             questionNumber={16 + idx}
             anchorId={`mock-q-${16 + idx}`}
             scoreBadge={renderScoreBadge(16 + idx)}
-            showHints={false}
             examLargeDesktop
           />
         ))}
       </section>
 
-      {/* PART 4: Questions 21–25 (No hints) */}
+      {/* PART 4: Questions 21–25 */}
       <section className="space-y-3 overflow-visible lg:space-y-5">
         <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm lg:text-base xl:text-[17px]">
@@ -780,6 +875,7 @@ export default function MockExamView({
             answers={answers?.part4 || {}}
             isRevealed={isSubmitted}
             gradeResult={result?.part4Grade ?? null}
+            isGrading={isSubmittingMock}
             onChange={(nextAns) =>
               onChangeAnswers({
                 ...(answers || {}),
@@ -789,7 +885,7 @@ export default function MockExamView({
             startNumber={21}
             anchorPrefix="mock-q-"
             questionScores={result?.questionScores ?? null}
-            showHints={false}
+            embeddedInMock
             examLargeDesktop
             subjectConfig={subjectConfig}
           />
@@ -858,18 +954,18 @@ export default function MockExamView({
               <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-2.5 xl:p-3">
                 <span className="text-[11px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
                 <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
-                  {answeredQuestions}/25
+                  {answeredQuestions}/{totalQuestions}
                 </p>
               </div>
             </div>
 
-            {/* 5×5 Question Palette */}
+            {/* Question Palette */}
             <div>
               <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
-                Bảng câu hỏi (1–25)
+                Bảng câu hỏi (1–{totalQuestions})
               </p>
               <div className="grid grid-cols-5 gap-1.5 xl:gap-2">
-                {QUESTION_NUMBERS.map((qNum) => {
+                {questionNumbers.map((qNum) => {
                   const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
 
                   return (
@@ -910,7 +1006,7 @@ export default function MockExamView({
                 {confirmSubmit ? (
                   <div className="space-y-2.5 rounded-2xl border-2 border-[#FF9E9E] bg-[#FFDFE0] p-3 text-center">
                     <p className="text-xs font-extrabold text-[#EA2B2B]">
-                      Còn {25 - answeredQuestions} câu chưa làm. Nộp bài ngay?
+                      Còn {totalQuestions - answeredQuestions} câu chưa làm. Nộp bài ngay?
                     </p>
                     <div className="grid grid-cols-2 gap-2">
                       <button
@@ -966,19 +1062,29 @@ export default function MockExamView({
                     <button
                       type="button"
                       data-sound="none"
+                      disabled={isSubmittingMock}
                       onClick={() => {
                         setConfirmExit(false);
-                        if (answeredQuestions < 25) {
+                        if (answeredQuestions < totalQuestions) {
                           playLockThudSound();
                           setConfirmSubmit(true);
                         } else {
                           onSubmit(false);
                         }
                       }}
-                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-base font-extrabold cursor-pointer"
+                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-base font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
                     >
-                      <Send className="h-4 w-4" strokeWidth={2.5} />
-                      <span>Nộp bài</span>
+                      {isSubmittingMock ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Đang chấm bài...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Send className="h-4 w-4" strokeWidth={2.5} />
+                          <span>Nộp bài</span>
+                        </>
+                      )}
                     </button>
 
                     {onExit && (

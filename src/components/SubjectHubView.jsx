@@ -142,8 +142,8 @@ export default function SubjectHubView({
       key: 'mock',
       Icon: mockMeta.icon || Timer,
       shortTitle: 'Thi thử',
-      label: 'Thi thử (60p)',
-      subtitle: mockMeta.subtitle || 'Đề tổng hợp 25 câu • 150đ',
+      label: subject?.id === 'literature' ? 'Thi thử (90p)' : 'Thi thử (60p)',
+      subtitle: subject?.partMeta?.mock?.subtitle || mockMeta.subtitle || 'Đề tổng hợp 25 câu • 150đ',
     },
     {
       kind: 'saved',
@@ -300,9 +300,9 @@ export default function SubjectHubView({
                   <span className="badge-3d rounded-full border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[#CC7700]">
                     Daily Task
                   </span>
-                  {dailyTask ? (
+                  {dailyTask && dailyTask.items?.length > 0 ? (
                     <span className="text-xs font-extrabold text-[#B86800]">
-                      Đang ghim: {dailyTask.title} ({dailyProgress.checkedCount}/
+                      Hôm nay: {dailyTask.title} ({dailyProgress.checkedCount}/
                       {dailyProgress.totalCount})
                     </span>
                   ) : (
@@ -313,13 +313,12 @@ export default function SubjectHubView({
                 </div>
 
                 <h2 className="mt-1 text-sm font-black text-[#3C3C3C] sm:text-base">
-                  {dailyTask
+                  {dailyTask && dailyTask.items?.length > 0
                     ? `Hoàn thành ${dailyProgress.percent}% nhiệm vụ hôm nay`
-                    : dailyMeta.promptTitle ||
-                      'Ghim 10 Từ Vựng hoặc 5 Phrasal Verb ngẫu nhiên mỗi ngày'}
+                    : dailyMeta.promptTitle || 'Nhiệm vụ hằng ngày theo lộ trình'}
                 </h2>
 
-                {dailyTask ? (
+                {dailyTask && dailyTask.items?.length > 0 ? (
                   <div className="mt-2 h-2.5 w-full max-w-md overflow-hidden rounded-full bg-[#FFE8B3] p-[1px]">
                     <div
                       className="daily-progress-flow h-full rounded-full transition-all duration-300"
@@ -328,15 +327,14 @@ export default function SubjectHubView({
                   </div>
                 ) : (
                   <p className="mt-0.5 text-xs font-bold text-[#777777]">
-                    Đã ghi nhớ {dailyStats.vocabLearned} {dailyOpt1.statUnit} •{' '}
-                    {dailyStats.phrasalLearned} {dailyOpt2.statUnit}
+                    Hiện chưa có nhiệm vụ hằng ngày — nội dung mới sẽ sớm được cập nhật
                   </p>
                 )}
               </div>
             </div>
 
             <div className="btn-shimmer inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl btn-3d btn-3d-orange px-3.5 text-xs sm:h-10 sm:self-center sm:rounded-2xl sm:px-4 sm:text-sm">
-              <span>{dailyTask ? 'Tiếp tục' : 'Mở Daily Task'}</span>
+              <span>{dailyTask && dailyTask.items?.length > 0 ? 'Tiếp tục' : 'Mở Daily Task'}</span>
               <ArrowRight
                 className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 sm:h-4 sm:w-4"
                 strokeWidth={2.5}

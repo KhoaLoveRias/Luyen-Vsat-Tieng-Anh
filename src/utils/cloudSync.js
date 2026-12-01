@@ -68,6 +68,10 @@ export function collectSubjectFromLocalStorage(subjectId) {
       version: 2,
       completedCodes: Array.isArray(exerciseDb.completedCodes) ? exerciseDb.completedCodes : [],
       savedCodes: Array.isArray(exerciseDb.savedCodes) ? exerciseDb.savedCodes : [],
+      savedItems:
+        exerciseDb.savedItems && typeof exerciseDb.savedItems === 'object'
+          ? exerciseDb.savedItems
+          : {},
       updatedAt: exerciseDb.updatedAt || new Date().toISOString(),
     },
     lifetime_done: loadLifetimeExercisesCount(exerciseDb.completedCodes, subjectId),
@@ -192,6 +196,8 @@ export function mergeSnapshots(cloudSubjects = {}, localSubjects = {}) {
     const lCompleted = Array.isArray(l.db?.completedCodes) ? l.db.completedCodes : [];
     const cSaved = Array.isArray(c.db?.savedCodes) ? c.db.savedCodes : [];
     const lSaved = Array.isArray(l.db?.savedCodes) ? l.db.savedCodes : [];
+    const cSavedItems = c.db?.savedItems && typeof c.db.savedItems === 'object' ? c.db.savedItems : {};
+    const lSavedItems = l.db?.savedItems && typeof l.db.savedItems === 'object' ? l.db.savedItems : {};
 
     const cWrong = Array.isArray(c.wrong_ids) ? c.wrong_ids : [];
     const lWrong = Array.isArray(l.wrong_ids) ? l.wrong_ids : [];
@@ -204,12 +210,14 @@ export function mergeSnapshots(cloudSubjects = {}, localSubjects = {}) {
 
     const completedCodes = [...new Set([...cCompleted, ...lCompleted])];
     const savedCodes = [...new Set([...cSaved, ...lSaved])];
+    const savedItems = { ...cSavedItems, ...lSavedItems };
 
     merged[sid] = {
       db: {
         version: 2,
         completedCodes,
         savedCodes,
+        savedItems,
         updatedAt: new Date().toISOString(),
       },
       lifetime_done: Math.max(
@@ -262,6 +270,8 @@ export function hydrateLocalStorageFromCloud(uid, cloudData = {}) {
         version: 2,
         completedCodes: Array.isArray(s.db?.completedCodes) ? s.db.completedCodes : [],
         savedCodes: Array.isArray(s.db?.savedCodes) ? s.db.savedCodes : [],
+        savedItems:
+          s.db?.savedItems && typeof s.db.savedItems === 'object' ? s.db.savedItems : {},
       },
       sid
     );

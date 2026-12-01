@@ -230,12 +230,10 @@ export default function WrongReviewView({
           partMeta={partMeta}
           item={currentItem}
           isCompletedCurrent={isCompletedCurrent}
-          allCompletedInPart={wrongIds.length === 0 && !justMastered}
-          isLastRemaining={wrongIds.length === 1}
+          disableRollNew={wrongIds.length === 0 && !justMastered}
           isSaved={isSavedCurrent}
           onToggleSave={onToggleSave}
           onRollNew={handleRollNew}
-          onResetHistory={() => {}}
           onAskSeonghyeon={onAskSeonghyeon}
           seonghyeonEnabled={seonghyeonEnabled}
         />
@@ -293,7 +291,7 @@ export default function WrongReviewView({
         totalCount={totalSubQuestions}
         isRevealed={isRevealed}
         gradeResult={gradeResult}
-        allCompletedInPart={wrongIds.length === 0}
+        disableRollNew={wrongIds.length === 0}
         onReveal={handleReveal}
         onRetry={handleRetry}
         onRollNew={handleRollNew}

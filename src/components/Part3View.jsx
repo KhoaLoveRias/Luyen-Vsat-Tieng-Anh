@@ -1,6 +1,6 @@
 import { AlertTriangle, BookOpenCheck, Check, GitCompareArrows, X } from 'lucide-react';
-import HintBox from './HintBox';
 import { PART_THEMES } from '../utils/theme';
+import { getExplanationVi } from '../utils/examStore';
 
 const CATEGORY_META = {
   social: {
@@ -56,7 +56,6 @@ export default function Part3View({
   questionNumber = null,
   anchorId = null,
   scoreBadge = null,
-  showHints = true,
   embedded = false,
   examLargeDesktop = false,
 }) {
@@ -76,7 +75,7 @@ export default function Part3View({
     }
   }
 
-  const usedAnswersSet = new Set(item.prompts.map((p) => p.answer));
+  const usedAnswersSet = new Set(item.prompts.map((p) => p.correctAnswer ?? p.answer));
 
   const handleToggleOption = (promptId, letter) => {
     if (isRevealed) return;
@@ -103,13 +102,13 @@ export default function Part3View({
           <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                {questionNumber !== null && (
+                {(questionNumber !== null || embedded) && (
                   <span
                     className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
                       examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
                     }`}
                   >
-                    Câu {questionNumber}
+                    Câu {questionNumber ?? 1}
                   </span>
                 )}
                 <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
@@ -136,6 +135,12 @@ export default function Part3View({
             >
               {item.instruction}
             </p>
+
+            {item.passage && (
+              <div className="font-reading mt-3 whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-white/90 p-3 text-xs font-medium leading-relaxed text-[#2D2A26] sm:text-[13.5px] lg:p-4 lg:text-sm">
+                {item.passage}
+              </div>
+            )}
 
             <div className="mt-3">
               <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#78716C]">
@@ -310,10 +315,6 @@ export default function Part3View({
                   </p>
                 )}
 
-                {showHints && !isRevealed && (
-                  <HintBox key={`${item.id}-${p.id}`} hint={p.hint} className="mt-2" />
-                )}
-
                 {isRevealed && res && (
                   <div className="mt-2 text-xs font-extrabold">
                     {res.isCorrect ? (
@@ -355,6 +356,8 @@ export default function Part3View({
           <div className="space-y-2">
             {item.prompts.map((p) => {
               const res = resultMap.get(p.id);
+              const stdAns = p.correctAnswer ?? p.answer;
+              const expVi = getExplanationVi(p);
               return (
                 <div
                   key={p.id}
@@ -364,22 +367,27 @@ export default function Part3View({
                       : 'border-[#FF9E9E] bg-[#FFF5F5]'
                   }`}
                 >
-                  <div className="mb-0.5 flex items-center gap-1.5">
+                  <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
                     <span className="font-extrabold text-[#3C3C3C]">Cặp {p.id}:</span>
                     <span className="rounded-lg bg-[#FFF0CC] px-2 py-0.5 text-[11px] font-extrabold text-[#B86800]">
-                      {p.id} → {p.answer}
+                      {p.id} → {stdAns}
                     </span>
+                    <span className="font-semibold italic text-[#777777]">{p.text}</span>
                   </div>
-                  <p className="font-semibold leading-relaxed text-[#4B4B4B]">{p.explanation}</p>
+                  <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
+                    {expVi}
+                  </p>
                 </div>
               );
             })}
           </div>
 
+          {item.distractors && (
           <div className="rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] p-2.5 text-xs text-[#78350F] sm:text-[13px]">
             <p className="mb-0.5 font-extrabold">2 phương án nhiễu (dư):</p>
             <p className="font-semibold leading-relaxed">{item.distractors}</p>
           </div>
+          )}
         </section>
       )}
     </div>

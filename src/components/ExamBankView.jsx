@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,12 +17,17 @@ import {
   Landmark,
   Languages,
   Library,
+  Loader2,
   ScrollText,
+  Search,
   X,
 } from 'lucide-react';
 import { SUBJECTS } from '../config/subjects';
-import { getExamsBySubject } from '../data/examBank';
-import { exportExamToPdf } from '../utils/exportPdf';
+import {
+  buildExamPreviewSections,
+  loadSubjectExamData,
+  subscribeExamsUpdated,
+} from '../utils/examStore';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -53,7 +58,7 @@ function formatPreviewAnswer(q) {
   return '—';
 }
 
-function ExamRow({ exam, index, subject, onPreview, onExportPdf }) {
+function ExamRow({ exam, index, subject, onPreview }) {
   const orderLabel = exam.code || `Đề ${String(index + 1).padStart(2, '0')}`;
 
   return (
@@ -65,16 +70,9 @@ function ExamRow({ exam, index, subject, onPreview, onExportPdf }) {
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="truncate text-sm font-black text-[#3C3C3C] sm:text-base">
-                {exam.title || `Đề thi ${subject?.name || ''}`}
-              </h3>
-              {exam.tag && (
-                <span className="badge-3d rounded-full border border-[#FFC800] bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-extrabold text-[#CC7700]">
-                  {exam.tag}
-                </span>
-              )}
-            </div>
+            <h3 className="truncate text-sm font-black text-[#3C3C3C] sm:text-base">
+              {exam.title || `Đề thi ${subject?.name || ''}`}
+            </h3>
 
             {exam.duration && (
               <p className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#777777]">
@@ -96,15 +94,17 @@ function ExamRow({ exam, index, subject, onPreview, onExportPdf }) {
             <span>Xem đề</span>
           </button>
 
-          <button
-            type="button"
-            data-sound="magic"
-            onClick={() => onExportPdf?.(exam)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs sm:flex-none cursor-pointer"
-          >
-            <FileDown className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-            <span>Xuất PDF</span>
-          </button>
+          {exam.pdfUrl && (
+            <a
+              href={exam.pdfUrl}
+              download={exam.fileName || `${exam.id || 'de-thi'}.pdf`}
+              data-sound="magic"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs sm:flex-none cursor-pointer"
+            >
+              <FileDown className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+              <span>Tải PDF</span>
+            </a>
+          )}
         </div>
       </div>
     </article>
@@ -113,13 +113,37 @@ function ExamRow({ exam, index, subject, onPreview, onExportPdf }) {
 
 export default function ExamBankView({ onBack, subjectConfig = null }) {
   const [selectedSubjectId, setSelectedSubjectId] = useState(null);
+  const [examsBySubject, setExamsBySubject] = useState({});
+  const [loadingSubjectId, setLoadingSubjectId] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
   const [previewExam, setPreviewExam] = useState(null);
   const [showPreviewAnswers, setShowPreviewAnswers] = useState(false);
 
   const selectedSubject = selectedSubjectId
     ? SUBJECTS.find((s) => s.id === selectedSubjectId) || null
     : null;
-  const subjectExams = selectedSubject ? getExamsBySubject(selectedSubject.id) : [];
+
+  const fetchSubjectExams = useCallback(async (subjectId, force = false) => {
+    if (!subjectId) return;
+    setLoadingSubjectId(subjectId);
+    try {
+      const data = await loadSubjectExamData(subjectId, { force });
+      setExamsBySubject((prev) => ({
+        ...prev,
+        [subjectId]: data?.exams || [],
+      }));
+    } finally {
+      setLoadingSubjectId((prev) => (prev === subjectId ? null : prev));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!selectedSubjectId) return undefined;
+    fetchSubjectExams(selectedSubjectId, false);
+    return subscribeExamsUpdated(() => {
+      fetchSubjectExams(selectedSubjectId, true);
+    });
+  }, [selectedSubjectId, fetchSubjectExams]);
 
   useEffect(() => {
     if (!previewExam) return undefined;
@@ -132,17 +156,31 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [previewExam]);
 
+  const subjectExams = useMemo(
+    () => (selectedSubject ? examsBySubject[selectedSubject.id] || [] : []),
+    [selectedSubject, examsBySubject]
+  );
+
+  const filteredExams = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return subjectExams;
+    return subjectExams.filter((exam) => {
+      const hay = `${exam.code || ''} ${exam.title || ''} ${exam.examNumber || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [subjectExams, searchQuery]);
+
+  const previewSections = useMemo(
+    () => buildExamPreviewSections(previewExam, selectedSubject),
+    [previewExam, selectedSubject]
+  );
+
   const handleOpenPreview = (exam) => {
     setShowPreviewAnswers(false);
     setPreviewExam(exam);
   };
 
-  const handleExportPdf = (exam) => {
-    if (!exam) return;
-    exportExamToPdf(exam, selectedSubject);
-  };
-
-  // Màn hình 1: Danh sách 8 môn trong Kho đề
+  // Màn hình 1: Danh sách các môn trong Kho đề
   if (!selectedSubject) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
@@ -164,7 +202,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                   Kho đề
                 </h1>
                 <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
-                  Chọn môn học bên dưới để xem danh sách đề thi và xuất file PDF khổ A4
+                  Chọn môn học bên dưới để xem đề thi và tải về file PDF gốc
                 </p>
               </div>
             </div>
@@ -190,6 +228,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                 type="button"
                 data-sound="nav"
                 onClick={() => {
+                  setSearchQuery('');
                   setSelectedSubjectId(subject.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
@@ -243,8 +282,9 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
     );
   }
 
-  // Màn hình 2: Danh sách các dòng đề của môn đã chọn
+  // Màn hình 2: Danh sách đề thi của môn đã chọn
   const SubjectIcon = SUBJECT_ICON_MAP[selectedSubject.iconName] || BookOpen;
+  const isLoading = loadingSubjectId === selectedSubject.id && subjectExams.length === 0;
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
@@ -270,7 +310,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                 Kho đề môn {selectedSubject.name}
               </h1>
               <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
-                Xem chi tiết nội dung đề thi và xuất file PDF khổ A4 chuẩn tiếng Việt
+                Xem chi tiết nội dung đề thi và tải về file PDF gốc
               </p>
             </div>
           </div>
@@ -280,6 +320,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
             data-sound="back"
             onClick={() => {
               setSelectedSubjectId(null);
+              setSearchQuery('');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
@@ -288,30 +329,78 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
             <span>Quay lại danh sách môn</span>
           </button>
         </div>
+
+        {subjectExams.length > 0 && (
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Tìm nhanh theo số đề hoặc tên đề..."
+                aria-label="Tìm nhanh đề thi"
+                className="h-10 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pr-9 pl-10 text-xs font-bold text-[#3C3C3C] placeholder:text-[#94A3B8] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Xóa từ khóa tìm kiếm"
+                  className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#94A3B8] hover:bg-[#E2E8F0] hover:text-[#3C3C3C] cursor-pointer"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+            <span className="shrink-0 text-xs font-extrabold text-[#777777] sm:text-sm">
+              {filteredExams.length}/{subjectExams.length} đề
+            </span>
+          </div>
+        )}
       </section>
 
-      {subjectExams.length === 0 ? (
+      {isLoading ? (
+        <section className="card-3d flex flex-col items-center justify-center rounded-2xl p-8 text-center sm:rounded-3xl sm:p-10">
+          <Loader2 className="h-7 w-7 animate-spin text-[#1CB0F6]" strokeWidth={2.5} />
+          <p className="mt-2.5 text-xs font-bold text-[#777777] sm:text-sm">
+            Đang tải danh sách đề thi...
+          </p>
+        </section>
+      ) : subjectExams.length === 0 ? (
         <section className="card-3d rounded-2xl border-dashed p-8 text-center sm:rounded-3xl sm:p-10">
           <div className="icon-3d mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
             <FileText className="h-7 w-7" strokeWidth={2.5} />
           </div>
           <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
-            Kho đề môn {selectedSubject.name} đang trống — Sẵn sàng cập nhật đề mới
+            Hiện chưa có đề thi cho môn {selectedSubject.name}
           </h2>
           <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
-            Khi thêm dữ liệu đề vào file <code className="rounded bg-[#F7F7F7] px-1.5 py-0.5 font-mono text-[11px]">src/data/examBank.js</code>, danh sách đề thi và nút Xuất PDF khổ A4 sẽ hiển thị tự động tại đây.
+            Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
           </p>
+        </section>
+      ) : filteredExams.length === 0 ? (
+        <section className="card-3d rounded-2xl border-dashed p-8 text-center sm:rounded-3xl sm:p-10">
+          <p className="text-sm font-black text-[#3C3C3C]">
+            Không tìm thấy đề phù hợp với từ khóa “{searchQuery}”.
+          </p>
+          <button
+            type="button"
+            onClick={() => setSearchQuery('')}
+            className="mt-3 inline-flex h-9 items-center rounded-xl btn-3d btn-3d-white px-4 text-xs cursor-pointer"
+          >
+            Hiển thị tất cả đề
+          </button>
         </section>
       ) : (
         <div className="space-y-3">
-          {subjectExams.map((exam, idx) => (
+          {filteredExams.map((exam, idx) => (
             <ExamRow
               key={exam.id || exam.code || `${selectedSubject.id}-${idx}`}
               exam={exam}
               index={idx}
               subject={selectedSubject}
               onPreview={handleOpenPreview}
-              onExportPdf={handleExportPdf}
             />
           ))}
         </div>
@@ -360,12 +449,12 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
             </div>
 
             <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
-              {(Array.isArray(previewExam.sections) ? previewExam.sections : []).length === 0 ? (
+              {previewSections.length === 0 ? (
                 <p className="py-8 text-center text-xs font-bold text-[#777777] sm:text-sm">
                   Đề thi này chưa có phần câu hỏi chi tiết.
                 </p>
               ) : (
-                previewExam.sections.map((section, sIdx) => (
+                previewSections.map((section, sIdx) => (
                   <div key={sIdx} className="space-y-3">
                     {section.title && (
                       <h3 className="border-l-4 border-[#1CB0F6] pl-2.5 text-sm font-black uppercase text-[#3C3C3C]">
@@ -456,10 +545,55 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                           {showPreviewAnswers && (
                             <div className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-[#89E219] bg-[#D7FFB8] px-3 py-2 text-xs font-bold text-[#2B6600]">
                               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#46A302]" />
-                              <div>
-                                <span>Đáp án: {formatPreviewAnswer(q)}</span>
-                                {q.explanation && (
-                                  <p className="mt-0.5 font-semibold opacity-90">{q.explanation}</p>
+                              <div className="min-w-0">
+                                {q.type === 'essay' ? (
+                                  <div className="space-y-1.5 whitespace-pre-line">
+                                    <p className="font-black">Rubric chấm điểm Tự luận (Câu {q.number ?? 21}):</p>
+                                    {q.rubric && typeof q.rubric === 'object' ? (
+                                      <div className="space-y-1">
+                                        {q.rubric.essayType && (
+                                          <p>
+                                            <strong>Dạng đề:</strong> {q.rubric.essayType}
+                                            {q.rubric.counterArgumentPolicy ? ` • Phản đề: ${q.rubric.counterArgumentPolicy}` : ''}
+                                          </p>
+                                        )}
+                                        {q.rubric.focusRequirement && (
+                                          <p>
+                                            <strong>Trọng tâm:</strong> {q.rubric.focusRequirement}
+                                          </p>
+                                        )}
+                                        {Array.isArray(q.rubric.criteria) && q.rubric.criteria.map((c, cIdx) => (
+                                          <p key={c.id || cIdx}>
+                                            • <strong>{c.name}</strong> ({c.maxPoints}đ): {c.description}
+                                          </p>
+                                        ))}
+                                        {Array.isArray(q.rubric.sampleOutlineVi) && q.rubric.sampleOutlineVi.length > 0 && (
+                                          <p className="pt-1 font-semibold">
+                                            <strong>Dàn ý:</strong> {q.rubric.sampleOutlineVi.join(' • ')}
+                                          </p>
+                                        )}
+                                        {Array.isArray(q.rubric.evidenceExamplesVi) && q.rubric.evidenceExamplesVi.length > 0 && (
+                                          <p className="font-semibold">
+                                            <strong>Dẫn chứng tiêu biểu:</strong> {q.rubric.evidenceExamplesVi.join(' • ')}
+                                          </p>
+                                        )}
+                                        {Array.isArray(q.rubric.penaltiesVi) && q.rubric.penaltiesVi.length > 0 && (
+                                          <p className="font-semibold">
+                                            <strong>Quy tắc trừ điểm:</strong> {q.rubric.penaltiesVi.join(' • ')}
+                                          </p>
+                                        )}
+                                      </div>
+                                    ) : (
+                                      <p>{q.rubric || previewExam.rubric || 'Chấm theo chuẩn Rubric V-SAT.'}</p>
+                                    )}
+                                  </div>
+                                ) : (
+                                  <>
+                                    <span>Đáp án: {formatPreviewAnswer(q)}</span>
+                                    {q.explanation && (
+                                      <p className="mt-0.5 whitespace-pre-line font-semibold opacity-90">{q.explanation}</p>
+                                    )}
+                                  </>
                                 )}
                               </div>
                             </div>
@@ -501,15 +635,17 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                 >
                   Đóng
                 </button>
-                <button
-                  type="button"
-                  data-sound="magic"
-                  onClick={() => handleExportPdf(previewExam)}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs cursor-pointer"
-                >
-                  <FileDown className="h-4 w-4" strokeWidth={2.5} />
-                  <span>Xuất PDF</span>
-                </button>
+                {previewExam.pdfUrl && (
+                  <a
+                    href={previewExam.pdfUrl}
+                    download={previewExam.fileName || `${previewExam.id || 'de-thi'}.pdf`}
+                    data-sound="magic"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs cursor-pointer"
+                  >
+                    <FileDown className="h-4 w-4" strokeWidth={2.5} />
+                    <span>Tải PDF</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>

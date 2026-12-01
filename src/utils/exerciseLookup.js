@@ -32,22 +32,51 @@ const PART3_CATEGORY_LABELS = {
 const BY_SUBJECT_CODE = new Map();
 const BY_SUBJECT_LEGACY_ID = new Map();
 const BY_GLOBAL_CODE = new Map();
+const LOADED_SUBJECTS = new Set();
 
-for (const subject of SUBJECTS) {
-  const codeMap = new Map();
-  const idMap = new Map();
-  const bank = subject.bank || {};
+export function isSubjectCatalogLoaded(subjectId) {
+  return LOADED_SUBJECTS.has(subjectId);
+}
+
+export function registerDynamicExercises(subjectId, dynamicBank = {}, { replace = true } = {}) {
+  if (!subjectId || !dynamicBank || typeof dynamicBank !== 'object') return;
+  const subject = SUBJECTS.find((s) => s.id === subjectId);
+
+  if (replace) {
+    const oldCodeMap = BY_SUBJECT_CODE.get(subjectId);
+    if (oldCodeMap) {
+      for (const [normCode, entry] of oldCodeMap.entries()) {
+        if (BY_GLOBAL_CODE.get(normCode) === entry) {
+          BY_GLOBAL_CODE.delete(normCode);
+        }
+      }
+    }
+    BY_SUBJECT_CODE.set(subjectId, new Map());
+    BY_SUBJECT_LEGACY_ID.set(subjectId, new Map());
+  }
+
+  let codeMap = BY_SUBJECT_CODE.get(subjectId);
+  if (!codeMap) {
+    codeMap = new Map();
+    BY_SUBJECT_CODE.set(subjectId, codeMap);
+  }
+  let idMap = BY_SUBJECT_LEGACY_ID.get(subjectId);
+  if (!idMap) {
+    idMap = new Map();
+    BY_SUBJECT_LEGACY_ID.set(subjectId, idMap);
+  }
 
   for (const partKey of SOLO_PART_KEYS) {
-    const list = Array.isArray(bank[partKey]) ? bank[partKey] : [];
+    const list = Array.isArray(dynamicBank[partKey]) ? dynamicBank[partKey] : [];
     list.forEach((item, index) => {
       if (!item?.code) return;
-      const normalized = String(item.code).trim().toLowerCase();
+      const normalized = normalizeExerciseCode(item.code);
+      if (!normalized) return;
       const entry = {
-        subjectId: subject.id,
+        subjectId,
         code: item.code,
         partKey,
-        partLabel: subject.partMeta?.[partKey]?.shortBadge || PART_LABEL_BY_KEY[partKey],
+        partLabel: subject?.partMeta?.[partKey]?.shortBadge || PART_LABEL_BY_KEY[partKey],
         index,
         item,
       };
@@ -61,8 +90,7 @@ for (const subject of SUBJECTS) {
     });
   }
 
-  BY_SUBJECT_CODE.set(subject.id, codeMap);
-  BY_SUBJECT_LEGACY_ID.set(subject.id, idMap);
+  LOADED_SUBJECTS.add(subjectId);
 }
 
 export function normalizeExerciseCode(rawCode) {
@@ -136,7 +164,7 @@ export function getExercisePreview(partKey, item) {
   if (partKey === 'part4') {
     return {
       title: item.title || item.source || item.code,
-      excerpt: truncateText(item.text),
+      excerpt: truncateText(item.prompt || item.text),
     };
   }
 

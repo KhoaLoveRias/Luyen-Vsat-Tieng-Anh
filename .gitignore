@@ -3,5 +3,8 @@ dist
 .DS_Store
 *.log
 *.pdf
+!public/exams/**/*.pdf
+!public/daily-tasks/**/*.pdf
+public/generated/
 .env
 .env*.local

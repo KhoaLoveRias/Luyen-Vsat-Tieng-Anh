@@ -1,4 +1,5 @@
 import { formatScore } from './mockExam';
+import { getExplanationVi, getStatementAnswer } from './examStore';
 
 const PDF_FILENAME = 'VSAT_Tieng_Anh_De_Thi_Thu.pdf';
 
@@ -147,7 +148,8 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     .join('');
 
   // 2. PART 2 PASSAGE UNITS (Each paragraph is its own .pdf-unit.avoid-break so no line ever gets sliced!)
-  const paragraphs = exam.part2Item.paragraphs || [];
+  const part2Item = exam.part2Item || exam.part2Clusters?.[0] || { title: 'Part 2', paragraphs: [], tfGroups: [], mcq: [] };
+  const paragraphs = part2Item.paragraphs || [];
   const firstParagraphHtml = paragraphs[0]
     ? `<p class="passage-p avoid-break">${formatParagraphMarkersForPdf(paragraphs[0])}</p>`
     : '';
@@ -156,7 +158,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     <div class="pdf-unit avoid-break">
       <div class="section-heading">PART 2 – Questions 8–15</div>
       <p class="section-instruction">Read the passage and answer questions 8–15.</p>
-      <div class="passage-title">${escapeHtml(exam.part2Item.title)}</div>
+      <div class="passage-title">${escapeHtml(part2Item.title)}</div>
       ${firstParagraphHtml}
     </div>`;
 
@@ -171,7 +173,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     .join('');
 
   // PART 2 T/F (Questions 8 & 9)
-  const part2TfUnits = (exam.part2Item.tfGroups || [])
+  const part2TfUnits = (part2Item.tfGroups || [])
     .map((grp, grpIdx) => {
       const rows = grp.statements
         .map(
@@ -215,7 +217,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     .join('');
 
   // PART 2 MCQ (Questions 10-15)
-  const part2McqUnits = (exam.part2Item.mcq || [])
+  const part2McqUnits = (part2Item.mcq || [])
     .map((q, qIdx) => {
       const lead =
         qIdx === 0
@@ -287,14 +289,15 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     .join('');
 
   // 4. PART 4 OPEN CLOZE UNIT (Questions 21-25)
+  const p4Item = exam.part4Item || { title: 'Part 4', text: '', blanks: [] };
   const part4Unit = `
     <div class="pdf-unit avoid-break">
       <div class="part4-wrap avoid-break">
         <div class="section-heading">PART 4 – Questions 21–25</div>
-        <p class="section-instruction">Read the text and fill in <strong>ONE word</strong> which best fits each gap.</p>
+        <p class="section-instruction">${p4Item.type === 'essay' ? 'Viết bài tự luận theo yêu cầu.' : 'Read the text and fill in the missing answer.'}</p>
         <div class="cloze-box avoid-break">
-          <div class="cloze-title">${escapeHtml(exam.part4Item.title)}</div>
-          <p class="passage-p avoid-break">${formatPart4TextForPdf(exam.part4Item.text, 21)}</p>
+          <div class="cloze-title">${escapeHtml(p4Item.title)}</div>
+          <p class="passage-p avoid-break">${formatPart4TextForPdf(p4Item.text || p4Item.prompt || '', 21)}</p>
         </div>
       </div>
     </div>`;
@@ -305,7 +308,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
   exam.part1Items.forEach((item, idx) => {
     const qNum = idx + 1;
     const uAns = answers?.part1?.[idx] || {};
-    const stdKey = item.statements.map((st) => `${st.id}:${st.answer}`).join('  ');
+    const stdKey = item.statements.map((st) => `${st.id}:${getStatementAnswer(st)}`).join('  ');
     const userKey = item.statements.map((st) => `${st.id}:${uAns[st.id] || '–'}`).join('  ');
     const pts = result.questionScores?.[qNum] ?? 0;
     answerRows.push({
@@ -317,27 +320,27 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     });
   });
 
-  (exam.part2Item.tfGroups || []).forEach((grp) => {
+  (part2Item.tfGroups || []).forEach((grp) => {
     const uAns = answers?.part2?.tf?.[grp.id] || {};
-    const stdKey = grp.statements.map((st) => `${st.id}:${st.answer}`).join('  ');
+    const stdKey = grp.statements.map((st) => `${st.id}:${getStatementAnswer(st)}`).join('  ');
     const userKey = grp.statements.map((st) => `${st.id}:${uAns[st.id] || '–'}`).join('  ');
     const pts = result.questionScores?.[grp.number] ?? 0;
     answerRows.push({
       qNum: grp.number,
-      part: `Part 2 (${exam.part2Item.code || 'rd'})`,
+      part: `Part 2 (${part2Item.code || 'rd'})`,
       stdKey,
       userKey,
       status: getStatusLabel(pts),
     });
   });
 
-  (exam.part2Item.mcq || []).forEach((q) => {
+  (part2Item.mcq || []).forEach((q) => {
     const chosen = answers?.part2?.mcq?.[q.id] || '(Bỏ trống)';
     const pts = result.questionScores?.[q.number] ?? 0;
     answerRows.push({
       qNum: q.number,
-      part: `Part 2 (${exam.part2Item.code || 'rd'})`,
-      stdKey: q.answer,
+      part: `Part 2 (${part2Item.code || 'rd'})`,
+      stdKey: q.correctAnswer ?? q.answer,
       userKey: chosen,
       status: getStatusLabel(pts),
     });
@@ -346,7 +349,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
   (exam.part3Items || []).forEach((item, idx) => {
     const qNum = 16 + idx;
     const uAns = answers?.part3?.[idx] || {};
-    const stdKey = item.prompts.map((p) => `${p.id}→${p.answer}`).join('  ');
+    const stdKey = item.prompts.map((p) => `${p.id}→${p.correctAnswer ?? p.answer}`).join('  ');
     const userKey = item.prompts.map((p) => `${p.id}→${uAns[p.id] || '–'}`).join('  ');
     const pts = result.questionScores?.[qNum] ?? 0;
     answerRows.push({
@@ -358,14 +361,14 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     });
   });
 
-  (exam.part4Item.blanks || []).forEach((b) => {
+  (p4Item.blanks || []).forEach((b) => {
     const qNum = 20 + b.id;
     const rawUser = (answers?.part4?.[b.id] || '').trim();
     const pts = result.questionScores?.[qNum] ?? 0;
     answerRows.push({
       qNum,
-      part: `Part 4 (${exam.part4Item.code || 'wrt'})`,
-      stdKey: b.answer,
+      part: `Part 4 (${p4Item.code || 'wrt'})`,
+      stdKey: b.correctAnswer ?? b.answer,
       userKey: rawUser || '(Bỏ trống)',
       status: getStatusLabel(pts),
     });
@@ -479,7 +482,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
               ${stIdx === 0 ? groupHeading : ''}
               <div class="exp-item avoid-break">
                 ${itemTitle}
-                <p class="exp-p avoid-break"><strong>Ý ${st.id} (${st.answer === 'T' ? 'TRUE' : 'FALSE'}):</strong> ${escapeHtml(st.explanation)}</p>
+                <p class="exp-p avoid-break"><strong>Ý ${st.id} (${getStatementAnswer(st) === 'T' ? 'TRUE' : 'FALSE'}):</strong> ${escapeHtml(getExplanationVi(st))}</p>
               </div>
             </div>`;
         })
@@ -487,7 +490,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     })
     .join('');
 
-  const p2TfExpUnits = (exam.part2Item.tfGroups || [])
+  const p2TfExpUnits = (part2Item.tfGroups || [])
     .map((grp, grpIdx) => {
       const groupHeading =
         grpIdx === 0
@@ -504,7 +507,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
               ${stIdx === 0 ? groupHeading : ''}
               <div class="exp-item avoid-break">
                 ${itemTitle}
-                <p class="exp-p avoid-break"><strong>Ý ${st.id} (${st.answer === 'T' ? 'TRUE' : 'FALSE'}):</strong> ${escapeHtml(st.explanation)}</p>
+                <p class="exp-p avoid-break"><strong>Ý ${st.id} (${getStatementAnswer(st) === 'T' ? 'TRUE' : 'FALSE'}):</strong> ${escapeHtml(getExplanationVi(st))}</p>
               </div>
             </div>`;
         })
@@ -512,13 +515,13 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     })
     .join('');
 
-  const p2McqExpUnits = (exam.part2Item.mcq || [])
+  const p2McqExpUnits = (part2Item.mcq || [])
     .map(
       (q) => `
       <div class="pdf-unit avoid-break">
         <div class="exp-item avoid-break">
-          <div class="exp-title">Câu ${q.number} — Đáp án ${escapeHtml(q.answer)}</div>
-          <p class="exp-p avoid-break">${escapeHtml(q.explanation)}</p>
+          <div class="exp-title">Câu ${q.number} — Đáp án ${escapeHtml(q.correctAnswer ?? q.answer)}</div>
+          <p class="exp-p avoid-break">${escapeHtml(getExplanationVi(q))}</p>
         </div>
       </div>`
     )
@@ -543,7 +546,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
               ${pIdx === 0 ? groupHeading : ''}
               <div class="exp-item avoid-break">
                 ${itemTitle}
-                <p class="exp-p avoid-break"><strong>${p.id} → ${escapeHtml(p.answer)}:</strong> ${escapeHtml(p.explanation)}</p>
+                <p class="exp-p avoid-break"><strong>${p.id} → ${escapeHtml(p.correctAnswer ?? p.answer)}:</strong> ${escapeHtml(getExplanationVi(p))}</p>
               </div>
             </div>`;
         })
@@ -562,7 +565,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     })
     .join('');
 
-  const p4ExpUnits = (exam.part4Item.blanks || [])
+  const p4ExpUnits = (p4Item.blanks || [])
     .map((b, idx) => {
       const qNum = 20 + b.id;
       const heading =
@@ -573,8 +576,8 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
         <div class="pdf-unit avoid-break">
           ${heading}
           <div class="exp-item avoid-break">
-            <div class="exp-title">Câu ${qNum} — Đáp án: ${escapeHtml(b.answer)} (${escapeHtml(b.focus || 'Open Cloze')})</div>
-            <p class="exp-p avoid-break">${escapeHtml(b.explanation)}</p>
+            <div class="exp-title">Câu ${qNum} — Đáp án: ${escapeHtml(b.correctAnswer ?? b.answer)} (${escapeHtml(b.focus || 'Open Cloze')})</div>
+            <p class="exp-p avoid-break">${escapeHtml(getExplanationVi(b))}</p>
           </div>
         </div>`;
     })

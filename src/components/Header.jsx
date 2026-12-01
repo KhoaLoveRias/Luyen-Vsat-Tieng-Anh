@@ -10,7 +10,6 @@ import {
   X,
   Lock,
   AlertCircle,
-  RotateCcw,
   Share,
   PlusSquare,
   ChevronDown,
@@ -121,8 +120,6 @@ export default function Header({
   onSelectPart,
   mockStatus,
   mockSecondsLeft,
-  canResetCurrentPart = false,
-  onResetCurrentPart,
   chatOpen = false,
   onToggleChat,
   dailyTask = null,
@@ -147,7 +144,6 @@ export default function Header({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerRendered, setDrawerRendered] = useState(false);
   const drawerCloseTimerRef = useRef(null);
-  const [confirmReset, setConfirmReset] = useState(false);
   const [isStandalone, setIsStandalone] = useState(() => {
     if (typeof window === 'undefined') return false;
     return Boolean(
@@ -288,7 +284,6 @@ export default function Header({
 
   useEffect(() => {
     if (!drawerOpen && !showIosInstallGuide) {
-      setConfirmReset(false);
       return undefined;
     }
     const handleKeyDown = (e) => {
@@ -572,64 +567,23 @@ export default function Header({
         </button>
       )}
 
-      {confirmReset ? (
-        <div className="flex items-center justify-between gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-2">
-          <span className="text-[11px] font-extrabold text-[#EA2B2B]">
-            Xóa tiến độ {activeMeta.shortTitle}?
-          </span>
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              data-sound="lock"
-              onClick={() => {
-                setConfirmReset(false);
-                onResetCurrentPart?.();
-                closeDrawer();
-              }}
-              className="rounded-lg btn-3d btn-3d-coral px-2.5 py-1 text-[11px] cursor-pointer"
-            >
-              Xóa
-            </button>
-            <button
-              type="button"
-              data-sound="back"
-              onClick={() => setConfirmReset(false)}
-              className="rounded-lg btn-3d btn-3d-white px-2.5 py-1 text-[11px] cursor-pointer"
-            >
-              Hủy
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            disabled={!canResetCurrentPart}
-            onClick={() => setConfirmReset(true)}
-            className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-xl btn-3d btn-3d-white px-2.5 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0 text-[#777777]" />
-            <span className="truncate">Reset lịch sử phần này</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              onSelectPart('settings');
-              closeDrawer();
-            }}
-            aria-label="Cài đặt"
-            title="Cài đặt"
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d cursor-pointer ${
-              activePart === 'settings'
-                ? 'btn-3d-blue text-white'
-                : 'btn-3d-white text-[#555555] hover:text-[#1899D6]'
-            }`}
-          >
-            <Settings className="h-4 w-4" strokeWidth={2.5} />
-          </button>
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={() => {
+          onSelectPart('settings');
+          closeDrawer();
+        }}
+        aria-label="Cài đặt"
+        title="Cài đặt"
+        className={`flex h-10 w-full items-center justify-center gap-2 rounded-xl btn-3d px-3 text-xs font-extrabold cursor-pointer ${
+          activePart === 'settings'
+            ? 'btn-3d-blue text-white'
+            : 'btn-3d-white text-[#555555] hover:text-[#1899D6]'
+        }`}
+      >
+        <Settings className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+        <span>Cài đặt</span>
+      </button>
     </>
   );
 
@@ -769,7 +723,7 @@ export default function Header({
                 }`}
               >
                 <ListChecks className="h-4 w-4 stroke-[2.5] sm:h-[18px] sm:w-[18px]" />
-                {!isExamLocked && dailyTask && (
+                {!isExamLocked && dailyTask && dailyTask.items?.length > 0 && (
                   <span
                     aria-hidden="true"
                     className="pointer-events-none absolute -right-1.5 -top-1.5 rounded-full border-2 border-white bg-[#58CC02] px-1 py-0.5 text-[9px] font-black leading-none text-white shadow-sm"
@@ -785,13 +739,13 @@ export default function Header({
                   aria-label="Mini Checklist Daily Task"
                   className="animate-modal-pop-in fixed left-2.5 right-2.5 top-[calc(3.75rem+env(safe-area-inset-top))] z-40 rounded-2xl border-2 border-[#E5E5E5] border-b-4 bg-white p-3.5 shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-96"
                 >
-                  {!dailyTask ? (
+                  {!dailyTask || !dailyTask.items?.length ? (
                     <div className="py-2 text-center">
                       <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
                         <ListChecks className="h-5 w-5" />
                       </div>
                       <p className="text-xs font-extrabold text-[#777777]">
-                        Chưa có Daily Task nào được ghim
+                        Hiện chưa có nhiệm vụ hằng ngày cho môn này
                       </p>
                       <button
                         type="button"
@@ -801,7 +755,7 @@ export default function Header({
                         }}
                         className="mt-3 inline-flex items-center justify-center rounded-xl btn-3d btn-3d-orange px-3.5 py-1.5 text-xs cursor-pointer"
                       >
-                        Chọn Daily Task
+                        Mở Daily Task
                       </button>
                     </div>
                   ) : (
@@ -876,7 +830,7 @@ export default function Header({
                               >
                                 <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-xs leading-snug">
                                   <strong className="font-black">{item.term}</strong>
-                                  {item.pos && (
+                                  {(item.badge || item.pos) && (
                                     <span
                                       className={`rounded px-1 py-0 text-[10px] font-extrabold ${
                                         isChecked
@@ -884,16 +838,16 @@ export default function Header({
                                           : 'bg-[#FFF4E0] text-[#CC7700]'
                                       }`}
                                     >
-                                      {item.pos}
+                                      {item.badge || item.pos}
                                     </span>
                                   )}
-                                  {item.ipa && (
+                                  {(item.phonetic || item.ipa) && (
                                     <span
                                       className={`font-mono text-[11px] ${
                                         isChecked ? 'text-gray-400' : 'text-[#777777]'
                                       }`}
                                     >
-                                      {item.ipa}
+                                      {item.phonetic || item.ipa}
                                     </span>
                                   )}
                                 </div>
@@ -913,6 +867,16 @@ export default function Header({
                                     }`}
                                   >
                                     {item.usage}
+                                  </p>
+                                )}
+
+                                {item.example && (
+                                  <p
+                                    className={`text-[11px] italic leading-relaxed ${
+                                      isChecked ? 'text-gray-400' : 'text-[#555555]'
+                                    }`}
+                                  >
+                                    VD: {item.example}
                                   </p>
                                 )}
                               </div>
