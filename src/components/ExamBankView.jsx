@@ -547,45 +547,11 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#46A302]" />
                               <div className="min-w-0">
                                 {q.type === 'essay' ? (
-                                  <div className="space-y-1.5 whitespace-pre-line">
-                                    <p className="font-black">Rubric chấm điểm Tự luận (Câu {q.number ?? 21}):</p>
-                                    {q.rubric && typeof q.rubric === 'object' ? (
-                                      <div className="space-y-1">
-                                        {q.rubric.essayType && (
-                                          <p>
-                                            <strong>Dạng đề:</strong> {q.rubric.essayType}
-                                            {q.rubric.counterArgumentPolicy ? ` • Phản đề: ${q.rubric.counterArgumentPolicy}` : ''}
-                                          </p>
-                                        )}
-                                        {q.rubric.focusRequirement && (
-                                          <p>
-                                            <strong>Trọng tâm:</strong> {q.rubric.focusRequirement}
-                                          </p>
-                                        )}
-                                        {Array.isArray(q.rubric.criteria) && q.rubric.criteria.map((c, cIdx) => (
-                                          <p key={c.id || cIdx}>
-                                            • <strong>{c.name}</strong> ({c.maxPoints}đ): {c.description}
-                                          </p>
-                                        ))}
-                                        {Array.isArray(q.rubric.sampleOutlineVi) && q.rubric.sampleOutlineVi.length > 0 && (
-                                          <p className="pt-1 font-semibold">
-                                            <strong>Dàn ý:</strong> {q.rubric.sampleOutlineVi.join(' • ')}
-                                          </p>
-                                        )}
-                                        {Array.isArray(q.rubric.evidenceExamplesVi) && q.rubric.evidenceExamplesVi.length > 0 && (
-                                          <p className="font-semibold">
-                                            <strong>Dẫn chứng tiêu biểu:</strong> {q.rubric.evidenceExamplesVi.join(' • ')}
-                                          </p>
-                                        )}
-                                        {Array.isArray(q.rubric.penaltiesVi) && q.rubric.penaltiesVi.length > 0 && (
-                                          <p className="font-semibold">
-                                            <strong>Quy tắc trừ điểm:</strong> {q.rubric.penaltiesVi.join(' • ')}
-                                          </p>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <p>{q.rubric || previewExam.rubric || 'Chấm theo chuẩn Rubric V-SAT.'}</p>
-                                    )}
+                                  <div className="space-y-1">
+                                    <p className="font-black">Câu tự luận (Câu {q.number ?? 21} — Tối đa 30 điểm)</p>
+                                    <p className="font-semibold opacity-90">
+                                      Hệ thống AI sẽ tự động chấm điểm và nhận xét chi tiết ngay sau khi bạn nộp bài.
+                                    </p>
                                   </div>
                                 ) : (
                                   <>

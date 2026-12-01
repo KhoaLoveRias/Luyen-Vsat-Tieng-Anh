@@ -116,6 +116,31 @@ function parseMcqFromChunk(chunkText, qNum, mcqEntry = {}) {
   };
 }
 
+const CLUSTER_LABEL_LINE_RE =
+  /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*(?:[.:–—-]\s*)?$/i;
+
+const PASSAGE_LEAD_IN_RE =
+  /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^\n:]*?)?\s*:\s*/i;
+
+function cleanPart2PassageText(rawPassage = '') {
+  let text = String(rawPassage || '').trim();
+  if (!text) return '';
+
+  // Remove leading cluster label lines (e.g. "Cụm ngữ liệu 1", "Ngữ liệu 2")
+  // and leading instruction lines (e.g. "Đọc đoạn trích sau và trả lời các câu hỏi từ Câu 10 đến Câu 12:")
+  let prev = null;
+  while (prev !== text) {
+    prev = text;
+    text = text
+      .replace(/^\s*(?:PHẦN|PART)\s*(?:II|2)\b[^\n]*\n*/i, '')
+      .replace(/^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\b[^\n]*\n*/i, '')
+      .replace(PASSAGE_LEAD_IN_RE, '')
+      .trim();
+  }
+
+  return text;
+}
+
 function extractClusterPassageFromBlock(blockText, firstQ) {
   const cleanedBlock = String(blockText || '')
     .replace(/^\s*(?:PHẦN|PART)\s*(?:II|2)\b[^\n]*\n?/i, '')
@@ -124,7 +149,7 @@ function extractClusterPassageFromBlock(blockText, firstQ) {
   const qRegex = new RegExp(`(?:^|\\n)\\s*(?:Câu|Question)\\s*${firstQ}\\b`, 'i');
   const qMatch = cleanedBlock.match(qRegex);
   if (qMatch && qMatch.index !== undefined) {
-    return cleanedBlock.slice(0, qMatch.index).trim();
+    return cleanPart2PassageText(cleanedBlock.slice(0, qMatch.index));
   }
   return '';
 }
@@ -321,13 +346,17 @@ export function parseNguVanExamText(
   const part2Items = p2Clusters.map((cluster, idx) => {
     const firstQ = cluster.ordered[0]?.number ?? 10;
     const lastQ = cluster.ordered[cluster.ordered.length - 1]?.number ?? firstQ;
+    const paragraphs = cluster.passage
+      .split(/\n{2,}/)
+      .map((p) => cleanPart2PassageText(p))
+      .filter((p) => p && !CLUSTER_LABEL_LINE_RE.test(p));
     return {
       code: `vrd_e${paddedNum}_${String(idx + 1).padStart(2, '0')}`,
       id: `${examId}-p2-c${idx + 1}`,
       examId,
       source: examTitle,
       title: `Cụm ngữ liệu ${idx + 1} • Câu ${firstQ}–${lastQ} (${examCode})`,
-      paragraphs: cluster.passage.split(/\n{2,}/).filter(Boolean),
+      paragraphs,
       tfGroups: [],
       mcq: cluster.ordered.map(({ number: qNum, body }) =>
         parseMcqFromChunk(body, qNum, mcq[qNum])

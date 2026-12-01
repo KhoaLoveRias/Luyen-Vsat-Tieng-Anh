@@ -16,6 +16,27 @@ const MCQ_TYPE_LABELS = {
   structure: 'Bố cục & liên kết',
 };
 
+function cleanDisplayParagraphs(rawParagraphs = []) {
+  if (!Array.isArray(rawParagraphs)) return [];
+  return rawParagraphs
+    .map((p) => {
+      let text = String(p || '').trim();
+      let prev = null;
+      while (prev !== text) {
+        prev = text;
+        text = text
+          .replace(/^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\b[^\n]*\n*/i, '')
+          .replace(
+            /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^\n:]*?)?\s*:\s*/i,
+            ''
+          )
+          .trim();
+      }
+      return text;
+    })
+    .filter(Boolean);
+}
+
 function renderParagraphWithMarkers(text) {
   const parts = text.split(/(\[(?:I|II|III|IV)\])/g);
   return parts.map((segment, idx) => {
@@ -85,7 +106,8 @@ export default function Part2View({
   const mcqResultMap = new Map((gradeResult?.mcqResults || []).map((r) => [r.id, r]));
   const isSoloMode = embedded && !anchorPrefix;
   const tfCount = Array.isArray(item?.tfGroups) ? item.tfGroups.length : 0;
-  const hasPassage = Array.isArray(item?.paragraphs) && item.paragraphs.length > 0;
+  const displayParagraphs = cleanDisplayParagraphs(item?.paragraphs);
+  const hasPassage = displayParagraphs.length > 0;
 
   const renderScoreChip = (qNum) => {
     if (!isRevealed || !questionScores || questionScores[qNum] === undefined) return null;
@@ -103,8 +125,9 @@ export default function Part2View({
     );
   };
 
-  const stickyPassageCls =
-    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
+  const stickyPassageCls = isSoloMode
+    ? 'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-1 lg:pb-4 custom-scrollbar'
+    : 'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
@@ -116,7 +139,7 @@ export default function Part2View({
       >
         {/* Left Column: Academic Passage (Sticky on Desktop, hidden when no shared passage) */}
         {hasPassage && (
-        <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+        <div className={`min-w-0 space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
           <p
             className={`rounded-xl border border-[#89E219] bg-[#F5FCEE] px-3 py-2 text-xs font-bold leading-relaxed text-[#2B6600] ${
               examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
@@ -153,7 +176,7 @@ export default function Part2View({
                 examLargeDesktop ? 'lg:space-y-4 lg:text-base xl:text-[17px] lg:leading-[1.85]' : ''
               }`}
             >
-              {item.paragraphs.map((para, idx) => (
+              {displayParagraphs.map((para, idx) => (
                 <div
                   key={idx}
                   className={`rounded-xl border-2 border-[#ECE7DC] bg-white/85 p-3 ${
@@ -172,7 +195,7 @@ export default function Part2View({
         )}
 
         {/* Right Column: T/F Groups + Multiple Choice Questions */}
-        <div className={`space-y-3.5 ${hasPassage ? 'lg:col-span-6' : 'lg:col-span-12'} ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
+        <div className={`min-w-0 space-y-3.5 pb-4 ${hasPassage ? 'lg:col-span-6' : 'lg:col-span-12'} ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
           {/* True/False Groups */}
           {(item.tfGroups || []).map((group, gIdx) => {
             const displayGroupNum = isSoloMode ? gIdx + 1 : group.number;
@@ -407,7 +430,7 @@ export default function Part2View({
                           >
                             {letter}
                           </span>
-                          <span className="leading-snug">{q.options[letter]}</span>
+                          <span className="min-w-0 flex-1 break-words leading-snug">{q.options[letter]}</span>
                         </button>
                       );
                     })}

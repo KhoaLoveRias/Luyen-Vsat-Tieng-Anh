@@ -286,6 +286,9 @@ Quy tắc trừ điểm bắt buộc:
   const essay = parsed.parts.part4[0];
   assert.equal(essay.type, 'essay');
   assert.equal(essay.maxWords, 200);
+  assert.ok(parsed.parts.part2[0].paragraphs.length > 0);
+  assert.ok(!/^Cụm ngữ liệu/i.test(parsed.parts.part2[0].paragraphs[0]));
+  assert.ok(!/^Đọc văn bản/i.test(parsed.parts.part2[0].paragraphs[0]));
   assert.ok(essay.rubric && typeof essay.rubric === 'object');
   assert.equal(essay.rubric.maxScore, 30);
   assert.equal(essay.rubric.essayType, 'ý nghĩa - vai trò');
