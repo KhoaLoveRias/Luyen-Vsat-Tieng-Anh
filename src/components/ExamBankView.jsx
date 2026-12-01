@@ -28,6 +28,7 @@ import {
   loadSubjectExamData,
   subscribeExamsUpdated,
 } from '../utils/examStore';
+import PassageNotes from './PassageNotes';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -491,12 +492,14 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                             </div>
                           )}
 
+                          {q.notes && <PassageNotes notes={q.notes} className="mt-2" />}
+
                           {q.type === 'mcq' && q.options && (
                             <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                               {Object.entries(q.options).map(([k, val]) => (
                                 <div
                                   key={k}
-                                  className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C]"
+                                  className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C] whitespace-pre-line"
                                 >
                                   <strong className="mr-1 font-black">{k}.</strong>
                                   <span>{val}</span>
@@ -510,7 +513,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                               {q.statements.map((st, idx) => (
                                 <div
                                   key={idx}
-                                  className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C]"
+                                  className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C] whitespace-pre-line"
                                 >
                                   <strong className="mr-1 font-black">
                                     {st.label || String.fromCharCode(97 + idx)})

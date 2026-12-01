@@ -191,8 +191,8 @@ function examSyncWatcherPlugin() {
         'daily-task-sync-watcher'
       );
 
-      const handlePdfChange = (filePath) => {
-        if (!filePath || !/\.pdf$/i.test(filePath)) return;
+      const handleSourceChange = (filePath) => {
+        if (!filePath || !/\.(?:json|pdf)$/i.test(filePath)) return;
         const normalized = path.resolve(filePath);
         if (normalized.startsWith(examsDir)) {
           scheduleExamSync();
@@ -201,9 +201,9 @@ function examSyncWatcherPlugin() {
         }
       };
 
-      server.watcher.on('add', handlePdfChange);
-      server.watcher.on('unlink', handlePdfChange);
-      server.watcher.on('change', handlePdfChange);
+      server.watcher.on('add', handleSourceChange);
+      server.watcher.on('unlink', handleSourceChange);
+      server.watcher.on('change', handleSourceChange);
     },
   };
 }

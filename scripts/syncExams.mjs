@@ -2,13 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SUBJECTS } from '../src/config/subjects.js';
+import { naturalSortFileNames, normalizeExamJsonRecord } from './examSchema.mjs';
 import { parseDailyTasksForSubjectDir } from './parsers/dailyTaskParser.mjs';
-import { getParserForSubject } from './parsers/index.mjs';
-import {
-  extractExamNumberFromFileName,
-  extractTextFromPdfFile,
-  naturalSortFileNames,
-} from './parsers/pdfTextExtractor.mjs';
 import {
   formatValidationReport,
   stripInternalValidationMeta,
@@ -35,6 +30,7 @@ export async function syncAllExams({
 
   const indexSummary = {
     generatedAt: new Date().toISOString(),
+    pipeline: 'json-first',
     subjects: {},
     validation: {
       totalFiles: 0,
@@ -55,71 +51,89 @@ export async function syncAllExams({
       fs.mkdirSync(subjectDir, { recursive: true });
     }
 
-    const pdfFiles = naturalSortFileNames(
-      fs.readdirSync(subjectDir).filter((name) => /\.pdf$/i.test(name))
+    const jsonFiles = naturalSortFileNames(
+      fs.readdirSync(subjectDir).filter((name) => /\.json$/i.test(name))
     );
 
-    const parser = getParserForSubject(subject);
     const exams = [];
+    const seenExamIds = new Map();
     let part1Count = 0;
     let part2Count = 0;
     let part3Count = 0;
     let part4Count = 0;
 
-    if (parser && pdfFiles.length > 0) {
-      for (let i = 0; i < pdfFiles.length; i += 1) {
-        const fileName = pdfFiles[i];
-        const filePath = path.join(subjectDir, fileName);
-        const examNumber = extractExamNumberFromFileName(fileName, i + 1);
-        const pdfUrl = `/exams/${encodeURIComponent(slug)}/${encodeURIComponent(fileName)}`;
+    for (let i = 0; i < jsonFiles.length; i += 1) {
+      const fileName = jsonFiles[i];
+      const filePath = path.join(subjectDir, fileName);
 
-        indexSummary.validation.totalFiles += 1;
+      indexSummary.validation.totalFiles += 1;
 
-        try {
-          const rawText = await extractTextFromPdfFile(filePath);
-          const parsedExam = parser(rawText, { fileName, examNumber, pdfUrl });
-          const report = validateExamRecord(parsedExam, { fileName, subjectSlug: slug });
-          allReports.push(report);
+      try {
+        const rawText = fs.readFileSync(filePath, 'utf8');
+        const rawExam = JSON.parse(rawText);
+        const normalizedExam = normalizeExamJsonRecord(rawExam, {
+          fileName,
+          subject,
+          subjectDir,
+          fallbackIndex: i + 1,
+        });
 
-          if (!report.valid) {
-            indexSummary.validation.failedFiles += 1;
-            indexSummary.validation.failures.push({
-              fileName,
-              subjectSlug: slug,
-              errors: report.errors,
+        const report = validateExamRecord(normalizedExam, { fileName, subjectSlug: slug });
+
+        if (normalizedExam?.id) {
+          const idKey = String(normalizedExam.id).trim();
+          if (seenExamIds.has(idKey)) {
+            report.errors.push({
+              rule: 'DUPLICATE_EXAM_ID',
+              location: fileName,
+              message: `Trùng ID đề "${idKey}" với file ${seenExamIds.get(idKey)}.`,
             });
-            continue;
+            report.valid = false;
+          } else {
+            seenExamIds.set(idKey, fileName);
           }
+        }
 
-          indexSummary.validation.passedFiles += 1;
-          const cleanExam = stripInternalValidationMeta(parsedExam);
-          exams.push(cleanExam);
-          part1Count += cleanExam.parts.part1.length;
-          part2Count += cleanExam.parts.part2.length;
-          part3Count += cleanExam.parts.part3.length;
-          part4Count += cleanExam.parts.part4.length;
-        } catch (err) {
+        allReports.push(report);
+
+        if (!report.valid) {
           indexSummary.validation.failedFiles += 1;
-          const errReport = {
-            valid: false,
-            fileName,
-            subjectSlug: slug,
-            errors: [
-              {
-                rule: 'PARSE_EXCEPTION',
-                location: fileName,
-                message: err?.message || String(err),
-              },
-            ],
-            warnings: [],
-          };
-          allReports.push(errReport);
           indexSummary.validation.failures.push({
             fileName,
             subjectSlug: slug,
-            errors: errReport.errors,
+            errors: report.errors,
           });
+          continue;
         }
+
+        indexSummary.validation.passedFiles += 1;
+        const cleanExam = stripInternalValidationMeta(normalizedExam);
+        exams.push(cleanExam);
+        part1Count += cleanExam.parts.part1.length;
+        part2Count += cleanExam.parts.part2.length;
+        part3Count += cleanExam.parts.part3.length;
+        part4Count += cleanExam.parts.part4.length;
+      } catch (err) {
+        indexSummary.validation.failedFiles += 1;
+        const errReport = {
+          valid: false,
+          fileName,
+          subjectSlug: slug,
+          errors: [
+            {
+              rule: 'JSON_PARSE_ERROR',
+              location: fileName,
+              message: err?.message || String(err),
+            },
+          ],
+          warnings: [],
+        };
+        allReports.push(errReport);
+        indexSummary.validation.failures.push({
+          fileName,
+          subjectSlug: slug,
+          errors: errReport.errors,
+        });
       }
     }
 
@@ -152,7 +166,7 @@ export async function syncAllExams({
 
     if (!quiet) {
       console.log(
-        `[sync-exams] ${subject.id} (${slug}): ${exams.length} PDF(s) -> P1:${part1Count} P2:${part2Count} P3:${part3Count} P4:${part4Count}`
+        `[sync-exams] ${subject.id} (${slug}): ${exams.length} JSON(s) -> P1:${part1Count} P2:${part2Count} P3:${part3Count} P4:${part4Count}`
       );
     }
   }
@@ -165,7 +179,7 @@ export async function syncAllExams({
 
   if (strict && indexSummary.validation.failedFiles > 0) {
     const err = new Error(
-      `[sync-exams] Validation failed for ${indexSummary.validation.failedFiles} PDF file(s).`
+      `[sync-exams] Validation failed for ${indexSummary.validation.failedFiles} JSON file(s).`
     );
     err.validation = indexSummary.validation;
     throw err;
@@ -224,7 +238,7 @@ export async function syncAllDailyTasks({ rootDir = process.cwd(), quiet = false
 
     if (!quiet && (subject.hasDailyTask || sourceCount > 0 || items.length > 0)) {
       console.log(
-        `[sync-daily-tasks] ${subject.id} (${folderName}): ${sourceCount} PDF(s) -> ${items.length} item(s)`
+        `[sync-daily-tasks] ${subject.id} (${folderName}): ${sourceCount} source(s) -> ${items.length} item(s)`
       );
     }
   }

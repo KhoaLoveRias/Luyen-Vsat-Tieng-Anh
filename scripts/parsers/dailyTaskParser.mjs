@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { extractTextFromPdfFile, naturalSortFileNames } from './pdfTextExtractor.mjs';
+import { naturalSortFileNames } from '../examSchema.mjs';
 
 const PAGE_MARKER_RE = /^(?:trang\s*\d+(?:\s*\/\s*\d+)?|page\s*\d+(?:\s*(?:of|\/)\s*\d+)?|[-–—]\s*\d+\s*[-–—]|\d+\s*\/\s*\d+)$/i;
 
@@ -322,11 +322,11 @@ export async function parseDailyTasksForSubjectDir(subjectDir, { subjectId = '',
     return { sourceCount: 0, items: [] };
   }
 
-  const pdfFiles = naturalSortFileNames(
-    fs.readdirSync(subjectDir).filter((name) => /\.pdf$/i.test(name))
-  );
+  const entries = fs.readdirSync(subjectDir);
+  const jsonFiles = naturalSortFileNames(entries.filter((name) => /\.json$/i.test(name)));
+  const pdfFiles = naturalSortFileNames(entries.filter((name) => /\.pdf$/i.test(name)));
 
-  if (pdfFiles.length === 0) {
+  if (jsonFiles.length === 0 && pdfFiles.length === 0) {
     return { sourceCount: 0, items: [] };
   }
 
@@ -335,25 +335,49 @@ export async function parseDailyTasksForSubjectDir(subjectDir, { subjectId = '',
     .replace(/[^a-z0-9_-]/g, '') || 'item';
 
   const allItems = [];
-  for (const fileName of pdfFiles) {
+  for (const fileName of jsonFiles) {
     const filePath = path.join(subjectDir, fileName);
     try {
-      const rawText = await extractTextFromPdfFile(filePath);
-      const parsed = parseDailyTasksFromText(rawText, {
-        prefix: normalizedPrefix,
-        startIndex: allItems.length + 1,
-      });
-      allItems.push(...parsed);
+      const raw = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+      const list = Array.isArray(raw) ? raw : Array.isArray(raw?.items) ? raw.items : [];
+      for (const item of list) {
+        if (item && typeof item === 'object' && item.term) {
+          allItems.push({
+            id: item.id || `dt-${normalizedPrefix}-${String(allItems.length + 1).padStart(3, '0')}`,
+            ...item,
+          });
+        }
+      }
     } catch (err) {
       console.warn(
-        `[sync-daily-tasks] Failed to parse ${path.basename(subjectDir)}/${fileName}:`,
+        `[sync-daily-tasks] Failed to parse JSON ${path.basename(subjectDir)}/${fileName}:`,
         err?.message || err
       );
     }
   }
 
+  if (pdfFiles.length > 0) {
+    const { extractTextFromPdfFile } = await import('../legacy/parsers/pdfTextExtractor.mjs');
+    for (const fileName of pdfFiles) {
+      const filePath = path.join(subjectDir, fileName);
+      try {
+        const rawText = await extractTextFromPdfFile(filePath);
+        const parsed = parseDailyTasksFromText(rawText, {
+          prefix: normalizedPrefix,
+          startIndex: allItems.length + 1,
+        });
+        allItems.push(...parsed);
+      } catch (err) {
+        console.warn(
+          `[sync-daily-tasks] Failed to parse ${path.basename(subjectDir)}/${fileName}:`,
+          err?.message || err
+        );
+      }
+    }
+  }
+
   return {
-    sourceCount: pdfFiles.length,
+    sourceCount: jsonFiles.length + pdfFiles.length,
     items: allItems,
   };
 }

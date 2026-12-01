@@ -7,7 +7,12 @@ import {
   normalizeWhitespace,
   splitQuestionChunks,
   stripInlineAnswerKeyPipeJunk,
+  stripTrailingSectionHeaders,
 } from './textCleaner.mjs';
+
+function collapseInlineWhitespace(str = '') {
+  return String(str || '').replace(/\s+/g, ' ').trim();
+}
 
 function splitNguVanParts(examBody = '') {
   const text = String(examBody || '');
@@ -42,6 +47,22 @@ function splitNguVanParts(examBody = '') {
   return result;
 }
 
+function selectConsecutiveNumberedMatches(matches = []) {
+  if (matches.length < 4) return [];
+  for (let start = matches.length - 4; start >= 0; start -= 1) {
+    const slice = matches.slice(start, start + 4);
+    if (
+      Number(slice[0][1]) === 1 &&
+      Number(slice[1][1]) === 2 &&
+      Number(slice[2][1]) === 3 &&
+      Number(slice[3][1]) === 4
+    ) {
+      return slice;
+    }
+  }
+  return [];
+}
+
 function parseStatementsFromChunk(chunkText, tfKeyEntry = {}) {
   const letterToIdx = { a: 1, b: 2, c: 3, d: 4, 1: 1, 2: 2, 3: 3, 4: 4 };
   const ansMap = tfKeyEntry.answers || {};
@@ -55,20 +76,34 @@ function parseStatementsFromChunk(chunkText, tfKeyEntry = {}) {
     .replace(/\s+Đúng\s+Sai\s*(?=\n|$)/gi, '')
     .trim();
 
-  const stmtRegex =
-    /(?:^|\n)\s*([a-dA-D1-4])\s*[).]\s*([\s\S]*?)(?=(?:\n\s*[a-dA-D1-4]\s*[).]\s*)|$)/g;
-  const matches = [...cleanedChunk.matchAll(stmtRegex)];
+  const letterRegex =
+    /(?:^|\n)\s*([a-dA-D])\s*[).]\s+([\s\S]*?)(?=(?:\n\s*[a-dA-D]\s*[).]\s+)|$)/g;
+  const letterMatches = [...cleanedChunk.matchAll(letterRegex)];
+  const distinctLetters = new Set(letterMatches.map((m) => m[1].toLowerCase()));
+
+  let selectedMatches = [];
+  if (distinctLetters.size === 4) {
+    selectedMatches = letterMatches;
+  } else {
+    const numRegex =
+      /(?:^|\n)\s*([1-4])\s*[).]\s+(?!\d)([\s\S]*?)(?=(?:\n\s*[1-4]\s*[).]\s+(?!\d))|$)/g;
+    const numMatches = [...cleanedChunk.matchAll(numRegex)];
+    selectedMatches = selectConsecutiveNumberedMatches(numMatches);
+    if (selectedMatches.length === 0 && letterMatches.length > 0) {
+      selectedMatches = letterMatches;
+    }
+  }
 
   let passageText = cleanedChunk;
-  if (matches.length > 0) {
-    passageText = cleanedChunk.slice(0, matches[0].index).trim();
+  if (selectedMatches.length > 0) {
+    passageText = cleanedChunk.slice(0, selectedMatches[0].index).trim();
   }
   passageText = stripInlineAnswerKeyPipeJunk(passageText.replace(/\s+Đúng\s+Sai\s*$/i, '').trim());
 
   const statements = [1, 2, 3, 4].map((idx) => {
-    const found = matches.find((m) => letterToIdx[m[1].toLowerCase()] === idx);
+    const found = selectedMatches.find((m) => letterToIdx[m[1].toLowerCase()] === idx);
     const stText = found
-      ? stripInlineAnswerKeyPipeJunk(normalizeWhitespace(found[2]))
+      ? stripInlineAnswerKeyPipeJunk(collapseInlineWhitespace(found[2]))
       : '';
     const conflict = conflicts.find((c) => c.index === idx) || null;
     return {
@@ -90,18 +125,24 @@ function parseStatementsFromChunk(chunkText, tfKeyEntry = {}) {
 
 function parseMcqFromChunk(chunkText, qNum, mcqEntry = {}) {
   const cleaned = String(chunkText || '').replace(/\t\|\t/g, ' ');
-  const optRegex = /(?:^|\n|\s)([A-D])\s*[.)]\s*([\s\S]*?)(?=(?:\s+[A-D]\s*[.)]\s*)|$)/g;
-  const matches = [...cleaned.matchAll(optRegex)];
+  const lineOptRegex =
+    /(?:^|\n)\s*([A-D])\s*[.)]\s+([\s\S]*?)(?=(?:\n\s*[A-D]\s*[.)]\s+)|$)/g;
+  let matches = [...cleaned.matchAll(lineOptRegex)];
+  if (new Set(matches.map((m) => m[1].toUpperCase())).size < 4) {
+    const inlineOptRegex =
+      /(?:^|\n|\s)([A-D])\s*[.)]\s+([\s\S]*?)(?=(?:\s+[A-D]\s*[.)]\s+)|$)/g;
+    matches = [...cleaned.matchAll(inlineOptRegex)];
+  }
   const questionText =
     matches.length > 0
-      ? normalizeWhitespace(cleaned.slice(0, matches[0].index))
-      : normalizeWhitespace(cleaned);
+      ? collapseInlineWhitespace(cleaned.slice(0, matches[0].index))
+      : collapseInlineWhitespace(cleaned);
 
   const options = { A: '', B: '', C: '', D: '' };
   for (const m of matches) {
     const key = m[1].toUpperCase();
     if (options[key] !== undefined) {
-      options[key] = stripInlineAnswerKeyPipeJunk(normalizeWhitespace(m[2]));
+      options[key] = stripInlineAnswerKeyPipeJunk(collapseInlineWhitespace(m[2]));
     }
   }
 
@@ -210,7 +251,7 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
 
   const rawLines = String(chunkText || '').split('\n');
   const firstTableIdx = rawLines.findIndex(
-    (line) => line.includes('\t|\t') || /^\s*1\s*[.)]\s*/.test(line)
+    (line) => line.includes('\t|\t') || /^\s*1\s*[.)]\s+(?!\d)/.test(line)
   );
 
   const preTableLines = firstTableIdx > 0 ? rawLines.slice(0, firstTableIdx) : [];
@@ -223,8 +264,8 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
   let instruction = '';
   let passage = '';
   if (preTableText) {
-    if (/^Ghép\s+mỗi/i.test(preTableText) && preTableText.length <= 160) {
-      instruction = normalizeWhitespace(preTableText);
+    if (/^(?:Hãy\s+)?(?:Ghép|Nối)\b/i.test(preTableText) && preTableText.length <= 280) {
+      instruction = collapseInlineWhitespace(preTableText);
     } else {
       passage = preTableText;
     }
@@ -232,6 +273,7 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
 
   const leftLines = [];
   const rightLines = [];
+  let lastColumn = null;
   for (const line of tableLines) {
     if (line.includes('\t|\t')) {
       const [leftPart, ...restParts] = line.split('\t|\t');
@@ -239,14 +281,19 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
       const rTrim = restParts.join(' ').replace(/[ \t]+/g, ' ').trim();
       if (lTrim) leftLines.push(lTrim);
       if (rTrim) rightLines.push(rTrim);
+      if (rTrim && !lTrim) lastColumn = 'right';
+      else if (lTrim && !rTrim) lastColumn = 'left';
+      else lastColumn = 'both';
     } else {
       const trimmed = line.replace(/[ \t]+/g, ' ').trim();
       if (!trimmed) continue;
-      if (/^[1-4]\s*[.)]\s*/.test(trimmed)) {
+      if (/^[1-4]\s*[.)]\s+(?!\d)/.test(trimmed)) {
         leftLines.push(trimmed);
-      } else if (/^[A-F]\s*[.)]\s*/.test(trimmed)) {
+        lastColumn = 'left';
+      } else if (/^[A-F]\s*[.)]\s+/.test(trimmed)) {
         rightLines.push(trimmed);
-      } else if (rightLines.length > 0 && leftLines.length === 0) {
+        lastColumn = 'right';
+      } else if (lastColumn === 'right') {
         rightLines.push(trimmed);
       } else {
         leftLines.push(trimmed);
@@ -257,12 +304,12 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
   const leftMatches = [
     ...leftLines
       .join('\n')
-      .matchAll(/(?:^|\n)\s*([1-4])\s*[.)]\s*([\s\S]*?)(?=(?:\n\s*[1-4]\s*[.)]\s*)|$)/g),
+      .matchAll(/(?:^|\n)\s*([1-4])\s*[.)]\s+(?!\d)([\s\S]*?)(?=(?:\n\s*[1-4]\s*[.)]\s+(?!\d))|$)/g),
   ];
   const rightMatches = [
     ...rightLines
       .join('\n')
-      .matchAll(/(?:^|\n)\s*([A-F])\s*[.)]\s*([\s\S]*?)(?=(?:\n\s*[A-F]\s*[.)]\s*)|$)/g),
+      .matchAll(/(?:^|\n)\s*([A-F])\s*[.)]\s+([\s\S]*?)(?=(?:\n\s*[A-F]\s*[.)]\s+)|$)/g),
   ];
 
   const usedAnswers = new Set();
@@ -273,7 +320,7 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
     prompts.push({
       id: i,
       index: i,
-      text: found ? stripInlineAnswerKeyPipeJunk(normalizeWhitespace(found[2])) : '',
+      text: found ? stripInlineAnswerKeyPipeJunk(collapseInlineWhitespace(found[2])) : '',
       correctAnswer: ans,
       explanationVi: pairExps[i] || '',
     });
@@ -282,7 +329,7 @@ function parseMatchingFromChunk(chunkText, matchingEntry = {}) {
   const unusedLetters = [];
   for (const letter of ['A', 'B', 'C', 'D', 'E', 'F']) {
     const found = rightMatches.find((m) => m[1].toUpperCase() === letter);
-    options[letter] = found ? stripInlineAnswerKeyPipeJunk(normalizeWhitespace(found[2])) : '';
+    options[letter] = found ? stripInlineAnswerKeyPipeJunk(collapseInlineWhitespace(found[2])) : '';
     if (!usedAnswers.has(letter) && options[letter]) {
       unusedLetters.push(`${letter} ("${options[letter]}")`);
     }
@@ -396,10 +443,12 @@ export function parseNguVanExamText(
   if (part4Text) {
     const essayQ = p4Ordered[0];
     const qNum = essayQ?.number ?? 21;
-    const rawPrompt = essayQ
-      ? essayQ.body
-      : part4Text.replace(/^\s*(?:PHẦN|PART)\s*(?:IV|4)\b[^\n]*\n?/i, '').trim();
-    const qPrompt = normalizeWhitespace(rawPrompt);
+    const rawPrompt = (
+      essayQ
+        ? essayQ.body
+        : part4Text.replace(/^\s*(?:PHẦN|PART)\s*(?:IV|4)\b[^\n]*\n?/i, '').trim()
+    ).replace(/(?:^|\n)\s*(?:ĐÁP\s+ÁN|ANSWER\s+KEY)\b[\s\S]*$/i, '');
+    const qPrompt = collapseInlineWhitespace(stripTrailingSectionHeaders(rawPrompt));
 
     if (qPrompt) {
       part4Items.push({

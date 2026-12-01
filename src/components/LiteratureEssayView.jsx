@@ -13,6 +13,7 @@ import {
   countParagraphs,
   countVietnameseWords,
 } from '../utils/essayGrader';
+import PassageNotes from './PassageNotes';
 
 export default function LiteratureEssayView({
   item,
@@ -91,6 +92,17 @@ export default function LiteratureEssayView({
           </div>
         </div>
 
+        {(item?.leadInQuote || item?.passage) && (
+          <div className="mt-3 rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3.5 text-sm font-medium leading-relaxed text-[#2D2A26] dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200">
+            <p className="font-reading whitespace-pre-line">{item.leadInQuote || item.passage}</p>
+            {(item.leadInSource || item.quoteSource) && (
+              <p className="mt-1.5 text-[11px] font-semibold italic text-[#78716C] dark:text-slate-400">
+                — {item.leadInSource || item.quoteSource}
+              </p>
+            )}
+          </div>
+        )}
+
         <div
           className={`mt-3 rounded-xl border-2 border-[#E7E2D5] bg-white/85 p-3.5 text-sm font-bold leading-relaxed text-[#2D2A26] dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100 ${
             examLargeDesktop ? 'lg:p-4 lg:text-base' : ''
@@ -99,8 +111,10 @@ export default function LiteratureEssayView({
           <span className="mr-1.5 font-black text-[#7D43C7] dark:text-purple-300">
             Câu {questionNumber}.
           </span>
-          {item?.prompt}
+          <span className="whitespace-pre-line">{item?.prompt}</span>
         </div>
+
+        {item?.notes && <PassageNotes notes={item.notes} className="mt-3" />}
       </div>
 
       {/* Writing Area & Live Word Counter */}

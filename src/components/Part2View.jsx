@@ -1,5 +1,6 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
 import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from '../utils/examStore';
+import PassageNotes from './PassageNotes';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
@@ -105,8 +106,8 @@ export default function Part2View({
   };
 
   const stickyPassageCls = isSoloMode
-    ? 'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-1 lg:pb-4 custom-scrollbar'
-    : 'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
+    ? 'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-11rem)] lg:overflow-y-auto lg:pr-1 lg:pb-10 scroll-smooth custom-scrollbar'
+    : 'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 lg:pb-8 scroll-smooth custom-scrollbar';
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
@@ -162,19 +163,27 @@ export default function Part2View({
                     examLargeDesktop ? 'lg:rounded-2xl lg:p-5' : ''
                   }`}
                 >
-                  <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase text-[#46A302]">
-                    Đoạn {idx + 1}
-                  </span>
-                  <span>{renderParagraphWithMarkers(para)}</span>
+                  {subjectConfig?.id !== 'literature' && (displayParagraphs.length > 1 || tfCount > 0) && (
+                    <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase text-[#46A302]">
+                      Đoạn {idx + 1}
+                    </span>
+                  )}
+                  <span className="whitespace-pre-line">{renderParagraphWithMarkers(para)}</span>
                 </div>
               ))}
             </div>
+
+            {item.notes && <PassageNotes notes={item.notes} className="mt-3" />}
           </article>
         </div>
         )}
 
         {/* Right Column: T/F Groups + Multiple Choice Questions */}
-        <div className={`min-w-0 space-y-3.5 pb-4 ${hasPassage ? 'lg:col-span-6' : 'lg:col-span-12'} ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
+        <div
+          className={`min-w-0 space-y-3.5 ${
+            isSoloMode ? 'pb-24 sm:pb-28' : 'pb-10 sm:pb-12'
+          } ${hasPassage ? 'lg:col-span-6' : 'lg:col-span-12'} ${examLargeDesktop ? 'lg:space-y-5' : ''}`}
+        >
           {/* True/False Groups */}
           {(item.tfGroups || []).map((group, gIdx) => {
             const displayGroupNum = isSoloMode ? gIdx + 1 : group.number;
@@ -239,7 +248,7 @@ export default function Part2View({
                           }`}
                         >
                           <p
-                            className={`text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                            className={`whitespace-pre-line text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
                               examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
                             }`}
                           >
@@ -355,12 +364,20 @@ export default function Part2View({
                   </div>
 
                   <p
-                    className={`mb-2.5 text-[13.5px] font-extrabold leading-snug text-[#3C3C3C] sm:text-sm ${
+                    className={`mb-2.5 whitespace-pre-line text-[13.5px] font-extrabold leading-snug text-[#3C3C3C] sm:text-sm ${
                       examLargeDesktop ? 'lg:mb-4 lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
                     }`}
                   >
                     {q.question}
                   </p>
+
+                  {(q.passage || q.quote) && (
+                    <div className="font-reading mb-3 whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3 text-[13px] font-medium leading-relaxed text-[#2D2A26] sm:text-sm">
+                      {q.passage || q.quote}
+                    </div>
+                  )}
+
+                  {q.notes && <PassageNotes notes={q.notes} className="mb-3" />}
 
                   <div className={`space-y-2 ${examLargeDesktop ? 'lg:space-y-3' : ''}`}>
                     {['A', 'B', 'C', 'D'].map((letter) => {
@@ -409,7 +426,9 @@ export default function Part2View({
                           >
                             {letter}
                           </span>
-                          <span className="min-w-0 flex-1 break-words leading-snug">{q.options[letter]}</span>
+                          <span className="min-w-0 flex-1 whitespace-pre-line break-words leading-snug">
+                            {q.options[letter]}
+                          </span>
                         </button>
                       );
                     })}

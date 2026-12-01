@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { BookOpenCheck, Check, PenLine, X } from 'lucide-react';
 import LiteratureEssayView from './LiteratureEssayView';
+import PassageNotes from './PassageNotes';
 import { getExplanationVi } from '../utils/examStore';
 
 function ShortAnswerPart4View({
@@ -92,6 +93,8 @@ function ShortAnswerPart4View({
                   {b.prompt}
                 </p>
               )}
+
+              {b.notes && <PassageNotes notes={b.notes} className="mb-3" />}
 
               <div className="flex flex-wrap items-center gap-2.5">
                 <input
@@ -269,7 +272,7 @@ function ClozePart4View({
             </div>
 
             <div
-              className={`font-reading pt-3 text-[14.5px] font-medium leading-[2.45] text-[#2D2A26] sm:text-[15px] ${
+              className={`font-reading whitespace-pre-line pt-3 text-[14.5px] font-medium leading-[2.45] text-[#2D2A26] sm:text-[15px] ${
                 examLargeDesktop
                   ? 'lg:pt-4 lg:text-base xl:text-[17px] lg:leading-[2.55]'
                   : ''
@@ -383,6 +386,7 @@ function ClozePart4View({
                 );
               })}
             </div>
+            {item.notes && <PassageNotes notes={item.notes} className="mt-3" />}
             {item.source && (
               <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
                 Nguồn: {item.source}

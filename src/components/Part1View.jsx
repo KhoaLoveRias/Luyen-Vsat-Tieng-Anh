@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi, getStatementAnswer } from '../utils/examStore';
+import PassageNotes from './PassageNotes';
 
 const KIND_STYLES = {
   notice: {
@@ -223,6 +224,12 @@ export default function Part1View({
               {item.text}
             </div>
 
+            {item.notes && (
+              <div className="px-3.5 pb-3 lg:px-5 lg:pb-4">
+                <PassageNotes notes={item.notes} />
+              </div>
+            )}
+
             {item.source && (
               <div className="border-t border-[#E7E2D5] bg-[#F7F3E9]/70 px-3.5 py-2 text-[11px] font-semibold italic text-[#78716C] lg:px-5">
                 Nguồn: {item.source}
@@ -232,7 +239,7 @@ export default function Part1View({
         </div>
 
         {/* Right Column: 4 Statements T / F */}
-        <div className={`space-y-2.5 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
+        <div className={`space-y-2.5 pb-4 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
           {item.statements.map((st) => {
             const selected = answers?.[st.id] ?? null;
             const res = resultMap.get(st.id);
@@ -261,7 +268,7 @@ export default function Part1View({
                   }`}
                 >
                   <div
-                    className={`flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                    className={`min-w-0 flex-1 break-words text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
                       examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
                     }`}
                   >
@@ -272,7 +279,7 @@ export default function Part1View({
                     >
                       {st.id}
                     </span>
-                    {st.text}
+                    <span className="whitespace-pre-line">{st.text}</span>
                   </div>
 
                   <div

@@ -1,6 +1,7 @@
 import { AlertTriangle, BookOpenCheck, Check, GitCompareArrows, X } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi } from '../utils/examStore';
+import PassageNotes from './PassageNotes';
 
 const CATEGORY_META = {
   social: {
@@ -41,6 +42,10 @@ const CATEGORY_META = {
   },
   discourse: {
     label: 'Phương thức biểu đạt',
+    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+  },
+  'reading-match': {
+    label: 'Đọc hiểu – Ghép nối',
     badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
   },
 };
@@ -87,7 +92,244 @@ export default function Part3View({
   };
 
   const stickyPassageCls =
-    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
+    'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 scroll-smooth custom-scrollbar';
+
+  const hasPassage = Boolean(String(item?.passage || '').trim());
+
+  const headerStrip = (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(questionNumber !== null || embedded) && (
+          <span
+            className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+              examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
+            }`}
+          >
+            Câu {questionNumber ?? 1}
+          </span>
+        )}
+        <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
+        <h2
+          className={`text-sm font-black text-[#2D2A26] ${
+            examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
+          }`}
+        >
+          Nối cột 4×6
+        </h2>
+        <span
+          className={`badge-3d rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
+        >
+          {cat.label}
+        </span>
+      </div>
+      {scoreBadge}
+    </div>
+  );
+
+  const instructionBox = (
+    <p
+      className={`whitespace-pre-line rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
+        examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
+      }`}
+    >
+      {item.instruction}
+    </p>
+  );
+
+  const optionsPoolBlock = (
+    <div>
+      <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#78716C]">
+        Lựa chọn A–F (dư 2 câu nhiễu)
+      </h3>
+      <div
+        className={`grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 ${
+          examLargeDesktop ? 'lg:gap-3' : ''
+        }`}
+      >
+        {OPTION_KEYS.map((key) => {
+          const isSelectedSomewhere = Boolean(chosenCounts[key]);
+          const isDistractor = isRevealed && !usedAnswersSet.has(key);
+
+          return (
+            <div
+              key={key}
+              className={`font-reading flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
+                examLargeDesktop
+                  ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
+                  : ''
+              } ${
+                isDistractor
+                  ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
+                  : isSelectedSomewhere && !isRevealed
+                    ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75] ring-2 ring-[#84D8FF]/70'
+                    : 'border-[#ECE7DC] bg-white/85 text-[#2D2A26]'
+              }`}
+            >
+              <span
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-black ${
+                  examLargeDesktop ? 'lg:h-7 lg:w-7 lg:rounded-lg lg:text-sm' : ''
+                } ${
+                  isDistractor
+                    ? 'bg-[#FFC800] text-[#78350F]'
+                    : isSelectedSomewhere && !isRevealed
+                      ? 'bg-[#1CB0F6] text-white'
+                      : 'border border-[#E5E5E5] bg-white text-[#555555]'
+                }`}
+              >
+                {key}
+              </span>
+              <div className="min-w-0 flex-1 whitespace-pre-line break-words leading-relaxed">
+                <span>{item.options[key]}</span>
+                {isDistractor && (
+                  <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-[#B86800]">
+                    Nhiễu
+                  </span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+
+  const promptsBlock = (
+    <>
+      <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
+        Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
+      </h3>
+
+      {item.prompts.map((p) => {
+        const selected = answers?.[p.id] || '';
+        const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
+        const res = resultMap.get(p.id);
+
+        let rowCls = 'border-[#E2E8F0] bg-white';
+        let rowAnim = '';
+        if (isRevealed && res) {
+          rowCls = res.isCorrect
+            ? 'border-[#89E219] bg-[#F1FBE8]'
+            : 'border-[#FF9E9E] bg-[#FFF5F5]';
+          rowAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
+        }
+
+        return (
+          <div
+            key={p.id}
+            className={`rounded-2xl border-2 border-b-4 p-3 transition-colors ${
+              examLargeDesktop ? 'lg:p-4 xl:p-5' : ''
+            } ${rowCls} ${rowAnim}`}
+          >
+            <div
+              className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
+                examLargeDesktop ? 'lg:flex-col lg:items-stretch lg:gap-3.5' : ''
+              }`}
+            >
+              <p
+                className={`min-w-0 flex-1 whitespace-pre-line break-words text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                  examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
+                }`}
+              >
+                <span
+                  className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                    examLargeDesktop ? 'lg:mr-2 lg:h-7 lg:w-7 lg:text-xs' : ''
+                  } ${theme.numberBadge}`}
+                >
+                  {p.id}
+                </span>
+                {p.text}
+              </p>
+
+              <div
+                role="group"
+                aria-label={`Chọn đáp án A–F cho ý ${p.id}`}
+                className={`flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center ${
+                  examLargeDesktop ? 'lg:gap-2 xl:gap-2.5 lg:self-end' : ''
+                }`}
+              >
+                {OPTION_KEYS.map((letter) => {
+                  const isChosen = selected === letter;
+                  let btnCls =
+                    'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
+
+                  if (!isRevealed && isChosen) {
+                    btnCls =
+                      'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
+                  } else if (isRevealed && res) {
+                    if (letter === res.correctAnswer && isChosen) {
+                      btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
+                    } else if (isChosen && !res.isCorrect) {
+                      btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
+                    } else if (letter === res.correctAnswer && !res.isCorrect) {
+                      btnCls =
+                        'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
+                    } else {
+                      btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={letter}
+                      type="button"
+                      data-sound="tick"
+                      disabled={isRevealed}
+                      onClick={() => handleToggleOption(p.id, letter)}
+                      className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition active:duration-75 ${
+                        !isRevealed && isChosen ? 'animate-match-pop' : ''
+                      } ${
+                        examLargeDesktop
+                          ? 'lg:h-10 lg:w-10 xl:h-11 xl:w-11 lg:rounded-2xl lg:text-base'
+                          : ''
+                      } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
+                    >
+                      {letter}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {selected && !isRevealed && (
+              <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
+                <strong className="text-[#1899D6]">{selected}.</strong> {item.options[selected]}
+              </p>
+            )}
+
+            {isDuplicate && (
+              <p className="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#CC7700]">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                Đang chọn trùng {selected} cho nhiều vế.
+              </p>
+            )}
+
+            {isRevealed && res && (
+              <div className="mt-2 text-xs font-extrabold">
+                {res.isCorrect ? (
+                  <span className="inline-flex items-center gap-1 text-[#46A302]">
+                    <Check className="h-4 w-4" /> Chính xác ({res.correctAnswer})
+                  </span>
+                ) : (
+                  <div className="space-y-1">
+                    <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                      <X className="h-4 w-4" />
+                      {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
+                      <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
+                        {res.correctAnswer}
+                      </strong>
+                    </span>
+                    <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
+                      <strong>{res.correctAnswer}.</strong> {item.options[res.correctAnswer]}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
 
   const content = (
     <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
@@ -97,250 +339,67 @@ export default function Part3View({
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
-        {/* Left Column: Header Strip + Instruction + Options A–F Reference Pool (Sticky on Desktop) */}
-        <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
-          <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(questionNumber !== null || embedded) && (
-                  <span
-                    className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
-                      examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
-                    }`}
-                  >
-                    Câu {questionNumber ?? 1}
-                  </span>
+        {hasPassage ? (
+          <>
+            {/* Left Column (with Passage): Sticky Passage + Notes + Source */}
+            <div className={`space-y-3 lg:col-span-5 ${stickyPassageCls}`}>
+              <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+                {headerStrip}
+
+                {item.passageTitle && (
+                  <h3 className="mt-3 text-xs font-black uppercase tracking-wide text-[#78716C] sm:text-sm">
+                    {item.passageTitle}
+                  </h3>
                 )}
-                <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
-                <h2
-                  className={`text-sm font-black text-[#2D2A26] ${
-                    examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
-                  }`}
-                >
-                  Nối cột 4×6
-                </h2>
-                <span
-                  className={`badge-3d rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
-                >
-                  {cat.label}
-                </span>
-              </div>
-              {scoreBadge}
-            </div>
 
-            <p
-              className={`mt-3 rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
-                examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
-              }`}
-            >
-              {item.instruction}
-            </p>
-
-            {item.passage && (
-              <div className="font-reading mt-3 whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-white/90 p-3 text-xs font-medium leading-relaxed text-[#2D2A26] sm:text-[13.5px] lg:p-4 lg:text-sm">
-                {item.passage}
-              </div>
-            )}
-
-            <div className="mt-3">
-              <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#78716C]">
-                Lựa chọn A–F (dư 2 câu nhiễu)
-              </h3>
-              <div
-                className={`grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1 ${
-                  examLargeDesktop ? 'lg:gap-3' : ''
-                }`}
-              >
-                {OPTION_KEYS.map((key) => {
-                  const isSelectedSomewhere = Boolean(chosenCounts[key]);
-                  const isDistractor = isRevealed && !usedAnswersSet.has(key);
-
-                  return (
-                    <div
-                      key={key}
-                      className={`font-reading flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
-                        examLargeDesktop
-                          ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
-                          : ''
-                      } ${
-                        isDistractor
-                          ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
-                          : isSelectedSomewhere && !isRevealed
-                            ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75] ring-2 ring-[#84D8FF]/70'
-                            : 'border-[#ECE7DC] bg-white/85 text-[#2D2A26]'
-                      }`}
-                    >
-                      <span
-                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-black ${
-                          examLargeDesktop ? 'lg:h-7 lg:w-7 lg:rounded-lg lg:text-sm' : ''
-                        } ${
-                          isDistractor
-                            ? 'bg-[#FFC800] text-[#78350F]'
-                            : isSelectedSomewhere && !isRevealed
-                              ? 'bg-[#1CB0F6] text-white'
-                              : 'border border-[#E5E5E5] bg-white text-[#555555]'
-                        }`}
-                      >
-                        {key}
-                      </span>
-                      <div className="min-w-0 flex-1 leading-relaxed">
-                        <span>{item.options[key]}</span>
-                        {isDistractor && (
-                          <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-[#B86800]">
-                            Nhiễu
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {item.source && (
-              <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
-                Nguồn: {item.source}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Right Column: Prompts 1–4 with Tactile 3D Letter Pills [A]–[F] */}
-        <div className={`space-y-2.5 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
-            Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
-          </h3>
-
-          {item.prompts.map((p) => {
-            const selected = answers?.[p.id] || '';
-            const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
-            const res = resultMap.get(p.id);
-
-            let rowCls = 'border-[#E2E8F0] bg-white';
-            let rowAnim = '';
-            if (isRevealed && res) {
-              rowCls = res.isCorrect
-                ? 'border-[#89E219] bg-[#F1FBE8]'
-                : 'border-[#FF9E9E] bg-[#FFF5F5]';
-              rowAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
-            }
-
-            return (
-              <div
-                key={p.id}
-                className={`rounded-2xl border-2 border-b-4 p-3 transition-colors ${
-                  examLargeDesktop ? 'lg:p-4 xl:p-5' : ''
-                } ${rowCls} ${rowAnim}`}
-              >
-                <div
-                  className={`flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between ${
-                    examLargeDesktop ? 'lg:flex-col lg:items-stretch lg:gap-3.5' : ''
-                  }`}
-                >
-                  <p
-                    className={`flex-1 text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
-                      examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
-                    }`}
-                  >
-                    <span
-                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${
-                        examLargeDesktop ? 'lg:mr-2 lg:h-7 lg:w-7 lg:text-xs' : ''
-                      } ${theme.numberBadge}`}
-                    >
-                      {p.id}
-                    </span>
-                    {p.text}
-                  </p>
-
-                  <div
-                    role="group"
-                    aria-label={`Chọn đáp án A–F cho ý ${p.id}`}
-                    className={`flex shrink-0 flex-wrap items-center gap-1.5 self-end sm:self-center ${
-                      examLargeDesktop ? 'lg:gap-2 xl:gap-2.5 lg:self-end' : ''
-                    }`}
-                  >
-                    {OPTION_KEYS.map((letter) => {
-                      const isChosen = selected === letter;
-                      let btnCls =
-                        'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
-
-                      if (!isRevealed && isChosen) {
-                        btnCls =
-                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
-                      } else if (isRevealed && res) {
-                        if (letter === res.correctAnswer && isChosen) {
-                          btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
-                        } else if (isChosen && !res.isCorrect) {
-                          btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
-                        } else if (letter === res.correctAnswer && !res.isCorrect) {
-                          btnCls =
-                            'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
-                        } else {
-                          btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
-                        }
-                      }
-
-                      return (
-                        <button
-                          key={letter}
-                          type="button"
-                          data-sound="tick"
-                          disabled={isRevealed}
-                          onClick={() => handleToggleOption(p.id, letter)}
-                          className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition active:duration-75 ${
-                            !isRevealed && isChosen ? 'animate-match-pop' : ''
-                          } ${
-                            examLargeDesktop
-                              ? 'lg:h-10 lg:w-10 xl:h-11 xl:w-11 lg:rounded-2xl lg:text-base'
-                              : ''
-                          } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
-                        >
-                          {letter}
-                        </button>
-                      );
-                    })}
-                  </div>
+                <div className="font-reading mt-3 whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-white/90 p-3 text-[14px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[14.5px] lg:p-4 lg:text-[15.5px]">
+                  {item.passage}
                 </div>
 
-                {selected && !isRevealed && (
-                  <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
-                    <strong className="text-[#1899D6]">{selected}.</strong> {item.options[selected]}
-                  </p>
-                )}
+                {item.notes && <PassageNotes notes={item.notes} className="mt-3" />}
 
-                {isDuplicate && (
-                  <p className="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#CC7700]">
-                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
-                    Đang chọn trùng {selected} cho nhiều vế.
-                  </p>
-                )}
-
-                {isRevealed && res && (
-                  <div className="mt-2 text-xs font-extrabold">
-                    {res.isCorrect ? (
-                      <span className="inline-flex items-center gap-1 text-[#46A302]">
-                        <Check className="h-4 w-4" /> Chính xác ({res.correctAnswer})
-                      </span>
-                    ) : (
-                      <div className="space-y-1">
-                        <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
-                          <X className="h-4 w-4" />
-                          {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
-                          <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
-                            {res.correctAnswer}
-                          </strong>
-                        </span>
-                        <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
-                          <strong>{res.correctAnswer}.</strong> {item.options[res.correctAnswer]}
-                        </p>
-                      </div>
-                    )}
+                {item.source && (
+                  <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
+                    Nguồn: {item.source}
                   </div>
                 )}
               </div>
-            );
-          })}
-        </div>
+            </div>
+
+            {/* Right Column (with Passage): Instruction + A–F Pool + 1–4 Prompts */}
+            <div className={`space-y-3 pb-12 lg:col-span-7 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
+              {instructionBox}
+              <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+                {optionsPoolBlock}
+              </div>
+              <div className={`space-y-2.5 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
+                {promptsBlock}
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            {/* Left Column (Compact, no passage): Header Strip + Instruction + Options A–F */}
+            <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
+              <div className="passage-paper space-y-3 rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+                {headerStrip}
+                {instructionBox}
+                {optionsPoolBlock}
+                {item.notes && <PassageNotes notes={item.notes} />}
+                {item.source && (
+                  <div className="border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
+                    Nguồn: {item.source}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column (Compact): Prompts 1–4 */}
+            <div className={`space-y-2.5 pb-10 lg:col-span-6 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
+              {promptsBlock}
+            </div>
+          </>
+        )}
       </div>
 
       {/* Vietnamese Explanations */}

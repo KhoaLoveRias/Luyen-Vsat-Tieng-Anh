@@ -2,356 +2,525 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { parseAnswerKey, parseLiteratureRubric } from './parsers/answerKeyParser.mjs';
-import { SUBJECT_PARSERS } from './parsers/index.mjs';
-import { extractTextFromPdfFile } from './parsers/pdfTextExtractor.mjs';
+import { normalizeExamJsonRecord } from './examSchema.mjs';
 import { syncAllExams } from './syncExams.mjs';
 import { validateExamRecord } from './validateExams.mjs';
 import { computeWordCountAnalysis, formatRubricToText } from '../src/utils/essayGrader.js';
 import { normalizeAiGrade } from '../api/grade-essay.js';
 
-function testEnglishPipeAndCorruptedArrow() {
-  const sampleText = `
-KỲ THI ĐÁNH GIÁ ĐẦU VÀO ĐẠI HỌC TRÊN MÁY TÍNH
-PART 1 - Questions 1-7
-Messages / Notices / Advertisements\t|\tStatements\t|\tT\t|\tF
-Question 1\t|\t1. Metro Line B starts earlier on weekdays than on weekends.
-METRO LINE B SERVICE NOTICE\t|\t2. All passengers automatically get a 10% discount at ticket counters.
-Metro Line B operates daily from 5:30 a.m. to 11:30 p.m.\t|\t3. On Saturday nights, trains stop running at 11:30 p.m.
-Tickets bought online receive a 10% discount.\t|\t4. Express trains run four times an hour during peak periods.
-Page 1 of 4
+function testEnglishJsonSchemaAndValidator() {
+  const sampleEnglish = {
+    schemaVersion: '2.0',
+    id: 'tieng-anh-099',
+    subjectId: 'english',
+    subjectSlug: 'tieng-anh',
+    examNumber: 99,
+    code: 'Đề 099',
+    title: 'Đề thi V-SAT Tiếng Anh 099',
+    durationSeconds: 3600,
+    totalQuestions: 25,
+    parts: {
+      part1: [
+        {
+          id: 'tieng-anh-099-p1-q1',
+          number: 1,
+          kind: 'notice',
+          title: 'Question 1 (Đề 099)',
+          text: 'METRO LINE B SERVICE NOTICE\nMetro Line B operates daily from 5:30 a.m. to 11:30 p.m.',
+          statements: [
+            { id: 1, index: 1, label: 'a', text: 'Trains start at 5:30 a.m.', correctAnswer: 'TRUE', explanationVi: 'Thông báo ghi từ 5:30 sáng.' },
+            { id: 2, index: 2, label: 'b', text: 'Trains stop at 10:00 p.m.', correctAnswer: 'FALSE', explanationVi: 'Tàu chạy đến 11:30 tối.' },
+            { id: 3, index: 3, label: 'c', text: 'Service runs daily.', correctAnswer: 'TRUE', explanationVi: 'Từ daily nghĩa là hằng ngày.' },
+            { id: 4, index: 4, label: 'd', text: 'Online tickets cost more.', correctAnswer: 'FALSE', explanationVi: 'Không đề cập tăng giá.' },
+          ],
+        },
+      ],
+      part2: [
+        {
+          id: 'tieng-anh-099-p2',
+          title: 'Reading Passage',
+          paragraphs: ['Vertical farming grows crops indoors in stacked layers.'],
+          tfGroups: [],
+          mcq: [
+            {
+              id: 'tieng-anh-099-p2-q10',
+              number: 10,
+              type: 'detail',
+              question: 'Where are crops grown?',
+              options: { A: 'Indoors', B: 'At sea', C: 'In deserts', D: 'Underground' },
+              correctAnswer: 'A',
+              explanationVi: 'Đoạn văn nêu rõ "indoors".',
+            },
+          ],
+        },
+      ],
+      part3: [
+        {
+          id: 'tieng-anh-099-p3-q16',
+          number: 16,
+          category: 'social',
+          instruction: 'Match each sentence (1–4) with a suitable response (A–F).',
+          prompts: [
+            { id: 1, index: 1, text: 'Hardly had she arrived', correctAnswer: 'B', explanationVi: 'Đảo ngữ Hardly... when.' },
+            { id: 2, index: 2, text: 'Had he studied harder,', correctAnswer: 'A', explanationVi: 'Đảo ngữ điều kiện loại 3.' },
+            { id: 3, index: 3, text: 'It was the manager', correctAnswer: 'C', explanationVi: 'Câu chẻ nhấn mạnh.' },
+            { id: 4, index: 4, text: 'The book, most of which', correctAnswer: 'D', explanationVi: 'Mệnh đề quan hệ.' },
+          ],
+          options: {
+            A: 'he would have passed.',
+            B: 'when the meeting started.',
+            C: 'who signed the contract.',
+            D: 'was written in French, sold well.',
+            E: 'than it rained.',
+            F: 'that she forgot.',
+          },
+        },
+      ],
+      part4: [
+        {
+          id: 'tieng-anh-099-p4',
+          type: 'cloze',
+          title: 'Open Cloze',
+          text: 'Technology puts pressure {{1}} students today.',
+          blanks: [
+            { id: 1, index: 1, number: 21, correctAnswer: 'on', accept: ['on'], focus: 'Preposition', explanationVi: 'Collocation "put pressure on".' },
+          ],
+        },
+      ],
+    },
+  };
 
-PART 2 - Questions 8-15
-Vertical farming allows year-round harvests in controlled environments.
-Question 8
-1. Vertical farming allows fresh produce to be harvested all year.
-2. Traditional farms use less water than vertical farms.
-3. Indoor crops are frequently damaged by droughts.
-4. City farms shorten supply chains.
-Question 10. What does "harvest" mean?
-A. Plant seeds
-B. Gather crops
-C. Sell land
-D. Build roofs
-
-PART 3 - Questions 16-20
-Question 16. Match each number (1–4) with a suitable letter (A–F).
-1. Hardly had she arrived\t|\tA. he would have passed.
-2. Had he studied harder,\t|\tB. when the meeting started.
-3. It was the manager\t|\tC. who signed the contract.
-4. The book, most of which\t|\tD. was written in French, sold well.
-\t|\tE. than it rained.
-\t|\tF. that she forgot.
-
-PART 4 - Questions 21-25
-Technology puts pressure (21) _____ students today. Many devices are made (22) _____ recycled parts, and learners must manage (23) _____ time wisely (24) _____ a great extent while working side (25) _____ side.
-
-ANSWER KEY
-PART 1 (Questions 1-7)
-Question 1 (METRO LINE B): 1. T | 2. F | 3. F | 4. T
-• Ý 1 — TRUE (T): Ngày thường tàu chạy từ 5:30 sáng, sớm hơn cuối tuần (6:30 sáng).
-• Ý 2 — FALSE (F): Giảm giá 10% chỉ áp dụng cho vé mua trực tuyến, không phải tại quầy.
-• Ý 3 — FALSE (F): Cuối tuần tàu hoạt động đến nửa đêm (12:00), không phải 11:30 tối.
-• Ý 4 — TRUE (T): Cứ 15 phút có một chuyến tương đương 4 chuyến mỗi giờ.
-PART 2 (Questions 8-15)
-Question 8: 1. T | 2. F | 3. F | 4. T
-• Ý 1 — TRUE (T): Đoạn văn khẳng định thu hoạch quanh năm.
-• Ý 2 — FALSE (F): Nông trại thẳng đứng tiết kiệm nước hơn truyền thống.
-• Ý 3 — FALSE (F): Trồng trong nhà giúp bảo vệ cây khỏi hạn hán.
-• Ý 4 — TRUE (T): Đặt gần thành phố giúp rút ngắn chuỗi cung ứng.
-Question 10 — Đáp án B: "Harvest" có nghĩa là thu hoạch mùa màng ("Gather crops").
-PART 3 (Questions 16-20)
-Question 16: 1-B | 2-A | 3-C | 4-D
-• 1 \u0000 B: Đảo ngữ Hardly had + S + V3 + when + S + V2.
-• 2 \u0000 A: Đảo ngữ điều kiện loại 3 Had + S + V3.
-• 3 \u0000 C: Câu chẻ nhấn mạnh chủ ngữ người dùng who.
-• 4 \u0000 D: Mệnh đề quan hệ không xác định chỉ vật dùng most of which.
-PART 4 (Questions 21-25)
-Question 21 — Đáp án: on — Collocation cố định "put pressure on".
-Question 22 — Đáp án: from — Cấu trúc "be made from + N".
-Question 23 — Đáp án: their — Tính từ sở hữu quy chiếu về "learners".
-Question 24 — Đáp án: to — Cụm giới từ cố định "to a great extent".
-Question 25 — Đáp án: by — Thành ngữ cố định "side by side".
-Page 4 of 4
-`;
-
-  const parsed = SUBJECT_PARSERS['tieng-anh'](sampleText, {
-    fileName: 'DE_VSAT_TIENG_ANH_028.pdf',
-    examNumber: 28,
-    pdfUrl: '/exams/tieng-anh/DE_VSAT_TIENG_ANH_028.pdf',
-  });
-
-  const q1 = parsed.parts.part1[0];
-  assert.equal(q1.statements.length, 4);
-  assert.deepEqual(
-    q1.statements.map((s) => s.correctAnswer),
-    ['TRUE', 'FALSE', 'FALSE', 'TRUE']
-  );
-
-  for (let i = 0; i < 4; i += 1) {
-    const st = q1.statements[i];
-    assert.ok(!st.text.includes('|'), `Statement ${i + 1} leaked pipe: ${st.text}`);
-    assert.ok(st.explanationVi.length > 10, `Statement ${i + 1} missing explanationVi`);
-    assert.ok(!/Ý\s*[234]/.test(st.explanationVi), `Statement ${i + 1} leaked other bullet`);
-  }
-
-  // Verify Part 3 corrupted \x00 arrow was fixed and each pair got its own explanation
-  const p3 = parsed.parts.part3[0];
-  assert.deepEqual(
-    p3.prompts.map((p) => p.correctAnswer),
-    ['B', 'A', 'C', 'D']
-  );
-  assert.ok(p3.prompts[0].explanationVi.includes('Hardly'));
-  assert.ok(p3.prompts[1].explanationVi.includes('điều kiện loại 3'));
-  assert.ok(!p3.prompts[0].explanationVi.includes('1-B | 2-A'));
-
-  const report = validateExamRecord(parsed, {
-    fileName: 'DE_VSAT_TIENG_ANH_028.pdf',
+  const report = validateExamRecord(sampleEnglish, {
+    fileName: 'DE_VSAT_TIENG_ANH_099.json',
     subjectSlug: 'tieng-anh',
   });
-  assert.equal(report.valid, true, `Expected valid English exam, got: ${JSON.stringify(report.errors)}`);
-  console.log('PASS Test 1: English pipe table + 4-bullet Vietnamese explanations + Part 3 arrow fix');
+  assert.equal(report.valid, true, `Expected valid English JSON, got: ${JSON.stringify(report.errors)}`);
+  console.log('PASS Test 1: English JSON schema & strict validator');
 }
 
-function testScienceSubjectFourParts() {
-  const samplePhysics = `
-PHẦN I. ĐÚNG / SAI
-Câu 1. Một vật dao động điều hòa với phương trình x = 4cos(2πt) (cm).
-a) Biên độ dao động của vật là 4 cm.
-b) Chu kì dao động của vật là 2 s.
-c) Tần số góc của dao động là 2π rad/s.
-d) Tại t = 0, vật đang ở vị trí cân bằng.
+function testScienceJsonWithMediaAndShortAnswer() {
+  const samplePhysics = {
+    schemaVersion: '2.0',
+    id: 'vat-li-001',
+    subjectId: 'physics',
+    subjectSlug: 'vat-li',
+    title: 'Đề thi V-SAT Vật lí 001',
+    parts: {
+      part1: [
+        {
+          id: 'vat-li-001-p1-q1',
+          number: 1,
+          kind: 'problem',
+          title: 'Câu 01',
+          text: 'Một vật dao động điều hòa với phương trình $x = 4\\cos(2\\pi t)$ (cm).',
+          latex: 'x = 4\\cos(2\\pi t)\\text{ (cm)}',
+          images: [{ url: '/exams/vat-li/assets/hinh-01.png', caption: 'Đồ thị li độ' }],
+          notes: 'Lấy $\\pi^2 \\approx 10$.',
+          statements: [
+            { id: 1, index: 1, label: 'a', text: 'Biên độ dao động của vật là 4 cm.', correctAnswer: 'TRUE', explanationVi: 'A = 4 cm.' },
+            { id: 2, index: 2, label: 'b', text: 'Chu kì dao động là 2 s.', correctAnswer: 'FALSE', explanationVi: 'T = 2π/ω = 1 s.' },
+            { id: 3, index: 3, label: 'c', text: 'Tần số góc là 2π rad/s.', correctAnswer: 'TRUE', explanationVi: 'ω = 2π rad/s.' },
+            { id: 4, index: 4, label: 'd', text: 'Tại t = 0 vật ở vị trí cân bằng.', correctAnswer: 'FALSE', explanationVi: 'Tại t = 0, x = 4 cm.' },
+          ],
+        },
+      ],
+      part2: [
+        {
+          id: 'vat-li-001-p2',
+          title: 'Phần II',
+          paragraphs: [],
+          mcq: [
+            {
+              id: 'vat-li-001-p2-q10',
+              number: 10,
+              type: 'detail',
+              question: 'Đơn vị đo cường độ dòng điện trong hệ SI là gì?',
+              options: { A: 'Vôn (V)', B: 'Ampe (A)', C: 'Ôm (Ω)', D: 'Oát (W)' },
+              correctAnswer: 'B',
+              explanationVi: 'Đơn vị là Ampe (A).',
+            },
+          ],
+        },
+      ],
+      part3: [
+        {
+          id: 'vat-li-001-p3-q16',
+          number: 16,
+          category: 'reading-match',
+          instruction: 'Ghép đại lượng (1–4) với đơn vị (A–F).',
+          prompts: [
+            { id: 1, index: 1, text: 'Công cơ học', correctAnswer: 'C', explanationVi: 'Jun (J).' },
+            { id: 2, index: 2, text: 'Công suất', correctAnswer: 'D', explanationVi: 'Oát (W).' },
+            { id: 3, index: 3, text: 'Động lượng', correctAnswer: 'B', explanationVi: 'kg.m/s.' },
+            { id: 4, index: 4, text: 'Gia tốc', correctAnswer: 'A', explanationVi: 'm/s².' },
+          ],
+          options: { A: 'm/s²', B: 'kg.m/s', C: 'Jun (J)', D: 'Oát (W)', E: 'Niu-tơn (N)', F: 'Héc (Hz)' },
+        },
+      ],
+      part4: [
+        {
+          id: 'vat-li-001-p4',
+          type: 'short-answer',
+          blanks: [
+            {
+              id: 1,
+              index: 1,
+              number: 21,
+              prompt: 'Tính động năng vật 2 kg chuyển động tốc độ 3 m/s (J).',
+              correctAnswer: '9',
+              accept: ['9', '9.0'],
+              unit: 'J',
+              explanationVi: 'Wđ = 0.5 * 2 * 9 = 9 J.',
+            },
+          ],
+        },
+      ],
+    },
+  };
 
-PHẦN II. TRẮC NGHIỆM 4 LỰA CHỌN
-Câu 10. Đơn vị đo cường độ dòng điện trong hệ SI là gì?
-A. Vôn (V)
-B. Ampe (A)
-C. Ôm (Ω)
-D. Oát (W)
-
-PHẦN III. GHÉP NỐI CỘT 4×6
-Câu 16. Ghép mỗi đại lượng (1–4) với đơn vị phù hợp (A–F).
-1. Công cơ học\t|\tA. m/s²
-2. Công suất\t|\tB. kg.m/s
-3. Động lượng\t|\tC. Jun (J)
-4. Gia tốc\t|\tD. Oát (W)
-\t|\tE. Niu-tơn (N)
-\t|\tF. Héc (Hz)
-
-PHẦN IV. TRẢ LỜI NGẮN
-Câu 21. Tính động năng của vật khối lượng 2 kg chuyển động với tốc độ 3 m/s (đơn vị J).
-
-ĐÁP ÁN VÀ GIẢI THÍCH CHI TIẾT
-Câu 1: 1. T | 2. F | 3. T | 4. F
-• Ý 1 — ĐÚNG (T): Từ phương trình x = 4cos(2πt), biên độ A = 4 cm.
-• Ý 2 — SAI (F): Chu kì T = 2π / ω = 1 s, không phải 2 s.
-• Ý 3 — ĐÚNG (T): Hệ số trước t là ω = 2π rad/s.
-• Ý 4 — SAI (F): Tại t = 0, x = 4 cm nên vật ở biên dương.
-Câu 10 — Đáp án B: Trong hệ SI, đơn vị cường độ dòng điện là Ampe (A).
-Câu 16: 1-C | 2-D | 3-B | 4-A
-• 1 → C: Công cơ học đo bằng Jun (J).
-• 2 → D: Công suất đo bằng Oát (W).
-• 3 → B: Động lượng có đơn vị kg.m/s.
-• 4 → A: Gia tốc có đơn vị m/s².
-Câu 21 — Đáp án: 9 — Động năng Wđ = 1/2 * m * v² = 0.5 * 2 * 9 = 9 J.
-`;
-
-  const parsed = SUBJECT_PARSERS['vat-li'](samplePhysics, {
-    fileName: 'DE_VSAT_VAT_LI_001.pdf',
-    examNumber: 1,
-    pdfUrl: '/exams/vat-li/DE_VSAT_VAT_LI_001.pdf',
-  });
-
-  assert.equal(parsed.subjectId, 'physics');
-  assert.equal(parsed.subjectSlug, 'vat-li');
-  assert.equal(parsed.parts.part1.length, 1);
-  assert.equal(parsed.parts.part2[0].mcq.length, 1);
-  assert.equal(parsed.parts.part3.length, 1);
-  assert.equal(parsed.parts.part4[0].type, 'short-answer');
-  assert.equal(parsed.parts.part4[0].blanks[0].correctAnswer, '9');
-
-  const report = validateExamRecord(parsed, {
-    fileName: 'DE_VSAT_VAT_LI_001.pdf',
+  const report = validateExamRecord(samplePhysics, {
+    fileName: 'DE_VSAT_VAT_LI_001.json',
     subjectSlug: 'vat-li',
   });
-  assert.equal(report.valid, true, `Expected valid Physics exam, got: ${JSON.stringify(report.errors)}`);
-  console.log('PASS Test 2: Science subject (Vật lí) 4 Parts + Vietnamese explanations');
+  assert.equal(report.valid, true, `Expected valid Physics JSON, got: ${JSON.stringify(report.errors)}`);
+  console.log('PASS Test 2: Science JSON (Vật lí) with latex, images, notes & short-answer');
 }
 
-function testLiteratureWithRubric() {
-  const sampleLit = `
-PHẦN I. ĐỌC HIỂU ĐÚNG / SAI
-Câu 01. Đọc đoạn trích: "Tri thức chỉ có giá trị khi gắn liền với lòng nhân ái."
-a) Đoạn trích đề cao sự gắn kết giữa tri thức và lòng nhân ái.
-b) Tác giả cho rằng tri thức không cần đạo đức.
-c) Lòng nhân ái giúp định hướng việc sử dụng tri thức.
-d) Đoạn trích thuộc phong cách ngôn ngữ hành chính.
+function testLiteratureMatrixExtensionsAndRubric() {
+  const sampleLit = {
+    schemaVersion: '2.0',
+    id: 'ngu-van-099',
+    subjectId: 'literature',
+    subjectSlug: 'ngu-van',
+    title: 'Đề thi V-SAT Ngữ văn 099',
+    parts: {
+      part1: [
+        {
+          id: 'ngu-van-099-p1-q1',
+          number: 1,
+          kind: 'poem',
+          title: 'Câu 01',
+          text: 'Đọc đoạn thơ sau:\nSóng bắt đầu từ gió\nGió bắt đầu từ đâu?\nEm cũng không biết nữa\nKhi nào ta yêu nhau.',
+          notes: 'Trích Sóng (1967) - Xuân Quỳnh.',
+          source: 'Xuân Quỳnh',
+          statements: [
+            { id: 1, index: 1, label: 'a', text: 'Thể thơ năm chữ.', correctAnswer: 'TRUE', explanationVi: 'Mỗi dòng có 5 tiếng.' },
+            { id: 2, index: 2, label: 'b', text: 'Có câu hỏi tu từ.', correctAnswer: 'TRUE', explanationVi: 'Câu hỏi "Gió bắt đầu từ đâu?".' },
+            { id: 3, index: 3, label: 'c', text: 'Thuộc phong cách hành chính.', correctAnswer: 'FALSE', explanationVi: 'Phong cách nghệ thuật.' },
+            { id: 4, index: 4, label: 'd', text: 'Viết theo thể lục bát.', correctAnswer: 'FALSE', explanationVi: 'Thơ 5 chữ, không phải lục bát.' },
+          ],
+        },
+        {
+          id: 'ngu-van-099-p1-q2',
+          number: 2,
+          kind: 'statement',
+          title: 'Câu 02',
+          text: 'Lí luận văn học: Văn học phản ánh đời sống qua hình tượng nghệ thuật.',
+          statements: [
+            { id: 1, index: 1, label: 'a', text: 'Hình tượng là phương thức phản ánh đặc thù.', correctAnswer: 'TRUE', explanationVi: 'Đúng bản chất nghệ thuật.' },
+            { id: 2, index: 2, label: 'b', text: 'Văn học sao chép máy móc thực tại.', correctAnswer: 'FALSE', explanationVi: 'Có sự sáng tạo của nghệ sĩ.' },
+            { id: 3, index: 3, label: 'c', text: 'Ngôn từ là chất liệu của văn học.', correctAnswer: 'TRUE', explanationVi: 'Văn học là nghệ thuật ngôn từ.' },
+            { id: 4, index: 4, label: 'd', text: 'Không gắn với tư tưởng tác giả.', correctAnswer: 'FALSE', explanationVi: 'Luôn gửi gắm tư tưởng.' },
+          ],
+        },
+      ],
+      part2: [
+        {
+          id: 'ngu-van-099-p2-c1',
+          title: 'Cụm 1',
+          paragraphs: ['Đoạn 1 văn bản.\n\nĐoạn 2 văn bản.'],
+          notes: ['Chú thích 1: ...'],
+          mcq: [
+            {
+              id: 'ngu-van-099-p2-q10',
+              number: 10,
+              type: 'detail',
+              question: 'Đọc thêm trích đoạn so sánh:\n"Văn học là nhân học."\nĐiểm tương đồng là gì?',
+              options: { A: 'Đề cao con người', B: 'Tả cảnh thuần túy', C: 'Phủ nhận thực tại', D: 'Lối viết báo chí' },
+              correctAnswer: 'A',
+              explanationVi: 'Cả hai cùng hướng về con người.',
+            },
+          ],
+        },
+      ],
+      part3: [
+        {
+          id: 'ngu-van-099-p3-q16',
+          number: 16,
+          category: 'reading-match',
+          instruction: 'Đọc đoạn thơ và ghép các câu thơ (1–4) với biện pháp tu từ (A–F).',
+          passageTitle: 'Bài thơ mẫu',
+          passage: 'Dòng thơ 1\nDòng thơ 2\nDòng thơ 3\nDòng thơ 4',
+          notes: 'Chú thích ngữ liệu Part 3.',
+          prompts: [
+            { id: 1, index: 1, text: 'Dòng 1', correctAnswer: 'A', explanationVi: 'Ẩn dụ.' },
+            { id: 2, index: 2, text: 'Dòng 2', correctAnswer: 'B', explanationVi: 'Hoán dụ.' },
+            { id: 3, index: 3, text: 'Dòng 3', correctAnswer: 'C', explanationVi: 'Nhân hóa.' },
+            { id: 4, index: 4, text: 'Dòng 4', correctAnswer: 'D', explanationVi: 'Điệp ngữ.' },
+          ],
+          options: { A: 'Ẩn dụ', B: 'Hoán dụ', C: 'Nhân hóa', D: 'Điệp ngữ', E: 'Nói quá', F: 'Chơi chữ' },
+        },
+      ],
+      part4: [
+        {
+          id: 'ngu-van-099-p4-q21',
+          number: 21,
+          type: 'essay',
+          leadInQuote: '"Tử tế là ngôn ngữ mà người điếc có thể nghe và người mù có thể thấy."',
+          leadInSource: 'Mark Twain',
+          prompt: 'Viết đoạn văn nghị luận xã hội (khoảng 200 chữ) bàn về ý nghĩa của sự tử tế.',
+          maxWords: 200,
+          rubric: {
+            maxScore: 30,
+            maxWords: 200,
+            essayType: 'ý nghĩa - vai trò',
+            focusRequirement: 'Phân tích giá trị thiết thực của sự tử tế.',
+            counterArgumentRequired: false,
+            criteria: [
+              { key: 'form', name: 'Hình thức và diễn đạt', maxPoints: 4.5 },
+              { key: 'topic', name: 'Xác định đúng vấn đề', maxPoints: 4.5 },
+              { key: 'content', name: 'Triển khai vấn đề', maxPoints: 15, requiredPoints: ['Giải thích', 'Bàn luận', 'Dẫn chứng', 'Liên hệ'] },
+              { key: 'creativity', name: 'Sáng tạo', maxPoints: 6 },
+            ],
+            sampleOutlineVi: ['Mở đoạn', 'Thân đoạn', 'Kết đoạn'],
+            evidenceExamplesVi: ['Tủ bánh mì 0 đồng'],
+            penaltiesVi: ['Vượt 200 chữ trừ điểm'],
+          },
+        },
+      ],
+    },
+  };
 
-PHẦN II. TRẮC NGHIỆM 4 LỰA CHỌN
-Cụm ngữ liệu 1
-Đọc văn bản: "Mùa xuân nho nhỏ..."
-Câu 10. Hình ảnh "mùa xuân nho nhỏ" biểu tượng cho điều gì?
-A. Khát vọng cống hiến khiêm nhường
-B. Nỗi buồn chia ly
-C. Sự phô trương cá nhân
-D. Cảnh sắc mùa đông
-
-Cụm ngữ liệu 2
-
-Đọc đoạn trích sau và trả lời các câu hỏi
-từ Câu 13 đến Câu 15:
-"Tình yêu thương là sợi dây gắn kết con người."
-Câu 13. Thông điệp chính của đoạn trích là gì?
-A. Đề cao giá trị của tình yêu thương
-B. Phê phán sự vô cảm
-C. Ca ngợi thiên nhiên
-D. Miêu tả cuộc sống làng quê
-
-PHẦN III. GHÉP NỐI CỘT 4×6
-Câu 16. Ghép thao tác lập luận (1–4) với đặc điểm (A–F).
-1. Giải thích\t|\tA. Dùng dẫn chứng xác thực
-2. Phân tích\t|\tB. Chia tách đối tượng để xem xét
-3. Chứng minh\t|\tC. Làm rõ bản chất khái niệm
-4. Bác bỏ\t|\tD. Chỉ ra chỗ sai của quan điểm
-\t|\tE. Bộc lộ cảm xúc
-\t|\tF. Kể chuyện
-
-PHẦN IV. TỰ LUẬN
-Câu 21. Viết đoạn văn nghị luận xã hội (khoảng 200 chữ) bàn về sự tử tế.
-
-ĐÁP ÁN & HƯỚNG DẪN GIẢI CHI TIẾT
-Câu 01.
-a) Đúng — Câu văn khẳng định tri thức cần gắn với lòng nhân ái.
-b) Sai — Đoạn trích không phủ nhận vai trò đạo đức mà nhấn mạnh sự kết hợp.
-c) Đúng — Lòng nhân ái định hướng cách ứng xử và dùng tri thức.
-d) Sai — Đây là văn bản nghị luận, không phải hành chính.
-Câu 10 — Đáp án A: Biểu tượng cho ước nguyện cống hiến lặng lẽ, khiêm nhường.
-Câu 13 — Đáp án A: Đoạn trích đề cao giá trị của tình yêu thương.
-Câu 16: 1-C | 2-B | 3-A | 4-D
-• 1 → C: Giải thích là làm rõ bản chất khái niệm.
-• 2 → B: Phân tích là chia tách đối tượng để xem xét.
-• 3 → A: Chứng minh dùng dẫn chứng xác thực.
-• 4 → D: Bác bỏ chỉ ra điểm sai của quan điểm.
-IV. RUBRIC CHẤM ĐIỂM TỰ LUẬN (CÂU 21 — Tối đa 30 điểm)
-- Dạng đề: ý nghĩa - vai trò
-- Trọng tâm bắt buộc (chống lệch dạng): Phân tích giá trị thiết thực của sự tử tế trong đời sống hiện đại; nếu chỉ kể chuyện hoặc liệt kê giải pháp chung chung thì tính là lệch dạng.
-- Phản đề: Không bắt buộc
-- Giới hạn dung lượng: Tối đa 200 chữ (từ chữ thứ 201 bắt đầu trừ điểm)
-
-1. Hình thức và diễn đạt (4.5đ)
-- Yêu cầu: Đảm bảo cấu trúc 01 đoạn văn hoàn chỉnh, dung lượng tối đa 200 chữ, không lỗi chính tả.
-- Quy tắc chấm:
-  + Tốt (3.5–4.5đ): Đúng 01 đoạn văn liền mạch, 150–200 chữ.
-  + Khá (2.0–3.0đ): Đúng 01 đoạn văn nhưng mắc 2–3 lỗi chính tả nhỏ.
-  + Chưa đạt (0–1.5đ): Tách nhiều đoạn văn hoặc vượt quá 200 chữ nhiều.
-
-2. Xác định đúng vấn đề nghị luận & đúng dạng đề (4.5đ)
-- Yêu cầu: Nêu trúng trọng tâm giá trị của sự tử tế ngay từ câu mở đoạn.
-- Quy tắc chấm:
-  + Tốt (3.5–4.5đ): Nêu trực tiếp, đúng dạng đề ý nghĩa - vai trò.
-  + Khá (2.0–3.0đ): Đúng vấn đề nhưng mở đoạn vòng vo.
-  + Lệch dạng / Chưa đạt (0–1.5đ): Sai trọng tâm hoặc lệch dạng.
-
-3. Triển khai vấn đề nghị luận (15đ)
-- Các ý bắt buộc của riêng đề này:
-  * Giải thích (2.5đ): Sự tử tế là thái độ sống chân thành, sẻ chia vì điều tốt đẹp.
-  * Bàn luận & phân tích sâu (6.5đ): Giúp gắn kết con người và lan tỏa niềm tin tích cực.
-  * Dẫn chứng thực tế (3.5đ): Nêu 1 dẫn chứng xác thực gắn trực tiếp luận điểm.
-  * Liên hệ bản thân & Phản đề (2.5đ): Phản đề: Không bắt buộc (không trừ điểm khi thiếu phản đề); rút ra bài học hành động.
-- Quy tắc chấm:
-  + Tốt (12.0–15.0đ): Đủ các ý trọng tâm đúng dạng đề, dẫn chứng thuyết phục.
-  + Khá (8.0–11.5đ): Đủ khung ý cơ bản nhưng phân tích còn mỏng.
-  + Trung bình (4.0–7.5đ): Sơ sài, thiếu dẫn chứng thực tế.
-  + Chưa đạt (0–3.5đ): Rời rạc, lạc đề hoặc lệch dạng nặng.
-
-4. Sáng tạo — điểm thưởng (6đ)
-- Yêu cầu: Chấm linh hoạt theo 1 hoặc kết hợp các biểu hiện:
-  + Diễn đạt giàu hình ảnh, tư duy sắc sảo.
-  + Có phản đề hoặc mở rộng vấn đề sâu sắc.
-  + Nêu được 2–3 câu giải pháp, tác dụng hoặc hậu quả thiết thực.
-- Quy tắc chấm:
-  + Tốt (4.5–6.0đ): Có ít nhất 2 yếu tố nổi bật hoặc 1 yếu tố thật sự ấn tượng.
-  + Khá (2.5–4.0đ): Có nét diễn đạt sáng hoặc nêu rõ 2–3 câu giải pháp/tác dụng.
-  + Chưa đạt (0–2.0đ): Văn viết công thức, rập khuôn.
-
-Dàn ý tham khảo:
-- Mở đoạn: Nêu trực tiếp vấn đề sự tử tế.
-- Thân đoạn: Giải thích, phân tích ý nghĩa và nêu dẫn chứng.
-- Kết đoạn: Bài học nhận thức và hành động.
-
-Gợi ý dẫn chứng tiêu biểu:
-- Mô hình tủ bánh mì 0 đồng hỗ trợ người lao động nghèo.
-- Tình nguyện viên hỗ trợ đồng bào vùng thiên tai.
-
-Quy tắc trừ điểm bắt buộc:
-- Vượt quá 200 chữ (từ chữ thứ 201 trở lên): 201–220 chữ trừ 0.5–1.0đ; 221–250 chữ trừ 1.5–2.0đ; >250 chữ trừ 2.5–3.5đ.
-- Tách từ 2 đoạn văn trở lên: Khống chế điểm Hình thức tối đa 1.5/4.5đ.
-- Mắc lỗi lệch dạng: Khống chế Xác định vấn đề tối đa 1.5/4.5đ và Triển khai vấn đề tối đa 7.5/15đ.
-`;
-
-  const parsed = SUBJECT_PARSERS['ngu-van'](sampleLit, {
-    fileName: 'DE_VSAT_NGU_VAN_001.pdf',
-    examNumber: 1,
-    pdfUrl: '/exams/ngu-van/DE_VSAT_NGU_VAN_001.pdf',
-  });
-
-  const essay = parsed.parts.part4[0];
-  assert.equal(essay.type, 'essay');
-  assert.equal(essay.maxWords, 200);
-  assert.ok(parsed.parts.part2[0].paragraphs.length > 0);
-  assert.ok(!/^Cụm ngữ liệu/i.test(parsed.parts.part2[0].paragraphs[0]));
-  assert.ok(!/^Đọc văn bản/i.test(parsed.parts.part2[0].paragraphs[0]));
-  assert.equal(parsed.parts.part2[1].paragraphs.length, 1);
-  assert.ok(parsed.parts.part2[1].paragraphs[0].startsWith('"Tình yêu thương'));
-  assert.ok(!/Cụm ngữ liệu|Đọc đoạn trích/i.test(parsed.parts.part2[1].paragraphs[0]));
-  assert.ok(essay.rubric && typeof essay.rubric === 'object');
-  assert.equal(essay.rubric.maxScore, 30);
-  assert.equal(essay.rubric.essayType, 'ý nghĩa - vai trò');
-  assert.ok(essay.rubric.focusRequirement.includes('sự tử tế'));
-  assert.equal(essay.rubric.counterArgumentRequired, false);
-  assert.equal(essay.rubric.criteria.length, 4);
-  assert.deepEqual(
-    essay.rubric.criteria.map((c) => c.maxPoints),
-    [4.5, 4.5, 15, 6]
-  );
-  assert.deepEqual(
-    essay.rubric.criteria.map((c) => c.key),
-    ['form', 'topic', 'content', 'creativity']
-  );
-  assert.equal(essay.rubric.criteria[2].requiredPoints.length, 4);
-  assert.equal(essay.rubric.criteria[2].scoringBands.length, 4);
-  assert.equal(essay.rubric.sampleOutlineVi.length, 3);
-  assert.equal(essay.rubric.evidenceExamplesVi.length, 2);
-  assert.equal(essay.rubric.penaltiesVi.length, 3);
-  assert.ok(essay.rubric.keyNotesVi.includes('200 chữ'));
-
-  const formattedText = formatRubricToText(essay.rubric);
-  assert.ok(formattedText.includes('Dạng đề: ý nghĩa - vai trò'));
-  assert.ok(formattedText.includes('Phản đề: Không bắt buộc'));
-  assert.ok(formattedText.includes('Gợi ý dẫn chứng tiêu biểu:'));
-
-  const report = validateExamRecord(parsed, {
-    fileName: 'DE_VSAT_NGU_VAN_001.pdf',
+  const report = validateExamRecord(sampleLit, {
+    fileName: 'DE_VSAT_NGU_VAN_099.json',
     subjectSlug: 'ngu-van',
   });
-  assert.equal(report.valid, true, `Expected valid Literature exam, got: ${JSON.stringify(report.errors)}`);
-  assert.equal(report.warnings.length, 0, `Expected 0 warnings, got: ${JSON.stringify(report.warnings)}`);
+  assert.equal(report.valid, true, `Expected valid Literature JSON, got: ${JSON.stringify(report.errors)}`);
+  assert.equal(report.warnings.length, 0);
 
-  // Test "Phản đề: Bắt buộc" parsing
-  const requiredCounterRubric = parseLiteratureRubric(`
-IV. RUBRIC CHẤM ĐIỂM TỰ LUẬN (CÂU 21 — Tối đa 30 điểm)
-- Dạng đề: bàn luận câu nói/câu hỏi
-- Trọng tâm bắt buộc (chống lệch dạng): Bàn luận tính hai mặt của vấn đề.
-- Phản đề: Bắt buộc
-- Giới hạn dung lượng: Tối đa 200 chữ
-1. Hình thức (4.5đ): 01 đoạn văn.
-2. Vấn đề (4.5đ): Đúng trọng tâm.
-3. Triển khai (15đ): Phân tích + phản đề.
-4. Sáng tạo (6đ): Linh hoạt.
-`);
-  assert.equal(requiredCounterRubric.counterArgumentRequired, true);
+  const formattedText = formatRubricToText(sampleLit.parts.part4[0].rubric);
+  assert.ok(formattedText.includes('Dạng đề: ý nghĩa - vai trò'));
+  assert.ok(formattedText.includes('Phản đề: Không bắt buộc'));
 
-  console.log('PASS Test 3: Literature exam with AI-ready 30-point Rubric & counter-argument policy');
+  console.log('PASS Test 3: Literature JSON matrix extensions (poem \\n, notes, Part 3 passage, Part 4 leadInQuote + 30pt rubric)');
+}
+
+function testStrictValidatorCatchesDefects() {
+  const brokenExam = {
+    id: '',
+    title: '',
+    subjectSlug: 'toan',
+    parts: {
+      part1: [
+        {
+          id: 'dup-q',
+          number: 1,
+          text: 'Notice text | 2. F',
+          statements: [
+            {
+              id: 1,
+              index: 1,
+              text: 'Statement 1 | 2. F | 3. F | 4. T',
+              correctAnswer: 'TRUE',
+              explanationVi: 'FALSE (F): Thực tế là sai • Ý 2 — FALSE (F): Dồn ý 2 vào ý 1',
+            },
+            {
+              id: 1,
+              index: 2,
+              text: 'Statement 2',
+              correctAnswer: 'TRUE',
+              explanationVi: '',
+            },
+          ],
+        },
+      ],
+      part2: [{ id: 'dup-q', paragraphs: [], mcq: [] }],
+      part3: [],
+      part4: [],
+    },
+  };
+
+  const report = validateExamRecord(brokenExam, {
+    fileName: 'BROKEN_099.json',
+    subjectSlug: 'tieng-anh',
+  });
+
+  assert.equal(report.valid, false);
+  const rules = new Set(report.errors.map((e) => e.rule));
+  for (const expected of [
+    'MISSING_EXAM_METADATA',
+    'INVALID_EXAM_SUBJECT',
+    'DUPLICATE_QUESTION_ID',
+    'DUPLICATE_SUBITEM_ID',
+    'MISSING_PART',
+    'PIPE_ANSWER_LEAK',
+    'ANSWER_EXPLANATION_MISMATCH',
+    'MULTI_EXPLANATION_DUMP',
+    'MISSING_EXPLANATION_VI',
+  ]) {
+    assert.ok(rules.has(expected), `Missing rule: ${expected}`);
+  }
+
+  const brokenNguVan = {
+    id: 'ngu-van-broken',
+    title: 'Đề lỗi',
+    subjectSlug: 'ngu-van',
+    parts: {
+      part1: [
+        {
+          id: 'p1-1',
+          number: 1,
+          text: 'Đọc đoạn trích sau:',
+          statements: [
+            { id: 1, index: 1, text: '1.69 - Nội dung dài (Trích Nhật ký)', correctAnswer: 'TRUE', explanationVi: 'OK' },
+            { id: 2, index: 2, text: 'a) Dính ký hiệu', correctAnswer: 'FALSE', explanationVi: 'OK' },
+          ],
+        },
+      ],
+      part2: [
+        {
+          id: 'p2-1',
+          paragraphs: ['Cụm ngữ liệu 1', 'Đọc đoạn trích sau và trả lời các câu hỏi từ Câu 10 đến Câu 12:'],
+          mcq: [{ id: 'q10', number: 10, question: 'Hỏi?', options: { A: 'A', B: '', C: 'C', D: 'D Câu 11' }, correctAnswer: 'A', explanationVi: 'OK' }],
+        },
+      ],
+      part3: [
+        {
+          id: 'p3-16',
+          number: 16,
+          instruction: '',
+          prompts: [
+            { id: 1, index: 1, text: 'Mục 1', correctAnswer: 'A', explanationVi: 'OK' },
+            { id: 2, index: 2, text: 'Mục 2 Câu 17', correctAnswer: 'A', explanationVi: 'OK' },
+          ],
+          options: { A: 'A', B: 'B', C: '', D: 'D', E: 'E', F: 'F PHẦN IV' },
+        },
+      ],
+      part4: [
+        {
+          id: 'p4-21',
+          number: 21,
+          type: 'essay',
+          prompt: 'Viết đoạn văn... IV. RUBRIC CHẤM ĐIỂM',
+          rubric: { maxScore: 20, criteria: [] },
+        },
+      ],
+    },
+  };
+  const brokenLitReport = validateExamRecord(brokenNguVan, {
+    fileName: 'BROKEN_NGUVAN.json',
+    subjectSlug: 'ngu-van',
+  });
+  assert.equal(brokenLitReport.valid, false);
+  const brokenLitRules = new Set(brokenLitReport.errors.map((e) => e.rule));
+  for (const expectedRule of [
+    'PART1_PASSAGE_TOO_SHORT',
+    'INVALID_STATEMENT_COUNT',
+    'STATEMENT_CONTAINS_CITATION',
+    'STATEMENT_MARKER_LEAK',
+    'PART2_CLUSTER_LABEL_LEAK',
+    'EMPTY_MCQ_OPTION',
+    'MCQ_OPTION_LEAK',
+    'EMPTY_MATCHING_INSTRUCTION',
+    'INVALID_MATCHING_PROMPT_COUNT',
+    'DUPLICATE_MATCHING_ANSWER',
+    'EMPTY_MATCHING_OPTION',
+    'MATCHING_HEADER_LEAK',
+    'ESSAY_PROMPT_LEAK',
+    'MISSING_LITERATURE_RUBRIC',
+  ]) {
+    assert.ok(brokenLitRules.has(expectedRule), `Missing Ngu Van validator rule: ${expectedRule}`);
+  }
+
+  console.log('PASS Test 4: Strict validator catches all general & Literature defects');
+}
+
+async function testJsonFirstWorkspaceSync() {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vsat-json-sync-'));
+  try {
+    // 1. Empty workspace produces 8 clean empty generated files
+    const emptySummary = await syncAllExams({ rootDir: tmpDir, quiet: true, strict: true });
+    assert.equal(Object.keys(emptySummary.subjects).length, 8);
+    for (const sid of ['math', 'physics', 'chemistry', 'biology', 'english', 'history', 'geography', 'literature']) {
+      const jsonPath = path.join(tmpDir, 'public', 'generated', 'exams', `${sid}.json`);
+      assert.ok(fs.existsSync(jsonPath), `Missing generated JSON for ${sid}`);
+      const payload = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
+      assert.equal(payload.examCount, 0);
+      assert.deepEqual(payload.exams, []);
+    }
+
+    // 2. JSON + paired PDF attaches pdfUrl automatically; standalone PDF without JSON is ignored
+    const engDir = path.join(tmpDir, 'public', 'exams', 'tieng-anh');
+    fs.mkdirSync(engDir, { recursive: true });
+    fs.writeFileSync(path.join(engDir, 'DE_VSAT_TIENG_ANH_001.pdf'), '%PDF-dummy', 'utf8');
+    fs.writeFileSync(path.join(engDir, 'ORPHAN_ONLY_PDF.pdf'), '%PDF-orphan', 'utf8');
+
+    const minimalValidExam = {
+      id: 'tieng-anh-001',
+      title: 'Đề thi V-SAT Tiếng Anh 001',
+      parts: {
+        part1: [{ id: 'p1-1', number: 1, text: 'Notice text', statements: [{ id: 1, index: 1, text: 'Stmt 1', correctAnswer: 'TRUE', explanationVi: 'OK' }] }],
+        part2: [{ id: 'p2-1', paragraphs: ['Passage'], mcq: [{ id: 'q10', number: 10, question: 'Q?', options: { A: 'A', B: 'B', C: 'C', D: 'D' }, correctAnswer: 'A', explanationVi: 'OK' }] }],
+        part3: [{ id: 'p3-16', number: 16, instruction: 'Match', prompts: [{ id: 1, index: 1, text: 'P1', correctAnswer: 'A', explanationVi: 'OK' }], options: { A: 'A', B: 'B', C: 'C', D: 'D', E: 'E', F: 'F' } }],
+        part4: [{ id: 'p4-21', type: 'cloze', text: 'Fill {{1}}.', blanks: [{ id: 1, index: 1, number: 21, correctAnswer: 'in', explanationVi: 'OK' }] }],
+      },
+    };
+    fs.writeFileSync(path.join(engDir, 'DE_VSAT_TIENG_ANH_001.json'), JSON.stringify(minimalValidExam), 'utf8');
+
+    const synced = await syncAllExams({ rootDir: tmpDir, quiet: true, strict: true });
+    assert.equal(synced.subjects.english.examCount, 1);
+    const outEng = JSON.parse(fs.readFileSync(path.join(tmpDir, 'public', 'generated', 'exams', 'english.json'), 'utf8'));
+    assert.equal(outEng.exams[0].pdfUrl, '/exams/tieng-anh/DE_VSAT_TIENG_ANH_001.pdf');
+    assert.equal(outEng.exams[0].examNumber, 1);
+
+    console.log('PASS Test 5: JSON-first sync (empty 8 subjects, paired PDF link, ignores orphan PDF)');
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+function testRealRepoDataIntegrity() {
+  const engDir = path.join(process.cwd(), 'public', 'exams', 'tieng-anh');
+  const litDir = path.join(process.cwd(), 'public', 'exams', 'ngu-van');
+
+  const engFiles = fs.readdirSync(engDir).filter((f) => f.endsWith('.json')).sort();
+  const litFiles = fs.readdirSync(litDir).filter((f) => f.endsWith('.json')).sort();
+  assert.equal(engFiles.length, 50, `Expected 50 English JSONs, got ${engFiles.length}`);
+  assert.equal(litFiles.length, 3, `Expected 3 Literature JSONs, got ${litFiles.length}`);
+
+  for (const f of engFiles) {
+    const raw = JSON.parse(fs.readFileSync(path.join(engDir, f), 'utf8'));
+    const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: engDir });
+    const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'tieng-anh' });
+    assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
+    assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+  }
+
+  let totalLitQuestions = 0;
+  for (const f of litFiles) {
+    const raw = JSON.parse(fs.readFileSync(path.join(litDir, f), 'utf8'));
+    const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: litDir });
+    const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'ngu-van' });
+    assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
+    assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+    totalLitQuestions +=
+      norm.parts.part1.length +
+      norm.parts.part2.reduce((s, c) => s + (c.tfGroups?.length || 0) + (c.mcq?.length || 0), 0) +
+      norm.parts.part3.length +
+      norm.parts.part4.length;
+  }
+  assert.equal(totalLitQuestions, 63, `Expected 63 total Literature questions, got ${totalLitQuestions}`);
+
+  // Specifically verify DE_VSAT_NGU_VAN_001.json Q1 (1.1.69) & Q4 (quân chủng Hải quân)
+  const lit001 = JSON.parse(fs.readFileSync(path.join(litDir, 'DE_VSAT_NGU_VAN_001.json'), 'utf8'));
+  const q1 = lit001.parts.part1[0];
+  assert.ok(q1.text.includes('1.1.69 - Một năm mới bắt đầu!'));
+  assert.ok(q1.text.includes('Nhật ký Đặng Thùy Trâm'));
+  assert.equal(q1.statements.length, 4);
+  assert.ok(!q1.statements[0].text.includes('Trích'));
+  assert.ok(lit001.parts.part1[3].text.includes('quân chủng Hải quân'));
+
+  console.log('PASS Test 6: Real repo data (50 English JSONs + 3 clean Literature JSONs / 63 questions)');
 }
 
 function testWordCountAndAiGradeHardCaps() {
@@ -377,7 +546,6 @@ function testWordCountAndAiGradeHardCaps() {
     { wordCount: 225, paragraphCount: 2 }
   );
 
-  // Paragraph >= 2 caps form <= 1.5, offType caps topic <= 1.5 and content <= 7.5
   assert.equal(capped.criteria[0].score, 1.5);
   assert.equal(capped.criteria[1].score, 1.5);
   assert.equal(capped.criteria[2].score, 7.5);
@@ -386,177 +554,18 @@ function testWordCountAndAiGradeHardCaps() {
   assert.ok(capped.penaltiesApplied.some((p) => /200 chữ/.test(p)));
   assert.ok(capped.penaltiesApplied.some((p) => /đoạn văn/.test(p)));
   assert.ok(capped.penaltiesApplied.some((p) => /lệch dạng/i.test(p)));
-  console.log('PASS Test 8: Word count >200, multi-paragraph (<=1.5đ), and off-type hard caps verified');
-}
-
-function testStrictValidatorCatchesDefects() {
-  const brokenExam = {
-    id: 'tieng-anh-099',
-    parts: {
-      part1: [
-        {
-          number: 1,
-          text: 'Notice text',
-          statements: [
-            {
-              id: 1,
-              index: 1,
-              text: 'Statement 1 | 2. F | 3. F | 4. T',
-              correctAnswer: 'TRUE',
-              explanationVi: 'FALSE (F): Thực tế là sai • Ý 2 — FALSE (F): Dồn ý 2 vào ý 1',
-            },
-            {
-              id: 2,
-              index: 2,
-              text: 'Statement 2',
-              correctAnswer: 'TRUE',
-              explanationVi: '',
-            },
-          ],
-        },
-      ],
-      part2: [],
-      part3: [],
-      part4: [],
-    },
-  };
-
-  const report = validateExamRecord(brokenExam, {
-    fileName: 'BROKEN_099.pdf',
-    subjectSlug: 'tieng-anh',
-  });
-
-  assert.equal(report.valid, false);
-  const rules = new Set(report.errors.map((e) => e.rule));
-  assert.ok(rules.has('MISSING_PART'), 'Should catch missing Parts 2-4');
-  assert.ok(rules.has('PIPE_ANSWER_LEAK'), 'Should catch pipe answer leak');
-  assert.ok(rules.has('ANSWER_EXPLANATION_MISMATCH'), 'Should catch TRUE vs FALSE contradiction');
-  assert.ok(rules.has('MULTI_EXPLANATION_DUMP'), 'Should catch Ý 2 dumped into Ý 1');
-  assert.ok(rules.has('MISSING_EXPLANATION_VI'), 'Should catch empty explanationVi');
-  console.log('PASS Test 4: Strict validator catches all leakage, mismatches, and missing parts');
-}
-
-async function testEmptyWorkspaceSyncAndSingleSourceOfTruth() {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'vsat-sync-test-'));
-  try {
-    const summary = await syncAllExams({ rootDir: tmpDir, quiet: true, strict: true });
-    assert.equal(Object.keys(summary.subjects).length, 8);
-
-    for (const sid of ['math', 'physics', 'chemistry', 'biology', 'english', 'history', 'geography', 'literature']) {
-      const jsonPath = path.join(tmpDir, 'public', 'generated', 'exams', `${sid}.json`);
-      assert.ok(fs.existsSync(jsonPath), `Missing generated JSON for ${sid}`);
-      const payload = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-      assert.equal(payload.examCount, 0);
-      assert.deepEqual(payload.exams, []);
-      assert.equal('practice' in payload, false, 'Must not duplicate practice array in generated JSON');
-    }
-    console.log('PASS Test 5: Empty 8-subject folders produce clean empty JSONs without crashing');
-  } finally {
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
-}
-
-async function testEdgeCaseFormatVariants() {
-  const edgeBody = `
-ĐÁP ÁN VÀ GIẢI THÍCH CHI TIẾT
-Question 7: 1. T | 2. F | 3. T | 4. F
-• Ý 1 - TRUE (T):
-Elena nhờ Marcus gửi trước điều khoản bồi thường đã sửa.
-Ý 2  FALSE (F): Lịch dời dự kiến là chiều Thứ Sáu.
-Ý 3 — TRUE (T): Nguyên nhân dời lịch là kiểm toán đột xuất.
-• Ý 4- FALSE (F): Sáng Thứ Hai là khung giờ trống duy nhất.
-Question 16: 1-D | 2-C | 3-A | 4-B
-• 1 D: Giải thích cặp 1 D.
-• 2 C: Giải thích cặp 2 C.
-3   A: Giải thích cặp 3 A.
-- 4 > B: Giải thích cặp 4 B.
-Question 24 - Đáp án: on
-Cụm tính từ đi với giới từ on.
-Question 25 – Đáp án: by - Thành ngữ side by side.
-`;
-
-  const parsed = parseAnswerKey(edgeBody, (q) => (q === 7 ? 'tf' : q === 16 ? 'matching' : 'short'));
-  assert.deepEqual(parsed.tf[7].answers, { 1: 'TRUE', 2: 'FALSE', 3: 'TRUE', 4: 'FALSE' });
-  assert.ok(parsed.tf[7].explanations[1].includes('Elena'));
-  assert.ok(parsed.tf[7].explanations[2].includes('chiều Thứ Sáu'));
-  assert.ok(parsed.tf[7].explanations[3].includes('kiểm toán'));
-  assert.ok(parsed.tf[7].explanations[4].includes('Sáng Thứ Hai'));
-
-  assert.deepEqual(parsed.matching[16].answers, { 1: 'D', 2: 'C', 3: 'A', 4: 'B' });
-  assert.equal(parsed.matching[16].pairExplanations[1], 'Giải thích cặp 1 D.');
-  assert.equal(parsed.matching[16].pairExplanations[2], 'Giải thích cặp 2 C.');
-  assert.equal(parsed.matching[16].pairExplanations[3], 'Giải thích cặp 3 A.');
-  assert.equal(parsed.matching[16].pairExplanations[4], 'Giải thích cặp 4 B.');
-
-  assert.equal(parsed.short[24].correctAnswer, 'on');
-  assert.equal(parsed.short[24].explanationVi, 'Cụm tính từ đi với giới từ on.');
-  assert.equal(parsed.short[25].correctAnswer, 'by');
-  assert.equal(parsed.short[25].explanationVi, 'Thành ngữ side by side.');
-  console.log('PASS Test 6: Answer key edge-case format variants (missing bullet/dash, dropped arrow, newline after word)');
-}
-
-async function testRealEnglishPdfs033To035IfPresent() {
-  const dir = path.join(process.cwd(), 'public', 'exams', 'tieng-anh');
-  const f33 = path.join(dir, 'DE_VSAT_TIENG_ANH_033.pdf');
-  const f34 = path.join(dir, 'DE_VSAT_TIENG_ANH_034.pdf');
-  const f35 = path.join(dir, 'DE_VSAT_TIENG_ANH_035.pdf');
-  if (!fs.existsSync(f33) || !fs.existsSync(f34) || !fs.existsSync(f35)) {
-    console.log('SKIP Test 7: Real PDFs 033-035 not present');
-    return;
-  }
-
-  const p34 = SUBJECT_PARSERS['tieng-anh'](await extractTextFromPdfFile(f34), {
-    fileName: 'DE_VSAT_TIENG_ANH_034.pdf',
-    examNumber: 34,
-    pdfUrl: '/exams/tieng-anh/DE_VSAT_TIENG_ANH_034.pdf',
-  });
-  const q7 = p34.parts.part1.find((q) => q.number === 7);
-  assert.ok(q7, '034 Q7 missing');
-  assert.deepEqual(
-    q7.statements.map((s) => s.correctAnswer),
-    ['TRUE', 'FALSE', 'TRUE', 'FALSE']
-  );
-  q7.statements.forEach((s) => {
-    assert.ok(s.explanationVi && s.explanationVi.length > 10);
-    assert.ok(!/Ý\s*[1-4]/.test(s.explanationVi));
-  });
-  const p4 = p34.parts.part4[0];
-  for (let i = 1; i <= 5; i += 1) {
-    assert.ok(p4.text.includes(`{{${i}}}`), `034 Part 4 missing {{${i}}}`);
-  }
-
-  for (const [filePath, num, qNums] of [
-    [f33, 33, [1, 5, 6]],
-    [f35, 35, [1, 6]],
-  ]) {
-    const parsed = SUBJECT_PARSERS['tieng-anh'](await extractTextFromPdfFile(filePath), {
-      fileName: path.basename(filePath),
-      examNumber: num,
-      pdfUrl: `/exams/tieng-anh/${path.basename(filePath)}`,
-    });
-    for (const qNum of qNums) {
-      const q = parsed.parts.part1.find((it) => it.number === qNum);
-      assert.ok(q && q.text.length > 30, `${num} Q${qNum} notice missing`);
-      assert.equal(q.statements.length, 4, `${num} Q${qNum} should have 4 statements`);
-      q.statements.forEach((s) => {
-        assert.ok(s.text.length > 10, `${num} Q${qNum} st ${s.id} empty`);
-        assert.ok(!s.text.includes('|'), `${num} Q${qNum} st ${s.id} pipe leak`);
-      });
-    }
-  }
-  console.log('PASS Test 7: Real PDFs 033, 034, 035 layout-aware extraction verified');
+  console.log('PASS Test 7: Word count >200, multi-paragraph (<=1.5đ), and off-type hard caps verified');
 }
 
 async function main() {
-  testEnglishPipeAndCorruptedArrow();
-  testScienceSubjectFourParts();
-  testLiteratureWithRubric();
+  testEnglishJsonSchemaAndValidator();
+  testScienceJsonWithMediaAndShortAnswer();
+  testLiteratureMatrixExtensionsAndRubric();
   testStrictValidatorCatchesDefects();
-  await testEmptyWorkspaceSyncAndSingleSourceOfTruth();
-  await testEdgeCaseFormatVariants();
-  await testRealEnglishPdfs033To035IfPresent();
+  await testJsonFirstWorkspaceSync();
+  testRealRepoDataIntegrity();
   testWordCountAndAiGradeHardCaps();
-  console.log('\nALL PARSER & VALIDATOR TESTS PASSED!');
+  console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 
 main().catch((err) => {

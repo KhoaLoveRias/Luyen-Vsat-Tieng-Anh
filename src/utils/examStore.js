@@ -82,6 +82,7 @@ export function buildExamPreviewSections(exam, subject = null) {
         type: 'tf',
         prompt: it.title,
         passage: it.text,
+        notes: it.notes,
         statements: (it.statements || []).map((st, sIdx) => ({
           label: st.label || String.fromCharCode(97 + sIdx),
           text: st.text,
@@ -121,6 +122,8 @@ export function buildExamPreviewSections(exam, subject = null) {
           number: q.number,
           type: 'mcq',
           prompt: q.question,
+          passage: q.passage || q.quote || '',
+          notes: q.notes,
           options: q.options,
           answer: q.correctAnswer ?? q.answer,
           explanation: getExplanationVi(q),
@@ -132,9 +135,15 @@ export function buildExamPreviewSections(exam, subject = null) {
       .map((c, idx) => {
         const cleaned = cleanPart2Paragraphs(c.paragraphs);
         if (cleaned.length === 0) return '';
+        const notesText = Array.isArray(c.notes)
+          ? c.notes.filter(Boolean).join('\n')
+          : typeof c.notes === 'string' && c.notes.trim()
+            ? c.notes.trim()
+            : '';
+        const body = notesText ? `${cleaned.join('\n\n')}\n\nChú thích:\n${notesText}` : cleaned.join('\n\n');
         return parts.part2.length > 1
-          ? `[Cụm ${idx + 1}] ${cleaned.join('\n\n')}`
-          : cleaned.join('\n\n');
+          ? `[Cụm ${idx + 1}] ${body}`
+          : body;
       })
       .filter(Boolean)
       .join('\n\n');
@@ -156,6 +165,7 @@ export function buildExamPreviewSections(exam, subject = null) {
         type: 'matching',
         prompt: it.instruction,
         passage: it.passage || '',
+        notes: it.notes,
         leftItems: (it.prompts || []).map((p) => ({ id: p.id, text: p.text })),
         rightOptions: it.options || {},
         answer: Object.fromEntries((it.prompts || []).map((p) => [p.id, p.correctAnswer ?? p.answer])),
@@ -176,6 +186,8 @@ export function buildExamPreviewSections(exam, subject = null) {
           {
             number: p4.number ?? 21,
             type: 'essay',
+            passage: p4.leadInQuote || p4.passage || '',
+            notes: p4.notes,
             prompt: p4.prompt,
           },
         ],

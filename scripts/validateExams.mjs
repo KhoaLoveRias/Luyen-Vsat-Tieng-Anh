@@ -1,3 +1,10 @@
+import {
+  VALID_MATCHING_ANSWERS,
+  VALID_MCQ_ANSWERS,
+  VALID_SUBJECT_SLUGS,
+  VALID_TF_ANSWERS,
+} from './examSchema.mjs';
+
 const PIPE_ANSWER_LEAK_RE =
   /(?:\|\s*[a-dA-D1-4]\s*[).:\-–]\s*(?:True|False|T|F|Đúng|Sai|Đ|S)\b)|(?:[a-dA-D1-4]\s*[).:\-–]\s*(?:True|False|T|F|Đúng|Sai|Đ|S)\b\s*\|)|(?:\|\s*[1-4]\s*(?:[-–:]|→)\s*[A-F]\b)/i;
 
@@ -11,6 +18,9 @@ const MULTI_BULLET_MATCH_LEAK_RE = /(?:^|\n)\s*[•\-*]?\s*[234]\s*(?:[-–—�
 
 const GENERIC_FALLBACK_RE =
   /^(?:Đáp án chuẩn:\s*(?:TRUE|FALSE|ĐÚNG|SAI)|Đáp án đúng là\s+[A-D]|Ghép\s+[1-4]\s*[–-]\s*[A-F]|Nhận định\s+[1-4]\s+của\s+Câu)\b/i;
+
+const EMPTY_LEAD_IN_RE =
+  /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|nhận\s+định|ngữ\s+liệu|bài\s+thơ|đoạn\s+thơ|đoạn\s+văn)[^\n:]{0,120}:\s*/i;
 
 function detectExplicitTfInExplanation(exp = '') {
   const clean = String(exp || '').trim();
@@ -32,7 +42,13 @@ function detectExplicitMcqInExplanation(exp = '') {
   return m ? m[1].toUpperCase() : null;
 }
 
-function checkTextCleanliness(errors, value, location, fieldName, { checkMultiTf = false, checkMultiMatch = false } = {}) {
+function checkTextCleanliness(
+  errors,
+  value,
+  location,
+  fieldName,
+  { checkMultiTf = false, checkMultiMatch = false } = {}
+) {
   const str = String(value || '');
   if (!str.trim()) return;
 
@@ -73,6 +89,69 @@ function checkTextCleanliness(errors, value, location, fieldName, { checkMultiTf
   }
 }
 
+function validateOptionalMediaAndNotes(errors, obj, location) {
+  if (!obj || typeof obj !== 'object') return;
+  if (obj.notes !== undefined && obj.notes !== null) {
+    const isValidString = typeof obj.notes === 'string';
+    const isValidArray =
+      Array.isArray(obj.notes) && obj.notes.every((n) => typeof n === 'string');
+    if (!isValidString && !isValidArray) {
+      errors.push({
+        rule: 'INVALID_NOTES_FORMAT',
+        location,
+        message: 'Trường notes phải là chuỗi hoặc mảng chuỗi.',
+      });
+    } else {
+      const joined = Array.isArray(obj.notes) ? obj.notes.join('\n') : obj.notes;
+      checkTextCleanliness(errors, joined, location, 'notes');
+    }
+  }
+
+  if (obj.images !== undefined && obj.images !== null) {
+    const validImages =
+      Array.isArray(obj.images) &&
+      obj.images.every(
+        (img) =>
+          img && typeof img === 'object' && typeof img.url === 'string' && img.url.trim().length > 0
+      );
+    if (!validImages) {
+      errors.push({
+        rule: 'INVALID_IMAGES_FORMAT',
+        location,
+        message: 'Trường images phải là mảng các object chứa url hợp lệ.',
+      });
+    }
+  }
+}
+
+function trackQuestionId(errors, seenIds, id, location) {
+  if (id === undefined || id === null || !String(id).trim()) return;
+  const key = String(id).trim();
+  if (seenIds.has(key)) {
+    errors.push({
+      rule: 'DUPLICATE_QUESTION_ID',
+      location,
+      message: `Trùng ID câu hỏi "${key}" (đã xuất hiện ở ${seenIds.get(key)}).`,
+    });
+  } else {
+    seenIds.set(key, location);
+  }
+}
+
+function trackSubitemId(errors, seenSubIds, id, location) {
+  if (id === undefined || id === null || id === '') return;
+  const key = String(id);
+  if (seenSubIds.has(key)) {
+    errors.push({
+      rule: 'DUPLICATE_SUBITEM_ID',
+      location,
+      message: `Trùng ID mục con "${key}" trong cùng câu hỏi.`,
+    });
+  } else {
+    seenSubIds.add(key);
+  }
+}
+
 function validateTfStatement(errors, st, qLabel, stIdx, { checkMultiTf = true } = {}) {
   const loc = `${qLabel} • Ý ${st?.index ?? stIdx + 1}`;
   if (!st?.text || !String(st.text).trim()) {
@@ -85,7 +164,7 @@ function validateTfStatement(errors, st, qLabel, stIdx, { checkMultiTf = true } 
     checkTextCleanliness(errors, st.text, loc, 'Nội dung nhận định');
   }
 
-  if (st?.correctAnswer !== 'TRUE' && st?.correctAnswer !== 'FALSE') {
+  if (!VALID_TF_ANSWERS.includes(st?.correctAnswer)) {
     errors.push({
       rule: 'INVALID_TF_ANSWER',
       location: loc,
@@ -113,7 +192,7 @@ function validateTfStatement(errors, st, qLabel, stIdx, { checkMultiTf = true } 
       errors.push({
         rule: 'GENERIC_EXPLANATION_FALLBACK',
         location: loc,
-        message: 'Giải thích đang dùng chuỗi fallback mặc định thay vì lời giải thật từ PDF.',
+        message: 'Giải thích đang dùng chuỗi fallback mặc định thay vì lời giải thật.',
       });
     }
     checkTextCleanliness(errors, exp, loc, 'explanationVi', {
@@ -131,11 +210,11 @@ function validateTfStatement(errors, st, qLabel, stIdx, { checkMultiTf = true } 
   }
 }
 
-export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug = '' } = {}) {
+export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlug = '' } = {}) {
   const errors = [];
   const warnings = [];
 
-  if (!exam || typeof exam !== 'object' || !exam.parts) {
+  if (!exam || typeof exam !== 'object' || Array.isArray(exam) || !exam.parts) {
     return {
       valid: false,
       fileName,
@@ -145,6 +224,40 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
     };
   }
 
+  // 0. Check exam metadata & subject consistency
+  if (!exam.id || !String(exam.id).trim()) {
+    errors.push({
+      rule: 'MISSING_EXAM_METADATA',
+      location: fileName,
+      message: 'Thiếu trường "id" của đề thi.',
+    });
+  }
+  if (!exam.title || !String(exam.title).trim()) {
+    errors.push({
+      rule: 'MISSING_EXAM_METADATA',
+      location: fileName,
+      message: 'Thiếu trường "title" của đề thi.',
+    });
+  }
+
+  const declaredSubject = exam.subjectSlug || exam.subject || '';
+  if (declaredSubject) {
+    if (!VALID_SUBJECT_SLUGS.includes(declaredSubject)) {
+      errors.push({
+        rule: 'INVALID_EXAM_SUBJECT',
+        location: fileName,
+        message: `Mã môn "${declaredSubject}" không thuộc danh sách môn hợp lệ (${VALID_SUBJECT_SLUGS.join(', ')}).`,
+      });
+    } else if (subjectSlug && declaredSubject !== subjectSlug) {
+      errors.push({
+        rule: 'INVALID_EXAM_SUBJECT',
+        location: fileName,
+        message: `Đề ghi môn "${declaredSubject}" nhưng đang nằm trong thư mục "${subjectSlug}".`,
+      });
+    }
+  }
+
+  const seenQuestionIds = new Map();
   const { part1 = [], part2 = [], part3 = [], part4 = [] } = exam.parts;
 
   // 1. Check all 4 Parts present
@@ -162,37 +275,182 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
   }
 
   // 2. Validate Part 1 (T/F statements)
-  part1.forEach((item, idx) => {
+  const isNguVan = subjectSlug === 'ngu-van';
+  (Array.isArray(part1) ? part1 : []).forEach((item, idx) => {
     const qLabel = `Part 1 Câu ${item?.number ?? idx + 1}`;
-    checkTextCleanliness(errors, item?.text, qLabel, 'Ngữ liệu');
+    trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
+    validateOptionalMediaAndNotes(errors, item, qLabel);
+
+    const rawText = String(item?.text || '').trim();
+    if (!rawText) {
+      errors.push({
+        rule: 'EMPTY_PART1_TEXT',
+        location: qLabel,
+        message: 'Thiếu nội dung ngữ liệu/câu dẫn Part 1.',
+      });
+    } else {
+      checkTextCleanliness(errors, rawText, qLabel, 'Ngữ liệu');
+      if (isNguVan) {
+        const hasEmptyLeadIn = EMPTY_LEAD_IN_RE.test(rawText);
+        const strippedPassage = rawText.replace(EMPTY_LEAD_IN_RE, '').trim();
+        const minLen = hasEmptyLeadIn ? 20 : 10;
+        if (strippedPassage.length < minLen) {
+          errors.push({
+            rule: 'PART1_PASSAGE_TOO_SHORT',
+            location: qLabel,
+            message: `Ngữ liệu Part 1 quá ngắn (${strippedPassage.length} ký tự, yêu cầu >= ${minLen} ký tự).`,
+          });
+        }
+      }
+    }
+
     const stmts = Array.isArray(item?.statements) ? item.statements : [];
     if (stmts.length === 0) {
       errors.push({ rule: 'EMPTY_STATEMENTS', location: qLabel, message: 'Không có ý con (statements).' });
+    } else if (isNguVan && stmts.length !== 4) {
+      errors.push({
+        rule: 'INVALID_STATEMENT_COUNT',
+        location: qLabel,
+        message: `Part 1 Ngữ văn phải có đúng 4 nhận định (hiện tại: ${stmts.length}).`,
+      });
     }
-    stmts.forEach((st, sIdx) => validateTfStatement(errors, st, qLabel, sIdx));
+
+    const seenStmtIds = new Set();
+    stmts.forEach((st, sIdx) => {
+      trackSubitemId(errors, seenStmtIds, st?.id, `${qLabel} • Ý ${sIdx + 1}`);
+      validateTfStatement(errors, st, qLabel, sIdx);
+      if (isNguVan && st?.text) {
+        const stLoc = `${qLabel} • Ý ${st?.index ?? sIdx + 1}`;
+        const stText = String(st.text);
+        if (/\(Trích\b/i.test(stText)) {
+          errors.push({
+            rule: 'STATEMENT_CONTAINS_CITATION',
+            location: stLoc,
+            message: 'Nhận định bị dính phần trích nguồn "(Trích ...)" từ đoạn trích.',
+          });
+        }
+        if (stText.length > 350) {
+          errors.push({
+            rule: 'STATEMENT_TOO_LONG',
+            location: stLoc,
+            message: `Nhận định quá dài (${stText.length} > 350 ký tự), có thể bị dính đoạn trích.`,
+          });
+        }
+        if (/(?:^|\s)[a-d]\)\s|\n\s*[a-d][).]\s/i.test(stText)) {
+          errors.push({
+            rule: 'STATEMENT_MARKER_LEAK',
+            location: stLoc,
+            message: 'Nhận định còn dính ký hiệu a)/b)/c)/d) bên trong.',
+          });
+        }
+      }
+    });
   });
 
   // 3. Validate Part 2 (T/F groups + MCQ)
   let part2QuestionCount = 0;
-  part2.forEach((cluster, cIdx) => {
+  (Array.isArray(part2) ? part2 : []).forEach((cluster, cIdx) => {
     const cLabel = part2.length > 1 ? `Part 2 Cụm ${cIdx + 1}` : 'Part 2';
+    trackQuestionId(errors, seenQuestionIds, cluster?.id, cLabel);
+    validateOptionalMediaAndNotes(errors, cluster, cLabel);
+
+    if (isNguVan) {
+      const paras = Array.isArray(cluster?.paragraphs) ? cluster.paragraphs : [];
+      if (paras.length === 0) {
+        errors.push({
+          rule: 'EMPTY_PART2_PASSAGE',
+          location: cLabel,
+          message: 'Cụm ngữ liệu Part 2 không có nội dung đoạn trích.',
+        });
+      } else {
+        paras.forEach((para, pIdx) => {
+          const pStr = String(para || '').trim();
+          if (
+            /Cụm\s*ngữ\s*liệu\s*\d+/i.test(pStr) ||
+            /Đọc\s+đoạn\s+trích\s+sau\s+và\s+trả\s+lời\s+các\s+câu\s+hỏi/i.test(pStr) ||
+            /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*[.:–—-]*\s*$/i.test(pStr)
+          ) {
+            errors.push({
+              rule: 'PART2_CLUSTER_LABEL_LEAK',
+              location: `${cLabel} • Đoạn ${pIdx + 1}`,
+              message: 'Ngữ liệu Part 2 còn dính nhãn cụm hoặc câu dẫn hướng dẫn.',
+            });
+          } else {
+            checkTextCleanliness(errors, pStr, `${cLabel} • Đoạn ${pIdx + 1}`, 'Ngữ liệu Part 2');
+          }
+        });
+      }
+      if (!Array.isArray(cluster?.mcq) || cluster.mcq.length === 0) {
+        errors.push({
+          rule: 'EMPTY_PART2_CLUSTER_MCQ',
+          location: cLabel,
+          message: 'Cụm ngữ liệu Part 2 không có câu hỏi trắc nghiệm nào.',
+        });
+      }
+    }
+
     (cluster?.tfGroups || []).forEach((grp) => {
       part2QuestionCount += 1;
       const gLabel = `${cLabel} Câu ${grp.number}`;
-      (grp.statements || []).forEach((st, sIdx) => validateTfStatement(errors, st, gLabel, sIdx));
+      trackQuestionId(errors, seenQuestionIds, grp?.id, gLabel);
+      const seenGrpStmtIds = new Set();
+      (grp.statements || []).forEach((st, sIdx) => {
+        trackSubitemId(errors, seenGrpStmtIds, st?.id, `${gLabel} • Ý ${sIdx + 1}`);
+        validateTfStatement(errors, st, gLabel, sIdx);
+      });
     });
 
     (cluster?.mcq || []).forEach((q, qIdx) => {
       part2QuestionCount += 1;
       const qLabel = `${cLabel} Câu ${q?.number ?? qIdx + 1}`;
-      checkTextCleanliness(errors, q?.question, qLabel, 'Câu hỏi');
-      if (!['A', 'B', 'C', 'D'].includes(q?.correctAnswer)) {
+      trackQuestionId(errors, seenQuestionIds, q?.id, qLabel);
+      validateOptionalMediaAndNotes(errors, q, qLabel);
+
+      if (!q?.question || !String(q.question).trim()) {
+        errors.push({
+          rule: 'EMPTY_MCQ_QUESTION',
+          location: qLabel,
+          message: 'Thiếu nội dung câu hỏi trắc nghiệm.',
+        });
+      } else {
+        checkTextCleanliness(errors, q.question, qLabel, 'Câu hỏi');
+      }
+
+      if (q?.passage) {
+        checkTextCleanliness(errors, q.passage, qLabel, 'Đoạn trích câu hỏi');
+      }
+      if (q?.quote) {
+        checkTextCleanliness(errors, q.quote, qLabel, 'Trích dẫn câu hỏi');
+      }
+
+      for (const optKey of VALID_MCQ_ANSWERS) {
+        const optVal = String(q?.options?.[optKey] || '').trim();
+        if (!optVal) {
+          errors.push({
+            rule: 'EMPTY_MCQ_OPTION',
+            location: `${qLabel} • Phương án ${optKey}`,
+            message: `Thiếu nội dung phương án ${optKey}.`,
+          });
+        } else {
+          checkTextCleanliness(errors, optVal, `${qLabel} • Phương án ${optKey}`, `Phương án ${optKey}`);
+          if (isNguVan && /(?:^|\s)(?:Câu\s*\d+|PHẦN\s*(?:III|IV|3|4))\b/i.test(optVal)) {
+            errors.push({
+              rule: 'MCQ_OPTION_LEAK',
+              location: `${qLabel} • Phương án ${optKey}`,
+              message: `Phương án ${optKey} bị dính tiêu đề câu hỏi hoặc phần tiếp theo.`,
+            });
+          }
+        }
+      }
+
+      if (!VALID_MCQ_ANSWERS.includes(q?.correctAnswer)) {
         errors.push({
           rule: 'INVALID_MCQ_ANSWER',
           location: qLabel,
           message: `Đáp án trắc nghiệm không hợp lệ ("${q?.correctAnswer ?? ''}").`,
         });
       }
+
       const exp = String(q?.explanationVi || '').trim();
       if (!exp) {
         errors.push({
@@ -214,7 +472,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
     });
   });
 
-  if (part2.length > 0 && part2QuestionCount === 0) {
+  if (Array.isArray(part2) && part2.length > 0 && part2QuestionCount === 0) {
     errors.push({
       rule: 'EMPTY_PART2_QUESTIONS',
       location: 'Part 2',
@@ -223,22 +481,83 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
   }
 
   // 4. Validate Part 3 (Matching 4x6)
-  part3.forEach((item, idx) => {
+  (Array.isArray(part3) ? part3 : []).forEach((item, idx) => {
     const qLabel = `Part 3 Câu ${item?.number ?? 16 + idx}`;
+    trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
+    validateOptionalMediaAndNotes(errors, item, qLabel);
+
+    if (isNguVan && (!item?.instruction || !String(item.instruction).trim())) {
+      errors.push({
+        rule: 'EMPTY_MATCHING_INSTRUCTION',
+        location: qLabel,
+        message: 'Thiếu đề dẫn câu hỏi ghép nối Part 3.',
+      });
+    }
+
+    if (item?.passage !== undefined && item?.passage !== null) {
+      if (typeof item.passage !== 'string') {
+        errors.push({
+          rule: 'INVALID_PART3_PASSAGE',
+          location: qLabel,
+          message: 'Trường passage của Part 3 phải là chuỗi văn bản.',
+        });
+      } else {
+        checkTextCleanliness(errors, item.passage, qLabel, 'Ngữ liệu Part 3');
+      }
+    }
+
     const prompts = Array.isArray(item?.prompts) ? item.prompts : [];
     if (prompts.length === 0) {
       errors.push({ rule: 'EMPTY_MATCHING', location: qLabel, message: 'Không có cặp ghép nối.' });
+    } else if (isNguVan && prompts.length !== 4) {
+      errors.push({
+        rule: 'INVALID_MATCHING_PROMPT_COUNT',
+        location: qLabel,
+        message: `Part 3 Ngữ văn phải có đúng 4 mục cột trái (hiện tại: ${prompts.length}).`,
+      });
     }
+
+    const usedMatchAnswers = new Set();
+    const seenPromptIds = new Set();
     prompts.forEach((p, pIdx) => {
       const pLoc = `${qLabel} • Cặp ${p?.index ?? pIdx + 1}`;
-      checkTextCleanliness(errors, p?.text, pLoc, 'Vế trái');
-      if (!['A', 'B', 'C', 'D', 'E', 'F'].includes(p?.correctAnswer)) {
+      trackSubitemId(errors, seenPromptIds, p?.id, pLoc);
+
+      const pText = String(p?.text || '').trim();
+      if (!pText) {
+        errors.push({
+          rule: 'EMPTY_MATCHING_PROMPT',
+          location: pLoc,
+          message: 'Thiếu nội dung mục cột trái.',
+        });
+      } else {
+        checkTextCleanliness(errors, pText, pLoc, 'Vế trái');
+        if (isNguVan && /(?:^|\s)(?:Câu\s*\d+\b|PHẦN\s*(?:I{1,3}|IV|[1-4])\b)/i.test(pText)) {
+          errors.push({
+            rule: 'MATCHING_HEADER_LEAK',
+            location: pLoc,
+            message: 'Mục cột trái bị dính tiêu đề Câu hoặc PHẦN tiếp theo.',
+          });
+        }
+      }
+
+      if (!VALID_MATCHING_ANSWERS.includes(p?.correctAnswer)) {
         errors.push({
           rule: 'INVALID_MATCHING_ANSWER',
           location: pLoc,
           message: `Đáp án ghép nối không hợp lệ ("${p?.correctAnswer ?? ''}").`,
         });
+      } else if (isNguVan) {
+        if (usedMatchAnswers.has(p.correctAnswer)) {
+          errors.push({
+            rule: 'DUPLICATE_MATCHING_ANSWER',
+            location: pLoc,
+            message: `Đáp án ghép nối bị trùng lặp ("${p.correctAnswer}").`,
+          });
+        }
+        usedMatchAnswers.add(p.correctAnswer);
       }
+
       const exp = String(p?.explanationVi || '').trim();
       if (!exp) {
         errors.push({
@@ -252,19 +571,58 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
         });
       }
     });
+
+    for (const optKey of VALID_MATCHING_ANSWERS) {
+      const optVal = String(item?.options?.[optKey] || '').trim();
+      const optLoc = `${qLabel} • Cột phải ${optKey}`;
+      if (!optVal) {
+        errors.push({
+          rule: 'EMPTY_MATCHING_OPTION',
+          location: optLoc,
+          message: `Thiếu nội dung lựa chọn cột phải ${optKey}.`,
+        });
+      } else {
+        checkTextCleanliness(errors, optVal, optLoc, `Cột phải ${optKey}`);
+        if (isNguVan && /(?:^|\s)(?:Câu\s*\d+\b|PHẦN\s*(?:I{1,3}|IV|[1-4])\b)/i.test(optVal)) {
+          errors.push({
+            rule: 'MATCHING_HEADER_LEAK',
+            location: optLoc,
+            message: `Lựa chọn cột phải ${optKey} bị dính tiêu đề Câu hoặc PHẦN tiếp theo.`,
+          });
+        }
+      }
+    }
   });
 
   // 5. Validate Part 4 (Cloze / Short Answer / Literature Essay + Rubric)
-  part4.forEach((p4) => {
+  (Array.isArray(part4) ? part4 : []).forEach((p4, p4Idx) => {
+    const p4Label = p4?.type === 'essay' ? `Part 4 Câu ${p4?.number ?? 21} (Viết văn)` : `Part 4 (${p4Idx + 1})`;
+    trackQuestionId(errors, seenQuestionIds, p4?.id, p4Label);
+    validateOptionalMediaAndNotes(errors, p4, p4Label);
+
     if (p4?.type === 'essay') {
       const eLabel = `Part 4 Câu ${p4?.number ?? 21} (Viết văn)`;
+      if (p4?.leadInQuote) {
+        checkTextCleanliness(errors, p4.leadInQuote, eLabel, 'Đoạn trích dẫn nhập');
+      }
+      if (p4?.passage) {
+        checkTextCleanliness(errors, p4.passage, eLabel, 'Ngữ liệu dẫn nhập');
+      }
+
       if (!p4?.prompt || !String(p4.prompt).trim()) {
         errors.push({
           rule: 'MISSING_ESSAY_PROMPT',
           location: eLabel,
           message: 'Thiếu đề bài viết văn.',
         });
+      } else if (isNguVan && /\b(?:RUBRIC|ĐÁP\s+ÁN)\b/i.test(String(p4.prompt))) {
+        errors.push({
+          rule: 'ESSAY_PROMPT_LEAK',
+          location: eLabel,
+          message: 'Đề bài Câu 21 bị dính nội dung ĐÁP ÁN hoặc RUBRIC.',
+        });
       }
+
       const rubric = p4?.rubric;
       if (
         !rubric ||
@@ -377,6 +735,13 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
       }
       if (p4?.type === 'cloze') {
         const clozeText = String(p4?.text || '');
+        if (!clozeText.trim()) {
+          errors.push({
+            rule: 'EMPTY_CLOZE_TEXT',
+            location: 'Part 4',
+            message: 'Đoạn văn Part 4 (cloze) bị rỗng.',
+          });
+        }
         if (clozeText.includes('\t|\t')) {
           errors.push({
             rule: 'CLOZE_TAB_PIPE_LEAK',
@@ -394,8 +759,20 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
           }
         }
       }
+
+      const seenBlankIds = new Set();
       blanks.forEach((b, bIdx) => {
         const bLoc = `Part 4 Câu ${b?.number ?? bIdx + 1}`;
+        trackSubitemId(errors, seenBlankIds, b?.id, bLoc);
+        validateOptionalMediaAndNotes(errors, b, bLoc);
+
+        if (p4?.type === 'short-answer' && (!b?.prompt || !String(b.prompt).trim())) {
+          errors.push({
+            rule: 'EMPTY_SHORT_ANSWER_PROMPT',
+            location: bLoc,
+            message: 'Thiếu nội dung câu hỏi trả lời ngắn (prompt).',
+          });
+        }
         if (!b?.correctAnswer || !String(b.correctAnswer).trim()) {
           errors.push({
             rule: 'MISSING_SHORT_ANSWER',
@@ -417,7 +794,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.pdf', subjectSlug
     }
   });
 
-  if (subjectSlug === 'ngu-van' && !part4.some((p4) => p4?.type === 'essay')) {
+  if (subjectSlug === 'ngu-van' && Array.isArray(part4) && !part4.some((p4) => p4?.type === 'essay')) {
     errors.push({
       rule: 'MISSING_ESSAY_PART4',
       location: 'Part 4',
