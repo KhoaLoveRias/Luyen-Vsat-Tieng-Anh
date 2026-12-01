@@ -31,6 +31,10 @@ export function getExplanationVi(obj) {
   return obj?.explanationVi || obj?.explanation || '';
 }
 
+export function getPassageBodyText(item) {
+  return item?.content ?? item?.text ?? item?.passage ?? '';
+}
+
 const PART2_CLUSTER_LABEL_RE =
   /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*(?:[.:–—-]\s*)?$/i;
 
@@ -40,9 +44,15 @@ const PART2_CLUSTER_PREFIX_RE =
 const PART2_LEAD_IN_RE =
   /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết|bài\s+thơ|đoạn\s+thơ|đoạn\s+văn)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^:]{0,220}:|\s*[:.])\s*/i;
 
-export function cleanPart2Paragraphs(rawParagraphs = []) {
-  if (!Array.isArray(rawParagraphs)) return [];
-  return rawParagraphs
+export function cleanPart2Paragraphs(rawParagraphs = [], fallbackContent = '') {
+  const sourceList =
+    Array.isArray(rawParagraphs) && rawParagraphs.length > 0
+      ? rawParagraphs
+      : typeof fallbackContent === 'string' && fallbackContent.trim()
+        ? [fallbackContent]
+        : [];
+  if (sourceList.length === 0) return [];
+  return sourceList
     .map((p) => {
       let text = String(p || '').trim();
       let prev = null;
@@ -80,8 +90,12 @@ export function buildExamPreviewSections(exam, subject = null) {
       questions: parts.part1.map((it, idx) => ({
         number: it.number ?? idx + 1,
         type: 'tf',
-        prompt: it.title,
-        passage: it.text,
+        instruction: it.instruction || '',
+        prompt: it.title || '',
+        passageTitle: it.title || '',
+        intro: it.intro || '',
+        passage: getPassageBodyText(it),
+        source: it.source || '',
         notes: it.notes,
         statements: (it.statements || []).map((st, sIdx) => ({
           label: st.label || String.fromCharCode(97 + sIdx),
@@ -121,8 +135,12 @@ export function buildExamPreviewSections(exam, subject = null) {
         p2Questions.push({
           number: q.number,
           type: 'mcq',
+          instruction: q.instruction || '',
+          passageTitle: q.title || '',
+          intro: q.intro || '',
           prompt: q.question,
-          passage: q.passage || q.quote || '',
+          passage: q.content || q.passage || q.quote || '',
+          source: q.source || '',
           notes: q.notes,
           options: q.options,
           answer: q.correctAnswer ?? q.answer,
@@ -131,19 +149,32 @@ export function buildExamPreviewSections(exam, subject = null) {
       }
     }
 
-    const passageJoined = parts.part2
+    const passageEntries = parts.part2
       .map((c, idx) => {
-        const cleaned = cleanPart2Paragraphs(c.paragraphs);
-        if (cleaned.length === 0) return '';
-        const notesText = Array.isArray(c.notes)
-          ? c.notes.filter(Boolean).join('\n')
-          : typeof c.notes === 'string' && c.notes.trim()
-            ? c.notes.trim()
+        const cleaned = cleanPart2Paragraphs(c.paragraphs, c.content);
+        if (cleaned.length === 0) return null;
+        return {
+          label: parts.part2.length > 1 ? `Cụm ${idx + 1}` : '',
+          instruction: c.instruction || '',
+          title: c.title || '',
+          intro: c.intro || '',
+          content: cleaned.join('\n\n'),
+          paragraphs: cleaned,
+          source: c.source || '',
+          notes: c.notes,
+        };
+      })
+      .filter(Boolean);
+
+    const passageJoined = passageEntries
+      .map((entry) => {
+        const notesText = Array.isArray(entry.notes)
+          ? entry.notes.filter(Boolean).join('\n')
+          : typeof entry.notes === 'string' && entry.notes.trim()
+            ? entry.notes.trim()
             : '';
-        const body = notesText ? `${cleaned.join('\n\n')}\n\nChú thích:\n${notesText}` : cleaned.join('\n\n');
-        return parts.part2.length > 1
-          ? `[Cụm ${idx + 1}] ${body}`
-          : body;
+        const body = notesText ? `${entry.content}\n\nChú thích:\n${notesText}` : entry.content;
+        return entry.label ? `[${entry.label}] ${body}` : body;
       })
       .filter(Boolean)
       .join('\n\n');
@@ -152,6 +183,7 @@ export function buildExamPreviewSections(exam, subject = null) {
       title: pm.part2?.mockTitle || (isEnglish ? 'PART 2. ACADEMIC READING' : 'PHẦN II. TRẮC NGHIỆM 4 LỰA CHỌN'),
       description: pm.part2?.subtitle || '',
       passage: passageJoined,
+      passages: passageEntries,
       questions: p2Questions,
     });
   }
@@ -164,7 +196,10 @@ export function buildExamPreviewSections(exam, subject = null) {
         number: it.number ?? 16 + idx,
         type: 'matching',
         prompt: it.instruction,
-        passage: it.passage || '',
+        passageTitle: it.passageTitle || '',
+        intro: it.intro || '',
+        passage: it.content ?? it.passage ?? '',
+        source: it.source || '',
         notes: it.notes,
         leftItems: (it.prompts || []).map((p) => ({ id: p.id, text: p.text })),
         rightOptions: it.options || {},
@@ -186,7 +221,11 @@ export function buildExamPreviewSections(exam, subject = null) {
           {
             number: p4.number ?? 21,
             type: 'essay',
-            passage: p4.leadInQuote || p4.passage || '',
+            instruction: p4.instruction || '',
+            passageTitle: p4.title || '',
+            intro: p4.intro || '',
+            passage: p4.content || p4.leadInQuote || p4.passage || '',
+            source: p4.source || p4.leadInSource || p4.quoteSource || '',
             notes: p4.notes,
             prompt: p4.prompt,
           },
@@ -196,7 +235,7 @@ export function buildExamPreviewSections(exam, subject = null) {
       sections.push({
         title: pm.part4?.mockTitle || (isEnglish ? 'PART 4. OPEN CLOZE' : 'PHẦN IV. TRẢ LỜI NGẮN'),
         description: pm.part4?.subtitle || '',
-        passage: p4.text || '',
+        passage: p4.content ?? p4.text ?? '',
         questions: (p4.blanks || []).map((b, idx) => ({
           number: b.number ?? 21 + idx,
           type: 'short',
@@ -252,7 +291,7 @@ function normalizeExamPart2(exam) {
       ...exam.parts,
       part2: exam.parts.part2.map((cluster) => ({
         ...cluster,
-        paragraphs: cleanPart2Paragraphs(cluster?.paragraphs),
+        paragraphs: cleanPart2Paragraphs(cluster?.paragraphs, cluster?.content),
       })),
     },
   };
@@ -272,7 +311,7 @@ function normalizeSubjectPayload(subjectId, raw) {
         part2: Array.isArray(rawPractice.part2)
           ? rawPractice.part2.map((cluster) => ({
               ...cluster,
-              paragraphs: cleanPart2Paragraphs(cluster?.paragraphs),
+              paragraphs: cleanPart2Paragraphs(cluster?.paragraphs, cluster?.content),
             }))
           : [],
         part3: Array.isArray(rawPractice.part3) ? rawPractice.part3 : [],

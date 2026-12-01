@@ -77,7 +77,7 @@ function renderPart1BlockHtml(item, qNum) {
               <div class="q-label">Question ${qNum}</div>
               <div class="notice-box">
                 <div class="notice-title">${escapeHtml(item.title)}</div>
-                <div class="notice-body">${escapeHtml(item.text).replace(/\n/g, '<br/>')}</div>
+                <div class="notice-body">${escapeHtml(item.content ?? item.text ?? '').replace(/\n/g, '<br/>')}</div>
               </div>
             </td>
             <td class="statements-cell">
@@ -149,7 +149,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
 
   // 2. PART 2 PASSAGE UNITS (Each paragraph is its own .pdf-unit.avoid-break so no line ever gets sliced!)
   const part2Item = exam.part2Item || exam.part2Clusters?.[0] || { title: 'Part 2', paragraphs: [], tfGroups: [], mcq: [] };
-  const paragraphs = cleanPart2Paragraphs(part2Item.paragraphs);
+  const paragraphs = cleanPart2Paragraphs(part2Item.paragraphs, part2Item.content);
   const firstParagraphHtml = paragraphs[0]
     ? `<p class="passage-p avoid-break">${formatParagraphMarkersForPdf(paragraphs[0])}</p>`
     : '';

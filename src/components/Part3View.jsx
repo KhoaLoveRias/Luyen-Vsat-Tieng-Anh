@@ -1,7 +1,7 @@
 import { AlertTriangle, BookOpenCheck, Check, GitCompareArrows, X } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi } from '../utils/examStore';
-import PassageNotes from './PassageNotes';
+import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
 
 const CATEGORY_META = {
   social: {
@@ -94,7 +94,8 @@ export default function Part3View({
   const stickyPassageCls =
     'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 scroll-smooth custom-scrollbar';
 
-  const hasPassage = Boolean(String(item?.passage || '').trim());
+  const passageBody = String(item?.content ?? item?.passage ?? '').trim();
+  const hasPassage = Boolean(passageBody);
 
   const headerStrip = (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
@@ -347,22 +348,23 @@ export default function Part3View({
                 {headerStrip}
 
                 {item.passageTitle && (
-                  <h3 className="mt-3 text-xs font-black uppercase tracking-wide text-[#78716C] sm:text-sm">
+                  <h3 className="mt-3 mb-3 text-base font-black tracking-tight text-[#2D2A26] sm:text-[17px]">
                     {item.passageTitle}
                   </h3>
                 )}
 
-                <div className="font-reading mt-3 whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-white/90 p-3 text-[14px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[14.5px] lg:p-4 lg:text-[15.5px]">
-                  {item.passage}
+                <PassageIntro intro={item.intro} className={item.passageTitle ? '' : 'mt-3'} />
+
+                <div
+                  className={`font-reading whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-white/90 p-3 text-[14px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[14.5px] lg:p-4 lg:text-[15.5px] ${
+                    !item.passageTitle && !item.intro ? 'mt-3' : ''
+                  }`}
+                >
+                  {passageBody}
                 </div>
 
-                {item.notes && <PassageNotes notes={item.notes} className="mt-3" />}
-
-                {item.source && (
-                  <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
-                    Nguồn: {item.source}
-                  </div>
-                )}
+                <PassageSource source={item.source} />
+                <PassageNotesSection notes={item.notes} />
               </div>
             </div>
 
@@ -385,12 +387,8 @@ export default function Part3View({
                 {headerStrip}
                 {instructionBox}
                 {optionsPoolBlock}
-                {item.notes && <PassageNotes notes={item.notes} />}
-                {item.source && (
-                  <div className="border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
-                    Nguồn: {item.source}
-                  </div>
-                )}
+                <PassageSource source={item.source} />
+                <PassageNotesSection notes={item.notes} />
               </div>
             </div>
 
@@ -454,7 +452,7 @@ export default function Part3View({
 
   if (embedded) {
     return (
-      <div id={anchorId || undefined} className="scroll-mt-36">
+      <div id={anchorId || undefined} className="scroll-mt-28 md:scroll-mt-36">
         {content}
       </div>
     );
@@ -463,7 +461,7 @@ export default function Part3View({
   return (
     <div
       id={anchorId || undefined}
-      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 sm:p-4 ${
+      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-28 md:scroll-mt-36 sm:p-4 ${
         examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
       }`}
     >

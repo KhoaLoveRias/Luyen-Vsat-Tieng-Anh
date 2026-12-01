@@ -13,7 +13,7 @@ import {
   countParagraphs,
   countVietnameseWords,
 } from '../utils/essayGrader';
-import PassageNotes from './PassageNotes';
+import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
 
 export default function LiteratureEssayView({
   item,
@@ -62,7 +62,7 @@ export default function LiteratureEssayView({
   };
 
   const inner = (
-    <div id={anchorId || undefined} className={`space-y-4 scroll-mt-36 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
+    <div id={anchorId || undefined} className={`space-y-4 scroll-mt-28 md:scroll-mt-36 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
       {/* Prompt Card */}
       <div className="passage-paper rounded-2xl p-4 sm:p-5 lg:rounded-3xl">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-3 dark:border-slate-700">
@@ -92,14 +92,18 @@ export default function LiteratureEssayView({
           </div>
         </div>
 
-        {(item?.leadInQuote || item?.passage) && (
+        {item?.instruction && (
+          <p className="mt-3 rounded-xl border border-[#E7E2D5] bg-[#F7F3E9]/75 px-3 py-2 text-xs font-bold leading-relaxed text-[#57534E] dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300">
+            {item.instruction}
+          </p>
+        )}
+
+        <PassageIntro intro={item?.intro} className="mt-3 mb-0" />
+
+        {(item?.content || item?.leadInQuote || item?.passage) && (
           <div className="mt-3 rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3.5 text-sm font-medium leading-relaxed text-[#2D2A26] dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200">
-            <p className="font-reading whitespace-pre-line">{item.leadInQuote || item.passage}</p>
-            {(item.leadInSource || item.quoteSource) && (
-              <p className="mt-1.5 text-[11px] font-semibold italic text-[#78716C] dark:text-slate-400">
-                — {item.leadInSource || item.quoteSource}
-              </p>
-            )}
+            <p className="font-reading whitespace-pre-line">{item.content || item.leadInQuote || item.passage}</p>
+            <PassageSource source={item.source || item.leadInSource || item.quoteSource} className="mt-2" />
           </div>
         )}
 
@@ -114,7 +118,7 @@ export default function LiteratureEssayView({
           <span className="whitespace-pre-line">{item?.prompt}</span>
         </div>
 
-        {item?.notes && <PassageNotes notes={item.notes} className="mt-3" />}
+        <PassageNotesSection notes={item?.notes} />
       </div>
 
       {/* Writing Area & Live Word Counter */}

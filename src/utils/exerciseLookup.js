@@ -129,7 +129,7 @@ export function getExercisePreview(partKey, item) {
   if (partKey === 'part1') {
     return {
       title: item.title || item.kind || item.source || item.code,
-      excerpt: truncateText(item.text),
+      excerpt: truncateText(item.content ?? item.text),
     };
   }
 
@@ -142,7 +142,7 @@ export function getExercisePreview(partKey, item) {
       : '';
     return {
       title: item.title || item.source || item.code,
-      excerpt: truncateText(firstParagraphs),
+      excerpt: truncateText(firstParagraphs || item.content || ''),
     };
   }
 
@@ -164,7 +164,7 @@ export function getExercisePreview(partKey, item) {
   if (partKey === 'part4') {
     return {
       title: item.title || item.source || item.code,
-      excerpt: truncateText(item.prompt || item.text),
+      excerpt: truncateText(item.prompt || item.content || item.text),
     };
   }
 

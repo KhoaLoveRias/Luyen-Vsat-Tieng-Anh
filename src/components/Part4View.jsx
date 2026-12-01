@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { BookOpenCheck, Check, PenLine, X } from 'lucide-react';
 import LiteratureEssayView from './LiteratureEssayView';
 import PassageNotes from './PassageNotes';
+import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
 import { getExplanationVi } from '../utils/examStore';
 
 function ShortAnswerPart4View({
@@ -58,7 +59,7 @@ function ShortAnswerPart4View({
             <div
               key={b.id}
               id={anchorPrefix ? `${anchorPrefix}${displayNum}` : undefined}
-              className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors scroll-mt-36 ${
+              className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors scroll-mt-28 md:scroll-mt-36 ${
                 examLargeDesktop ? 'lg:p-5' : ''
               } ${cardCls}`}
             >
@@ -227,7 +228,7 @@ function ClozePart4View({
     }
   };
 
-  const tokens = String(item.text || '').split(/(\{\{\d+\}\})/g);
+  const tokens = String(item.content ?? item.text ?? '').split(/(\{\{\d+\}\})/g);
   const stickyPassageCls =
     'lg:sticky lg:top-20 self-start lg:max-h-[calc(100vh-6.5rem)] lg:overflow-y-auto lg:pr-1 custom-scrollbar';
 
@@ -245,14 +246,16 @@ function ClozePart4View({
                 <PenLine className="h-4 w-4 shrink-0 text-[#A55EEA]" />
                 <div>
                   <h2
-                    className={`text-sm font-black text-[#2D2A26] sm:text-base ${
+                    className={`text-base font-black text-[#2D2A26] sm:text-[17px] ${
                       examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
                     }`}
                   >
                     {item.title}
                   </h2>
                   <p className={`text-xs font-semibold text-[#78716C] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
-                    {allowsMultiWord ? (
+                    {item.instruction ? (
+                      item.instruction
+                    ) : allowsMultiWord ? (
                       <>
                         Điền <strong>từ hoặc cụm từ phù hợp</strong> cho mỗi ô ({startNumber})–(
                         {startNumber + blanks.length - 1}).
@@ -270,6 +273,8 @@ function ClozePart4View({
                 {part4Badge}
               </span>
             </div>
+
+            <PassageIntro intro={item.intro} className="mt-3" />
 
             <div
               className={`font-reading whitespace-pre-line pt-3 text-[14.5px] font-medium leading-[2.45] text-[#2D2A26] sm:text-[15px] ${
@@ -319,7 +324,7 @@ function ClozePart4View({
                   <span
                     key={idx}
                     id={anchorPrefix ? `${anchorPrefix}${displayNum}` : undefined}
-                    className="mx-0.5 inline-flex flex-wrap items-center gap-1 align-baseline scroll-mt-36"
+                    className="mx-0.5 inline-flex flex-wrap items-center gap-1 align-baseline scroll-mt-28 md:scroll-mt-36"
                   >
                     <span className="inline-flex flex-wrap items-center gap-1 lg:hidden">
                       <span className="text-xs font-black text-[#7D43C7]">({displayNum})</span>
@@ -386,12 +391,8 @@ function ClozePart4View({
                 );
               })}
             </div>
-            {item.notes && <PassageNotes notes={item.notes} className="mt-3" />}
-            {item.source && (
-              <div className="mt-3 border-t border-[#E7E2D5] pt-2 text-[11px] font-semibold italic text-[#78716C]">
-                Nguồn: {item.source}
-              </div>
-            )}
+            <PassageSource source={item.source} />
+            <PassageNotesSection notes={item.notes} />
           </div>
 
           {!isRevealed &&

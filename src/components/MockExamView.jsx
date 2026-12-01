@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   ArrowLeftRight,
   Check,
+  ChevronDown,
   ClipboardCheck,
   Clock,
   Eye,
@@ -82,14 +83,27 @@ export default function MockExamView({
   const [pdfError, setPdfError] = useState('');
   const [showConvertModal, setShowConvertModal] = useState(false);
   const [showScale30Inline, setShowScale30Inline] = useState(false);
+  const [isMobileBarOpen, setIsMobileBarOpen] = useState(false);
 
   useEffect(() => {
     setConfirmExit(false);
+    setIsMobileBarOpen(false);
     if (status !== 'submitted') {
       setShowConvertModal(false);
       setShowScale30Inline(false);
     }
-  }, [status]);
+  }, [status, exam?.id, attempt]);
+
+  useEffect(() => {
+    if (!isMobileBarOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setIsMobileBarOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isMobileBarOpen]);
 
   useEffect(() => {
     if (!showConvertModal) return undefined;
@@ -145,6 +159,7 @@ export default function MockExamView({
 
   const jumpToQuestion = (qNum) => {
     setActiveQuestion(qNum);
+    setIsMobileBarOpen(false);
     const el = document.getElementById(`mock-q-${qNum}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -348,164 +363,213 @@ export default function MockExamView({
     return { btnCls, badgeType };
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Mobile (< lg) Sticky Top Exam Control Bar */}
-      <div className="lg:hidden sticky top-[68px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
-        {/* Top Metrics Strip: Điểm số, Tiến độ, Thời gian + Nút Nộp bài */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="grid flex-1 grid-cols-3 gap-2">
-            {/* Điểm số (Orange #FF9600) */}
-            <div className="flex flex-col justify-center gap-0.5 rounded-xl border-2 border-[#E5E5E5] bg-white px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-2.5 sm:py-2">
-              <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#CC7700]">
-                <Trophy className="h-3 w-3 shrink-0 text-[#FF9600]" />
-                <span className="truncate">Điểm số</span>
-              </span>
-              <span className="text-[11px] font-black tabular-nums text-[#3C3C3C]">
-                {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
+  const mobileControlBarContent = (
+    <>
+      {/* Top Metrics Strip: Điểm số, Tiến độ, Thời gian + Nút Nộp bài */}
+      <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="grid flex-1 grid-cols-3 gap-2">
+          {/* Điểm số (Orange #FF9600) */}
+          <div className="flex flex-col justify-center gap-0.5 rounded-xl border-2 border-[#E5E5E5] bg-white px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-2.5 sm:py-2">
+            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#CC7700]">
+              <Trophy className="h-3 w-3 shrink-0 text-[#FF9600]" />
+              <span className="truncate">Điểm số</span>
+            </span>
+            <span className="text-[11px] font-black tabular-nums text-[#3C3C3C]">
+              {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
+            </span>
+          </div>
+
+          {/* Tiến độ (Green #58CC02) */}
+          <div className="flex flex-col justify-center gap-1 rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-1.5">
+            <div className="flex items-center justify-between gap-1">
+              <span className="text-[10px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
+              <span className="text-[11px] font-black text-[#3C3C3C]">
+                {answeredQuestions}/{totalQuestions}
               </span>
             </div>
-
-            {/* Tiến độ (Green #58CC02) */}
-            <div className="flex flex-col justify-center gap-1 rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-1.5">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
-                <span className="text-[11px] font-black text-[#3C3C3C]">
-                  {answeredQuestions}/{totalQuestions}
-                </span>
-              </div>
-              <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E5E5] dark:bg-slate-700">
-                <div
-                  className="h-full rounded-full bg-[#58CC02] transition-all duration-300 ease-out"
-                  style={{ width: `${Math.min(100, Math.round((answeredQuestions / totalQuestions) * 100))}%` }}
-                />
-              </div>
-            </div>
-
-            {/* Thời gian (Blue #1CB0F6 / Coral #FF4B4B when low) */}
-            <div
-              className={`flex items-center justify-between gap-1 rounded-xl border-2 px-2.5 py-2 ${
-                isLowTime
-                  ? 'border-[#FF4B4B] bg-[#FFF5F5] animate-pulse'
-                  : 'border-[#E5E5E5] bg-white'
-              }`}
-            >
-              <span
-                className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase ${
-                  isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
-                }`}
-              >
-                <Clock className="h-3 w-3" />
-                Thời gian
-              </span>
-              <span
-                className={`text-[11px] font-black ${
-                  isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
-                }`}
-              >
-                {isSubmitted ? 'Đã nộp' : formatTimeMMSS(safeSecondsLeft)}
-              </span>
+            <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E5E5] dark:bg-slate-700">
+              <div
+                className="h-full rounded-full bg-[#58CC02] transition-all duration-300 ease-out"
+                style={{ width: `${Math.min(100, Math.round((answeredQuestions / totalQuestions) * 100))}%` }}
+              />
             </div>
           </div>
 
-          {!isSubmitted && (
-            <div className="flex shrink-0 items-center justify-end gap-1.5">
-              {confirmSubmit ? (
-                <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-1.5">
-                  <span className="text-[11px] font-extrabold text-[#EA2B2B]">
-                    Còn {totalQuestions - answeredQuestions} câu, nộp?
-                  </span>
-                  <button
-                    type="button"
-                    data-sound="none"
-                    onClick={() => {
-                      setConfirmSubmit(false);
-                      onSubmit(false);
-                    }}
-                    className="h-7 rounded-lg btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
-                  >
-                    Nộp ngay
-                  </button>
-                  <button
-                    type="button"
-                    data-sound="back"
-                    onClick={() => setConfirmSubmit(false)}
-                    className="h-7 rounded-lg btn-3d btn-3d-white px-2 text-xs cursor-pointer"
-                  >
-                    Hủy
-                  </button>
-                </div>
-              ) : (
+          {/* Thời gian (Blue #1CB0F6 / Coral #FF4B4B when low) */}
+          <div
+            className={`flex items-center justify-between gap-1 rounded-xl border-2 px-2.5 py-2 ${
+              isLowTime
+                ? 'border-[#FF4B4B] bg-[#FFF5F5] animate-pulse'
+                : 'border-[#E5E5E5] bg-white'
+            }`}
+          >
+            <span
+              className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase ${
+                isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
+              }`}
+            >
+              <Clock className="h-3 w-3" />
+              Thời gian
+            </span>
+            <span
+              className={`text-[11px] font-black ${
+                isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
+              }`}
+            >
+              {isSubmitted ? 'Đã nộp' : formatTimeMMSS(safeSecondsLeft)}
+            </span>
+          </div>
+        </div>
+
+        {!isSubmitted && (
+          <div className="flex shrink-0 items-center justify-end gap-1.5">
+            {confirmSubmit ? (
+              <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-1.5">
+                <span className="text-[11px] font-extrabold text-[#EA2B2B]">
+                  Còn {totalQuestions - answeredQuestions} câu, nộp?
+                </span>
                 <button
                   type="button"
                   data-sound="none"
-                  disabled={isSubmittingMock}
                   onClick={() => {
-                    if (answeredQuestions < totalQuestions) {
-                      playLockThudSound();
-                      setConfirmSubmit(true);
-                    } else {
-                      onSubmit(false);
-                    }
+                    setConfirmSubmit(false);
+                    setIsMobileBarOpen(false);
+                    onSubmit(false);
                   }}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-[13px] cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                  className="h-7 rounded-lg btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
                 >
-                  {isSubmittingMock ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      <span>Đang chấm...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-3.5 w-3.5" />
-                      <span>Nộp bài</span>
-                    </>
-                  )}
+                  Nộp ngay
                 </button>
-              )}
-            </div>
-          )}
-        </div>
-
-        {/* Question Tactile 3D Strip (Mobile) */}
-        <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t-2 border-[#F0F0F0] pt-2.5">
-          {questionNumbers.map((qNum) => {
-            const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
-
-            return (
+                <button
+                  type="button"
+                  data-sound="back"
+                  onClick={() => setConfirmSubmit(false)}
+                  className="h-7 rounded-lg btn-3d btn-3d-white px-2 text-xs cursor-pointer"
+                >
+                  Hủy
+                </button>
+              </div>
+            ) : (
               <button
-                key={qNum}
                 type="button"
-                data-sound="tick"
-                onClick={() => jumpToQuestion(qNum)}
-                title={`Đi tới Câu ${qNum}`}
-                className={`relative flex h-8 w-8 items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
+                data-sound="none"
+                disabled={isSubmittingMock}
+                onClick={() => {
+                  if (answeredQuestions < totalQuestions) {
+                    playLockThudSound();
+                    setConfirmSubmit(true);
+                  } else {
+                    setIsMobileBarOpen(false);
+                    onSubmit(false);
+                  }
+                }}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-[13px] cursor-pointer disabled:cursor-wait disabled:opacity-65"
               >
-                <span>{qNum}</span>
-                {badgeType === 'check' && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#46A302] text-white"
-                  >
-                    <Check className="h-2.5 w-2.5 stroke-[3]" />
-                  </span>
-                )}
-                {badgeType === 'cross' && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#EA2B2B] text-white"
-                  >
-                    <X className="h-2.5 w-2.5 stroke-[3]" />
-                  </span>
+                {isSubmittingMock ? (
+                  <>
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    <span>Đang chấm...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="h-3.5 w-3.5" />
+                    <span>Nộp bài</span>
+                  </>
                 )}
               </button>
-            );
-          })}
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Question Tactile 3D Strip (Mobile/Tablet) */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t-2 border-[#F0F0F0] pt-2.5">
+        {questionNumbers.map((qNum) => {
+          const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
+
+          return (
+            <button
+              key={qNum}
+              type="button"
+              data-sound="tick"
+              onClick={() => jumpToQuestion(qNum)}
+              title={`Đi tới Câu ${qNum}`}
+              className={`relative flex h-8 w-8 items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
+            >
+              <span>{qNum}</span>
+              {badgeType === 'check' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#46A302] text-white"
+                >
+                  <Check className="h-2.5 w-2.5 stroke-[3]" />
+                </span>
+              )}
+              {badgeType === 'cross' && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#EA2B2B] text-white"
+                >
+                  <X className="h-2.5 w-2.5 stroke-[3]" />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+
+  return (
+    <div className="space-y-4">
+      {/* Mobile (< 768px) Backdrop when Collapsible Exam Control Bar is open */}
+      {isMobileBarOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setIsMobileBarOpen(false)}
+          className="fixed inset-0 top-[calc(61px+env(safe-area-inset-top))] sm:top-[calc(69px+env(safe-area-inset-top))] z-20 bg-slate-900/25 backdrop-blur-[1.5px] md:hidden"
+        />
+      )}
+
+      {/* Mobile (< 768px) Collapsible Slide-Down Exam Control Bar with Pill Arrow Handle */}
+      <div className="pointer-events-none fixed inset-x-0 top-[calc(61px+env(safe-area-inset-top))] sm:top-[calc(69px+env(safe-area-inset-top))] z-30 md:hidden">
+        <div
+          className={`pointer-events-auto grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+            isMobileBarOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div className="max-h-[calc(100dvh-115px)] overflow-y-auto rounded-b-2xl border-x-2 border-b-2 border-[#E5E5E5] bg-white/95 p-3 shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
+              {mobileControlBarContent}
+            </div>
+          </div>
+        </div>
+
+        <div className="pointer-events-none flex justify-center">
+          <button
+            type="button"
+            data-sound="tick"
+            onClick={() => setIsMobileBarOpen((prev) => !prev)}
+            aria-expanded={isMobileBarOpen}
+            aria-label={isMobileBarOpen ? 'Thu gọn bảng điều khiển thi' : 'Mở bảng điều khiển thi'}
+            className="pointer-events-auto inline-flex min-h-[28px] min-w-[52px] items-center justify-center rounded-b-2xl border-2 border-t-0 border-[#CBD5E1] bg-white/95 px-4 py-1 text-[#475569] shadow-md backdrop-blur-md transition-colors hover:bg-[#F8FAFC] active:bg-[#EAF7FF] dark:border-slate-600 dark:bg-slate-900/95 dark:text-slate-200 cursor-pointer"
+          >
+            <ChevronDown
+              className={`h-4 w-4 stroke-[2.75] transition-transform duration-300 ease-in-out ${
+                isMobileBarOpen ? 'rotate-180' : 'rotate-0'
+              }`}
+            />
+          </button>
         </div>
       </div>
 
+      {/* Tablet (768px - 1023px) Sticky Top Exam Control Bar */}
+      <div className="hidden md:block lg:hidden sticky top-[68px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
+        {mobileControlBarContent}
+      </div>
+
       {/* Main 2-Area Grid on PC/Laptop: Left = Full Exam, Right = Sticky Control Card */}
-      <div className="grid grid-cols-1 gap-6 items-start lg:grid-cols-12 lg:items-start lg:gap-7">
+      <div className="grid grid-cols-1 gap-6 pt-7 md:pt-0 items-start lg:grid-cols-12 lg:items-start lg:gap-7">
         <div className="space-y-4 lg:space-y-7 lg:col-span-9 xl:col-span-9">
 
       {/* Post-submission Summary Dashboard */}

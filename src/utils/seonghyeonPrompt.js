@@ -73,6 +73,9 @@ export function buildCompactExerciseForGroq(exercise, maxPassageChars = GROQ_MAX
   if (typeof compactItem.text === 'string') {
     compactItem.text = truncateText(compactItem.text, maxPassageChars);
   }
+  if (typeof compactItem.content === 'string') {
+    compactItem.content = truncateText(compactItem.content, maxPassageChars);
+  }
 
   if (Array.isArray(compactItem.paragraphs)) {
     compactItem.paragraphs = truncateParagraphList(compactItem.paragraphs, maxPassageChars);

@@ -1,6 +1,6 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
 import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from '../utils/examStore';
-import PassageNotes from './PassageNotes';
+import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
@@ -53,6 +53,7 @@ export default function Part2View({
     FUpper: 'FALSE',
   };
   const instructionText =
+    item?.instruction ||
     subjectConfig?.partMeta?.part2?.instruction ||
     'Read the passage carefully and answer the True/False and Multiple Choice questions on the right.';
   const tfAns = answers?.tf || {};
@@ -86,7 +87,7 @@ export default function Part2View({
   const mcqResultMap = new Map((gradeResult?.mcqResults || []).map((r) => [r.id, r]));
   const isSoloMode = embedded && !anchorPrefix;
   const tfCount = Array.isArray(item?.tfGroups) ? item.tfGroups.length : 0;
-  const displayParagraphs = cleanPart2Paragraphs(item?.paragraphs);
+  const displayParagraphs = cleanPart2Paragraphs(item?.paragraphs, item?.content);
   const hasPassage = displayParagraphs.length > 0;
 
   const renderScoreChip = (qNum) => {
@@ -133,23 +134,20 @@ export default function Part2View({
               examLargeDesktop ? 'lg:rounded-3xl lg:p-6' : ''
             }`}
           >
-            <div className="mb-3 flex items-start gap-2.5 border-b-2 border-[#E7E2D5] pb-2.5">
-              <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-[#58CC02]" />
-              <div className="min-w-0">
+            {item.title && (
+              <div className="mb-3 flex items-start gap-2.5">
+                <BookOpen className="mt-1 h-4 w-4 shrink-0 text-[#58CC02]" />
                 <h2
-                  className={`text-sm font-black text-[#2D2A26] sm:text-base ${
+                  className={`text-base font-black tracking-tight text-[#2D2A26] sm:text-[17px] ${
                     examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
                   }`}
                 >
                   {item.title}
                 </h2>
-                {item.source && (
-                  <p className="mt-0.5 text-[11px] font-semibold italic text-[#78716C]">
-                    Nguồn: {item.source}
-                  </p>
-                )}
               </div>
-            </div>
+            )}
+
+            <PassageIntro intro={item.intro} />
 
             <div
               className={`font-reading space-y-2.5 text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[15px] ${
@@ -173,7 +171,8 @@ export default function Part2View({
               ))}
             </div>
 
-            {item.notes && <PassageNotes notes={item.notes} className="mt-3" />}
+            <PassageSource source={item.source} />
+            <PassageNotesSection notes={item.notes} />
           </article>
         </div>
         )}
@@ -199,7 +198,7 @@ export default function Part2View({
               <div
                 key={group.id}
                 id={anchorPrefix ? `${anchorPrefix}${group.number}` : undefined}
-                className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 ${
+                className={`rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-28 md:scroll-mt-36 ${
                   examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-5 xl:p-6' : ''
                 }`}
               >
@@ -343,7 +342,7 @@ export default function Part2View({
                 <div
                   key={q.id}
                   id={anchorPrefix ? `${anchorPrefix}${q.number}` : undefined}
-                  className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors scroll-mt-36 ${
+                  className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors scroll-mt-28 md:scroll-mt-36 ${
                     examLargeDesktop ? 'lg:rounded-3xl lg:p-6 xl:p-7' : ''
                   } ${cardCls} ${cardAnim}`}
                 >
@@ -371,13 +370,25 @@ export default function Part2View({
                     {q.question}
                   </p>
 
-                  {(q.passage || q.quote) && (
-                    <div className="font-reading mb-3 whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3 text-[13px] font-medium leading-relaxed text-[#2D2A26] sm:text-sm">
-                      {q.passage || q.quote}
+                  {(q.content || q.passage || q.quote) && (
+                    <div className="mb-3 rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3 text-[13px] leading-relaxed text-[#2D2A26] sm:text-sm">
+                      {q.title && (
+                        <h4 className="mb-2 text-sm font-black text-[#2D2A26] sm:text-[15px]">
+                          {q.title}
+                        </h4>
+                      )}
+                      <PassageIntro intro={q.intro} className="mb-2" />
+                      <div className="font-reading whitespace-pre-line font-medium">
+                        {q.content || q.passage || q.quote}
+                      </div>
+                      <PassageSource source={q.source} />
+                      <PassageNotesSection notes={q.notes} />
                     </div>
                   )}
 
-                  {q.notes && <PassageNotes notes={q.notes} className="mb-3" />}
+                  {!(q.content || q.passage || q.quote) && q.notes && (
+                    <PassageNotesSection notes={q.notes} className="mb-3 border-t-0 pt-0" />
+                  )}
 
                   <div className={`space-y-2 ${examLargeDesktop ? 'lg:space-y-3' : ''}`}>
                     {['A', 'B', 'C', 'D'].map((letter) => {

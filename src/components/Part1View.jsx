@@ -10,8 +10,8 @@ import {
   BookOpenCheck,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
-import { getExplanationVi, getStatementAnswer } from '../utils/examStore';
-import PassageNotes from './PassageNotes';
+import { getExplanationVi, getPassageBodyText, getStatementAnswer } from '../utils/examStore';
+import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
 
 const KIND_STYLES = {
   notice: {
@@ -121,8 +121,10 @@ export default function Part1View({
     FUpper: 'FALSE',
   };
   const instructionText =
+    item?.instruction ||
     subjectConfig?.partMeta?.part1?.instruction ||
     'Read the notice/message/advertisement and decide if the statements (1–4) are TRUE or FALSE.';
+  const passageBody = getPassageBodyText(item);
   const kindMeta = KIND_STYLES[item.kind] || KIND_STYLES.notice;
   const KindIcon = kindMeta.icon;
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
@@ -146,7 +148,7 @@ export default function Part1View({
           examLargeDesktop ? 'lg:gap-7' : ''
         }`}
       >
-        {/* Left Column: Question Title + Instruction + Notice / Email / Ad Passage (Sticky on Desktop) */}
+        {/* Left Column: Question Badge + Instruction + Passage Card (Sticky on Desktop) */}
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
           {questionNumber !== null && (
             <div
@@ -154,7 +156,7 @@ export default function Part1View({
                 examLargeDesktop ? 'lg:rounded-2xl lg:px-5 lg:py-3' : ''
               }`}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span
                   className={`rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2.5 py-0.5 text-xs font-extrabold text-white ${
                     examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
@@ -163,11 +165,10 @@ export default function Part1View({
                   Câu {questionNumber}
                 </span>
                 <span
-                  className={`text-xs font-extrabold text-[#0F4C75] sm:text-sm ${
-                    examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
-                  }`}
+                  className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
                 >
-                  {item.title}
+                  <KindIcon className="h-3 w-3" />
+                  {kindMeta.label}
                 </span>
               </div>
               {scoreBadge}
@@ -176,65 +177,55 @@ export default function Part1View({
 
           <p
             className={`rounded-xl border border-[#BAE6FD] bg-[#F2FAFF] px-3 py-2 text-xs font-bold leading-relaxed text-[#0F4C75] ${
-              examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
+              examLargeDesktop ? 'lg:px-4 lg:py-2.5 lg:text-[13px]' : ''
             }`}
           >
             {instructionText}
           </p>
 
           <div
-            className={`passage-paper overflow-clip rounded-2xl ${
-              examLargeDesktop ? 'lg:rounded-3xl' : ''
+            className={`passage-paper overflow-clip rounded-2xl p-3.5 sm:p-4 ${
+              examLargeDesktop ? 'lg:rounded-3xl lg:p-6' : ''
             }`}
           >
-            <div
-              className={`flex flex-wrap items-center justify-between gap-2 border-b-2 px-3.5 py-2.5 ${kindMeta.headerBg} ${
-                examLargeDesktop ? 'lg:px-5 lg:py-3.5' : ''
-              }`}
-            >
-              <div className="flex flex-wrap items-center gap-2">
-                {embedded && questionNumber === null && (
-                  <span className="rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2 py-0.5 text-[11px] font-extrabold text-white">
-                    Câu 1
-                  </span>
-                )}
-                <h2
-                  className={`text-sm font-black tracking-tight sm:text-[15px] ${
-                    examLargeDesktop ? 'lg:text-base xl:text-lg' : ''
-                  }`}
+            {(embedded && questionNumber === null) && (
+              <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2 py-0.5 text-[11px] font-extrabold text-white">
+                  Câu 1
+                </span>
+                <span
+                  className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
                 >
-                  {item.title}
-                </h2>
+                  <KindIcon className="h-3 w-3" />
+                  {kindMeta.label}
+                </span>
               </div>
-              <span
-                className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
+            )}
+
+            {item.title && (
+              <h2
+                className={`mb-3 text-base font-black tracking-tight text-[#2D2A26] sm:text-[17px] ${
+                  examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
+                }`}
               >
-                <KindIcon className="h-3 w-3" />
-                {kindMeta.label}
-              </span>
-            </div>
+                {item.title}
+              </h2>
+            )}
+
+            <PassageIntro intro={item.intro} />
 
             <div
-              className={`font-reading whitespace-pre-line p-3.5 text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] ${
+              className={`font-reading whitespace-pre-line text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] ${
                 examLargeDesktop
-                  ? 'lg:p-6 lg:text-base xl:text-[17px] lg:leading-[1.85]'
-                  : 'lg:p-4 lg:text-[15px]'
+                  ? 'lg:text-base xl:text-[17px] lg:leading-[1.85]'
+                  : 'lg:text-[15px]'
               }`}
             >
-              {item.text}
+              {passageBody}
             </div>
 
-            {item.notes && (
-              <div className="px-3.5 pb-3 lg:px-5 lg:pb-4">
-                <PassageNotes notes={item.notes} />
-              </div>
-            )}
-
-            {item.source && (
-              <div className="border-t border-[#E7E2D5] bg-[#F7F3E9]/70 px-3.5 py-2 text-[11px] font-semibold italic text-[#78716C] lg:px-5">
-                Nguồn: {item.source}
-              </div>
-            )}
+            <PassageSource source={item.source} />
+            <PassageNotesSection notes={item.notes} />
           </div>
         </div>
 
@@ -413,7 +404,7 @@ export default function Part1View({
 
   if (embedded) {
     return (
-      <div id={anchorId || undefined} className="scroll-mt-36">
+      <div id={anchorId || undefined} className="scroll-mt-28 md:scroll-mt-36">
         {innerContent}
       </div>
     );
@@ -422,7 +413,7 @@ export default function Part1View({
   return (
     <div
       id={anchorId || undefined}
-      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-36 sm:p-4 ${
+      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-28 md:scroll-mt-36 sm:p-4 ${
         examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
       }`}
     >

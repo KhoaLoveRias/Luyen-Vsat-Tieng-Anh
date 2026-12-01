@@ -57,8 +57,14 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
 ### Part 1 — Câu hỏi Đúng / Sai (4 ý/câu)
 
 - **Tiếng Anh:** 7 câu (`1–7`). **Ngữ văn / Tự nhiên / Xã hội:** 9 câu (`1–9`).
-- Trường `text` tôn trọng ký tự xuống dòng `\n` (dùng cho thơ, đoạn văn nhiều đoạn, thông báo).
-- Hỗ trợ các trường tùy chọn: `notes` (`string | string[]` — khối Chú thích), `source` (trích nguồn), `images` (`[{ url, alt?, caption? }]`), `latex` (`string`).
+- Chuẩn hóa tách riêng các trường ngữ liệu (áp dụng thống nhất cho mọi môn; giữ tương thích ngược với `text` ở các đề cũ):
+  - `instruction` *(tùy chọn)*: Câu dẫn đề bài (ví dụ: `"Đọc đoạn trích sau:"`).
+  - `title` *(tùy chọn)*: Tựa đề riêng của văn bản, bài thơ, bài báo hoặc tiêu đề chủ đề câu hỏi (ví dụ: `"Nhật ký Đặng Thùy Trâm"`, `"Trong lời mẹ hát"`).
+  - `intro` *(tùy chọn)*: Lời giới thiệu bối cảnh tác phẩm trước đoạn trích (nếu có).
+  - `content`: Thuần nội dung chính của đoạn văn/bài thơ/thông báo (giữ nguyên `\n` xuống dòng và tách khổ; không gộp tựa đề, câu dẫn hay trích nguồn). Đề cũ có thể dùng `text`.
+  - `source` *(tùy chọn)*: Dòng trích nguồn/tác giả ở cuối văn bản.
+  - `notes` *(tùy chọn)*: `string | string[]` — Khối `Chú thích:` giải nghĩa từ ngữ hoặc thông tin tác giả/tác phẩm.
+- Hỗ trợ thêm các trường tùy chọn: `images` (`[{ url, alt?, caption? }]`), `latex` (`string`).
 
 ```jsonc
 {
@@ -67,10 +73,12 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
   "examId": "ngu-van-001",
   "number": 1,
   "kind": "poem",                      // notice | poem | prose | essay | folklore | informational | problem | statement
-  "title": "Câu 01 (Đề 001)",
-  "text": "Đọc đoạn thơ sau:\nDòng thơ thứ nhất\nDòng thơ thứ hai",
+  "instruction": "Đọc đoạn thơ sau:",
+  "title": "Sóng",
+  "intro": "Bài thơ được sáng tác năm 1967 tại vùng biển Diêm Điền (Thái Bình).",
+  "content": "Sóng bắt đầu từ gió\nGió bắt đầu từ đâu?\nEm cũng không biết nữa\nKhi nào ta yêu nhau.",
+  "source": "Xuân Quỳnh, Hoa dọc chiến hào",
   "notes": "Chú thích: (1) Từ khó...", // Tùy chọn: string hoặc string[]
-  "source": "Tác giả, Tác phẩm, NXB...",
   "images": [],                        // Tùy chọn cho Tự nhiên / Xã hội
   "latex": "",                         // Tùy chọn cho Toán / Lý / Hóa
   "statements": [
@@ -89,22 +97,27 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
 ### Part 2 — Đọc hiểu / Trắc nghiệm 4 lựa chọn (`A–D`)
 
 - Là mảng các **cụm ngữ liệu** (`clusters`). Tiếng Anh thường có 1 cụm (gồm `tfGroups` + `mcq`), Ngữ văn có 2 cụm (`Cụm 1` câu `10–12`, `Cụm 2` câu `13–15`), Tự nhiên/Xã hội có thể để 1 cụm có `paragraphs: []` và `mcq: [Câu 10..15]`.
-- `paragraphs`: mảng chuỗi, giữ nguyên `\n` cho thơ hoặc đoạn văn; **không** chứa dòng rác `Cụm ngữ liệu X` hay `Đọc đoạn trích sau và trả lời...`.
-- `mcq[].question`: hỗ trợ nhiều đoạn `\n` (ví dụ câu hỏi so sánh liên văn bản lồng đoạn trích) và tùy chọn `passage` / `quote`, `notes`, `images`, `latex`.
+- Chuẩn hóa tách riêng các trường ngữ liệu trên mỗi cụm (tương thích ngược với `paragraphs[]`):
+  - `instruction` *(tùy chọn)*: Câu dẫn đề bài (ví dụ: `"Đọc đoạn trích sau và trả lời các câu hỏi từ 10 đến 12:"`).
+  - `title` *(tùy chọn)*: Tựa đề riêng của văn bản/bài đọc.
+  - `intro` *(tùy chọn)*: Lời giới thiệu bối cảnh tác phẩm trước đoạn trích.
+  - `content` *(hoặc `paragraphs[]`)*: Thuần nội dung chính của văn bản, giữ nguyên `\n` cho thơ hoặc đoạn văn; **không** chứa dòng rác `Cụm ngữ liệu X`, câu dẫn hay trích nguồn.
+  - `source` *(tùy chọn)*: Dòng trích nguồn/tác giả ở cuối văn bản.
+  - `notes` *(tùy chọn)*: `string | string[]`.
+- `mcq[].question`: hỗ trợ nhiều đoạn `\n` (ví dụ câu hỏi so sánh liên văn bản lồng đoạn trích) và tùy chọn `instruction`, `title`, `intro`, `content` / `passage` / `quote`, `source`, `notes`, `images`, `latex`.
 
 ```jsonc
 {
   "code": "vrd_001_01",
   "id": "ngu-van-001-p2-c1",
   "examId": "ngu-van-001",
-  "title": "Cụm ngữ liệu 1 • Câu 10–12 (Đề 001)",
-  "source": "Trích...",
+  "instruction": "Đọc đoạn trích sau và trả lời các câu hỏi từ 10 đến 12:",
+  "title": "Điện Biên Phủ – Điểm hẹn lịch sử",
+  "intro": "Đoạn trích ghi lại cuộc gặp gỡ giữa Đại tướng Võ Nguyên Giáp và các nhà văn, nhà báo quốc tế.",
+  "content": "Đoạn văn hoặc khổ thơ 1...\nDòng tiếp theo...",
+  "source": "Trích Điện Biên Phủ - Điểm hẹn lịch sử, Võ Nguyên Giáp",
   "notes": ["Chú thích 1...", "Chú thích 2..."], // Tùy chọn
   "images": [],                                   // Tùy chọn
-  "paragraphs": [
-    "Đoạn văn hoặc khổ thơ 1...\nDòng tiếp theo...",
-    "Đoạn văn hoặc khổ thơ 2..."
-  ],
   "tfGroups": [],                                 // Tùy chọn (Tiếng Anh dùng cho Câu 8–9)
   "mcq": [
     {
@@ -132,7 +145,7 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
 ### Part 3 — Ghép nối cột 4×6 (`1–4` với `A–F`)
 
 - Mỗi đề có 5 câu (`16–20`).
-- Hỗ trợ tùy chọn `passage` (ngữ liệu dài/thơ đi kèm câu ghép nối — UI sẽ tự chuyển sang bố cục 2 cột với ngữ liệu cuộn độc lập bên trái và bảng ghép 4×6 bên phải), `passageTitle`, `notes`, `source`, `images`, `latex`.
+- Hỗ trợ tùy chọn `content` (hoặc `passage`) cho ngữ liệu dài/thơ đi kèm câu ghép nối — UI sẽ tự chuyển sang bố cục 2 cột với ngữ liệu cuộn độc lập bên trái và bảng ghép 4×6 bên phải — cùng `title` / `passageTitle`, `intro`, `notes`, `source`, `images`, `latex`.
 
 ```jsonc
 {
@@ -143,7 +156,8 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
   "category": "reading-match",
   "instruction": "Đọc đoạn thơ và ghép mỗi hình ảnh (1–4) với ý nghĩa tương ứng (A–F).",
   "passageTitle": "Tên ngữ liệu (tùy chọn)",
-  "passage": "Khổ thơ 1...\nKhổ thơ 2...", // Tùy chọn: nếu có, UI hiển thị bố cục 2 cột
+  "intro": "Lời giới thiệu bối cảnh (tùy chọn)",
+  "content": "Khổ thơ 1...\nKhổ thơ 2...", // Tùy chọn (hoặc dùng "passage"): nếu có, UI hiển thị bố cục 2 cột
   "notes": "Chú thích (tùy chọn)",
   "source": "Nguồn (tùy chọn)",
   "images": [],
@@ -172,11 +186,12 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
 ### Part 4 — Hỗ trợ 3 dạng theo môn
 
 1. **`type: "cloze"` (Tiếng Anh — Open Cloze 5 ô):**
-   - `text`: đoạn văn có đủ placeholder `{{1}}` .. `{{5}}`.
+   - `instruction`, `title`, `intro`, `source`, `notes`: tùy chọn.
+   - `content` (hoặc `text`): đoạn văn có đủ placeholder `{{1}}` .. `{{5}}`.
    - `blanks[]`: mỗi blank gồm `id`, `index`, `number`, `correctAnswer`, `accept[]`, `focus`, `explanationVi`.
 2. **`type: "essay"` (Ngữ văn — Tự luận NLXH 200 chữ, 30 điểm):**
    - `prompt`: câu lệnh đề bài (tuyệt đối không chứa `RUBRIC` hay `ĐÁP ÁN`).
-   - `leadInQuote` (hoặc `passage`), `leadInSource`, `notes`: tùy chọn đoạn trích dẫn nhập hiển thị trước câu lệnh đề bài.
+   - `instruction`, `title`, `intro`, `content` (hoặc `leadInQuote` / `passage`), `source` (hoặc `leadInSource`), `notes`: tùy chọn đoạn trích dẫn nhập hiển thị trước câu lệnh đề bài.
    - `maxWords`: `200`.
    - `rubric`: object chấm ngầm 30 điểm (không hiển thị ra UI người dùng, chỉ truyền ngầm cho `/api/grade-essay` và bộ chấm dự phòng):
      - `maxScore: 30`, `maxWords: 200`, `essayType`, `focusRequirement`, `counterArgumentRequired` (`boolean`), `criteria` (đủ 4 tiêu chí tổng `maxPoints === 30`), `sampleOutlineVi[]`, `evidenceExamplesVi[]`, `penaltiesVi[]`.
@@ -284,7 +299,7 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
 }
 ```
 
-### Ví dụ B — Ngữ văn (`ngu-van`) với thơ `\n`, `notes`, Part 3 có `passage`, Part 4 có `leadInQuote` + `rubric`
+### Ví dụ B — Ngữ văn (`ngu-van`) với thơ `\n`, tách riêng `instruction` / `title` / `intro` / `content` / `source` / `notes`, Part 3 có `content`, Part 4 có `leadInQuote` + `rubric`
 
 ```json
 {
@@ -304,10 +319,12 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
         "id": "ngu-van-004-p1-q1",
         "number": 1,
         "kind": "poem",
-        "title": "Câu 01 (Đề 004)",
-        "text": "Đọc đoạn thơ sau:\nSóng bắt đầu từ gió\nGió bắt đầu từ đâu?\nEm cũng không biết nữa\nKhi nào ta yêu nhau.",
-        "notes": "Chú thích: Trích bài thơ Sóng (1967) của Xuân Quỳnh.",
+        "instruction": "Đọc đoạn thơ sau:",
+        "title": "Sóng",
+        "intro": "Sáng tác năm 1967 tại vùng biển Diêm Điền (Thái Bình).",
+        "content": "Sóng bắt đầu từ gió\nGió bắt đầu từ đâu?\nEm cũng không biết nữa\nKhi nào ta yêu nhau.",
         "source": "Xuân Quỳnh, Hoa dọc chiến hào",
+        "notes": "Chú thích: Trích bài thơ Sóng (1967) của Xuân Quỳnh.",
         "statements": [
           { "id": 1, "index": 1, "label": "a", "text": "Đoạn thơ sử dụng thể thơ năm chữ.", "correctAnswer": "TRUE", "explanationVi": "Mỗi dòng thơ có 5 tiếng." },
           { "id": 2, "index": 2, "label": "b", "text": "Câu hỏi tu từ bộc lộ sự tự vấn hồn nhiên.", "correctAnswer": "TRUE", "explanationVi": "Câu hỏi 'Gió bắt đầu từ đâu?' diễn tả sự băn khoăn." },
@@ -319,8 +336,10 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
     "part2": [
       {
         "id": "ngu-van-004-p2-c1",
-        "title": "Cụm ngữ liệu 1 • Câu 10–12 (Đề 004)",
-        "paragraphs": ["Văn bản ngữ liệu sạch không chứa nhãn Cụm ngữ liệu..."],
+        "instruction": "Đọc đoạn trích sau và trả lời các câu hỏi từ 10 đến 12:",
+        "title": "Tên văn bản ngữ liệu",
+        "content": "Văn bản ngữ liệu sạch không chứa nhãn Cụm ngữ liệu, câu dẫn hay trích nguồn...",
+        "source": "Tác giả, Tác phẩm",
         "mcq": [
           {
             "id": "ngu-van-004-p2-q10",
@@ -341,7 +360,8 @@ Nếu trong thư mục có file `.pdf` trùng tên gốc (ví dụ `DE_VSAT_TIEN
         "category": "reading-match",
         "instruction": "Đọc đoạn thơ bên trái và ghép mỗi câu thơ (1–4) với biện pháp tu từ tương ứng (A–F).",
         "passageTitle": "Đoạn thơ trích",
-        "passage": "Dòng thơ 1...\nDòng thơ 2...\nDòng thơ 3...\nDòng thơ 4...",
+        "content": "Dòng thơ 1...\nDòng thơ 2...\nDòng thơ 3...\nDòng thơ 4...",
+        "source": "Nguồn (tùy chọn)",
         "notes": "Chú thích từ ngữ...",
         "prompts": [
           { "id": 1, "index": 1, "text": "Câu thơ 1", "correctAnswer": "A", "explanationVi": "Giải thích 1..." },

@@ -28,7 +28,7 @@ import {
   loadSubjectExamData,
   subscribeExamsUpdated,
 } from '../utils/examStore';
-import PassageNotes from './PassageNotes';
+import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -467,10 +467,39 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                         {section.description}
                       </p>
                     )}
-                    {section.passage && (
-                      <div className="passage-paper rounded-2xl p-3.5 text-xs font-medium leading-relaxed text-[#3C3C3C] whitespace-pre-line sm:text-sm">
-                        {section.passage}
+                    {Array.isArray(section.passages) && section.passages.length > 0 ? (
+                      <div className="space-y-3">
+                        {section.passages.map((pEntry, pIdx) => (
+                          <div
+                            key={pIdx}
+                            className="passage-paper rounded-2xl p-3.5 text-xs leading-relaxed text-[#3C3C3C] sm:text-sm"
+                          >
+                            {pEntry.instruction && (
+                              <p className="mb-2 text-[11px] font-bold text-[#78716C]">
+                                {pEntry.label ? `${pEntry.label} • ` : ''}
+                                {pEntry.instruction}
+                              </p>
+                            )}
+                            {pEntry.title && (
+                              <h4 className="mb-3 text-sm font-black text-[#2D2A26] sm:text-base">
+                                {pEntry.title}
+                              </h4>
+                            )}
+                            <PassageIntro intro={pEntry.intro} />
+                            <div className="font-reading whitespace-pre-line font-medium">
+                              {pEntry.content}
+                            </div>
+                            <PassageSource source={pEntry.source} />
+                            <PassageNotesSection notes={pEntry.notes} />
+                          </div>
+                        ))}
                       </div>
+                    ) : (
+                      section.passage && (
+                        <div className="passage-paper rounded-2xl p-3.5 text-xs font-medium leading-relaxed text-[#3C3C3C] whitespace-pre-line sm:text-sm">
+                          {section.passage}
+                        </div>
+                      )
                     )}
 
                     <div className="space-y-2.5">
@@ -479,6 +508,11 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                           key={q.number ?? qIdx}
                           className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs sm:text-sm"
                         >
+                          {q.instruction && q.type === 'tf' && (
+                            <p className="mb-1 text-[11px] font-bold text-[#78716C]">
+                              {q.instruction}
+                            </p>
+                          )}
                           <p className="font-bold text-[#3C3C3C] whitespace-pre-line">
                             <span className="font-black text-[#1899D6]">
                               Câu {q.number ?? qIdx + 1}.{' '}
@@ -487,12 +521,19 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
                           </p>
 
                           {q.passage && (
-                            <div className="mt-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs leading-relaxed text-[#555555] whitespace-pre-line">
-                              {q.passage}
+                            <div className="mt-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs leading-relaxed text-[#555555]">
+                              {q.passageTitle && q.type !== 'tf' && (
+                                <p className="mb-2 text-xs font-black text-[#2D2A26] sm:text-sm">
+                                  {q.passageTitle}
+                                </p>
+                              )}
+                              <PassageIntro intro={q.intro} className="mb-2" />
+                              <div className="whitespace-pre-line">{q.passage}</div>
+                              <PassageSource source={q.source} className="mt-2" />
                             </div>
                           )}
 
-                          {q.notes && <PassageNotes notes={q.notes} className="mt-2" />}
+                          <PassageNotesSection notes={q.notes} className="mt-2" />
 
                           {q.type === 'mcq' && q.options && (
                             <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">

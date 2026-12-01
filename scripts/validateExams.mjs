@@ -89,6 +89,28 @@ function checkTextCleanliness(
   }
 }
 
+function validateOptionalTextField(errors, value, location, fieldLabel) {
+  if (value === undefined || value === null) return;
+  if (typeof value !== 'string') {
+    errors.push({
+      rule: 'INVALID_TEXT_FIELD',
+      location,
+      message: `Trường ${fieldLabel} phải là chuỗi văn bản.`,
+    });
+    return;
+  }
+  checkTextCleanliness(errors, value, location, fieldLabel);
+}
+
+function validateOptionalPassageMeta(errors, obj, location) {
+  if (!obj || typeof obj !== 'object') return;
+  validateOptionalTextField(errors, obj.instruction, location, 'instruction');
+  validateOptionalTextField(errors, obj.title, location, 'title');
+  validateOptionalTextField(errors, obj.passageTitle, location, 'passageTitle');
+  validateOptionalTextField(errors, obj.intro, location, 'intro');
+  validateOptionalTextField(errors, obj.source, location, 'source');
+}
+
 function validateOptionalMediaAndNotes(errors, obj, location) {
   if (!obj || typeof obj !== 'object') return;
   if (obj.notes !== undefined && obj.notes !== null) {
@@ -280,8 +302,9 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
     const qLabel = `Part 1 Câu ${item?.number ?? idx + 1}`;
     trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
     validateOptionalMediaAndNotes(errors, item, qLabel);
+    validateOptionalPassageMeta(errors, item, qLabel);
 
-    const rawText = String(item?.text || '').trim();
+    const rawText = String(item?.content ?? item?.text ?? '').trim();
     if (!rawText) {
       errors.push({
         rule: 'EMPTY_PART1_TEXT',
@@ -353,17 +376,25 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
     const cLabel = part2.length > 1 ? `Part 2 Cụm ${cIdx + 1}` : 'Part 2';
     trackQuestionId(errors, seenQuestionIds, cluster?.id, cLabel);
     validateOptionalMediaAndNotes(errors, cluster, cLabel);
+    validateOptionalPassageMeta(errors, cluster, cLabel);
+
+    if (cluster?.content !== undefined && cluster?.content !== null) {
+      validateOptionalTextField(errors, cluster.content, cLabel, 'Ngữ liệu Part 2 (content)');
+    }
 
     if (isNguVan) {
       const paras = Array.isArray(cluster?.paragraphs) ? cluster.paragraphs : [];
-      if (paras.length === 0) {
+      const contentStr = typeof cluster?.content === 'string' ? cluster.content.trim() : '';
+      const hasClusterText = Boolean(contentStr) || paras.length > 0;
+      if (!hasClusterText) {
         errors.push({
           rule: 'EMPTY_PART2_PASSAGE',
           location: cLabel,
           message: 'Cụm ngữ liệu Part 2 không có nội dung đoạn trích.',
         });
       } else {
-        paras.forEach((para, pIdx) => {
+        const segmentsToCheck = contentStr ? [contentStr] : paras;
+        segmentsToCheck.forEach((para, pIdx) => {
           const pStr = String(para || '').trim();
           if (
             /Cụm\s*ngữ\s*liệu\s*\d+/i.test(pStr) ||
@@ -405,6 +436,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
       const qLabel = `${cLabel} Câu ${q?.number ?? qIdx + 1}`;
       trackQuestionId(errors, seenQuestionIds, q?.id, qLabel);
       validateOptionalMediaAndNotes(errors, q, qLabel);
+      validateOptionalPassageMeta(errors, q, qLabel);
 
       if (!q?.question || !String(q.question).trim()) {
         errors.push({
@@ -416,6 +448,9 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
         checkTextCleanliness(errors, q.question, qLabel, 'Câu hỏi');
       }
 
+      if (q?.content) {
+        checkTextCleanliness(errors, q.content, qLabel, 'Đoạn trích câu hỏi (content)');
+      }
       if (q?.passage) {
         checkTextCleanliness(errors, q.passage, qLabel, 'Đoạn trích câu hỏi');
       }
@@ -485,6 +520,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
     const qLabel = `Part 3 Câu ${item?.number ?? 16 + idx}`;
     trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
     validateOptionalMediaAndNotes(errors, item, qLabel);
+    validateOptionalPassageMeta(errors, item, qLabel);
 
     if (isNguVan && (!item?.instruction || !String(item.instruction).trim())) {
       errors.push({
@@ -494,15 +530,16 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
       });
     }
 
-    if (item?.passage !== undefined && item?.passage !== null) {
-      if (typeof item.passage !== 'string') {
+    const part3Passage = item?.content ?? item?.passage;
+    if (part3Passage !== undefined && part3Passage !== null) {
+      if (typeof part3Passage !== 'string') {
         errors.push({
           rule: 'INVALID_PART3_PASSAGE',
           location: qLabel,
-          message: 'Trường passage của Part 3 phải là chuỗi văn bản.',
+          message: 'Trường content/passage của Part 3 phải là chuỗi văn bản.',
         });
       } else {
-        checkTextCleanliness(errors, item.passage, qLabel, 'Ngữ liệu Part 3');
+        checkTextCleanliness(errors, part3Passage, qLabel, 'Ngữ liệu Part 3');
       }
     }
 
@@ -599,9 +636,13 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
     const p4Label = p4?.type === 'essay' ? `Part 4 Câu ${p4?.number ?? 21} (Viết văn)` : `Part 4 (${p4Idx + 1})`;
     trackQuestionId(errors, seenQuestionIds, p4?.id, p4Label);
     validateOptionalMediaAndNotes(errors, p4, p4Label);
+    validateOptionalPassageMeta(errors, p4, p4Label);
 
     if (p4?.type === 'essay') {
       const eLabel = `Part 4 Câu ${p4?.number ?? 21} (Viết văn)`;
+      if (p4?.content) {
+        checkTextCleanliness(errors, p4.content, eLabel, 'Ngữ liệu dẫn nhập (content)');
+      }
       if (p4?.leadInQuote) {
         checkTextCleanliness(errors, p4.leadInQuote, eLabel, 'Đoạn trích dẫn nhập');
       }
@@ -734,7 +775,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
         });
       }
       if (p4?.type === 'cloze') {
-        const clozeText = String(p4?.text || '');
+        const clozeText = String(p4?.content ?? p4?.text ?? '');
         if (!clozeText.trim()) {
           errors.push({
             rule: 'EMPTY_CLOZE_TEXT',
