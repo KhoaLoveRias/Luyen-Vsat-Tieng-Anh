@@ -1,5 +1,5 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
-import { getExplanationVi, getStatementAnswer } from '../utils/examStore';
+import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from '../utils/examStore';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
@@ -15,27 +15,6 @@ const MCQ_TYPE_LABELS = {
   theme: 'Chủ đề & tư tưởng',
   structure: 'Bố cục & liên kết',
 };
-
-function cleanDisplayParagraphs(rawParagraphs = []) {
-  if (!Array.isArray(rawParagraphs)) return [];
-  return rawParagraphs
-    .map((p) => {
-      let text = String(p || '').trim();
-      let prev = null;
-      while (prev !== text) {
-        prev = text;
-        text = text
-          .replace(/^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\b[^\n]*\n*/i, '')
-          .replace(
-            /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^\n:]*?)?\s*:\s*/i,
-            ''
-          )
-          .trim();
-      }
-      return text;
-    })
-    .filter(Boolean);
-}
 
 function renderParagraphWithMarkers(text) {
   const parts = text.split(/(\[(?:I|II|III|IV)\])/g);
@@ -106,7 +85,7 @@ export default function Part2View({
   const mcqResultMap = new Map((gradeResult?.mcqResults || []).map((r) => [r.id, r]));
   const isSoloMode = embedded && !anchorPrefix;
   const tfCount = Array.isArray(item?.tfGroups) ? item.tfGroups.length : 0;
-  const displayParagraphs = cleanDisplayParagraphs(item?.paragraphs);
+  const displayParagraphs = cleanPart2Paragraphs(item?.paragraphs);
   const hasPassage = displayParagraphs.length > 0;
 
   const renderScoreChip = (qNum) => {

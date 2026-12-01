@@ -196,6 +196,17 @@ B. Nỗi buồn chia ly
 C. Sự phô trương cá nhân
 D. Cảnh sắc mùa đông
 
+Cụm ngữ liệu 2
+
+Đọc đoạn trích sau và trả lời các câu hỏi
+từ Câu 13 đến Câu 15:
+"Tình yêu thương là sợi dây gắn kết con người."
+Câu 13. Thông điệp chính của đoạn trích là gì?
+A. Đề cao giá trị của tình yêu thương
+B. Phê phán sự vô cảm
+C. Ca ngợi thiên nhiên
+D. Miêu tả cuộc sống làng quê
+
 PHẦN III. GHÉP NỐI CỘT 4×6
 Câu 16. Ghép thao tác lập luận (1–4) với đặc điểm (A–F).
 1. Giải thích\t|\tA. Dùng dẫn chứng xác thực
@@ -215,6 +226,7 @@ b) Sai — Đoạn trích không phủ nhận vai trò đạo đức mà nhấn 
 c) Đúng — Lòng nhân ái định hướng cách ứng xử và dùng tri thức.
 d) Sai — Đây là văn bản nghị luận, không phải hành chính.
 Câu 10 — Đáp án A: Biểu tượng cho ước nguyện cống hiến lặng lẽ, khiêm nhường.
+Câu 13 — Đáp án A: Đoạn trích đề cao giá trị của tình yêu thương.
 Câu 16: 1-C | 2-B | 3-A | 4-D
 • 1 → C: Giải thích là làm rõ bản chất khái niệm.
 • 2 → B: Phân tích là chia tách đối tượng để xem xét.
@@ -289,6 +301,9 @@ Quy tắc trừ điểm bắt buộc:
   assert.ok(parsed.parts.part2[0].paragraphs.length > 0);
   assert.ok(!/^Cụm ngữ liệu/i.test(parsed.parts.part2[0].paragraphs[0]));
   assert.ok(!/^Đọc văn bản/i.test(parsed.parts.part2[0].paragraphs[0]));
+  assert.equal(parsed.parts.part2[1].paragraphs.length, 1);
+  assert.ok(parsed.parts.part2[1].paragraphs[0].startsWith('"Tình yêu thương'));
+  assert.ok(!/Cụm ngữ liệu|Đọc đoạn trích/i.test(parsed.parts.part2[1].paragraphs[0]));
   assert.ok(essay.rubric && typeof essay.rubric === 'object');
   assert.equal(essay.rubric.maxScore, 30);
   assert.equal(essay.rubric.essayType, 'ý nghĩa - vai trò');

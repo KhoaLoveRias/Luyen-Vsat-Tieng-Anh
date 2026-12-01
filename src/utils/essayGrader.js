@@ -388,7 +388,7 @@ export function gradeEssayOfflineFallback({
   if (hasEvidence) contentParts.push('Có ý thức đưa dẫn chứng thực tế.');
   else contentParts.push('Nên bổ sung 1 dẫn chứng thực tế cụ thể, gắn trực tiếp luận điểm.');
   if (counterRequired && !hasCounter) {
-    contentParts.push('Đề bắt buộc phản đề nhưng bài viết chưa có ý phản đề.');
+    contentParts.push('Nên bổ sung thêm góc nhìn mở rộng hoặc phản biện nhẹ để lập luận chặt chẽ hơn.');
   }
 
   // 4. Sáng tạo — điểm thưởng (6.0đ)
@@ -474,7 +474,7 @@ export function gradeEssayOfflineFallback({
     improvements.push('Bổ sung 1 dẫn chứng thực tế cụ thể, ngắn gọn (1–2 câu).');
   }
   if (counterRequired && !hasCounter) {
-    improvements.push('Bổ sung ý phản đề ngắn gọn theo đúng yêu cầu của đề.');
+    improvements.push('Bổ sung thêm góc nhìn mở rộng hoặc phản biện nhẹ để bài viết toàn diện hơn.');
   }
   if (depthMarkers < 2) {
     improvements.push('Bổ sung 2–3 câu giải pháp/tác dụng/hậu quả thiết thực hoặc câu văn giàu hình ảnh để tăng điểm sáng tạo.');

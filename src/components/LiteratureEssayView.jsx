@@ -177,7 +177,7 @@ export default function LiteratureEssayView({
               {isGrading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Đang chấm bài theo Rubric...</span>
+                  <span>Đang chấm bài tự luận...</span>
                 </>
               ) : (
                 <>
@@ -235,25 +235,11 @@ export default function LiteratureEssayView({
             <div className="flex items-start gap-2 rounded-xl border-2 border-[#FF4B4B] bg-[#FFDFE0] p-3 text-xs font-extrabold text-[#9E1C1C] dark:border-rose-500/60 dark:bg-rose-950/60 dark:text-rose-200">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EA2B2B]" />
               <div>
-                <p>Phát hiện lỗi LỆCH DẠNG ĐỀ (khống chế Xác định vấn đề ≤ 1.5/4.5đ và Triển khai vấn đề ≤ 7.5/15đ)</p>
+                <p>Bài viết có dấu hiệu lệch dạng đề</p>
                 {gradeResult.offTypeReason && (
                   <p className="mt-0.5 font-semibold opacity-90">{gradeResult.offTypeReason}</p>
                 )}
               </div>
-            </div>
-          )}
-
-          {Array.isArray(gradeResult.penaltiesApplied) && gradeResult.penaltiesApplied.length > 0 && (
-            <div className="rounded-xl border-2 border-[#FF9600] bg-[#FFF4E5] p-3 dark:border-amber-500/50 dark:bg-amber-950/40">
-              <h4 className="mb-1 flex items-center gap-1.5 text-xs font-black text-[#B45309] dark:text-amber-300">
-                <AlertTriangle className="h-4 w-4 text-[#FF9600]" />
-                Quy tắc trừ điểm / khống chế đã áp dụng
-              </h4>
-              <ul className="space-y-0.5 text-xs font-semibold text-[#92400E] dark:text-amber-200">
-                {gradeResult.penaltiesApplied.map((p, idx) => (
-                  <li key={idx}>• {p}</li>
-                ))}
-              </ul>
             </div>
           )}
 

@@ -31,6 +31,35 @@ export function getExplanationVi(obj) {
   return obj?.explanationVi || obj?.explanation || '';
 }
 
+const PART2_CLUSTER_LABEL_RE =
+  /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*(?:[.:–—-]\s*)?$/i;
+
+const PART2_CLUSTER_PREFIX_RE =
+  /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\b(?:\s*[•·–—:\-.]\s*|\s+(?=Đọc\b))?/i;
+
+const PART2_LEAD_IN_RE =
+  /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết|bài\s+thơ|đoạn\s+thơ|đoạn\s+văn)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^:]{0,220}:|\s*[:.])\s*/i;
+
+export function cleanPart2Paragraphs(rawParagraphs = []) {
+  if (!Array.isArray(rawParagraphs)) return [];
+  return rawParagraphs
+    .map((p) => {
+      let text = String(p || '').trim();
+      let prev = null;
+      while (prev !== text) {
+        prev = text;
+        text = text
+          .replace(/^\s*(?:PHẦN|PART)\s*(?:II|2)\b[^\n]*\n*/i, '')
+          .replace(/^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*(?:[.:–—-]\s*)?(?:\n+|$)/i, '')
+          .replace(PART2_CLUSTER_PREFIX_RE, '')
+          .replace(PART2_LEAD_IN_RE, '')
+          .trim();
+      }
+      return text;
+    })
+    .filter((p) => p && !PART2_CLUSTER_LABEL_RE.test(p));
+}
+
 export function buildExamPreviewSections(exam, subject = null) {
   if (!exam) return [];
   if (Array.isArray(exam.sections) && exam.sections.length > 0) {
@@ -100,11 +129,13 @@ export function buildExamPreviewSections(exam, subject = null) {
     }
 
     const passageJoined = parts.part2
-      .map((c, idx) =>
-        parts.part2.length > 1 && c.paragraphs?.length
-          ? `[Cụm ${idx + 1}] ${c.paragraphs.join('\n\n')}`
-          : (c.paragraphs || []).join('\n\n')
-      )
+      .map((c, idx) => {
+        const cleaned = cleanPart2Paragraphs(c.paragraphs);
+        if (cleaned.length === 0) return '';
+        return parts.part2.length > 1
+          ? `[Cụm ${idx + 1}] ${cleaned.join('\n\n')}`
+          : cleaned.join('\n\n');
+      })
       .filter(Boolean)
       .join('\n\n');
 
@@ -146,7 +177,6 @@ export function buildExamPreviewSections(exam, subject = null) {
             number: p4.number ?? 21,
             type: 'essay',
             prompt: p4.prompt,
-            rubric: p4.rubric,
           },
         ],
       });
@@ -202,18 +232,37 @@ function derivePracticeFromExams(exams = []) {
   return practice;
 }
 
+function normalizeExamPart2(exam) {
+  if (!exam?.parts || !Array.isArray(exam.parts.part2)) return exam;
+  return {
+    ...exam,
+    parts: {
+      ...exam.parts,
+      part2: exam.parts.part2.map((cluster) => ({
+        ...cluster,
+        paragraphs: cleanPart2Paragraphs(cluster?.paragraphs),
+      })),
+    },
+  };
+}
+
 function normalizeSubjectPayload(subjectId, raw) {
   if (!raw || typeof raw !== 'object') {
     return createEmptySubjectData(subjectId);
   }
-  const exams = Array.isArray(raw.exams) ? raw.exams : [];
+  const exams = (Array.isArray(raw.exams) ? raw.exams : []).map(normalizeExamPart2);
   const hasCanonicalParts = exams.some((e) => e?.parts && typeof e.parts === 'object');
   const rawPractice = raw.practice || {};
   const practice = hasCanonicalParts
     ? derivePracticeFromExams(exams)
     : {
         part1: Array.isArray(rawPractice.part1) ? rawPractice.part1 : [],
-        part2: Array.isArray(rawPractice.part2) ? rawPractice.part2 : [],
+        part2: Array.isArray(rawPractice.part2)
+          ? rawPractice.part2.map((cluster) => ({
+              ...cluster,
+              paragraphs: cleanPart2Paragraphs(cluster?.paragraphs),
+            }))
+          : [],
         part3: Array.isArray(rawPractice.part3) ? rawPractice.part3 : [],
         part4: Array.isArray(rawPractice.part4) ? rawPractice.part4 : [],
       };

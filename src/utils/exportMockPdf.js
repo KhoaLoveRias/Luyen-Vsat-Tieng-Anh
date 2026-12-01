@@ -1,5 +1,5 @@
 import { formatScore } from './mockExam';
-import { getExplanationVi, getStatementAnswer } from './examStore';
+import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from './examStore';
 
 const PDF_FILENAME = 'VSAT_Tieng_Anh_De_Thi_Thu.pdf';
 
@@ -149,7 +149,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
 
   // 2. PART 2 PASSAGE UNITS (Each paragraph is its own .pdf-unit.avoid-break so no line ever gets sliced!)
   const part2Item = exam.part2Item || exam.part2Clusters?.[0] || { title: 'Part 2', paragraphs: [], tfGroups: [], mcq: [] };
-  const paragraphs = part2Item.paragraphs || [];
+  const paragraphs = cleanPart2Paragraphs(part2Item.paragraphs);
   const firstParagraphHtml = paragraphs[0]
     ? `<p class="passage-p avoid-break">${formatParagraphMarkersForPdf(paragraphs[0])}</p>`
     : '';

@@ -491,7 +491,7 @@ export function gradeMockExam(exam, answers, options = {}) {
   }
   if (exam?.part4Item?.type === 'essay' && part4Score < part4Max * 0.8) {
     adviceList.push(
-      'Ở Part 4 (Viết văn): Đảm bảo bám sát bảng Rubric chấm điểm của đề, viết đúng hình thức và dung lượng quy định.'
+      'Ở Part 4 (Viết văn): Đảm bảo viết đúng hình thức 01 đoạn văn, bám sát đúng dạng đề và giữ dung lượng trong vùng 150–200 chữ.'
     );
   }
 

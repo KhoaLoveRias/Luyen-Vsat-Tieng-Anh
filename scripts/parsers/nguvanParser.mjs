@@ -119,21 +119,25 @@ function parseMcqFromChunk(chunkText, qNum, mcqEntry = {}) {
 const CLUSTER_LABEL_LINE_RE =
   /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*(?:[.:–—-]\s*)?$/i;
 
+const CLUSTER_LABEL_PREFIX_RE =
+  /^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\b(?:\s*[•·–—:\-.]\s*|\s+(?=Đọc\b))?/i;
+
 const PASSAGE_LEAD_IN_RE =
-  /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^\n:]*?)?\s*:\s*/i;
+  /^\s*Đọc\s+(?:đoạn\s+trích|văn\s+bản|ngữ\s+liệu|bài\s+viết|bài\s+thơ|đoạn\s+thơ|đoạn\s+văn)(?:\s+sau)?(?:\s+và\s+trả\s+lời[^:]{0,220}:|\s*[:.])\s*/i;
 
 function cleanPart2PassageText(rawPassage = '') {
   let text = String(rawPassage || '').trim();
   if (!text) return '';
 
-  // Remove leading cluster label lines (e.g. "Cụm ngữ liệu 1", "Ngữ liệu 2")
-  // and leading instruction lines (e.g. "Đọc đoạn trích sau và trả lời các câu hỏi từ Câu 10 đến Câu 12:")
+  // Remove leading section headers, cluster labels ("Cụm ngữ liệu 1/2" standalone or inline before lead-in),
+  // and leading instructions ("Đọc đoạn trích sau và trả lời các câu hỏi từ Câu ... đến Câu ...:")
   let prev = null;
   while (prev !== text) {
     prev = text;
     text = text
       .replace(/^\s*(?:PHẦN|PART)\s*(?:II|2)\b[^\n]*\n*/i, '')
-      .replace(/^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\b[^\n]*\n*/i, '')
+      .replace(/^\s*(?:Cụm\s*(?:ngữ\s*liệu\s*)?\d+|Ngữ\s*liệu\s*\d+)\s*(?:[.:–—-]\s*)?(?:\n+|$)/i, '')
+      .replace(CLUSTER_LABEL_PREFIX_RE, '')
       .replace(PASSAGE_LEAD_IN_RE, '')
       .trim();
   }
