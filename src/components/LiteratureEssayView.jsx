@@ -242,10 +242,32 @@ export default function LiteratureEssayView({
             </div>
           </div>
 
+          {gradeResult.mode === 'offline-fallback' && (
+            <div className="flex items-start gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3 text-xs font-bold text-[#9A5B00] dark:border-amber-500/50 dark:bg-amber-950/50 dark:text-amber-200">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9600]" />
+              <span>
+                {gradeResult.fallbackNotice ||
+                  'Đang hiển thị kết quả chấm sơ bộ bằng bộ chấm dự phòng (do lỗi kết nối AI).'}
+              </span>
+            </div>
+          )}
+
           {gradeResult.tier1Blocked && (
             <div className="flex items-start gap-2 rounded-xl border-2 border-[#FF4B4B] bg-[#FFDFE0] p-3 text-xs font-extrabold text-[#9E1C1C] dark:border-rose-500/60 dark:bg-rose-950/60 dark:text-rose-200">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EA2B2B]" />
               <span>{gradeResult.tier1Reason}</span>
+            </div>
+          )}
+
+          {gradeResult.offTopicDetected && (
+            <div className="flex items-start gap-2 rounded-xl border-2 border-[#FF4B4B] bg-[#FFDFE0] p-3 text-xs font-extrabold text-[#9E1C1C] dark:border-rose-500/60 dark:bg-rose-950/60 dark:text-rose-200">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EA2B2B]" />
+              <div>
+                <p>Cảnh báo nghiêm trọng: Bài viết có dấu hiệu lạc đề</p>
+                {gradeResult.offTopicReason && (
+                  <p className="mt-0.5 font-semibold opacity-90">{gradeResult.offTopicReason}</p>
+                )}
+              </div>
             </div>
           )}
 
@@ -260,6 +282,22 @@ export default function LiteratureEssayView({
               </div>
             </div>
           )}
+
+          {Array.isArray(gradeResult.penaltiesApplied) &&
+            gradeResult.penaltiesApplied.length > 0 &&
+            !gradeResult.tier1Blocked && (
+              <div className="rounded-xl border-2 border-[#FF4B4B] bg-[#FFF5F5] p-3 dark:border-rose-500/60 dark:bg-rose-950/50">
+                <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#B91C1C] dark:text-rose-300">
+                  <ShieldAlert className="h-4 w-4 shrink-0 text-[#EA2B2B]" />
+                  Lỗi trừ điểm cứng đã áp dụng
+                </h4>
+                <ul className="space-y-1 text-xs font-bold text-[#9E1C1C] dark:text-rose-200">
+                  {gradeResult.penaltiesApplied.map((p, idx) => (
+                    <li key={idx}>• {p}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
           <div className="grid gap-2.5 sm:grid-cols-2">
             {(gradeResult.criteria || []).map((c) => {
@@ -340,6 +378,47 @@ export default function LiteratureEssayView({
               </div>
             )}
           </div>
+
+          {((Array.isArray(gradeResult.weakPoints) && gradeResult.weakPoints.length > 0) ||
+            gradeResult.rewriteSuggestion) && (
+            <div className="rounded-xl border-2 border-[#CE82FF] bg-white p-3.5 dark:border-purple-500/50 dark:bg-slate-800/90">
+              <h4 className="mb-2 flex items-center gap-1.5 text-xs font-black text-[#6B21A8] dark:text-purple-300">
+                <PenLine className="h-4 w-4 text-[#7D43C7]" />
+                Điểm yếu trích xuất &amp; Gợi ý viết lại sắc nét hơn
+              </h4>
+
+              {Array.isArray(gradeResult.weakPoints) && gradeResult.weakPoints.length > 0 ? (
+                <div className="space-y-2.5">
+                  {gradeResult.weakPoints.map((wp, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-[#E9D5FF] bg-[#FAF5FF] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/70"
+                    >
+                      {wp.quote && (
+                        <p className="italic text-[#64748B] dark:text-slate-400">
+                          “{wp.quote}”
+                        </p>
+                      )}
+                      {wp.issue && (
+                        <p className="mt-1 font-bold text-[#B91C1C] dark:text-rose-300">
+                          Lỗi: {wp.issue}
+                        </p>
+                      )}
+                      {wp.rewriteSuggestion && (
+                        <p className="mt-1 font-semibold text-[#2B6600] dark:text-emerald-300">
+                          Gợi ý viết lại: {wp.rewriteSuggestion}
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs font-semibold text-[#2B6600] dark:text-emerald-300">
+                  Gợi ý viết lại: {gradeResult.rewriteSuggestion}
+                </p>
+              )}
+            </div>
+          )}
         </section>
       )}
     </div>

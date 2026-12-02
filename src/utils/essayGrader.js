@@ -109,18 +109,45 @@ export function computeWordCountAnalysis(wordCount) {
       status: 'empty',
       penalty: 4.5,
       minPenalty: 4.5,
+      maxFormScore: 0,
       message: 'Chưa nhập nội dung bài viết.',
+    };
+  }
+  if (count < 60) {
+    return {
+      status: 'under',
+      penalty: 4.0,
+      minPenalty: 4.0,
+      maxFormScore: 0.5,
+      message: `Quá ngắn (${count} chữ < 60 chữ) — khống chế Hình thức tối đa 0.5/4.5đ.`,
+    };
+  }
+  if (count < 100) {
+    return {
+      status: 'under',
+      penalty: 3.0,
+      minPenalty: 3.0,
+      maxFormScore: 1.5,
+      message: `Quá ngắn (${count} chữ < 100 chữ) — khống chế Hình thức tối đa 1.5/4.5đ.`,
+    };
+  }
+  if (count < 130) {
+    return {
+      status: 'under',
+      penalty: 2.0,
+      minPenalty: 2.0,
+      maxFormScore: 2.5,
+      message: `Chưa đạt dung lượng tối thiểu (${count} chữ < 130 chữ) — khống chế Hình thức tối đa 2.5/4.5đ.`,
     };
   }
   if (count < 150) {
     const deficit = 150 - count;
-    const penalty =
-      count < 100 ? 2.5 : count < 140 ? 1.5 : 0.5;
     return {
       status: 'under',
-      penalty,
-      minPenalty: penalty,
-      message: `Chưa đạt vùng chuẩn 150–200 chữ (thiếu ${deficit} chữ).`,
+      penalty: 0.5,
+      minPenalty: 0.5,
+      maxFormScore: 4.0,
+      message: `Hơi ngắn so với vùng chuẩn 150–200 chữ (thiếu ${deficit} chữ).`,
     };
   }
   if (count <= 200) {
@@ -128,30 +155,32 @@ export function computeWordCountAnalysis(wordCount) {
       status: 'optimal',
       penalty: 0,
       minPenalty: 0,
+      maxFormScore: 4.5,
       message: 'Đạt vùng dung lượng chuẩn (150–200 chữ).',
     };
   }
 
   // Hard ceiling rule starting at word 201:
-  // 201–220: -0.5 to -1.0 | 221–250: -1.5 to -2.0 | >250: -2.5 to -3.5
-  let penalty = 0.5;
-  let minPenalty = 0.5;
+  // 201–220: -1.0 (max 3.5) | 221–250: -2.0 (max 2.5) | >250: -3.0 to -3.5 (max 1.5 / 1.0)
+  let penalty = 1.0;
+  let minPenalty = 1.0;
+  let maxFormScore = 3.5;
   if (count > 250) {
-    penalty = count > 280 ? 3.5 : 2.5;
-    minPenalty = 2.5;
+    penalty = count > 280 ? 3.5 : 3.0;
+    minPenalty = 3.0;
+    maxFormScore = count > 280 ? 1.0 : 1.5;
   } else if (count >= 221) {
-    penalty = count > 235 ? 2.0 : 1.5;
-    minPenalty = 1.5;
-  } else {
-    penalty = count > 210 ? 1.0 : 0.5;
-    minPenalty = 0.5;
+    penalty = 2.0;
+    minPenalty = 2.0;
+    maxFormScore = 2.5;
   }
 
   return {
     status: 'over',
     penalty,
     minPenalty,
-    message: `Vượt giới hạn 200 chữ (${count} chữ) — trừ ${penalty}đ dung lượng`,
+    maxFormScore,
+    message: `Vượt giới hạn 200 chữ (${count} chữ) — trừ ${penalty}đ dung lượng (tối đa ${maxFormScore}/4.5đ)`,
   };
 }
 
@@ -275,6 +304,546 @@ export function runTier1EssayCheck(essayText, promptText = '') {
   return { passed: true, wordCount, paragraphCount };
 }
 
+const GENERIC_PROPER_NOUNS = new Set([
+  'việt nam',
+  'trí tuệ nhân tạo',
+  'mạng xã hội',
+  'chuyển đổi số',
+  'kỷ nguyên',
+  'kỉ nguyên',
+  'công nghệ',
+  'tổ quốc',
+  'đất nước',
+  'nhân loại',
+  'thế giới',
+  'xã hội',
+]);
+
+const VAGUE_EVIDENCE_PATTERNS = [
+  /trong cuộc sống(?: hiện nay)? có rất nhiều người/i,
+  /có rất nhiều người(?: hiện nay)?/i,
+  /(?:nhiều|các) bạn trẻ(?: hiện nay| ngày nay)?/i,
+  /(?:nhiều|các) học sinh(?:,\s*sinh viên)?(?: hiện nay| ngày nay)?/i,
+  /chúng ta dễ dàng bắt gặp (?:nhiều|rất nhiều) người/i,
+  /không ít người(?: hiện nay| trong xã hội)?/i,
+  /nhiều người xung quanh ta/i,
+];
+
+export function analyzeEvidenceQuality(essayText) {
+  const clean = String(essayText || '').trim();
+  if (!clean) {
+    return {
+      quality: 'missing',
+      hasSpecific: false,
+      hasVagueCliché: false,
+      matchedVagueSnippet: '',
+    };
+  }
+
+  const hasYearOrStat =
+    /(?:\bnăm\s*(?:19|20)\d{2}\b|\b(?:19|20)\d{2}\b|\b\d+(?:[.,]\d+)?\s*(?:%|phần trăm|triệu|tỉ|tỷ|nghìn|ngàn)\b)/i.test(
+      clean
+    );
+
+  const hasNamedOrgOrEvent =
+    /(?:\bOpenAI\b|\bChatGPT\b|\bGoogle\b|\bMicrosoft\b|\bUNESCO\b|\bWHO\b|\bUNICEF\b|\bHarvard\b|\bMIT\b|\bOxford\b|\bStanford\b|\bCambridge\b|\bNASA\b|Đại học\s+\p{Lu}[\p{L}\s]{2,}|Nghiên cứu của\s+\p{Lu}[\p{L}\s]{2,}|Vụ việc\s+[\p{L}\s]{2,}|Báo cáo của\s+\p{Lu}[\p{L}\s]{2,}|nhà văn\s+\p{Lu}[\p{L}]+|bác sĩ\s+\p{Lu}[\p{L}]+|giáo sư\s+\p{Lu}[\p{L}]+|tác giả\s+\p{Lu}[\p{L}]+|luật sư\s+(?:tại\s+)?\p{Lu}[\p{L}]+)/u.test(
+      clean
+    );
+
+  // Mid-sentence multi-word proper nouns (excluding start-of-sentence and generic terms)
+  let hasMidSentenceProperNoun = false;
+  const sentences = clean.split(/[.!?…]+/).map((s) => s.trim()).filter(Boolean);
+  for (const sent of sentences) {
+    const words = sent.split(/\s+/);
+    if (words.length < 3) continue;
+    const body = words.slice(1).join(' ');
+    const matches = body.match(/\b\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)+\b/gu) || [];
+    for (const m of matches) {
+      if (!GENERIC_PROPER_NOUNS.has(m.toLowerCase())) {
+        hasMidSentenceProperNoun = true;
+        break;
+      }
+    }
+    if (hasMidSentenceProperNoun) break;
+  }
+
+  const hasSpecific = hasYearOrStat || hasNamedOrgOrEvent || hasMidSentenceProperNoun;
+
+  let matchedVagueSnippet = '';
+  for (const re of VAGUE_EVIDENCE_PATTERNS) {
+    const m = clean.match(re);
+    if (m) {
+      matchedVagueSnippet = m[0];
+      break;
+    }
+  }
+  const hasVagueCliché = Boolean(matchedVagueSnippet);
+
+  const hasEvidenceCue =
+    /(ví dụ|minh chứng|chẳng hạn|dẫn chứng|thực tế cho thấy|theo thống kê|sự cố|sự kiện|câu chuyện|tấm gương)/i.test(
+      clean
+    );
+
+  if (hasSpecific) {
+    return { quality: 'specific', hasSpecific: true, hasVagueCliché, matchedVagueSnippet };
+  }
+  if (hasVagueCliché || hasEvidenceCue) {
+    return { quality: 'vague', hasSpecific: false, hasVagueCliché, matchedVagueSnippet };
+  }
+  return { quality: 'missing', hasSpecific: false, hasVagueCliché: false, matchedVagueSnippet: '' };
+}
+
+export function hasCounterArgumentSignal(essayText) {
+  const clean = String(essayText || '').trim();
+  if (!clean) return false;
+  const directMarkers =
+    /(tuy nhiên|tuy vậy|dẫu vậy|\bsong\b|ngược lại|trái lại|thế nhưng|mặt trái|ở chiều ngược lại|phản đề|không có nghĩa là|không đồng nghĩa|phê phán|đáng phê phán|cực đoan|bài xích|đáng tiếc|đáng buồn|chớ nên|đừng nhầm lẫn|tránh rơi vào|thay vì|một bộ phận)/i.test(
+      clean
+    );
+  if (directMarkers) return true;
+  if (/bên cạnh đó/i.test(clean) && /(nhưng|cần tránh|không ít|lệ thuộc|thụ động|thiếu|mặt trái)/i.test(clean)) {
+    return true;
+  }
+  return false;
+}
+
+const GENERIC_ESSAY_WORDS = new Set([
+  'con', 'người', 'bản', 'thân', 'xã', 'hội', 'cuộc', 'sống', 'hiện', 'nay',
+  'vấn', 'đề', 'người', 'trẻ', 'bạn', 'trẻ', 'mỗi', 'chúng', 'ta', 'giá', 'trị',
+  'hành', 'động', 'thực', 'tế', 'phát', 'triển',
+]);
+
+export function detectOffTopicSignal(essayText, prompt = '', rubricText = '', customKeywords = []) {
+  const essayTokens = tokenizeContentWords(essayText);
+  if (essayTokens.length < 15) {
+    return { offTopicDetected: false, reason: '' };
+  }
+  const essaySet = new Set(essayTokens);
+  const promptTokens = Array.from(new Set(tokenizeContentWords(prompt))).filter(
+    (t) => !GENERIC_ESSAY_WORDS.has(t)
+  );
+  const rubricTokens = extractKeywordsFromPromptAndRubric(prompt, rubricText, customKeywords).filter(
+    (t) => !GENERIC_ESSAY_WORDS.has(t)
+  );
+
+  const promptHits = promptTokens.filter((t) => essaySet.has(t)).length;
+  const rubricHits = rubricTokens.filter((t) => essaySet.has(t)).length;
+  const ratio = rubricTokens.length > 0 ? rubricHits / rubricTokens.length : 1;
+
+  if ((promptTokens.length >= 3 && promptHits === 0) || (promptHits <= 1 && ratio < 0.08)) {
+    return {
+      offTopicDetected: true,
+      reason: 'Nội dung bài viết hầu như không bám sát từ khóa và vấn đề trọng tâm của đề bài (dấu hiệu lạc đề).',
+    };
+  }
+  return { offTopicDetected: false, reason: '' };
+}
+
+export function detectFormIssues(essayText) {
+  const clean = String(essayText || '').trim();
+  const issues = [];
+  if (!clean) return issues;
+
+  const sentenceCount = clean.split(/[.!?…]+/).filter((s) => s.trim().length > 4).length;
+  if (sentenceCount < 3) {
+    issues.push('Số câu quá ít hoặc thiếu ngắt câu bằng dấu chấm câu rõ ràng.');
+  }
+
+  if (/(kiểu như|rất là|cực kỳ|cực kì|nói chung là|đúng không|vân vân|\.\.\.)/i.test(clean)) {
+    issues.push('Còn dùng từ ngữ khẩu ngữ/văn nói thiếu chuẩn mực nghị luận.');
+  }
+
+  const tokens = tokenizeContentWords(clean);
+  if (tokens.length >= 25) {
+    const freq = new Map();
+    for (const t of tokens) {
+      freq.set(t, (freq.get(t) || 0) + 1);
+    }
+    const repeated = Array.from(freq.entries()).filter(([, c]) => c >= Math.max(6, Math.floor(tokens.length * 0.14)));
+    if (repeated.length > 0) {
+      issues.push(`Lặp từ nhiều lần (“${repeated[0][0]}”).`);
+    }
+  }
+
+  return issues;
+}
+
+export function extractFallbackWeakPoints({
+  essayText = '',
+  wordCount = 0,
+  paragraphCount = 1,
+  evidenceInfo = null,
+  counterRequired = false,
+  hasCounter = true,
+  offTopicDetected = false,
+  formIssues = [],
+}) {
+  const clean = String(essayText || '').trim();
+  const sentences = clean
+    .split(/(?<=[.!?…])\s+|\r?\n+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length >= 8);
+
+  const weakPoints = [];
+  const pushPoint = (quote, issue, rewriteSuggestion) => {
+    if (weakPoints.length >= 2) return;
+    weakPoints.push({
+      quote: String(quote || '').slice(0, 180),
+      issue,
+      rewriteSuggestion,
+    });
+  };
+
+  if (offTopicDetected && sentences[0]) {
+    pushPoint(
+      sentences[0],
+      'Câu mở đoạn chưa đi thẳng vào vấn đề nghị luận của đề bài, dẫn đến lạc đề.',
+      'Viết lại câu mở đoạn nêu trực diện từ khóa và yêu cầu trọng tâm của đề ngay trong 1 câu ngắn gọn.'
+    );
+  }
+
+  if (evidenceInfo && evidenceInfo.quality !== 'specific') {
+    const evSent =
+      sentences.find((s) =>
+        /(ví dụ|minh chứng|chẳng hạn|bạn trẻ|học sinh|nhiều người|cuộc sống|thực tế)/i.test(s)
+      ) || sentences[Math.min(2, Math.max(0, sentences.length - 1))];
+    if (evSent) {
+      pushPoint(
+        evSent,
+        evidenceInfo.quality === 'missing'
+          ? 'Bài viết thiếu hẳn dẫn chứng thực tế xác thực (0/3.5đ mục Dẫn chứng).'
+          : 'Dẫn chứng còn chung chung, mơ hồ (chưa có tên riêng, tổ chức, sự kiện hoặc số liệu kiểm chứng) nên bị khóa trần tối đa 1.0/3.5đ.',
+        'Thay bằng 1 dẫn chứng có tên/sự kiện/số liệu cụ thể (VD: sự cố luật sư tại Mỹ năm 2023 nộp hồ sơ chứa án lệ do AI bịa đặt) và chỉ ra bài học gắn với luận điểm.'
+      );
+    }
+  }
+
+  if (counterRequired && !hasCounter) {
+    const lastSent = sentences[sentences.length - 1] || sentences[0] || clean.slice(0, 140);
+    pushPoint(
+      lastSent,
+      'Đề bắt buộc có phản đề/mở rộng hai chiều nhưng phần cuối mới nêu một chiều, chưa lật ngược vấn đề.',
+      'Thêm 1 câu phản đề trước câu kết: "Tuy nhiên, giữ tự tư duy không đồng nghĩa với việc bài xích công nghệ cực đoan, mà là làm chủ công cụ để kiểm chứng và phản biện."'
+    );
+  }
+
+  if (weakPoints.length < 2 && (paragraphCount >= 2 || wordCount > 200 || wordCount < 130 || formIssues.length > 0)) {
+    const targetSent = sentences.find((s) => /(kiểu như|rất là|cực kỳ|vân vân|\.\.\.)/i.test(s)) || sentences[0];
+    if (targetSent) {
+      pushPoint(
+        targetSent,
+        paragraphCount >= 2
+          ? `Tách thành ${paragraphCount} đoạn làm mất điểm hình thức nghiêm trọng (tối đa 1.5/4.5đ).`
+          : wordCount > 200
+            ? `Dung lượng ${wordCount} chữ vượt mốc 200 chữ, cần cắt gọn câu chữ.`
+            : wordCount < 130
+              ? `Dung lượng ${wordCount} chữ quá ngắn, chưa đủ triển khai sâu các tầng ý.`
+              : formIssues[0],
+        'Gộp thành 01 đoạn văn liền mạch 150–200 chữ, gọt bỏ từ thừa/khẩu ngữ và dùng câu đơn–ghép chặt chẽ.'
+      );
+    }
+  }
+
+  return weakPoints;
+}
+
+export function applyEssayScoringGuardrails(rawGrade, context = {}) {
+  if (!rawGrade || typeof rawGrade !== 'object' || !Array.isArray(rawGrade.criteria)) {
+    return null;
+  }
+
+  const essayText = String(context.essayText || '').trim();
+  const prompt = String(context.prompt || '');
+  const rubricText =
+    typeof context.rubric === 'string' ? context.rubric : formatRubricToText(context.rubric);
+  const rubricData =
+    context.rubricData && typeof context.rubricData === 'object'
+      ? context.rubricData
+      : typeof context.rubric === 'object' && context.rubric !== null
+        ? context.rubric
+        : null;
+  const keywords = Array.isArray(context.keywords) ? context.keywords : [];
+
+  const wordCount = essayText ? countVietnameseWords(essayText) : Math.max(0, Number(context.wordCount) || 0);
+  const paragraphCount = essayText
+    ? countParagraphs(essayText)
+    : Math.max(1, Number(context.paragraphCount) || 1);
+
+  const wcInfo = computeWordCountAnalysis(wordCount);
+  const evidenceInfo = essayText ? analyzeEvidenceQuality(essayText) : null;
+  const counterRequired = rubricData?.counterArgumentRequired === true;
+  const detectedCounter = essayText ? hasCounterArgumentSignal(essayText) : true;
+  const offTopicSignal = essayText
+    ? detectOffTopicSignal(essayText, prompt, rubricText, keywords)
+    : { offTopicDetected: false, reason: '' };
+  const formIssues = essayText ? detectFormIssues(essayText) : [];
+
+  const offTopicDetected = Boolean(rawGrade.offTopicDetected || offTopicSignal.offTopicDetected);
+  const offTopicReason =
+    String(rawGrade.offTopicReason || '').trim() || offTopicSignal.reason || '';
+  const offTypeDetected = Boolean(rawGrade.offTypeDetected) && !offTopicDetected;
+  const offTypeReason = String(rawGrade.offTypeReason || '').trim();
+
+  // Resolve evidenceQuality strictly
+  let evidenceQuality = String(rawGrade.evidenceQuality || '').trim().toLowerCase();
+  if (!['specific', 'vague', 'missing'].includes(evidenceQuality)) {
+    evidenceQuality = evidenceInfo ? evidenceInfo.quality : 'specific';
+  } else if (evidenceInfo) {
+    if (evidenceQuality === 'specific' && !evidenceInfo.hasSpecific) {
+      evidenceQuality = evidenceInfo.quality;
+    } else if (evidenceQuality === 'vague' && evidenceInfo.quality === 'missing') {
+      evidenceQuality = 'missing';
+    }
+  }
+
+  // Resolve counterArgumentStatus strictly
+  let counterArgumentStatus = String(rawGrade.counterArgumentStatus || 'not_applicable').trim();
+  if (counterRequired) {
+    if (counterArgumentStatus === 'required_missing' || (essayText && !detectedCounter)) {
+      counterArgumentStatus = 'required_missing';
+    } else {
+      counterArgumentStatus = 'required_present';
+    }
+  }
+
+  const penaltiesSet = new Set(
+    (Array.isArray(rawGrade.penaltiesApplied) ? rawGrade.penaltiesApplied : [])
+      .map((p) => String(p).trim())
+      .filter(Boolean)
+  );
+  const addPenalty = (msg) => {
+    if (msg) penaltiesSet.add(msg);
+  };
+
+  const defaults = [
+    { key: 'form', name: 'Hình thức và diễn đạt', weightPct: 15, maxScore: 4.5 },
+    { key: 'topic', name: 'Xác định đúng vấn đề nghị luận & đúng dạng đề', weightPct: 15, maxScore: 4.5 },
+    { key: 'content', name: 'Triển khai vấn đề nghị luận', weightPct: 50, maxScore: 15.0 },
+    { key: 'creativity', name: 'Sáng tạo — điểm thưởng', weightPct: 20, maxScore: 6.0 },
+  ];
+
+  const criteria = defaults.map((def, idx) => {
+    const found = rawGrade.criteria.find((c) => c?.key === def.key) || rawGrade.criteria[idx] || {};
+    const rawScore = Number(found.score);
+    let score = Number.isFinite(rawScore)
+      ? Math.max(0, Math.min(def.maxScore, roundQuarter(rawScore)))
+      : 0;
+    let comment = String(found.comment || '').trim() || 'Đã đánh giá theo barem V-SAT.';
+    let level = String(found.level || '').trim();
+
+    if (def.key === 'form') {
+      let maxForm = wcInfo.maxFormScore;
+      if (wcInfo.status === 'over') {
+        addPenalty(
+          `Vượt giới hạn 200 chữ (${wordCount} chữ): trừ tối thiểu ${wcInfo.minPenalty}đ ở tiêu chí Hình thức (tối đa ${wcInfo.maxFormScore}/4.5đ).`
+        );
+        if (!/200|vượt/i.test(comment)) {
+          comment = `${wcInfo.message}. ${comment}`.trim();
+        }
+      } else if (wcInfo.status === 'under' && wordCount < 130) {
+        addPenalty(
+          `Dung lượng quá ngắn (${wordCount} chữ < 130 chữ): khống chế Hình thức tối đa ${wcInfo.maxFormScore}/4.5đ.`
+        );
+        if (!/ngắn|chữ/i.test(comment)) {
+          comment = `${wcInfo.message} ${comment}`.trim();
+        }
+      }
+
+      if (paragraphCount >= 2) {
+        maxForm = Math.min(maxForm, 1.5);
+        addPenalty(`Tách ${paragraphCount} đoạn văn: khóa trần Hình thức tối đa 1.5/4.5đ.`);
+        if (!/đoạn/i.test(comment)) {
+          comment = `Tách thành ${paragraphCount} đoạn (khống chế tối đa 1.5/4.5đ). ${comment}`.trim();
+        }
+      }
+
+      if (score > maxForm) {
+        score = roundQuarter(maxForm);
+      }
+      level = resolveBandLabel(score, 4.5);
+    } else if (def.key === 'topic') {
+      if (offTopicDetected) {
+        score = Math.min(score, 0.5);
+        level = 'Lạc đề';
+        addPenalty('Lạc đề: khống chế tổng điểm dưới 12/30đ.');
+      } else if (offTypeDetected) {
+        score = Math.min(score, 1.5);
+        level = 'Lệch dạng';
+      } else {
+        if (wordCount < 60) score = Math.min(score, 2.0);
+        else if (wordCount < 90) score = Math.min(score, 2.5);
+        level = resolveBandLabel(score, 4.5);
+      }
+    } else if (def.key === 'content') {
+      let maxContent = 15.0;
+      if (offTopicDetected) {
+        maxContent = Math.min(maxContent, 3.0);
+      } else if (offTypeDetected) {
+        maxContent = Math.min(maxContent, 7.5);
+      }
+
+      if (wordCount < 60) {
+        maxContent = Math.min(maxContent, 3.5);
+      } else if (wordCount < 90) {
+        maxContent = Math.min(maxContent, 5.5);
+      } else if (wordCount < 100) {
+        maxContent = Math.min(maxContent, 7.0);
+      }
+
+      if (evidenceQuality === 'missing') {
+        maxContent = Math.min(maxContent, 11.0);
+        addPenalty('Không có dẫn chứng thực tế (0/3.5đ mục Dẫn chứng).');
+        if (!/dẫn chứng/i.test(comment)) {
+          comment = `Thiếu dẫn chứng thực tế (0/3.5đ mục Dẫn chứng). ${comment}`.trim();
+        }
+      } else if (evidenceQuality === 'vague') {
+        maxContent = Math.min(maxContent, 12.0);
+        addPenalty('Dẫn chứng chưa cụ thể (còn chung chung, thiếu tên riêng/sự kiện/số liệu): khóa trần mục Dẫn chứng tối đa 1.0/3.5đ.');
+        if (!/chung chung|chưa cụ thể|1\.0/i.test(comment)) {
+          comment = `Dẫn chứng còn chung chung (khóa trần 1.0/3.5đ mục Dẫn chứng). ${comment}`.trim();
+        }
+      }
+
+      if (counterArgumentStatus === 'required_missing') {
+        maxContent = Math.min(maxContent, 12.0);
+        if (rawScore > 12.0) {
+          score = Math.min(score, Math.max(0, roundQuarter(rawScore - 2.0)));
+        }
+        if (evidenceQuality !== 'specific') {
+          maxContent = Math.min(maxContent, evidenceQuality === 'missing' ? 7.5 : 8.5);
+        }
+        addPenalty(
+          'Thiếu phản đề bắt buộc: trừ tối thiểu 2.0đ ở Triển khai vấn đề và khóa trần Sáng tạo tối đa 3.0/6.0đ.'
+        );
+        if (!/phản đề/i.test(comment)) {
+          comment = `Thiếu phản đề bắt buộc theo yêu cầu đề (trừ tối thiểu 2.0đ). ${comment}`.trim();
+        }
+      }
+
+      if (score > maxContent) {
+        score = roundQuarter(maxContent);
+      }
+      level = resolveBandLabel(score, 15.0);
+    } else if (def.key === 'creativity') {
+      let maxCreativity = 6.0;
+      if (offTopicDetected) maxCreativity = Math.min(maxCreativity, 1.0);
+      else if (offTypeDetected) maxCreativity = Math.min(maxCreativity, 2.5);
+
+      if (wordCount < 60) maxCreativity = Math.min(maxCreativity, 1.0);
+      else if (wordCount < 90) maxCreativity = Math.min(maxCreativity, 1.5);
+      else if (wordCount < 100) maxCreativity = Math.min(maxCreativity, 2.0);
+
+      if (evidenceQuality !== 'specific') {
+        maxCreativity = Math.min(maxCreativity, 3.5);
+      }
+      if (counterArgumentStatus === 'required_missing') {
+        maxCreativity = Math.min(maxCreativity, evidenceQuality !== 'specific' ? 2.0 : 3.0);
+      }
+
+      if (score > maxCreativity) {
+        score = roundQuarter(maxCreativity);
+      }
+      level = resolveBandLabel(score, 6.0);
+    }
+
+    return {
+      key: def.key,
+      name: String(found.name || def.name),
+      weightPct: def.weightPct,
+      maxScore: def.maxScore,
+      score: roundQuarter(Math.max(0, Math.min(def.maxScore, score))),
+      level,
+      comment,
+    };
+  });
+
+  if (offTypeDetected) {
+    addPenalty(
+      'Lệch dạng đề: khóa trần Xác định vấn đề tối đa 1.5/4.5đ và Triển khai vấn đề tối đa 7.5/15.0đ.'
+    );
+  }
+
+  let totalScore = Math.min(
+    MAX_ESSAY_SCORE,
+    roundQuarter(criteria.reduce((sum, c) => sum + (Number(c.score) || 0), 0))
+  );
+
+  // Enforce strict < 12/30 ceiling for <90 words or off-topic
+  if ((wordCount < 90 || offTopicDetected) && totalScore >= 12) {
+    totalScore = 11.5;
+  }
+
+  const rawWeakPoints = Array.isArray(rawGrade.weakPoints)
+    ? rawGrade.weakPoints
+        .map((wp) => {
+          if (typeof wp === 'string') {
+            return { quote: '', issue: wp.trim(), rewriteSuggestion: '' };
+          }
+          if (!wp || typeof wp !== 'object') return null;
+          return {
+            quote: String(wp.quote || '').trim(),
+            issue: String(wp.issue || '').trim(),
+            rewriteSuggestion: String(wp.rewriteSuggestion || wp.suggestion || '').trim(),
+          };
+        })
+        .filter((wp) => wp && (wp.quote || wp.issue || wp.rewriteSuggestion))
+        .slice(0, 3)
+    : [];
+
+  const weakPoints =
+    rawWeakPoints.length > 0
+      ? rawWeakPoints
+      : essayText
+        ? extractFallbackWeakPoints({
+            essayText,
+            wordCount,
+            paragraphCount,
+            evidenceInfo,
+            counterRequired,
+            hasCounter: counterArgumentStatus !== 'required_missing',
+            offTopicDetected,
+            formIssues,
+          })
+        : [];
+
+  const rewriteSuggestion =
+    String(rawGrade.rewriteSuggestion || '').trim() ||
+    weakPoints.find((wp) => wp.rewriteSuggestion)?.rewriteSuggestion ||
+    '';
+
+  const improvements = Array.isArray(rawGrade.improvements)
+    ? rawGrade.improvements.map((t) => String(t).trim()).filter(Boolean)
+    : [];
+  if (wcInfo.status === 'over' && !improvements.some((t) => /200|vượt/i.test(t))) {
+    improvements.unshift(`Dung lượng ${wordCount} chữ đã vượt giới hạn 200 chữ, bị trừ điểm dung lượng.`);
+  }
+  if (paragraphCount >= 2 && !improvements.some((t) => /đoạn/i.test(t))) {
+    improvements.unshift(`Gộp ${paragraphCount} đoạn thành duy nhất 01 đoạn văn liền mạch.`);
+  }
+
+  return {
+    ...rawGrade,
+    totalScore,
+    maxScore: MAX_ESSAY_SCORE,
+    wordCount,
+    paragraphCount,
+    offTypeDetected,
+    offTypeReason,
+    offTopicDetected,
+    offTopicReason,
+    evidenceQuality,
+    counterArgumentStatus,
+    penaltiesApplied: Array.from(penaltiesSet),
+    criteria,
+    strengths: Array.isArray(rawGrade.strengths)
+      ? rawGrade.strengths.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+      : [],
+    improvements: improvements.slice(0, 6),
+    weakPoints,
+    rewriteSuggestion,
+  };
+}
+
 function roundQuarter(num) {
   return Math.round(num * 4) / 4;
 }
@@ -298,7 +867,7 @@ function resolveBandLabel(score, maxScore, offType = false) {
 }
 
 /**
- * Bộ chấm Offline Fallback (đồng bộ quy tắc dung lượng 150-200 / trừ từ 201+ chữ, >=2 đoạn <=1.5đ, khớp Rubric)
+ * Bộ chấm Offline Fallback (siết chặt theo chuẩn giám khảo V-SAT, không cộng điểm dễ dãi, có guardrails)
  */
 export function gradeEssayOfflineFallback({
   prompt = '',
@@ -314,194 +883,239 @@ export function gradeEssayOfflineFallback({
   const paragraphCount = givenParagraphCount ?? countParagraphs(clean);
   const lower = clean.toLowerCase();
   const rubricObj = typeof rubric === 'object' && rubric !== null ? rubric : null;
-  const penaltiesApplied = [];
+  const rubricText = formatRubricToText(rubric);
 
   // 1. Hình thức và diễn đạt (4.5đ)
   const wcInfo = computeWordCountAnalysis(wordCount);
-  let formScore = 4.5 - wcInfo.penalty;
+  const formIssues = detectFormIssues(clean);
+  let formScore = 4.5 - wcInfo.penalty - Math.min(1.5, formIssues.length * 0.5);
   const formNotes = [];
   if (wcInfo.status === 'optimal') {
     formNotes.push(`Dung lượng đạt chuẩn (${wordCount} chữ, trong vùng 150–200 chữ).`);
   } else {
     formNotes.push(`${wcInfo.message}.`);
-    if (wcInfo.status === 'over') {
-      penaltiesApplied.push(`Vượt 200 chữ (${wordCount} chữ): trừ ${wcInfo.penalty}đ ở tiêu chí Hình thức.`);
-    }
   }
-
   if (paragraphCount >= 2) {
     formScore = Math.min(formScore, 1.5);
     formNotes.push(`Đang tách thành ${paragraphCount} đoạn (khống chế tối đa 1.5/4.5đ theo quy định).`);
-    penaltiesApplied.push(`Tách ${paragraphCount} đoạn văn: khống chế điểm Hình thức tối đa 1.5/4.5đ.`);
   } else {
     formNotes.push('Đảm bảo hình thức 01 đoạn văn hoàn chỉnh.');
   }
-
-  const sentenceCount = clean.split(/[.!?…]+/).filter((s) => s.trim().length > 4).length;
-  if (sentenceCount < 3) {
-    formScore -= 0.5;
-    formNotes.push('Cần tách câu rõ ràng hơn bằng dấu chấm câu.');
+  if (formIssues.length > 0) {
+    formNotes.push(...formIssues);
   }
   formScore = roundQuarter(Math.max(0, Math.min(4.5, formScore)));
 
   // 2. Xác định đúng vấn đề nghị luận & đúng dạng đề (4.5đ)
-  const rubricText = formatRubricToText(rubric);
+  const offTopic = detectOffTopicSignal(clean, prompt, rubricText, keywords);
+  const promptKeywords = Array.from(new Set(tokenizeContentWords(prompt)));
   const rubricKeywords = extractKeywordsFromPromptAndRubric(prompt, rubricText, keywords);
   const matchedKeywords = rubricKeywords.filter((kw) => lower.includes(kw));
-  const kwRatio = rubricKeywords.length > 0 ? matchedKeywords.length / Math.min(8, rubricKeywords.length) : 0.5;
-  let topicScore = roundQuarter(Math.min(4.5, Math.max(1.0, kwRatio * 4.5)));
-  const topicComment =
-    matchedKeywords.length >= 3
-      ? `Xác định đúng trọng tâm vấn đề nghị luận (bám sát các từ khóa: ${matchedKeywords.slice(0, 4).join(', ')}).`
-      : 'Cần nêu trực tiếp và bám sát hơn nữa vấn đề trọng tâm và đúng dạng đề ngay ở câu mở đoạn.';
+  const matchedPromptKeywords = promptKeywords.filter((kw) => lower.includes(kw));
+  const firstSentence = clean.split(/[.!?…]+/)[0]?.toLowerCase() || '';
+  const openingHits = promptKeywords.filter((kw) => firstSentence.includes(kw)).length;
 
-  // 3. Triển khai vấn đề nghị luận (15.0đ)
-  const hasExplain = /(là|nghĩa là|có thể hiểu|chính là|biểu hiện)/i.test(lower);
-  const hasAnalysis = /(bởi vì|do đó|vì vậy|giúp|tạo nên|mang lại|khiến|dẫn đến|tác động|giải pháp|hậu quả|nguyên nhân|ý nghĩa)/i.test(lower);
-  const hasEvidence = /(ví dụ|minh chứng|chẳng hạn|thực tế|trong cuộc sống|như|tấm gương|câu chuyện|theo)/i.test(lower);
-  const hasConclusion = /(tóm lại|vì thế|mỗi người|bản thân|chúng ta|hãy|cần phải|bài học)/i.test(lower);
-  const hasCounter = /(tuy nhiên|ngược lại|trái lại|bên cạnh đó|mặt trái|phản đề|đáng tiếc|vẫn còn)/i.test(lower);
+  const kwRatio =
+    rubricKeywords.length > 0 ? matchedKeywords.length / Math.min(10, rubricKeywords.length) : 0.4;
+  let topicScore = offTopic.offTopicDetected
+    ? 0.5
+    : roundQuarter(Math.min(4.25, Math.max(1.25, 1.25 + kwRatio * 2.5 + (openingHits >= 2 ? 0.5 : 0))));
+  const topicComment = offTopic.offTopicDetected
+    ? offTopic.reason
+    : matchedPromptKeywords.length >= 3 && openingHits >= 1
+      ? `Xác định đúng vấn đề nghị luận (bám sát từ khóa đề: ${matchedPromptKeywords.slice(0, 4).join(', ')}).`
+      : 'Cần nêu trực diện và bám sát hơn nữa trọng tâm và đúng dạng đề ngay từ câu mở đoạn.';
 
+  // 3. Triển khai vấn đề nghị luận (15.0đ) — chấm tách bạch 4 ý con
+  const hasExplain = /(là|nghĩa là|có thể hiểu|chính là|tức là|được hiểu)/i.test(lower);
+  const causalMatches =
+    lower.match(/(bởi vì|vì sao|như thế nào|do đó|vì vậy|từ đó|dẫn đến|hệ quả|tác động|bản chất|nguyên nhân|giải pháp)/gi) ||
+    [];
+  const hasConclusion = /(tóm lại|vì thế|mỗi người|bản thân|chúng ta|cần phải|bài học|hãy|chủ động)/i.test(lower);
+  const evidenceInfo = analyzeEvidenceQuality(clean);
   const counterRequired = rubricObj?.counterArgumentRequired === true;
-  let counterArgumentStatus = 'not_required_absent';
-  if (counterRequired) {
-    counterArgumentStatus = hasCounter ? 'required_present' : 'required_missing';
-  } else if (hasCounter) {
-    counterArgumentStatus = 'optional_present';
-  }
+  const hasCounter = hasCounterArgumentSignal(clean);
 
-  let contentScore = 4.0 + Math.min(5.0, matchedKeywords.length * 0.8);
-  if (hasExplain) contentScore += 1.5;
-  if (hasAnalysis) contentScore += 2.0;
-  if (hasEvidence) contentScore += 1.5;
-  if (hasConclusion) contentScore += 1.0;
-  if (counterRequired && !hasCounter) {
-    contentScore = Math.max(0, contentScore - 1.25);
-    penaltiesApplied.push('Đề yêu cầu Phản đề bắt buộc nhưng bài viết chưa thể hiện rõ ý phản đề.');
+  // 3a. Giải thích (2.0đ)
+  const explainScore = hasExplain ? 1.5 : 0.5;
+  // 3b. Bàn luận & phân tích sâu (5.5đ)
+  const rawTokens = clean.toLowerCase().split(/\s+/).filter(Boolean);
+  const lexicalDiversity = rawTokens.length > 0 ? new Set(rawTokens).size / rawTokens.length : 0;
+  let analysisScore = 1.5;
+  if (causalMatches.length >= 3) analysisScore += 2.25;
+  else if (causalMatches.length >= 1) analysisScore += 1.25;
+  if (lexicalDiversity >= 0.55 && wordCount >= 140) analysisScore += 1.0;
+  analysisScore = Math.min(5.5, analysisScore);
+  // 3c. Dẫn chứng thực tế (3.5đ)
+  const evidenceScore =
+    evidenceInfo.quality === 'specific'
+      ? 3.0
+      : evidenceInfo.quality === 'vague'
+        ? 1.0
+        : 0;
+  // 3d. Phản đề & Liên hệ (4.0đ)
+  let reflectionScore = hasConclusion ? 1.75 : 0.75;
+  if (counterRequired) {
+    reflectionScore += hasCounter ? 1.75 : -0.75;
+  } else if (hasCounter) {
+    reflectionScore += 1.0;
   }
-  if (wordCount < 100) contentScore = Math.min(contentScore, 7.5);
-  contentScore = roundQuarter(Math.max(0, Math.min(15.0, contentScore)));
+  reflectionScore = Math.max(0, Math.min(4.0, reflectionScore));
+
+  let contentScore = roundQuarter(
+    Math.max(0, Math.min(15.0, explainScore + analysisScore + evidenceScore + reflectionScore))
+  );
 
   const contentParts = [];
-  if (hasExplain && hasAnalysis) contentParts.push('Có triển khai giải thích và phân tích lý lẽ.');
-  else contentParts.push('Cần bổ sung lý lẽ phân tích sâu hơn bám sát dạng đề.');
-  if (hasEvidence) contentParts.push('Có ý thức đưa dẫn chứng thực tế.');
-  else contentParts.push('Nên bổ sung 1 dẫn chứng thực tế cụ thể, gắn trực tiếp luận điểm.');
+  if (hasExplain && causalMatches.length >= 2) {
+    contentParts.push('Có giải thích và phân tích lí lẽ nhân–quả tương đối rõ.');
+  } else {
+    contentParts.push('Phân tích lí lẽ còn mỏng, cần đào sâu "vì sao / như thế nào" thay vì nêu ý liệt kê.');
+  }
+  if (evidenceInfo.quality === 'specific') {
+    contentParts.push('Có dẫn chứng thực tế cụ thể gắn với luận điểm.');
+  } else if (evidenceInfo.quality === 'vague') {
+    contentParts.push('Dẫn chứng còn chung chung, chưa nêu tên riêng/sự kiện/số liệu xác thực (tối đa 1.0/3.5đ).');
+  } else {
+    contentParts.push('Chưa có dẫn chứng thực tế minh họa (0/3.5đ mục Dẫn chứng).');
+  }
   if (counterRequired && !hasCounter) {
-    contentParts.push('Nên bổ sung thêm góc nhìn mở rộng hoặc phản biện nhẹ để lập luận chặt chẽ hơn.');
+    contentParts.push('Thiếu phản đề bắt buộc theo yêu cầu đề (bị trừ tối thiểu 2.0đ).');
   }
 
-  // 4. Sáng tạo — điểm thưởng (6.0đ)
-  const depthMarkers = [
-    /(giải pháp|hành động|rèn luyện|khắc phục)/i.test(lower),
-    /(tác dụng|ý nghĩa|giá trị|lợi ích|hậu quả|hệ lụy|tác hại)/i.test(lower),
-    hasCounter,
-    /(ngọn lửa|hành trang|chìa khóa|nền tảng|ánh sáng|bước đệm|gốc rễ|dòng chảy|sợi dây)/i.test(lower),
-  ].filter(Boolean).length;
+  // 4. Sáng tạo — điểm thưởng (6.0đ) — không cho điểm thoáng
+  const hasImagery =
+    /(ngọn lửa|hành trang|chìa khóa|nền tảng|ánh sáng|bước đệm|gốc rễ|dòng chảy|sợi dây|kim chỉ nam|la bàn|mái chèo|con dao hai lưỡi)/i.test(
+      lower
+    );
+  const hasSolutionOrDepth = /(giải pháp|kiểm chứng|phản biện|tự chủ|làm chủ|bản sắc|trách nhiệm)/i.test(lower);
+  let creativityScore = 1.5;
+  if (hasImagery) creativityScore += 0.75;
+  if (hasSolutionOrDepth && causalMatches.length >= 2) creativityScore += 0.75;
+  if (hasCounter && evidenceInfo.quality === 'specific') creativityScore += 1.0;
+  creativityScore = roundQuarter(Math.min(4.5, creativityScore));
 
-  let creativityScore = roundQuarter(Math.min(6.0, 2.0 + depthMarkers * 1.25));
-  if (wordCount < 100) creativityScore = Math.min(creativityScore, 2.5);
   const creativityComment =
-    depthMarkers >= 2
-      ? 'Bài viết có chiều sâu, thể hiện được yếu tố sáng tạo (diễn đạt giàu hình ảnh / mở rộng / giải pháp-hậu quả rõ ràng).'
-      : 'Nên tăng cường câu văn giàu hình ảnh, hoặc 2–3 câu giải pháp/tác dụng/hậu quả thiết thực, hoặc ý mở rộng/phản đề hợp lý.';
+    creativityScore >= 3.25
+      ? 'Có điểm nhấn diễn đạt hoặc góc nhìn mở rộng hợp lí (chấm sơ bộ offline).'
+      : 'Bài viết còn an toàn theo công thức, thiếu câu văn đắt giá hoặc góc nhìn phản biện sắc nét.';
 
-  const criteria = [
-    {
-      key: 'form',
-      name: 'Hình thức và diễn đạt',
-      weightPct: 15,
-      maxScore: 4.5,
-      score: formScore,
-      level: resolveBandLabel(formScore, 4.5),
-      comment: formNotes.join(' '),
-    },
-    {
-      key: 'topic',
-      name: 'Xác định đúng vấn đề nghị luận & đúng dạng đề',
-      weightPct: 15,
-      maxScore: 4.5,
-      score: topicScore,
-      level: resolveBandLabel(topicScore, 4.5),
-      comment: topicComment,
-    },
-    {
-      key: 'content',
-      name: 'Triển khai vấn đề nghị luận',
-      weightPct: 50,
-      maxScore: 15.0,
-      score: contentScore,
-      level: resolveBandLabel(contentScore, 15.0),
-      comment: contentParts.join(' '),
-    },
-    {
-      key: 'creativity',
-      name: 'Sáng tạo — điểm thưởng',
-      weightPct: 20,
-      maxScore: 6.0,
-      score: creativityScore,
-      level: resolveBandLabel(creativityScore, 6.0),
-      comment: creativityComment,
-    },
-  ];
-
-  const totalScore = roundQuarter(criteria.reduce((sum, c) => sum + c.score, 0));
+  const weakPoints = extractFallbackWeakPoints({
+    essayText: clean,
+    wordCount,
+    paragraphCount,
+    evidenceInfo,
+    counterRequired,
+    hasCounter,
+    offTopicDetected: offTopic.offTopicDetected,
+    formIssues,
+  });
 
   const strengths = [];
   if (wcInfo.status === 'optimal' && paragraphCount === 1) {
-    strengths.push(`Đảm bảo chuẩn hình thức 01 đoạn văn và dung lượng vàng (${wordCount} chữ).`);
+    strengths.push(`Đảm bảo đúng 01 đoạn văn và dung lượng chuẩn (${wordCount} chữ).`);
   }
-  if (matchedKeywords.length >= 3) {
-    strengths.push('Bám sát từ khóa trọng tâm của vấn đề nghị luận.');
+  if (matchedPromptKeywords.length >= 3) {
+    strengths.push('Bám sát các từ khóa trọng tâm của đề bài.');
   }
-  if (hasEvidence) {
-    strengths.push('Có liên hệ dẫn chứng thực tế minh họa cho lập luận.');
+  if (evidenceInfo.quality === 'specific') {
+    strengths.push('Có dẫn chứng thực tế cụ thể.');
+  }
+  if (hasCounter) {
+    strengths.push('Có ý thức mở rộng hoặc phản biện hai chiều.');
   }
   if (strengths.length === 0) {
-    strengths.push('Đã hoàn thành bài viết đúng cấu trúc cơ bản.');
+    strengths.push('Đã hoàn thành bài viết theo cấu trúc cơ bản.');
   }
 
   const improvements = [];
-  if (wcInfo.status === 'over') {
-    improvements.push(`Đã vượt mốc 200 chữ (${wordCount} chữ) — cần cô đọng câu chữ để tránh bị trừ điểm dung lượng.`);
-  } else if (wcInfo.status === 'under') {
-    improvements.push(`Dung lượng còn hơi ngắn (${wordCount} chữ) — nên viết mở rộng lên khoảng 150–200 chữ.`);
-  }
-  if (paragraphCount >= 2) {
-    improvements.push('Gộp toàn bộ bài viết thành duy nhất 01 đoạn văn (không bấm Enter xuống dòng).');
-  }
-  if (!hasEvidence) {
-    improvements.push('Bổ sung 1 dẫn chứng thực tế cụ thể, ngắn gọn (1–2 câu).');
+  if (evidenceInfo.quality !== 'specific') {
+    improvements.push('Thay dẫn chứng chung chung bằng 1 sự kiện/tên riêng/số liệu xác thực và phân tích ngắn.');
   }
   if (counterRequired && !hasCounter) {
-    improvements.push('Bổ sung thêm góc nhìn mở rộng hoặc phản biện nhẹ để bài viết toàn diện hơn.');
+    improvements.push('Bổ sung 1–2 câu phản đề hai chiều (tránh cực đoan, phê phán thái độ lệch lạc) trước câu kết.');
   }
-  if (depthMarkers < 2) {
-    improvements.push('Bổ sung 2–3 câu giải pháp/tác dụng/hậu quả thiết thực hoặc câu văn giàu hình ảnh để tăng điểm sáng tạo.');
+  if (causalMatches.length < 2) {
+    improvements.push('Đào sâu phân tích "vì sao" và "như thế nào" thay cho lối liệt kê ý.');
   }
 
-  return {
-    totalScore,
-    maxScore: MAX_ESSAY_SCORE,
-    wordCount,
-    paragraphCount,
+  const rawResult = {
     mode: 'offline-fallback',
+    fallbackNotice:
+      'Kết quả này đang được chấm sơ bộ bằng bộ chấm dự phòng (do mất kết nối hoặc máy chủ AI tạm bận). Điểm số đã áp dụng đầy đủ các mức phạt cứng và giới hạn ở mức tham khảo.',
     tier1Blocked: false,
     offTypeDetected: false,
     offTypeReason: '',
-    counterArgumentStatus,
-    penaltiesApplied,
-    criteria,
+    offTopicDetected: offTopic.offTopicDetected,
+    offTopicReason: offTopic.reason,
+    evidenceQuality: evidenceInfo.quality,
+    counterArgumentStatus: counterRequired
+      ? hasCounter
+        ? 'required_present'
+        : 'required_missing'
+      : hasCounter
+        ? 'optional_present'
+        : 'not_required_absent',
+    penaltiesApplied: [],
+    criteria: [
+      {
+        key: 'form',
+        name: 'Hình thức và diễn đạt',
+        weightPct: 15,
+        maxScore: 4.5,
+        score: formScore,
+        level: resolveBandLabel(formScore, 4.5),
+        comment: formNotes.join(' '),
+      },
+      {
+        key: 'topic',
+        name: 'Xác định đúng vấn đề nghị luận & đúng dạng đề',
+        weightPct: 15,
+        maxScore: 4.5,
+        score: topicScore,
+        level: resolveBandLabel(topicScore, 4.5),
+        comment: topicComment,
+      },
+      {
+        key: 'content',
+        name: 'Triển khai vấn đề nghị luận',
+        weightPct: 50,
+        maxScore: 15.0,
+        score: contentScore,
+        level: resolveBandLabel(contentScore, 15.0),
+        comment: contentParts.join(' '),
+      },
+      {
+        key: 'creativity',
+        name: 'Sáng tạo — điểm thưởng',
+        weightPct: 20,
+        maxScore: 6.0,
+        score: creativityScore,
+        level: resolveBandLabel(creativityScore, 6.0),
+        comment: creativityComment,
+      },
+    ],
     strengths,
     improvements,
+    weakPoints,
     sampleOutline: outlineHint || rubricText || '',
   };
+
+  return applyEssayScoringGuardrails(rawResult, {
+    essayText: clean,
+    prompt,
+    rubric,
+    rubricData: rubricObj,
+    keywords,
+    wordCount,
+    paragraphCount,
+  });
 }
 
 /**
  * Chấm điểm 2 tầng:
  * - Tầng 1: Tiền kiểm tra bằng code
- * - Tầng 2: AI Rubric Grader (/api/grade-essay) + ép trần dung lượng >200 chữ / tách đoạn / lệch dạng + Offline Fallback
+ * - Tầng 2: AI Rubric Grader (/api/grade-essay) + Hậu kiểm guardrails cứng + Offline Fallback
  */
 export async function gradeEssay({
   prompt = '',
@@ -516,7 +1130,6 @@ export async function gradeEssay({
   }
 
   const { wordCount, paragraphCount } = tier1;
-  const wcInfo = computeWordCountAnalysis(wordCount);
   const rubricText = formatRubricToText(rubric);
   const rubricData = typeof rubric === 'object' && rubric !== null ? rubric : null;
 
@@ -544,96 +1157,30 @@ export async function gradeEssay({
       throw new Error('Invalid AI response');
     }
 
-    const offTypeDetected = Boolean(data.offTypeDetected);
-    const offTypeReason = String(data.offTypeReason || '').trim();
-    const penaltiesApplied = Array.isArray(data.penaltiesApplied)
-      ? data.penaltiesApplied.map((p) => String(p).trim()).filter(Boolean)
-      : [];
-
-    // Enforce hard ceiling rules synchronized with server:
-    // - wordCount >= 201: form <= 4.5 - wcInfo.minPenalty
-    // - paragraphCount >= 2: form <= 1.5
-    // - offTypeDetected: topic <= 1.5, content <= 7.5
-    const criteria = data.criteria.map((c) => {
-      let adjusted = Number(c.score) || 0;
-      let comment = String(c.comment || '').trim();
-      let level = String(c.level || '').trim();
-
-      if (c.key === 'form') {
-        let maxAllowedForm = 4.5;
-        if (wcInfo.status === 'over') {
-          maxAllowedForm = Math.min(maxAllowedForm, Math.max(0, 4.5 - wcInfo.minPenalty));
-          if (!/200|vượt/i.test(comment)) {
-            comment = `${wcInfo.message}. ${comment}`.trim();
-          }
-          if (!penaltiesApplied.some((p) => /200|vượt|chữ/i.test(p))) {
-            penaltiesApplied.push(`Vượt 200 chữ (${wordCount} chữ): trừ từ ${wcInfo.minPenalty}đ ở tiêu chí Hình thức.`);
-          }
-        } else if (wcInfo.status === 'under') {
-          maxAllowedForm = Math.min(maxAllowedForm, Math.max(0, 4.5 - wcInfo.minPenalty));
-        }
-
-        if (paragraphCount >= 2) {
-          maxAllowedForm = Math.min(maxAllowedForm, 1.5);
-          if (!/đoạn/i.test(comment)) {
-            comment = `Tách thành ${paragraphCount} đoạn (khống chế tối đa 1.5/4.5đ). ${comment}`.trim();
-          }
-          if (!penaltiesApplied.some((p) => /đoạn/i.test(p))) {
-            penaltiesApplied.push(`Tách ${paragraphCount} đoạn văn: khống chế điểm Hình thức tối đa 1.5/4.5đ.`);
-          }
-        }
-
-        if (adjusted > maxAllowedForm) {
-          adjusted = roundQuarter(maxAllowedForm);
-        }
-        level = level || resolveBandLabel(adjusted, 4.5);
-      } else if (c.key === 'topic') {
-        if (offTypeDetected && adjusted > 1.5) {
-          adjusted = 1.5;
-        }
-        level = offTypeDetected ? 'Lệch dạng' : level || resolveBandLabel(adjusted, 4.5);
-      } else if (c.key === 'content') {
-        if (offTypeDetected && adjusted > 7.5) {
-          adjusted = 7.5;
-        }
-        level = level || resolveBandLabel(adjusted, 15.0);
-      } else {
-        level = level || resolveBandLabel(adjusted, Number(c.maxScore) || 6.0);
+    const guarded = applyEssayScoringGuardrails(
+      {
+        ...data,
+        mode: 'ai',
+        provider: data.provider || 'gemini',
+        model: data.model || '',
+        tier1Blocked: false,
+        sampleOutline: data.sampleOutline || outlineHint || '',
+      },
+      {
+        essayText,
+        prompt,
+        rubric: rubricText,
+        rubricData,
+        keywords,
+        wordCount,
+        paragraphCount,
       }
+    );
 
-      return { ...c, score: adjusted, level, comment };
-    });
-
-    if (offTypeDetected && !penaltiesApplied.some((p) => /lệch dạng/i.test(p))) {
-      penaltiesApplied.push(
-        `Mắc lỗi lệch dạng: khống chế Xác định vấn đề tối đa 1.5/4.5đ và Triển khai vấn đề tối đa 7.5/15đ.`
-      );
+    if (!guarded) {
+      throw new Error('Invalid guarded response');
     }
-
-    const totalScore = roundQuarter(criteria.reduce((sum, c) => sum + (Number(c.score) || 0), 0));
-    const improvements = Array.isArray(data.improvements) ? [...data.improvements] : [];
-    if (wcInfo.status === 'over' && !improvements.some((t) => /200|vượt/i.test(t))) {
-      improvements.unshift(`Dung lượng ${wordCount} chữ đã vượt giới hạn 200 chữ, bị trừ điểm dung lượng.`);
-    }
-
-    return {
-      totalScore,
-      maxScore: MAX_ESSAY_SCORE,
-      wordCount,
-      paragraphCount,
-      mode: 'ai',
-      provider: data.provider || 'gemini',
-      model: data.model || '',
-      tier1Blocked: false,
-      offTypeDetected,
-      offTypeReason,
-      counterArgumentStatus: String(data.counterArgumentStatus || 'not_applicable'),
-      penaltiesApplied,
-      criteria,
-      strengths: Array.isArray(data.strengths) ? data.strengths : [],
-      improvements,
-      sampleOutline: data.sampleOutline || outlineHint || '',
-    };
+    return guarded;
   } catch {
     return gradeEssayOfflineFallback({
       prompt,
