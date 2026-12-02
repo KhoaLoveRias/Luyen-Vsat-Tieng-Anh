@@ -628,8 +628,11 @@ export default function Part4View(props) {
         isRevealed={props.isRevealed}
         gradeResult={props.gradeResult}
         isGrading={props.isGrading}
+        gradingStatus={props.gradingStatus}
+        isRetryingAi={props.isRetryingAi}
         onChange={props.onChange}
         onGradeEssay={props.onGradeEssay}
+        onRetryAiGrade={props.onRetryAiGrade}
         embedded={embedded}
         embeddedInMock={embeddedInMock}
         examLargeDesktop={examLargeDesktop}

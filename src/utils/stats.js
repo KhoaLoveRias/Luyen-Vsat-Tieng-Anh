@@ -274,6 +274,22 @@ export function recordMockAttempt(
   return next;
 }
 
+export function updateLatestMockAttemptScore(
+  score,
+  currentHistory = [],
+  subjectId = DEFAULT_SUBJECT_ID
+) {
+  const numericScore = Number(score);
+  const base = Array.isArray(currentHistory) ? currentHistory : [];
+  if (!Number.isFinite(numericScore) || base.length === 0) return base;
+
+  const next = base.map((entry, idx) =>
+    idx === base.length - 1 ? { ...entry, score: numericScore } : entry
+  );
+  saveMockHistory(next, subjectId);
+  return next;
+}
+
 export function getMockStats(history = []) {
   const list = Array.isArray(history) ? history : [];
   const count = list.length;

@@ -1,5 +1,5 @@
 export const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-export const GROQ_FALLBACK_MODELS = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b'];
+export const GROQ_FALLBACK_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];
 export const GROQ_MAX_PASSAGE_CHARS = 2500;
 export const GROQ_MAX_HISTORY_MESSAGES = 8;
 

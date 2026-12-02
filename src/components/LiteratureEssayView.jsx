@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Loader2,
   PenLine,
+  RefreshCw,
   Send,
   ShieldAlert,
   Sparkles,
@@ -21,8 +22,11 @@ export default function LiteratureEssayView({
   isRevealed = false,
   gradeResult = null,
   isGrading = false,
+  gradingStatus = '',
+  isRetryingAi = false,
   onChange,
   onGradeEssay = null,
+  onRetryAiGrade = null,
   embedded = false,
   embeddedInMock = false,
   examLargeDesktop = false,
@@ -36,6 +40,10 @@ export default function LiteratureEssayView({
   const paragraphCount = countParagraphs(essayText);
   const wcAnalysis = computeWordCountAnalysis(wordCount);
   const maxWords = item?.maxWords || 200;
+  const gradingLabel =
+    gradingStatus === 'retrying'
+      ? 'Đang tự động thử kết nối lại với giám khảo AI...'
+      : 'Giám khảo AI đang đọc và chấm bài...';
 
   const counterColorCls =
     wcAnalysis.status === 'optimal'
@@ -183,6 +191,13 @@ export default function LiteratureEssayView({
           )}
         </div>
 
+        {isGrading && !isRevealed && (
+          <div className="mt-3 flex items-center gap-2.5 rounded-xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-3.5 py-2.5 text-xs font-extrabold text-[#6B21A8] dark:border-purple-500/50 dark:bg-purple-950/50 dark:text-purple-200">
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#7D43C7]" />
+            <span>{gradingLabel}</span>
+          </div>
+        )}
+
         {!embeddedInMock && !isRevealed && onGradeEssay && (
           <div className="mt-3.5 flex justify-end">
             <button
@@ -195,7 +210,7 @@ export default function LiteratureEssayView({
               {isGrading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Đang chấm bài tự luận...</span>
+                  <span>{gradingLabel}</span>
                 </>
               ) : (
                 <>
@@ -242,13 +257,54 @@ export default function LiteratureEssayView({
             </div>
           </div>
 
-          {gradeResult.mode === 'offline-fallback' && (
-            <div className="flex items-start gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3 text-xs font-bold text-[#9A5B00] dark:border-amber-500/50 dark:bg-amber-950/50 dark:text-amber-200">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9600]" />
-              <span>
-                {gradeResult.fallbackNotice ||
-                  'Đang hiển thị kết quả chấm sơ bộ bằng bộ chấm dự phòng (do lỗi kết nối AI).'}
-              </span>
+          {(gradeResult.mode === 'offline-fallback' || gradeResult.gradingSource === 'fallback') && (
+            <div className="space-y-2.5 rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3.5 text-xs font-bold text-[#9A5B00] dark:border-amber-500/50 dark:bg-amber-950/50 dark:text-amber-200">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9600]" />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-black text-[#7A4400] dark:text-amber-100">
+                      Đang dùng bộ chấm dự phòng offline
+                    </span>
+                    {gradeResult.fallbackReasonCode && (
+                      <span className="rounded-md border border-[#FFC800] bg-white px-1.5 py-0.5 font-mono text-[10px] font-black text-[#B45309] dark:border-amber-500/50 dark:bg-slate-900 dark:text-amber-300">
+                        {gradeResult.fallbackReasonCode}
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-semibold leading-relaxed">
+                    Nguyên nhân: {gradeResult.fallbackReasonVi || gradeResult.fallbackNotice}
+                  </p>
+                </div>
+              </div>
+
+              {onRetryAiGrade && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    data-sound="nav"
+                    disabled={isRetryingAi || isGrading}
+                    onClick={onRetryAiGrade}
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-purple px-3.5 text-xs font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                  >
+                    {isRetryingAi ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>
+                          {gradingStatus === 'retrying'
+                            ? 'Đang tự động thử kết nối lại với giám khảo AI...'
+                            : 'Đang chấm lại bằng AI...'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Thử chấm lại bằng AI</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 

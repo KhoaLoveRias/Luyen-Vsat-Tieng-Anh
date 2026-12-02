@@ -115,6 +115,16 @@ function attachChatMiddleware(middlewares, env) {
       env.VITE_GEMINI_API_KEY ||
       process.env.GEMINI_API_KEY ||
       process.env.VITE_GEMINI_API_KEY;
+    const geminiApiKeyBackup =
+      env.GEMINI_API_KEY_BACKUP ||
+      env.VITE_GEMINI_API_KEY_BACKUP ||
+      process.env.GEMINI_API_KEY_BACKUP ||
+      process.env.VITE_GEMINI_API_KEY_BACKUP;
+    const geminiEssayModel =
+      env.GEMINI_ESSAY_MODEL ||
+      process.env.GEMINI_ESSAY_MODEL ||
+      env.GEMINI_MODEL ||
+      process.env.GEMINI_MODEL;
     const groqApiKey =
       env.GROQ_API_KEY ||
       env.VITE_GROQ_API_KEY ||
@@ -122,7 +132,12 @@ function attachChatMiddleware(middlewares, env) {
       process.env.VITE_GROQ_API_KEY;
 
     try {
-      const result = await handleGradeEssayRequest(body, { geminiApiKey, groqApiKey });
+      const result = await handleGradeEssayRequest(body, {
+        geminiApiKey,
+        geminiApiKeyBackup,
+        geminiEssayModel,
+        groqApiKey,
+      });
       res.statusCode = result.status;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify(result.data));

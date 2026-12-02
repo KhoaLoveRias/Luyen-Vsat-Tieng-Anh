@@ -199,6 +199,7 @@ function buildZeroResult({ reason, wordCount, paragraphCount }) {
     wordCount,
     paragraphCount,
     mode: 'tier1',
+    gradingSource: 'tier1',
     tier1Blocked: true,
     tier1Reason: reason,
     offTypeDetected: false,
@@ -877,6 +878,8 @@ export function gradeEssayOfflineFallback({
   essayText = '',
   wordCount: givenWordCount = null,
   paragraphCount: givenParagraphCount = null,
+  fallbackReasonCode = 'OFFLINE_FALLBACK',
+  fallbackReasonVi = '',
 }) {
   const clean = String(essayText || '').trim();
   const wordCount = givenWordCount ?? countVietnameseWords(clean);
@@ -1039,10 +1042,16 @@ export function gradeEssayOfflineFallback({
     improvements.push('Đào sâu phân tích "vì sao" và "như thế nào" thay cho lối liệt kê ý.');
   }
 
+  const resolvedReasonVi =
+    String(fallbackReasonVi || '').trim() ||
+    'Không thể kết nối tới giám khảo AI lúc này nên hệ thống tạm chấm sơ bộ bằng bộ chấm dự phòng.';
+
   const rawResult = {
     mode: 'offline-fallback',
-    fallbackNotice:
-      'Kết quả này đang được chấm sơ bộ bằng bộ chấm dự phòng (do mất kết nối hoặc máy chủ AI tạm bận). Điểm số đã áp dụng đầy đủ các mức phạt cứng và giới hạn ở mức tham khảo.',
+    gradingSource: 'fallback',
+    fallbackReasonCode: String(fallbackReasonCode || 'OFFLINE_FALLBACK').trim(),
+    fallbackReasonVi: resolvedReasonVi,
+    fallbackNotice: `${resolvedReasonVi} Điểm số đã áp dụng đầy đủ các mức phạt cứng và chỉ mang tính tham khảo.`,
     tier1Blocked: false,
     offTypeDetected: false,
     offTypeReason: '',
@@ -1112,6 +1121,77 @@ export function gradeEssayOfflineFallback({
   });
 }
 
+const CLIENT_AI_TIMEOUT_MS = 45000;
+const NON_RETRYABLE_STATUSES = new Set([400, 401, 403]);
+const NON_RETRYABLE_CODES = new Set([
+  'MISSING_API_KEY',
+  'INVALID_PAYLOAD',
+  'GEMINI_400',
+  'GEMINI_401',
+  'GEMINI_403',
+]);
+const RETRYABLE_STATUSES = new Set([429, 502, 503, 504]);
+
+export function buildCompactRubricPayload(rubric) {
+  if (!rubric) return { rubric: '', rubricData: null };
+  if (typeof rubric === 'string') {
+    const trimmed = rubric.trim();
+    return {
+      rubric: trimmed.length > 1800 ? `${trimmed.slice(0, 1797)}...` : trimmed,
+      rubricData: null,
+    };
+  }
+  if (typeof rubric !== 'object') {
+    return { rubric: String(rubric).slice(0, 1800), rubricData: null };
+  }
+
+  const topicCriterion = Array.isArray(rubric.criteria)
+    ? rubric.criteria.find((c) => c?.key === 'topic')
+    : null;
+  const contentCriterion = Array.isArray(rubric.criteria)
+    ? rubric.criteria.find((c) => c?.key === 'content')
+    : null;
+
+  const requiredPoints = Array.isArray(contentCriterion?.requiredPoints)
+    ? contentCriterion.requiredPoints.map((rp) => ({
+        name: rp?.name || '',
+        maxPoints: rp?.maxPoints,
+        detail: rp?.detail || '',
+      }))
+    : [];
+
+  return {
+    rubric: '',
+    rubricData: {
+      maxScore: rubric.maxScore || 30,
+      maxWords: rubric.maxWords || 200,
+      essayType: rubric.essayType || '',
+      focusRequirement: rubric.focusRequirement || '',
+      counterArgumentRequired:
+        typeof rubric.counterArgumentRequired === 'boolean'
+          ? rubric.counterArgumentRequired
+          : undefined,
+      counterArgumentPolicy: rubric.counterArgumentPolicy || '',
+      topicFocus: topicCriterion?.description || '',
+      requiredPoints,
+      evidenceExamplesVi: Array.isArray(rubric.evidenceExamplesVi)
+        ? rubric.evidenceExamplesVi.slice(0, 2)
+        : [],
+      keyNotesVi: rubric.keyNotesVi || '',
+    },
+  };
+}
+
+function defaultReasonForStatus(status) {
+  if (status === 400) return 'Dữ liệu hoặc cấu hình gửi tới AI không hợp lệ (400).';
+  if (status === 401 || status === 403) return `API key AI không hợp lệ hoặc bị từ chối (${status}).`;
+  if (status === 429) return 'Hệ thống AI tạm hết hạn mức lượt chấm (429).';
+  if (status === 502) return 'Máy chủ trung gian AI gặp sự cố kết nối (502).';
+  if (status === 503) return 'Dịch vụ AI tạm thời quá tải hoặc chưa cấu hình (503).';
+  if (status === 504) return 'Máy chủ AI phản hồi quá thời gian chờ (504).';
+  return `Máy chủ AI trả về lỗi HTTP ${status}.`;
+}
+
 /**
  * Chấm điểm 2 tầng:
  * - Tầng 1: Tiền kiểm tra bằng code
@@ -1123,6 +1203,8 @@ export async function gradeEssay({
   keywords = [],
   outlineHint = '',
   essayText = '',
+  onStatusChange = null,
+  retryDelayMs = 1200,
 }) {
   const tier1 = runTier1EssayCheck(essayText, prompt);
   if (!tier1.passed) {
@@ -1132,64 +1214,127 @@ export async function gradeEssay({
   const { wordCount, paragraphCount } = tier1;
   const rubricText = formatRubricToText(rubric);
   const rubricData = typeof rubric === 'object' && rubric !== null ? rubric : null;
+  const compactPayload = buildCompactRubricPayload(rubric);
 
-  try {
-    const res = await fetch('/api/grade-essay', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(18000),
-      body: JSON.stringify({
-        prompt,
-        rubric: rubricText,
-        rubricData,
-        essayText,
-        wordCount,
-        paragraphCount,
-      }),
-    });
+  let fallbackReasonCode = 'AI_UNAVAILABLE';
+  let fallbackReasonVi = 'Không thể kết nối tới giám khảo AI lúc này.';
 
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-
-    const data = await res.json();
-    if (!data || !Array.isArray(data.criteria)) {
-      throw new Error('Invalid AI response');
-    }
-
-    const guarded = applyEssayScoringGuardrails(
-      {
-        ...data,
-        mode: 'ai',
-        provider: data.provider || 'gemini',
-        model: data.model || '',
-        tier1Blocked: false,
-        sampleOutline: data.sampleOutline || outlineHint || '',
-      },
-      {
-        essayText,
-        prompt,
-        rubric: rubricText,
-        rubricData,
-        keywords,
-        wordCount,
-        paragraphCount,
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt === 0) {
+      onStatusChange?.('grading');
+    } else {
+      onStatusChange?.('retrying');
+      if (retryDelayMs > 0) {
+        await new Promise((resolve) => setTimeout(resolve, retryDelayMs));
       }
-    );
-
-    if (!guarded) {
-      throw new Error('Invalid guarded response');
     }
-    return guarded;
-  } catch {
-    return gradeEssayOfflineFallback({
-      prompt,
-      rubric,
-      keywords,
-      outlineHint,
-      essayText,
-      wordCount,
-      paragraphCount,
-    });
+
+    try {
+      const res = await fetch('/api/grade-essay', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(CLIENT_AI_TIMEOUT_MS),
+        body: JSON.stringify({
+          prompt,
+          rubric: compactPayload.rubric,
+          rubricData: compactPayload.rubricData,
+          essayText,
+          wordCount,
+          paragraphCount,
+        }),
+      });
+
+      if (res.ok) {
+        const data = await res.json().catch(() => null);
+        if (!data || !Array.isArray(data.criteria)) {
+          fallbackReasonCode = 'INVALID_AI_RESPONSE';
+          fallbackReasonVi = 'Dữ liệu trả về từ giám khảo AI không đúng định dạng.';
+          if (attempt === 0) continue;
+          break;
+        }
+
+        const guarded = applyEssayScoringGuardrails(
+          {
+            ...data,
+            mode: 'ai',
+            gradingSource: 'ai',
+            provider: data.provider || 'gemini',
+            model: data.model || '',
+            tier1Blocked: false,
+            fallbackReasonCode: null,
+            fallbackReasonVi: '',
+            sampleOutline: data.sampleOutline || outlineHint || '',
+          },
+          {
+            essayText,
+            prompt,
+            rubric: rubricText,
+            rubricData,
+            keywords,
+            wordCount,
+            paragraphCount,
+          }
+        );
+
+        if (!guarded) {
+          fallbackReasonCode = 'INVALID_AI_RESPONSE';
+          fallbackReasonVi = 'Không thể chuẩn hóa kết quả chấm từ AI.';
+          if (attempt === 0) continue;
+          break;
+        }
+        return guarded;
+      }
+
+      const errBody = await res.json().catch(() => null);
+      const reasonCode =
+        errBody?.errorCode ||
+        (errBody?.upstreamStatus ? `GEMINI_${errBody.upstreamStatus}` : `HTTP_${res.status}`);
+      const reasonVi =
+        String(errBody?.messageVi || errBody?.error || '').trim() ||
+        defaultReasonForStatus(res.status);
+
+      fallbackReasonCode = reasonCode;
+      fallbackReasonVi = reasonVi;
+
+      const isNonRetryable =
+        NON_RETRYABLE_STATUSES.has(res.status) || NON_RETRYABLE_CODES.has(reasonCode);
+      const canRetry = !isNonRetryable && RETRYABLE_STATUSES.has(res.status);
+
+      if (attempt === 0 && canRetry) {
+        continue;
+      }
+      break;
+    } catch (err) {
+      const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
+      if (isOffline) {
+        fallbackReasonCode = 'NETWORK_OFFLINE';
+        fallbackReasonVi = 'Thiết bị đang ngoại tuyến (không có kết nối mạng).';
+        break;
+      }
+      const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+      if (isTimeout) {
+        fallbackReasonCode = 'CLIENT_TIMEOUT';
+        fallbackReasonVi = 'Hết thời gian chờ phản hồi từ máy chủ AI (45 giây).';
+      } else {
+        fallbackReasonCode = 'NETWORK_ERROR';
+        fallbackReasonVi = 'Lỗi kết nối mạng tới máy chủ chấm bài AI.';
+      }
+      if (attempt === 0) {
+        continue;
+      }
+      break;
+    }
   }
+
+  return gradeEssayOfflineFallback({
+    prompt,
+    rubric,
+    keywords,
+    outlineHint,
+    essayText,
+    wordCount,
+    paragraphCount,
+    fallbackReasonCode,
+    fallbackReasonVi,
+  });
 }

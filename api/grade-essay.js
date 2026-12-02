@@ -4,77 +4,87 @@ dns.setDefaultResultOrder('ipv4first');
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GROQ_CHAT_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODEL_CACHE_TTL_MS = 15 * 60 * 1000;
-const PER_MODEL_TIMEOUT_MS = 14000;
-const MAX_MODEL_ATTEMPTS = 8;
+const PER_MODEL_TIMEOUT_MS = 15000;
+const OVERALL_DEADLINE_MS = 38000;
+const MAX_GEMINI_MODELS = 3;
 
-const STATIC_FALLBACK_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-flash-latest',
+const DEFAULT_GEMINI_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-flash-lite-latest',
 ];
 
 const GROQ_MODELS = [
-  'llama-3.3-70b-versatile',
-  'llama-3.1-8b-instant',
+  'openai/gpt-oss-120b',
+  'openai/gpt-oss-20b',
 ];
-
-let cachedModels = null;
-let cachedModelsExpiresAt = 0;
-let lastWorkingModel = null;
 
 function buildGeminiEndpoint(modelName) {
   return `${GEMINI_API_BASE}/${encodeURIComponent(modelName)}:generateContent`;
 }
 
-async function getCandidateModels(apiKey) {
-  const now = Date.now();
-  if (!cachedModels || now > cachedModelsExpiresAt) {
-    try {
-      const res = await fetch(
-        `${GEMINI_API_BASE}?key=${encodeURIComponent(String(apiKey).trim())}`,
-        { method: 'GET', signal: AbortSignal.timeout(6000) }
-      );
-      if (res.ok) {
-        const data = await res.json().catch(() => null);
-        const list = (data?.models || [])
-          .filter((m) => {
-            const name = String(m?.name || '');
-            const methods = m?.supportedGenerationMethods || [];
-            return (
-              methods.includes('generateContent') &&
-              /^models\/gemini-/i.test(name) &&
-              !/embedding|imagen|image|veo|tts|aqa|audio/i.test(name)
-            );
-          })
-          .map((m) => String(m.name).replace(/^models\//, ''))
-          .filter(Boolean);
-        if (list.length > 0) {
-          list.sort((a, b) => {
-            const aFlash = /flash/i.test(a) && !/lite/i.test(a) ? 0 : /flash/i.test(a) ? 1 : 2;
-            const bFlash = /flash/i.test(b) && !/lite/i.test(b) ? 0 : /flash/i.test(b) ? 1 : 2;
-            if (aFlash !== bFlash) return aFlash - bFlash;
-            return b.localeCompare(a);
-          });
-          cachedModels = list;
-          cachedModelsExpiresAt = now + MODEL_CACHE_TTL_MS;
-        }
-      }
-    } catch {
-      // Ignore discovery error and use static list
+export function resolveCandidateModels(overrideModel = '') {
+  const custom = String(overrideModel || '')
+    .split(',')
+    .map((m) => m.trim().replace(/^models\//, ''))
+    .filter(Boolean);
+
+  return Array.from(new Set([...custom, ...DEFAULT_GEMINI_MODELS])).slice(0, MAX_GEMINI_MODELS);
+}
+
+export function parseApiKeys(primary = '', backup = '') {
+  const combined = [primary, backup]
+    .filter((v) => typeof v === 'string' && v.trim().length > 0)
+    .join(',');
+  if (!combined) return [];
+  return Array.from(
+    new Set(
+      combined
+        .split(/[,;\s]+/)
+        .map((k) => k.trim())
+        .filter(Boolean)
+    )
+  );
+}
+
+export function buildGeminiRequestBody(modelName, systemInstruction, userMessage) {
+  const generationConfig = {
+    temperature: 0.15,
+    maxOutputTokens: 2560,
+    responseMimeType: 'application/json',
+  };
+  if (/^gemini-2\.5-flash/i.test(String(modelName || '').trim())) {
+    generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  }
+  return {
+    systemInstruction: { parts: [{ text: systemInstruction }] },
+    contents: [{ role: 'user', parts: [{ text: userMessage }] }],
+    generationConfig,
+  };
+}
+
+function sanitizeErrorMessage(msg, secretKeys = []) {
+  let clean = String(msg || '').replace(/([?&]key=)[^&\s]+/gi, '$1[REDACTED]');
+  for (const key of secretKeys) {
+    if (key && key.length >= 6) {
+      clean = clean.split(key).join('[REDACTED]');
     }
   }
+  clean = clean.replace(/\s+/g, ' ').trim();
+  return clean.length > 300 ? `${clean.slice(0, 297)}...` : clean;
+}
 
-  const baseList = cachedModels && cachedModels.length > 0 ? cachedModels : STATIC_FALLBACK_MODELS;
-  const prioritized = [
-    process.env.GEMINI_MODEL,
-    lastWorkingModel,
-    ...baseList,
-    ...STATIC_FALLBACK_MODELS,
-  ].filter((name) => typeof name === 'string' && name.trim().length > 0);
-
-  return Array.from(new Set(prioritized.map((m) => m.trim().replace(/^models\//, ''))));
+function buildErrorResponse({ httpStatus, errorCode, upstreamStatus = null, model = null, messageVi }) {
+  return {
+    status: httpStatus,
+    data: {
+      error: messageVi,
+      errorCode,
+      upstreamStatus,
+      model: model || null,
+      messageVi,
+    },
+  };
 }
 
 const STOPWORDS_VI = new Set([
@@ -263,6 +273,64 @@ function resolveBandLabel(score, maxScore, offType = false, offTopic = false) {
   return 'Chưa đạt';
 }
 
+export function buildCompactRubricForPrompt(rubric = '', rubricData = null) {
+  if (rubricData && typeof rubricData === 'object') {
+    const lines = [];
+    const topicCriterion = Array.isArray(rubricData.criteria)
+      ? rubricData.criteria.find((c) => c?.key === 'topic')
+      : null;
+    const topicFocus = String(rubricData.topicFocus || topicCriterion?.description || '').trim();
+    if (topicFocus) {
+      lines.push(`- Trọng tâm đề: ${topicFocus}`);
+    }
+
+    const contentCriterion = Array.isArray(rubricData.criteria)
+      ? rubricData.criteria.find((c) => c?.key === 'content')
+      : null;
+    const requiredPoints = Array.isArray(rubricData.requiredPoints)
+      ? rubricData.requiredPoints
+      : Array.isArray(contentCriterion?.requiredPoints)
+        ? contentCriterion.requiredPoints
+        : [];
+    if (requiredPoints.length > 0) {
+      lines.push('- Các ý bắt buộc của đề:');
+      requiredPoints.forEach((rp) => {
+        if (!rp || typeof rp !== 'object') return;
+        const pts = Number.isFinite(Number(rp.maxPoints)) ? ` (${rp.maxPoints}đ)` : '';
+        const name = String(rp.name || '').trim();
+        const detail = String(rp.detail || '').trim();
+        if (name || detail) {
+          lines.push(`  * ${name ? `${name}${pts}: ` : ''}${detail}`);
+        }
+      });
+    }
+
+    if (Array.isArray(rubricData.evidenceExamplesVi) && rubricData.evidenceExamplesVi.length > 0) {
+      lines.push('- Dẫn chứng gợi ý:');
+      rubricData.evidenceExamplesVi
+        .slice(0, 2)
+        .map((ev) => String(ev || '').trim())
+        .filter(Boolean)
+        .forEach((ev) => lines.push(`  + ${ev}`));
+    }
+
+    const keyNotes = String(rubricData.keyNotesVi || '').trim();
+    if (keyNotes) {
+      lines.push(`- Lưu ý riêng: ${keyNotes}`);
+    }
+
+    if (lines.length > 0) {
+      return lines.join('\n');
+    }
+  }
+
+  const cleanStr = String(rubric || '').trim();
+  if (cleanStr) {
+    return cleanStr.length > 1800 ? `${cleanStr.slice(0, 1797)}...` : cleanStr;
+  }
+  return 'Chấm theo chuẩn đoạn văn nghị luận xã hội 200 chữ V-SAT Ngữ văn.';
+}
+
 export function buildEssayGraderPrompt({
   prompt,
   rubric,
@@ -354,14 +422,16 @@ BẮT BUỘC trả về JSON hợp lệ theo đúng schema sau (không kèm mark
     .filter(Boolean)
     .join('\n');
 
+  const compactRubric = buildCompactRubricForPrompt(rubric, rubricData);
+
   const userMessage = `=== ĐỀ BÀI CÂU 21 ===
 ${String(prompt || '').trim()}
 
 === ĐẶC TẢ NHANH RUBRIC ===
 ${metaSummary}
 
-=== RUBRIC CHI TIẾT CỦA ĐỀ ===
-${String(rubric || 'Chấm theo chuẩn đoạn văn nghị luận xã hội 200 chữ V-SAT Ngữ văn.').trim()}
+=== RUBRIC TRỌNG TÂM CỦA ĐỀ ===
+${compactRubric}
 
 === THÔNG SỐ ĐO ĐƯỢC TỪ HỆ THỐNG (CHÍNH XÁC TUYỆT ĐỐI) ===
 - Số chữ thực tế: ${Number(wordCount) || 0} chữ (Vùng chuẩn: 150–200 chữ; từ chữ thứ 201 bắt đầu trừ điểm)
@@ -373,23 +443,60 @@ ${String(essayText || '').trim()}`;
   return { systemInstruction, userMessage };
 }
 
-function parseJsonPayload(rawText) {
-  const trimmed = String(rawText || '').trim();
+export function extractSafeJson(rawText) {
+  const trimmed = String(rawText || '').replace(/^\uFEFF/, '').trim();
   if (!trimmed) return null;
-  const cleaned = trimmed
+
+  const fenceMatch = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenceMatch && fenceMatch[1]) {
+    const fencedInner = fenceMatch[1].trim();
+    try {
+      return JSON.parse(fencedInner);
+    } catch {
+      // Fall through to balanced object extraction
+    }
+  }
+
+  const stripped = trimmed
     .replace(/^```(?:json)?\s*/i, '')
     .replace(/\s*```$/i, '')
     .trim();
+
   try {
-    return JSON.parse(cleaned);
+    return JSON.parse(stripped);
   } catch {
-    const start = cleaned.indexOf('{');
-    const end = cleaned.lastIndexOf('}');
-    if (start !== -1 && end > start) {
-      try {
-        return JSON.parse(cleaned.slice(start, end + 1));
-      } catch {
-        return null;
+    // Scan for the outermost balanced JSON object respecting string escapes
+    const start = stripped.indexOf('{');
+    if (start === -1) return null;
+
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let i = start; i < stripped.length; i += 1) {
+      const ch = stripped[i];
+      if (inString) {
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\') {
+          escaped = true;
+        } else if (ch === '"') {
+          inString = false;
+        }
+        continue;
+      }
+      if (ch === '"') {
+        inString = true;
+      } else if (ch === '{') {
+        depth += 1;
+      } else if (ch === '}') {
+        depth -= 1;
+        if (depth === 0) {
+          try {
+            return JSON.parse(stripped.slice(start, i + 1));
+          } catch {
+            return null;
+          }
+        }
       }
     }
     return null;
@@ -634,18 +741,26 @@ export function normalizeAiGrade(
 }
 
 export async function handleGradeEssayRequest(body, apiConfig = {}) {
-  const cleanGeminiKey = String(apiConfig.geminiApiKey || '').trim();
+  const geminiKeys = parseApiKeys(apiConfig.geminiApiKey, apiConfig.geminiApiKeyBackup);
   const cleanGroqKey = String(apiConfig.groqApiKey || '').trim();
 
-  if (!cleanGeminiKey && !cleanGroqKey) {
-    return {
-      status: 503,
-      data: { error: 'Chưa cấu hình API key AI trên máy chủ.' },
-    };
+  if (geminiKeys.length === 0 && !cleanGroqKey) {
+    console.error('[grade-essay] Missing AI API keys');
+    return buildErrorResponse({
+      httpStatus: 503,
+      errorCode: 'MISSING_API_KEY',
+      upstreamStatus: null,
+      messageVi: 'Chưa cấu hình API key AI trên máy chủ.',
+    });
   }
 
-  if (!body || typeof body !== 'object') {
-    return { status: 400, data: { error: 'Payload không hợp lệ.' } };
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return buildErrorResponse({
+      httpStatus: 400,
+      errorCode: 'INVALID_PAYLOAD',
+      upstreamStatus: null,
+      messageVi: 'Payload không hợp lệ.',
+    });
   }
 
   const {
@@ -653,11 +768,14 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
     rubric = '',
     rubricData = null,
     essayText = '',
-    wordCount = 0,
-    paragraphCount = 1,
   } = body;
   if (!String(essayText).trim()) {
-    return { status: 400, data: { error: 'Thiếu nội dung bài viết.' } };
+    return buildErrorResponse({
+      httpStatus: 400,
+      errorCode: 'INVALID_PAYLOAD',
+      upstreamStatus: null,
+      messageVi: 'Thiếu nội dung bài viết.',
+    });
   }
 
   const actualWordCount = countVietnameseWords(essayText);
@@ -672,60 +790,202 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
     paragraphCount: actualParagraphCount,
   });
 
-  if (cleanGeminiKey) {
-    const candidates = (await getCandidateModels(cleanGeminiKey)).slice(0, MAX_MODEL_ATTEMPTS);
-    const requestBody = {
-      systemInstruction: { parts: [{ text: systemInstruction }] },
-      contents: [{ role: 'user', parts: [{ text: userMessage }] }],
-      generationConfig: {
-        temperature: 0.15,
-        maxOutputTokens: 2048,
-        responseMimeType: 'application/json',
-      },
-    };
+  const deadline = Date.now() + OVERALL_DEADLINE_MS;
+  let lastFailure = null;
+
+  if (geminiKeys.length > 0) {
+    const candidates = resolveCandidateModels(
+      apiConfig.geminiEssayModel || process.env.GEMINI_ESSAY_MODEL || process.env.GEMINI_MODEL || ''
+    );
+    const deadKeyIndices = new Set();
+    let activeKeyIdx = 0;
+    let stopGemini = false;
 
     for (const modelName of candidates) {
-      try {
-        const res = await fetch(
-          `${buildGeminiEndpoint(modelName)}?key=${encodeURIComponent(cleanGeminiKey)}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
-            body: JSON.stringify(requestBody),
-          }
-        );
+      if (stopGemini || Date.now() >= deadline) break;
 
-        const payload = await res.json().catch(() => null);
-        if (res.ok) {
-          const text =
-            payload?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('') || '';
-          const parsed = normalizeAiGrade(parseJsonPayload(text), {
-            essayText,
-            prompt,
-            rubric,
-            rubricData,
-            wordCount: actualWordCount,
-            paragraphCount: actualParagraphCount,
-          });
-          if (parsed) {
-            lastWorkingModel = modelName;
-            return {
-              status: 200,
-              data: { ...parsed, provider: 'gemini', model: modelName },
-            };
-          }
-          continue;
+      const requestBody = buildGeminiRequestBody(modelName, systemInstruction, userMessage);
+      const triedKeysForModel = new Set();
+
+      while (triedKeysForModel.size < geminiKeys.length && !stopGemini) {
+        const remainingMs = deadline - Date.now();
+        if (remainingMs <= 1000) {
+          stopGemini = true;
+          break;
         }
-        if (res.status === 401 || res.status === 403) break;
-      } catch {
-        // Try next candidate
+
+        let chosenIdx = -1;
+        for (let offset = 0; offset < geminiKeys.length; offset += 1) {
+          const idx = (activeKeyIdx + offset) % geminiKeys.length;
+          if (!deadKeyIndices.has(idx) && !triedKeysForModel.has(idx)) {
+            chosenIdx = idx;
+            break;
+          }
+        }
+        if (chosenIdx === -1) break;
+
+        triedKeysForModel.add(chosenIdx);
+        activeKeyIdx = chosenIdx;
+        const apiKey = geminiKeys[chosenIdx];
+        const keySlot = `key#${chosenIdx + 1}/${geminiKeys.length}`;
+        const perAttemptTimeout = Math.min(PER_MODEL_TIMEOUT_MS, remainingMs);
+
+        try {
+          const res = await fetch(
+            `${buildGeminiEndpoint(modelName)}?key=${encodeURIComponent(apiKey)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: AbortSignal.timeout(perAttemptTimeout),
+              body: JSON.stringify(requestBody),
+            }
+          );
+
+          const payload = await res.json().catch(() => null);
+          if (res.ok) {
+            const text =
+              payload?.candidates?.[0]?.content?.parts?.map((p) => p?.text || '').join('') || '';
+            const parsed = normalizeAiGrade(extractSafeJson(text), {
+              essayText,
+              prompt,
+              rubric,
+              rubricData,
+              wordCount: actualWordCount,
+              paragraphCount: actualParagraphCount,
+            });
+            if (parsed) {
+              return {
+                status: 200,
+                data: { ...parsed, provider: 'gemini', model: modelName, gradingSource: 'ai' },
+              };
+            }
+            const finishReason = payload?.candidates?.[0]?.finishReason || 'unknown';
+            console.error('[grade-essay] Gemini invalid JSON', {
+              model: modelName,
+              keySlot,
+              finishReason,
+              sample: sanitizeErrorMessage(text, geminiKeys),
+            });
+            lastFailure = {
+              httpStatus: 502,
+              errorCode: 'GEMINI_INVALID_JSON',
+              upstreamStatus: 200,
+              model: modelName,
+              messageVi: 'AI trả về định dạng chưa hợp lệ (GEMINI_INVALID_JSON).',
+            };
+            break;
+          }
+
+          const upstreamMsg = sanitizeErrorMessage(
+            payload?.error?.message || res.statusText || 'Upstream error',
+            geminiKeys
+          );
+          console.error('[grade-essay] Gemini upstream error', {
+            model: modelName,
+            keySlot,
+            httpStatus: res.status,
+            message: upstreamMsg,
+          });
+
+          if (res.status === 400) {
+            const isModelUnavailable = /model.*not found|not supported|no longer available/i.test(
+              upstreamMsg
+            );
+            lastFailure = {
+              httpStatus: isModelUnavailable ? 404 : 400,
+              errorCode: isModelUnavailable ? 'GEMINI_404' : 'GEMINI_400',
+              upstreamStatus: 400,
+              model: modelName,
+              messageVi: isModelUnavailable
+                ? `Model ${modelName} không khả dụng (GEMINI_404).`
+                : 'Yêu cầu gửi tới Gemini không hợp lệ (GEMINI_400). Vui lòng kiểm tra cấu hình model/payload.',
+            };
+            if (isModelUnavailable) {
+              break;
+            }
+            stopGemini = true;
+            break;
+          }
+
+          if (res.status === 401 || res.status === 403) {
+            deadKeyIndices.add(chosenIdx);
+            lastFailure = {
+              httpStatus: res.status,
+              errorCode: `GEMINI_${res.status}`,
+              upstreamStatus: res.status,
+              model: modelName,
+              messageVi: `API key Gemini không hợp lệ hoặc bị từ chối quyền (GEMINI_${res.status}).`,
+            };
+            activeKeyIdx = (chosenIdx + 1) % geminiKeys.length;
+            if (deadKeyIndices.size >= geminiKeys.length) {
+              stopGemini = true;
+              break;
+            }
+            continue;
+          }
+
+          if (res.status === 429) {
+            lastFailure = {
+              httpStatus: 429,
+              errorCode: 'GEMINI_429',
+              upstreamStatus: 429,
+              model: modelName,
+              messageVi: 'Hệ thống AI tạm hết hạn mức lượt chấm (GEMINI_429). Vui lòng thử lại sau ít giây.',
+            };
+            activeKeyIdx = (chosenIdx + 1) % geminiKeys.length;
+            continue;
+          }
+
+          if (res.status === 404 || res.status === 500 || res.status === 503) {
+            lastFailure = {
+              httpStatus: res.status === 404 ? 404 : 503,
+              errorCode: `GEMINI_${res.status}`,
+              upstreamStatus: res.status,
+              model: modelName,
+              messageVi:
+                res.status === 404
+                  ? `Model ${modelName} không tồn tại hoặc chưa hỗ trợ (GEMINI_404).`
+                  : `Máy chủ Gemini đang quá tải tạm thời (GEMINI_${res.status}).`,
+            };
+            break;
+          }
+
+          lastFailure = {
+            httpStatus: res.status >= 400 && res.status < 500 ? res.status : 502,
+            errorCode: `GEMINI_${res.status}`,
+            upstreamStatus: res.status,
+            model: modelName,
+            messageVi: `Lỗi từ máy chủ Gemini (GEMINI_${res.status}).`,
+          };
+          stopGemini = true;
+          break;
+        } catch (err) {
+          const isTimeout = err?.name === 'TimeoutError' || err?.name === 'AbortError';
+          console.error('[grade-essay] Gemini upstream exception', {
+            model: modelName,
+            keySlot,
+            errorName: err?.name || 'Error',
+            message: sanitizeErrorMessage(err?.message || 'Fetch failed', geminiKeys),
+          });
+          lastFailure = {
+            httpStatus: isTimeout ? 504 : 502,
+            errorCode: isTimeout ? 'GEMINI_TIMEOUT' : 'GEMINI_NETWORK',
+            upstreamStatus: isTimeout ? 504 : null,
+            model: modelName,
+            messageVi: isTimeout
+              ? 'Kết nối tới Gemini quá thời gian chờ (GEMINI_TIMEOUT).'
+              : 'Lỗi kết nối mạng tới máy chủ Gemini (GEMINI_NETWORK).',
+          };
+          break;
+        }
       }
     }
   }
 
-  if (cleanGroqKey) {
+  if (cleanGroqKey && lastFailure?.errorCode !== 'GEMINI_400' && Date.now() + 3000 < deadline) {
     for (const model of GROQ_MODELS) {
+      const remainingMs = deadline - Date.now();
+      if (remainingMs <= 1000) break;
       try {
         const res = await fetch(GROQ_CHAT_URL, {
           method: 'POST',
@@ -733,11 +993,11 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
             'Content-Type': 'application/json',
             Authorization: `Bearer ${cleanGroqKey}`,
           },
-          signal: AbortSignal.timeout(14000),
+          signal: AbortSignal.timeout(Math.min(PER_MODEL_TIMEOUT_MS, remainingMs)),
           body: JSON.stringify({
             model,
             temperature: 0.15,
-            max_tokens: 2048,
+            max_tokens: 2560,
             response_format: { type: 'json_object' },
             messages: [
               { role: 'system', content: systemInstruction },
@@ -748,7 +1008,7 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
         const payload = await res.json().catch(() => null);
         if (res.ok) {
           const text = payload?.choices?.[0]?.message?.content || '';
-          const parsed = normalizeAiGrade(parseJsonPayload(text), {
+          const parsed = normalizeAiGrade(extractSafeJson(text), {
             essayText,
             prompt,
             rubric,
@@ -759,20 +1019,36 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
           if (parsed) {
             return {
               status: 200,
-              data: { ...parsed, provider: 'groq', model },
+              data: { ...parsed, provider: 'groq', model, gradingSource: 'ai' },
             };
           }
+          console.error('[grade-essay] Groq invalid JSON', { model });
+        } else {
+          console.error('[grade-essay] Groq upstream error', {
+            model,
+            httpStatus: res.status,
+            message: sanitizeErrorMessage(payload?.error?.message || res.statusText, [cleanGroqKey]),
+          });
         }
-      } catch {
-        // Try next Groq model
+      } catch (err) {
+        console.error('[grade-essay] Groq upstream exception', {
+          model,
+          errorName: err?.name || 'Error',
+          message: sanitizeErrorMessage(err?.message || 'Fetch failed', [cleanGroqKey]),
+        });
       }
     }
   }
 
-  return {
-    status: 502,
-    data: { error: 'Không thể kết nối AI chấm bài lúc này.' },
-  };
+  return buildErrorResponse(
+    lastFailure || {
+      httpStatus: 502,
+      errorCode: 'AI_UNAVAILABLE',
+      upstreamStatus: null,
+      model: null,
+      messageVi: 'Không thể kết nối AI chấm bài lúc này.',
+    }
+  );
 }
 
 export default async function handler(req, res) {
@@ -790,16 +1066,30 @@ export default async function handler(req, res) {
       try {
         body = JSON.parse(body);
       } catch {
-        res.status(400).json({ error: 'JSON body không hợp lệ.' });
+        res.status(400).json({
+          error: 'JSON body không hợp lệ.',
+          errorCode: 'INVALID_PAYLOAD',
+          upstreamStatus: null,
+          messageVi: 'JSON body không hợp lệ.',
+        });
         return;
       }
     }
     const result = await handleGradeEssayRequest(body, {
       geminiApiKey: process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY,
+      geminiApiKeyBackup:
+        process.env.GEMINI_API_KEY_BACKUP || process.env.VITE_GEMINI_API_KEY_BACKUP,
+      geminiEssayModel: process.env.GEMINI_ESSAY_MODEL || process.env.GEMINI_MODEL,
       groqApiKey: process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY,
     });
     res.status(result.status).json(result.data);
-  } catch {
-    res.status(500).json({ error: 'Lỗi nội bộ khi chấm bài tự luận.' });
+  } catch (err) {
+    console.error('[grade-essay] Unhandled handler error', err?.message || err);
+    res.status(500).json({
+      error: 'Lỗi nội bộ khi chấm bài tự luận.',
+      errorCode: 'INTERNAL_ERROR',
+      upstreamStatus: null,
+      messageVi: 'Lỗi nội bộ khi chấm bài tự luận.',
+    });
   }
 }

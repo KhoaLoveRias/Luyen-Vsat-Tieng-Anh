@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowLeft,
   ArrowLeftRight,
   Check,
@@ -13,6 +14,7 @@ import {
   Lightbulb,
   Loader2,
   LogOut,
+  RefreshCw,
   Rocket,
   RotateCcw,
   Send,
@@ -56,6 +58,8 @@ export default function MockExamView({
   result = null,
   autoSubmitted = false,
   isSubmittingMock = false,
+  essayGradingStatus = '',
+  isRetryingEssay = false,
   availableExams = [],
   selectedExamId = '',
   onSelectExamId = null,
@@ -66,6 +70,7 @@ export default function MockExamView({
   onBack = null,
   onChangeAnswers,
   onSubmit,
+  onRetryAiEssay = null,
   subjectConfig = null,
   displayName = 'Bạn',
 }) {
@@ -572,6 +577,17 @@ export default function MockExamView({
       <div className="grid grid-cols-1 gap-6 pt-7 md:pt-0 items-start lg:grid-cols-12 lg:items-start lg:gap-7">
         <div className="space-y-4 lg:space-y-7 lg:col-span-9 xl:col-span-9">
 
+      {isSubmittingMock && isLiterature && (
+        <div className="flex items-center gap-2.5 rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 text-xs font-extrabold text-[#6B21A8] shadow-sm dark:border-purple-500/50 dark:bg-purple-950/50 dark:text-purple-200 sm:text-sm">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#7D43C7]" />
+          <span>
+            {essayGradingStatus === 'retrying'
+              ? 'Đang tự động thử kết nối lại với giám khảo AI...'
+              : 'Giám khảo AI đang đọc và chấm bài...'}
+          </span>
+        </div>
+      )}
+
       {/* Post-submission Summary Dashboard */}
       {isSubmitted && result && (
         <section className="card-3d animate-result-pop space-y-4 rounded-2xl p-4 sm:p-5 lg:space-y-5 lg:rounded-3xl lg:p-6 xl:p-7">
@@ -581,6 +597,58 @@ export default function MockExamView({
               Đã hết {durationMinutes} phút làm bài — Hệ thống đã tự động thu bài và chấm điểm.
             </div>
           )}
+
+          {isLiterature &&
+            result.part4Grade &&
+            (result.part4Grade.mode === 'offline-fallback' ||
+              result.part4Grade.gradingSource === 'fallback') && (
+              <div className="flex flex-col gap-2.5 rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3 text-xs font-bold text-[#9A5B00] sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-start gap-2 min-w-0">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9600]" />
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="font-black text-[#7A4400]">
+                        Câu 21 đang dùng bộ chấm dự phòng offline
+                      </span>
+                      {result.part4Grade.fallbackReasonCode && (
+                        <span className="rounded-md border border-[#FFC800] bg-white px-1.5 py-0.5 font-mono text-[10px] font-black text-[#B45309]">
+                          {result.part4Grade.fallbackReasonCode}
+                        </span>
+                      )}
+                    </div>
+                    <p className="font-semibold">
+                      Nguyên nhân:{' '}
+                      {result.part4Grade.fallbackReasonVi || result.part4Grade.fallbackNotice}
+                    </p>
+                  </div>
+                </div>
+                {onRetryAiEssay && (
+                  <button
+                    type="button"
+                    data-sound="nav"
+                    disabled={isRetryingEssay}
+                    onClick={onRetryAiEssay}
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-purple px-3.5 text-xs font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                  >
+                    {isRetryingEssay ? (
+                      <>
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <span>
+                          {essayGradingStatus === 'retrying'
+                            ? 'Đang kết nối lại AI...'
+                            : 'Đang chấm lại bằng AI...'}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Thử chấm lại bằng AI</span>
+                      </>
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
 
           <div className="space-y-3 border-b-2 border-[#F0F0F0] pb-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -940,12 +1008,15 @@ export default function MockExamView({
             isRevealed={isSubmitted}
             gradeResult={result?.part4Grade ?? null}
             isGrading={isSubmittingMock}
+            gradingStatus={essayGradingStatus}
+            isRetryingAi={isRetryingEssay}
             onChange={(nextAns) =>
               onChangeAnswers({
                 ...(answers || {}),
                 part4: nextAns,
               })
             }
+            onRetryAiGrade={onRetryAiEssay}
             startNumber={21}
             anchorPrefix="mock-q-"
             questionScores={result?.questionScores ?? null}

@@ -81,6 +81,7 @@ import {
   loadSubjectAccuracy,
   loadTotalStudySeconds,
   recordMockAttempt,
+  updateLatestMockAttemptScore,
   recordMultiPartAccuracy,
   recordPartAccuracy,
   recordSubjectAccuracy,
@@ -264,7 +265,10 @@ export default function App() {
   const [dailyBanksLoaded, setDailyBanksLoaded] = useState(false);
   const [selectedMockExamId, setSelectedMockExamId] = useState('');
   const [isGradingEssay, setIsGradingEssay] = useState(false);
+  const [essayGradingStatus, setEssayGradingStatus] = useState('');
   const [isSubmittingMock, setIsSubmittingMock] = useState(false);
+  const [mockEssayGradingStatus, setMockEssayGradingStatus] = useState('');
+  const [isRetryingMockEssay, setIsRetryingMockEssay] = useState(false);
 
   const activeSubjectData = examDataBySubject[effectiveSubjectId] || null;
   const activeBank = activeSubjectData?.practice || EMPTY_PRACTICE_BANK;
@@ -981,6 +985,7 @@ export default function App() {
             keywords: mockExam.part4Item.keywords || [],
             outlineHint: mockExam.part4Item.outlineHint || '',
             essayText: mockAnswers?.part4?.text || '',
+            onStatusChange: setMockEssayGradingStatus,
           });
         }
 
@@ -1097,10 +1102,70 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       } finally {
         setIsSubmittingMock(false);
+        setMockEssayGradingStatus('');
       }
     },
     [mockExam, mockAnswers, mockAttempt, effectiveSubjectId, soundEnabled, isSubmittingMock]
   );
+
+  const handleRetryAiMockEssay = useCallback(async () => {
+    if (
+      !mockExam ||
+      mockExam.subjectId !== 'literature' ||
+      !mockExam.part4Item ||
+      mockStatus !== 'submitted' ||
+      isRetryingMockEssay
+    ) {
+      return;
+    }
+
+    setIsRetryingMockEssay(true);
+    setMockEssayGradingStatus('grading');
+    try {
+      const essayGradeResult = await gradeEssay({
+        prompt: mockExam.part4Item.prompt || '',
+        rubric: mockExam.part4Item.rubric,
+        keywords: mockExam.part4Item.keywords || [],
+        outlineHint: mockExam.part4Item.outlineHint || '',
+        essayText: mockAnswers?.part4?.text || '',
+        onStatusChange: setMockEssayGradingStatus,
+      });
+
+      const updatedGraded = gradeMockExam(mockExam, mockAnswers, { essayGradeResult });
+      setMockResult(updatedGraded);
+      if (recordedMockAttemptRef.current === mockAttempt) {
+        setMockHistory((prev) =>
+          updateLatestMockAttemptScore(updatedGraded.totalScore, prev, effectiveSubjectId)
+        );
+      }
+
+      if (essayGradeResult?.gradingSource === 'ai') {
+        if (updatedGraded.totalScore >= (updatedGraded.maxScore || 150) / 2) {
+          playDailyCompleteSound(soundEnabled);
+        } else {
+          playWrongSound(soundEnabled);
+        }
+        showToast('success', 'Giám khảo AI đã chấm lại Câu 21 và cập nhật tổng điểm!');
+      } else {
+        showToast(
+          'error',
+          essayGradeResult?.fallbackReasonVi || 'Vẫn chưa kết nối được giám khảo AI, vui lòng thử lại sau.'
+        );
+      }
+    } finally {
+      setIsRetryingMockEssay(false);
+      setMockEssayGradingStatus('');
+    }
+  }, [
+    mockExam,
+    mockAnswers,
+    mockStatus,
+    mockAttempt,
+    isRetryingMockEssay,
+    effectiveSubjectId,
+    soundEnabled,
+    showToast,
+  ]);
 
   useEffect(() => {
     if (mockStatus !== 'running') return undefined;
@@ -1486,6 +1551,7 @@ export default function App() {
 
     if (activePart === 'part4' && currentItem?.type === 'essay') {
       setIsGradingEssay(true);
+      setEssayGradingStatus('grading');
       try {
         const essayRes = await gradeEssay({
           prompt: currentItem.prompt || '',
@@ -1493,6 +1559,7 @@ export default function App() {
           keywords: currentItem.keywords || [],
           outlineHint: currentItem.outlineHint || '',
           essayText: currentState?.answers?.text || '',
+          onStatusChange: setEssayGradingStatus,
         });
         const result = {
           ...essayRes,
@@ -1522,6 +1589,7 @@ export default function App() {
         }));
       } finally {
         setIsGradingEssay(false);
+        setEssayGradingStatus('');
       }
       return;
     }
@@ -1561,6 +1629,61 @@ export default function App() {
       },
     }));
   }, [currentItem, isSoloPart, currentState, activePart, effectiveSubjectId, soundEnabled, isGradingEssay]);
+
+  const handleRetryAiEssay = useCallback(async () => {
+    if (
+      !currentItem ||
+      !isSoloPart ||
+      activePart !== 'part4' ||
+      currentItem?.type !== 'essay' ||
+      !currentState?.isRevealed ||
+      isGradingEssay
+    ) {
+      return;
+    }
+
+    setIsGradingEssay(true);
+    setEssayGradingStatus('grading');
+    try {
+      const essayRes = await gradeEssay({
+        prompt: currentItem.prompt || '',
+        rubric: currentItem.rubric,
+        keywords: currentItem.keywords || [],
+        outlineHint: currentItem.outlineHint || '',
+        essayText: currentState?.answers?.text || '',
+        onStatusChange: setEssayGradingStatus,
+      });
+      const result = {
+        ...essayRes,
+        correct: essayRes.totalScore,
+        total: essayRes.maxScore || 30,
+      };
+      setPartStates((prev) => ({
+        ...prev,
+        [activePart]: {
+          ...prev[activePart],
+          isRevealed: true,
+          gradeResult: result,
+        },
+      }));
+      if (essayRes?.gradingSource === 'ai') {
+        if (result.totalScore >= 15) {
+          playCorrectSound(soundEnabled);
+        } else {
+          playWrongSound(soundEnabled);
+        }
+        showToast('success', 'Giám khảo AI đã chấm lại bài thành công!');
+      } else {
+        showToast(
+          'error',
+          essayRes?.fallbackReasonVi || 'Vẫn chưa kết nối được giám khảo AI, vui lòng thử lại sau.'
+        );
+      }
+    } finally {
+      setIsGradingEssay(false);
+      setEssayGradingStatus('');
+    }
+  }, [currentItem, isSoloPart, activePart, currentState, isGradingEssay, soundEnabled, showToast]);
 
   const handleRevealWrong = useCallback(
     (entry, result) => {
@@ -2045,6 +2168,8 @@ export default function App() {
             result={mockResult}
             autoSubmitted={mockAutoSubmitted}
             isSubmittingMock={isSubmittingMock}
+            essayGradingStatus={mockEssayGradingStatus}
+            isRetryingEssay={isRetryingMockEssay}
             availableExams={activeSubjectExams}
             selectedExamId={selectedMockExamId}
             onSelectExamId={setSelectedMockExamId}
@@ -2055,6 +2180,7 @@ export default function App() {
             onBack={handleOpenSubjectHub}
             onChangeAnswers={setMockAnswers}
             onSubmit={handleSubmitMock}
+            onRetryAiEssay={handleRetryAiMockEssay}
             subjectConfig={activeSubject}
             displayName={userProfile.displayName}
           />
@@ -2222,8 +2348,11 @@ export default function App() {
                       isRevealed={currentState.isRevealed}
                       gradeResult={currentState.gradeResult}
                       isGrading={isGradingEssay}
+                      gradingStatus={essayGradingStatus}
+                      isRetryingAi={isGradingEssay}
                       onChange={handleAnswerChange}
                       onGradeEssay={handleReveal}
+                      onRetryAiGrade={handleRetryAiEssay}
                       subjectConfig={activeSubject}
                     />
                   )}
@@ -2240,6 +2369,7 @@ export default function App() {
                 gradeResult={currentState?.gradeResult}
                 isEssay={activePart === 'part4' && currentItem?.type === 'essay'}
                 isGrading={isGradingEssay}
+                gradingStatus={essayGradingStatus}
                 wordCount={
                   activePart === 'part4' && currentItem?.type === 'essay'
                     ? countVietnameseWords(currentState?.answers?.text || '')

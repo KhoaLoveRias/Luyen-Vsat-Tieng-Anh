@@ -9,6 +9,7 @@ export default function ActionFooter({
   gradeResult,
   isEssay = false,
   isGrading = false,
+  gradingStatus = '',
   wordCount = 0,
   disableRollNew = false,
   onReveal,
@@ -66,7 +67,13 @@ export default function ActionFooter({
               {isGrading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  <span>Đang chấm bài...</span>
+                  <span>
+                    {isEssay
+                      ? gradingStatus === 'retrying'
+                        ? 'Đang tự động thử kết nối lại với giám khảo AI...'
+                        : 'Giám khảo AI đang đọc và chấm bài...'
+                      : 'Đang chấm bài...'}
+                  </span>
                 </>
               ) : isEssay ? (
                 <>
