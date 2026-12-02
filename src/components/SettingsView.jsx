@@ -1,5 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Bot, ChevronRight, Crown, Library, Moon, Settings, Sun, User, Volume2, VolumeX } from 'lucide-react';
+import {
+  Bot,
+  ChevronRight,
+  Crown,
+  Library,
+  Moon,
+  Settings,
+  Sun,
+  User,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import AccountInfoView from './AccountInfoView';
 import AdminPanelView from './AdminPanelView';
 import ExamBankView from './ExamBankView';
@@ -50,6 +61,7 @@ export default function SettingsView({
   onUpdateVsatRounds,
   initialSubView = 'main',
   initialSubViewNonce = 0,
+  onOpenExamBank = null,
 }) {
   const [activeSubView, setActiveSubView] = useState(initialSubView || 'main'); // 'main' | 'account' | 'exam-bank' | 'admin'
 
@@ -103,7 +115,7 @@ export default function SettingsView({
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-2">
+    <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
       {/* Header Card */}
       <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
         <div
@@ -188,6 +200,10 @@ export default function SettingsView({
         type="button"
         data-sound="nav"
         onClick={() => {
+          if (onOpenExamBank) {
+            onOpenExamBank();
+            return;
+          }
           setActiveSubView('exam-bank');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
@@ -375,7 +391,7 @@ export default function SettingsView({
             className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-3 py-3 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 sm:text-sm cursor-pointer ${
               darkMode
                 ? 'border-[#8854D0] bg-[#A55EEA] text-white'
-                : 'border-[#E5E5E5] bg-white text-[#555555] hover:border-[#CE82FF]'
+                : 'border-[#E5E5E5] bg-white text-[#555555] hover:border-[#CE82FF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
             <Moon className="h-4 w-4 shrink-0" strokeWidth={2.5} />

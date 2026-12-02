@@ -578,7 +578,7 @@ export default function MockExamView({
           {autoSubmitted && (
             <div className="flex items-center gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] px-3 py-2 text-xs font-extrabold text-[#B45309]">
               <ShieldAlert className="h-4 w-4 shrink-0 text-[#E58600]" />
-              Đã hết 60 phút làm bài — Hệ thống đã tự động thu bài và chấm điểm.
+              Đã hết {durationMinutes} phút làm bài — Hệ thống đã tự động thu bài và chấm điểm.
             </div>
           )}
 
@@ -606,7 +606,7 @@ export default function MockExamView({
                   data-sound="magic"
                   disabled={isExportingPdf}
                   onClick={handleExportPdf}
-                  title="Tải đề thi thử 25 câu và đáp án chi tiết dạng PDF"
+                  title={`Tải đề thi thử ${totalQuestions} câu và đáp án chi tiết dạng PDF`}
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3 py-1.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
                 >
                   {isExportingPdf ? (

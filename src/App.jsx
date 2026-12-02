@@ -21,12 +21,15 @@ import {
   DEFAULT_SUBJECT_ID,
   SUBJECTS,
   getSubjectById,
+  getSubjectMockDurationMinutes,
 } from './config/subjects';
 import AuthView from './components/AuthView';
 import Header, { PARTS } from './components/Header';
+import MobileBottomNav from './components/MobileBottomNav';
 import MainHubView from './components/MainHubView';
 import VsatInfoView from './components/VsatInfoView';
 import SubjectHubView from './components/SubjectHubView';
+import ExamBankView from './components/ExamBankView';
 import ExerciseToolbar from './components/ExerciseToolbar';
 import ActionFooter from './components/ActionFooter';
 import Part1View from './components/Part1View';
@@ -39,8 +42,10 @@ import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
 import WrongReviewView from './components/WrongReviewView';
 import SettingsView from './components/SettingsView';
+import IosInstallGuideModal from './components/IosInstallGuideModal';
 import MaintenanceOverlay from './components/MaintenanceOverlay';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
+import { usePwaInstall } from './utils/usePwaInstall';
 import {
   findExerciseByCode,
   loadDatabase,
@@ -155,6 +160,35 @@ function mapPasswordUpdateError(error) {
   }
 }
 
+const VALID_SUBJECT_PARTS = new Set([
+  'part1',
+  'part2',
+  'part3',
+  'part4',
+  'mock',
+  'saved',
+  'wrong',
+  'daily',
+  'stats',
+  'exam-bank',
+  'settings',
+]);
+
+const BOTTOM_NAV_VIEWS = new Set([
+  'subject-hub',
+  'exam-bank',
+  'settings',
+  'saved',
+  'daily',
+  'stats',
+]);
+
+function isValidSubjectPart(part, subject) {
+  if (!part || !VALID_SUBJECT_PARTS.has(part)) return false;
+  if (part === 'daily' && !subject?.hasDailyTask) return false;
+  return true;
+}
+
 function createInitialPartState(bank) {
   const state = {};
   for (const key of SOLO_PART_KEYS) {
@@ -187,14 +221,44 @@ export default function App() {
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
   const [isSubjectHubOpen, setIsSubjectHubOpen] = useState(false);
+  const [activePart, setActivePart] = useState(null);
   const [showVsatInfo, setShowVsatInfo] = useState(false);
   const [hubSettingsView, setHubSettingsView] = useState(null); // null | 'main' | 'exam-bank' | 'admin'
   const [hubSettingsNonce, setHubSettingsNonce] = useState(0);
-  const isMainHubView = activeSubjectId === null;
-  const isSubjectHubView = activeSubjectId !== null && isSubjectHubOpen;
-  const isAnyHubView = isMainHubView || isSubjectHubView;
+  const [subjectNavHistory, setSubjectNavHistory] = useState([]);
+  const [subjectSettingsSubView, setSubjectSettingsSubView] = useState('main');
+  const [subjectSettingsNonce, setSubjectSettingsNonce] = useState(0);
+  const pwa = usePwaInstall();
   const effectiveSubjectId = activeSubjectId || DEFAULT_SUBJECT_ID;
   const activeSubject = useMemo(() => getSubjectById(effectiveSubjectId), [effectiveSubjectId]);
+  const currentView = useMemo(() => {
+    if (activeSubjectId === null) {
+      if (hubSettingsView) return 'hub-settings';
+      if (showVsatInfo) return 'vsat-info';
+      return 'main-hub';
+    }
+    if (isSubjectHubOpen) return 'subject-hub';
+    if (activePart === 'exam-bank') return 'exam-bank';
+    if (activePart === 'mock') return 'mock';
+    if (activePart === 'daily' && activeSubject.hasDailyTask) return 'daily';
+    if (activePart === 'wrong') return 'wrong';
+    if (activePart === 'settings') return 'settings';
+    if (activePart === 'stats') return 'stats';
+    if (activePart === 'saved') return 'saved';
+    if (SOLO_PART_KEYS.includes(activePart)) return activePart;
+    return 'subject-hub';
+  }, [
+    activeSubjectId,
+    hubSettingsView,
+    showVsatInfo,
+    isSubjectHubOpen,
+    activePart,
+    activeSubject.hasDailyTask,
+  ]);
+  const isMainHubView = activeSubjectId === null;
+  const isInSubject = activeSubjectId !== null;
+  const isSubjectHubView = currentView === 'subject-hub';
+  const isAnyHubView = isMainHubView || isSubjectHubView;
   const [examDataBySubject, setExamDataBySubject] = useState({});
   const [dailyBankBySubject, setDailyBankBySubject] = useState({});
   const [dailyBanksLoaded, setDailyBanksLoaded] = useState(false);
@@ -206,7 +270,6 @@ export default function App() {
   const activeBank = activeSubjectData?.practice || EMPTY_PRACTICE_BANK;
   const activeSubjectExams = activeSubjectData?.exams || [];
 
-  const [activePart, setActivePart] = useState('part1');
   const [db, setDb] = useState(() => loadDatabase(DEFAULT_SUBJECT_ID));
   const [partStates, setPartStates] = useState(() =>
     createInitialPartState(EMPTY_PRACTICE_BANK)
@@ -504,6 +567,9 @@ export default function App() {
         });
         setActiveSubjectId(null);
         setIsSubjectHubOpen(false);
+        setActivePart(null);
+        setSubjectNavHistory([]);
+        setConfirmExitToSubjectHub(false);
         setChatOpen(false);
         setDailyPopoverOpen(false);
         setIsExamStarted(false);
@@ -526,7 +592,9 @@ export default function App() {
         setUser(firebaseUser);
         setActiveSubjectId(null);
         setIsSubjectHubOpen(false);
-        setActivePart('part1');
+        setActivePart(null);
+        setSubjectNavHistory([]);
+        setConfirmExitToSubjectHub(false);
         setChatOpen(false);
         setDailyPopoverOpen(false);
         setIsExamStarted(false);
@@ -824,7 +892,18 @@ export default function App() {
 
   const activePartsList = useMemo(() => {
     const pm = activeSubject.partMeta || {};
+    const mockMinutes = getSubjectMockDurationMinutes(activeSubject);
     return PARTS.filter((p) => activeSubject.hasDailyTask || p.key !== 'daily').map((p) => {
+      if (p.key === 'mock') {
+        const meta = pm.mock;
+        return {
+          ...p,
+          label: `Thi thử (${mockMinutes}p)`,
+          subtitle:
+            meta?.subtitle ||
+            `Đề tổng hợp ${activeSubject.mockQuestionCount || 25} câu • ${mockMinutes} phút • 150đ`,
+        };
+      }
       const meta = pm[p.key];
       if (!meta) return p;
       return {
@@ -842,15 +921,29 @@ export default function App() {
   );
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
 
-  const isMockTab = activePart === 'mock';
-  const isSavedTab = activePart === 'saved';
-  const isWrongTab = activePart === 'wrong';
-  const isDailyTab = activePart === 'daily' && activeSubject.hasDailyTask;
-  const isStatsTab = activePart === 'stats';
-  const isSettingsTab = activePart === 'settings';
-  const isSoloPart = SOLO_PART_KEYS.includes(activePart);
+  const isMockTab = currentView === 'mock';
+  const isSavedTab = currentView === 'saved';
+  const isWrongTab = currentView === 'wrong';
+  const isDailyTab = currentView === 'daily';
+  const isStatsTab = currentView === 'stats';
+  const isExamBankTab = currentView === 'exam-bank';
+  const isSettingsTab = currentView === 'settings';
+  const isSoloPart = SOLO_PART_KEYS.includes(currentView);
   const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = !isAnyHubView && isMockTab && mockStatus === 'running';
+  const hasActiveWrongExercise = useMemo(() => {
+    if (!Array.isArray(wrongIds) || wrongIds.length === 0) return false;
+    const hasCatalog = Boolean(activeBank);
+    return (
+      hasCatalog &&
+      wrongIds.some((code) => Boolean(findExerciseByCode(code, effectiveSubjectId)))
+    );
+  }, [wrongIds, effectiveSubjectId, activeBank]);
+  const isPracticeMode =
+    isInSubject && (isSoloPart || isMockTab || (isWrongTab && hasActiveWrongExercise));
+  const showMobileBottomBar =
+    isInSubject &&
+    (BOTTOM_NAV_VIEWS.has(currentView) || (currentView === 'wrong' && !hasActiveWrongExercise));
 
   const currentState = isSoloPart ? partStates[activePart] : null;
   const currentItem = currentState?.item || null;
@@ -1067,7 +1160,11 @@ export default function App() {
     const isLit = mockExam.subjectId === 'literature';
     setMockAttempt((a) => a + 1);
     setMockAnswers(createEmptyMockAnswers(mockExam.subjectId || (isLit ? 'literature' : 'english'), mockExam));
-    setMockSecondsLeft(mockExam.durationSeconds || (isLit ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS));
+    setMockSecondsLeft(
+      mockExam.durationSeconds ||
+        activeSubject?.mockDurationSeconds ||
+        (isLit ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS)
+    );
     setMockResult(null);
     setMockAutoSubmitted(false);
     setMockStatus('running');
@@ -1097,8 +1194,9 @@ export default function App() {
       setMockResult(null);
       setMockAutoSubmitted(false);
       setMockAnswers(createEmptyMockAnswers());
-      setMockSecondsLeft(MOCK_DURATION_SECONDS);
+      setMockSecondsLeft(nextSubject.mockDurationSeconds || MOCK_DURATION_SECONDS);
       setSelectedMockExamId('');
+      setSubjectNavHistory([]);
 
       const bankItems = dailyBankBySubject[nextSubject.id]?.items || [];
       const nextDailyStats = getDailyBankStats(nextSubject.id, bankItems);
@@ -1128,17 +1226,16 @@ export default function App() {
       setSubjectAccuracy(loadSubjectAccuracy(nextSubject.id));
       setPartAccuracy(loadPartAccuracy(nextSubject.id));
 
-      if (!nextSubject.hasDailyTask && activePart === 'daily') {
-        setActivePart('part1');
-      }
-
+      setActivePart(openSubjectHub ? null : 'part1');
+      setSubjectSettingsSubView('main');
+      setConfirmExitToSubjectHub(false);
       setActiveSubjectId(nextSubject.id);
       setIsSubjectHubOpen(Boolean(openSubjectHub));
       setShowVsatInfo(false);
       setHubSettingsView(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [isExamLocked, activePart, examDataBySubject, dailyBankBySubject, dailyBanksLoaded, showToast]
+    [isExamLocked, examDataBySubject, dailyBankBySubject, dailyBanksLoaded, showToast]
   );
 
   const handleOpenHub = useCallback(() => {
@@ -1149,11 +1246,15 @@ export default function App() {
     }
     setDailyPopoverOpen(false);
     setChatOpen(false);
+    setSubjectNavHistory([]);
+    setConfirmExitToSubjectHub(false);
+    setSubjectSettingsSubView('main');
     setIsExamStarted(false);
     if (mockStatus === 'submitted') {
       setMockStatus('idle');
     }
     setIsSubjectHubOpen(false);
+    setActivePart(null);
     setActiveSubjectId(null);
     setShowVsatInfo(false);
     setHubSettingsView(null);
@@ -1169,11 +1270,15 @@ export default function App() {
       }
       setDailyPopoverOpen(false);
       setChatOpen(false);
+      setSubjectNavHistory([]);
+      setConfirmExitToSubjectHub(false);
+      setSubjectSettingsSubView('main');
       setIsExamStarted(false);
       if (mockStatus === 'submitted') {
         setMockStatus('idle');
       }
       setIsSubjectHubOpen(false);
+      setActivePart(null);
       setActiveSubjectId(null);
       setShowVsatInfo(false);
       setHubSettingsView(subView);
@@ -1207,10 +1312,14 @@ export default function App() {
       return;
     }
     setDailyPopoverOpen(false);
+    setConfirmExitToSubjectHub(false);
     setIsExamStarted(false);
     if (mockStatus === 'submitted') {
       setMockStatus('idle');
     }
+    setSubjectNavHistory([]);
+    setSubjectSettingsSubView('main');
+    setActivePart(null);
     setIsSubjectHubOpen(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [isExamLocked, mockStatus]);
@@ -1220,12 +1329,53 @@ export default function App() {
     setDailyPopoverOpen(false);
     setIsExamStarted(false);
     setMockStatus('idle');
+    setSubjectNavHistory([]);
+    setSubjectSettingsSubView('main');
+    setActivePart(null);
     setIsSubjectHubOpen(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const pushSubjectHistory = useCallback(
+    (entry) => {
+      if (!entry) return;
+      const normalized = entry.isSubjectHub
+        ? { isSubjectHub: true, part: null }
+        : isValidSubjectPart(entry.part, activeSubject)
+          ? { isSubjectHub: false, part: entry.part }
+          : null;
+      if (!normalized) return;
+      setSubjectNavHistory((prev) => {
+        const last = prev[prev.length - 1];
+        if (last && last.isSubjectHub === normalized.isSubjectHub && last.part === normalized.part) {
+          return prev;
+        }
+        const next = [...prev, normalized];
+        return next.length > 20 ? next.slice(next.length - 20) : next;
+      });
+    },
+    [activeSubject]
+  );
+
   const handleSelectPart = useCallback(
     (key) => {
+      if (isExamLocked && key !== 'mock') {
+        playLockThudSound();
+        showToast('error', 'Không thể rời phòng thi khi đang làm bài!');
+        return;
+      }
+      if (!isValidSubjectPart(key, activeSubject)) {
+        return;
+      }
+      setDailyPopoverOpen(false);
+      setConfirmExitToSubjectHub(false);
+      if (isInSubject && (isSubjectHubView || currentView !== key)) {
+        pushSubjectHistory(
+          isSubjectHubView
+            ? { isSubjectHub: true, part: null }
+            : { isSubjectHub: false, part: currentView }
+        );
+      }
       if (key !== 'mock') {
         setIsExamStarted(false);
         if (mockStatus === 'submitted') {
@@ -1234,13 +1384,91 @@ export default function App() {
       }
       if (key === 'settings') {
         setChatOpen(false);
+        setSubjectSettingsSubView('main');
+        setSubjectSettingsNonce((n) => n + 1);
       }
       setActivePart(key);
       setIsSubjectHubOpen(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [mockStatus]
+    [
+      isExamLocked,
+      showToast,
+      activeSubject,
+      isInSubject,
+      isSubjectHubView,
+      currentView,
+      mockStatus,
+      pushSubjectHistory,
+    ]
   );
+
+  const handleOpenAccountView = useCallback(() => {
+    setDailyPopoverOpen(false);
+    setConfirmExitToSubjectHub(false);
+    if (isInSubject && (isSubjectHubView || currentView !== 'settings')) {
+      pushSubjectHistory(
+        isSubjectHubView
+          ? { isSubjectHub: true, part: null }
+          : { isSubjectHub: false, part: currentView }
+      );
+    }
+    setChatOpen(false);
+    setSubjectSettingsSubView('account');
+    setSubjectSettingsNonce((n) => n + 1);
+    setActivePart('settings');
+    setIsSubjectHubOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [isInSubject, isSubjectHubView, currentView, pushSubjectHistory]);
+
+  const handleGoBack = useCallback(() => {
+    if (isExamLocked) {
+      playLockThudSound();
+      setConfirmExitToSubjectHub(true);
+      return;
+    }
+    setDailyPopoverOpen(false);
+    setConfirmExitToSubjectHub(false);
+    setIsExamStarted(false);
+    if (mockStatus === 'submitted') {
+      setMockStatus('idle');
+    }
+
+    let nextHistory = [...subjectNavHistory];
+    let targetEntry = null;
+    while (nextHistory.length > 0) {
+      const candidate = nextHistory.pop();
+      if (!candidate) continue;
+      if (candidate.isSubjectHub) {
+        if (!isSubjectHubView) {
+          targetEntry = { isSubjectHub: true, part: null };
+          break;
+        }
+        continue;
+      }
+      if (isValidSubjectPart(candidate.part, activeSubject) && candidate.part !== currentView) {
+        targetEntry = { isSubjectHub: false, part: candidate.part };
+        break;
+      }
+    }
+
+    setSubjectNavHistory(nextHistory);
+
+    if (!targetEntry || targetEntry.isSubjectHub) {
+      setIsSubjectHubOpen(true);
+      setActivePart(null);
+      setSubjectSettingsSubView('main');
+    } else {
+      setIsSubjectHubOpen(false);
+      setActivePart(targetEntry.part);
+      if (targetEntry.part === 'settings') {
+        setChatOpen(false);
+        setSubjectSettingsSubView('main');
+        setSubjectSettingsNonce((n) => n + 1);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [isExamLocked, mockStatus, subjectNavHistory, isSubjectHubView, activeSubject, currentView]);
 
   const handleAnswerChange = (nextAnswers) => {
     if (!isSoloPart) return;
@@ -1497,6 +1725,13 @@ export default function App() {
 
     if (!targetItem || !targetPartKey) return;
 
+    if (isInSubject && (isSubjectHubView || currentView !== targetPartKey)) {
+      pushSubjectHistory(
+        isSubjectHubView
+          ? { isSubjectHub: true, part: null }
+          : { isSubjectHub: false, part: currentView }
+      );
+    }
     setIsSubjectHubOpen(false);
     setPartStates((prev) => ({
       ...prev,
@@ -1535,10 +1770,13 @@ export default function App() {
     setIsSubjectHubOpen(false);
     setShowVsatInfo(false);
     setHubSettingsView(null);
-    setActivePart('part1');
+    setActivePart(null);
+    setSubjectSettingsSubView('main');
+    setConfirmExitToSubjectHub(false);
     setChatOpen(false);
     setChatRequest(null);
     setDailyPopoverOpen(false);
+    setSubjectNavHistory([]);
     setIsExamStarted(false);
     setMockStatus('idle');
     setMockExam(null);
@@ -1630,18 +1868,9 @@ export default function App() {
   const canvasClass = isMainHubView
     ? 'bg-study-canvas'
     : activeSubject?.accent?.canvasClass || 'bg-study-canvas';
-  const viewKey = isMainHubView
-    ? hubSettingsView
-      ? 'hub-settings'
-      : showVsatInfo
-        ? 'vsat-info'
-        : 'main-hub'
-    : isSubjectHubView
-      ? `subject-hub-${activeSubjectId}`
-      : `${activeSubjectId}-${activePart}`;
+  const viewKey = isMainHubView ? currentView : `${activeSubjectId}-${currentView}`;
 
-  const canShowSeonghyeon =
-    seonghyeonEnabled && !isMainHubView && (isSubjectHubView || activePart !== 'settings');
+  const canShowSeonghyeon = seonghyeonEnabled && isInSubject && !isSettingsTab;
 
   if (authLoading) {
     return (
@@ -1687,8 +1916,10 @@ export default function App() {
         activeSubject={activeSubject}
         isHubView={isMainHubView}
         isSubjectHubView={isSubjectHubView}
+        isPracticeMode={isPracticeMode}
         onOpenHub={handleOpenHub}
         onOpenSubjectHub={handleOpenSubjectHub}
+        onGoBack={handleGoBack}
         partsList={activePartsList}
         activePart={activePart}
         onSelectPart={handleSelectPart}
@@ -1714,25 +1945,15 @@ export default function App() {
         }}
         onCloseDailyPopover={() => setDailyPopoverOpen(false)}
         onToggleDailyItem={handleToggleDailyItem}
-        wrongCount={wrongIds.length}
         seonghyeonEnabled={seonghyeonEnabled}
         displayName={userProfile.displayName}
+        avatarId={userProfile.avatar}
         isVsatInfoOpen={isMainHubView && showVsatInfo}
         hubSettingsView={isMainHubView ? hubSettingsView : null}
-        onOpenVsatInfo={() => {
-          setChatOpen(false);
-          setActiveSubjectId(null);
-          setIsSubjectHubOpen(false);
-          setHubSettingsView(null);
-          setShowVsatInfo(true);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
         onOpenHubSettings={handleOpenHubSettings}
-        isAdmin={isAdmin}
-        darkMode={darkMode}
-        onSetDarkMode={handleSetDarkMode}
-        soundEnabled={soundEnabled}
-        onToggleSound={handleToggleSound}
+        onOpenAccountView={handleOpenAccountView}
+        isStandalone={pwa.isStandalone}
+        onInstallApp={pwa.handleInstallAppClick}
       />
 
       <div className="flex flex-1 flex-col">
@@ -1740,7 +1961,9 @@ export default function App() {
           className={
             !isAnyHubView && isMockTab && isExamStarted
               ? 'mx-auto w-full max-w-none flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-6 xl:px-10 lg:py-6'
-              : 'mx-auto w-full max-w-7xl flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 xl:px-10 lg:py-5'
+              : `mx-auto w-full max-w-7xl flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 xl:px-10 lg:py-5 ${
+                  showMobileBottomBar ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-5' : ''
+                }`
           }
         >
         <div key={viewKey} className="animate-view-enter space-y-3">
@@ -1798,9 +2021,18 @@ export default function App() {
             dailyTask={dailyTask}
             dailyStats={dailyStats}
             wrongCount={wrongIds.length}
+            savedCount={db.savedCodes.length}
+            mockHistory={mockHistory}
             onSelectPart={handleSelectPart}
             displayName={userProfile.displayName}
             avatarId={userProfile.avatar}
+          />
+        ) : isExamBankTab ? (
+          <ExamBankView
+            initialSubjectId={activeSubject.id}
+            lockToSubject
+            onBack={handleOpenSubjectHub}
+            subjectConfig={activeSubject}
           />
         ) : isMockTab ? (
           <MockExamView
@@ -1867,6 +2099,9 @@ export default function App() {
             onUpdateMaintenance={handleUpdateMaintenance}
             vsatRounds={vsatRounds}
             onUpdateVsatRounds={handleUpdateVsatRounds}
+            initialSubView={subjectSettingsSubView}
+            initialSubViewNonce={subjectSettingsNonce}
+            onOpenExamBank={() => handleSelectPart('exam-bank')}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -2071,7 +2306,7 @@ export default function App() {
           key={toast.text}
           role="status"
           aria-live="polite"
-          className={`animate-toast-in fixed top-16 right-4 z-50 flex items-center gap-2 rounded-2xl border-2 border-b-4 px-3.5 py-2.5 text-xs font-extrabold shadow-lg sm:top-20 ${
+          className={`animate-toast-in fixed top-16 right-4 z-[70] flex items-center gap-2 rounded-2xl border-2 border-b-4 px-3.5 py-2.5 text-xs font-extrabold shadow-lg sm:top-20 ${
             toast.type === 'success'
               ? 'border-[#46A302] bg-[#58CC02] text-white'
               : 'border-[#EA2B2B] bg-[#FF4B4B] text-white'
@@ -2102,6 +2337,21 @@ export default function App() {
           displayName={userProfile.displayName}
         />
       )}
+
+      <MobileBottomNav
+        visible={showMobileBottomBar}
+        activeSubject={activeSubject}
+        partsList={activePartsList}
+        activePart={activePart}
+        isSubjectHubView={isSubjectHubView}
+        onSelectPart={handleSelectPart}
+        onOpenHub={handleOpenHub}
+      />
+
+      <IosInstallGuideModal
+        isOpen={pwa.showIosInstallGuide && !pwa.isStandalone && !isExamLocked}
+        onClose={pwa.closeIosInstallGuide}
+      />
 
       {showMaintenanceOverlay && (
         <MaintenanceOverlay

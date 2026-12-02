@@ -112,13 +112,24 @@ function ExamRow({ exam, index, subject, onPreview }) {
   );
 }
 
-export default function ExamBankView({ onBack, subjectConfig = null }) {
-  const [selectedSubjectId, setSelectedSubjectId] = useState(null);
+export default function ExamBankView({
+  onBack,
+  subjectConfig = null,
+  initialSubjectId = null,
+  lockToSubject = false,
+}) {
+  const [selectedSubjectId, setSelectedSubjectId] = useState(initialSubjectId || null);
   const [examsBySubject, setExamsBySubject] = useState({});
   const [loadingSubjectId, setLoadingSubjectId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [previewExam, setPreviewExam] = useState(null);
   const [showPreviewAnswers, setShowPreviewAnswers] = useState(false);
+
+  useEffect(() => {
+    setSelectedSubjectId(initialSubjectId || null);
+    setSearchQuery('');
+    setPreviewExam(null);
+  }, [initialSubjectId]);
 
   const selectedSubject = selectedSubjectId
     ? SUBJECTS.find((s) => s.id === selectedSubjectId) || null
@@ -320,6 +331,10 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
             type="button"
             data-sound="back"
             onClick={() => {
+              if (lockToSubject) {
+                onBack?.();
+                return;
+              }
               setSelectedSubjectId(null);
               setSearchQuery('');
               window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -327,7 +342,7 @@ export default function ExamBankView({ onBack, subjectConfig = null }) {
             className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-            <span>Quay lại danh sách môn</span>
+            <span>{lockToSubject ? 'Về Thông tin' : 'Quay lại danh sách môn'}</span>
           </button>
         </div>
 

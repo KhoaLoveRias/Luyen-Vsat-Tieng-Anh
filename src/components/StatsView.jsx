@@ -16,6 +16,7 @@ import {
   formatStudyTimeDigital,
   getAccuracyPercent,
 } from '../utils/stats';
+import { getSubjectMockDurationMinutes } from '../config/subjects';
 import UserAvatar from './UserAvatar';
 
 const PART_LIST = [
@@ -108,7 +109,7 @@ export default function StatsView({
       iconBg: 'bg-[#FFF4E0] border-[#FFCF80]',
       iconColor: 'text-[#FF9600]',
       valueColor: 'text-[#E58600]',
-      pillText: 'Tự luyện 60p',
+      pillText: `Tự luyện ${getSubjectMockDurationMinutes(subjectConfig)}p`,
       pillBg: 'bg-[#FFF4E0] text-[#CC7700] border-[#FFCF80]',
     },
     {

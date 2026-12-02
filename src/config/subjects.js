@@ -581,3 +581,15 @@ export function getSubjectTotalCount(subject) {
     (bank.part4?.length || 0)
   );
 }
+
+export function getSubjectMockDurationMinutes(subject) {
+  const secs = Number(subject?.mockDurationSeconds);
+  if (Number.isFinite(secs) && secs > 0) {
+    return Math.round(secs / 60);
+  }
+  return 60;
+}
+
+export function getSubjectMockDurationLabel(subject) {
+  return `${getSubjectMockDurationMinutes(subject)}p`;
+}
