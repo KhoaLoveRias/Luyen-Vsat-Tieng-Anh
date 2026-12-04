@@ -9,11 +9,25 @@ import { syncAllDailyTasks, syncAllExams } from './scripts/syncExams.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 128 * 1024) {
   return new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', (chunk) => chunks.push(chunk));
+    let totalBytes = 0;
+    let aborted = false;
+    req.on('data', (chunk) => {
+      if (aborted) return;
+      totalBytes += chunk.length;
+      if (totalBytes > maxBytes) {
+        aborted = true;
+        const err = new Error('Payload too large');
+        err.statusCode = 413;
+        reject(err);
+        return;
+      }
+      chunks.push(chunk);
+    });
     req.on('end', () => {
+      if (aborted) return;
       try {
         const raw = Buffer.concat(chunks).toString('utf8');
         resolve(raw ? JSON.parse(raw) : {});
@@ -21,7 +35,9 @@ function readJsonBody(req) {
         reject(err);
       }
     });
-    req.on('error', reject);
+    req.on('error', (err) => {
+      if (!aborted) reject(err);
+    });
   });
 }
 
@@ -48,23 +64,22 @@ function attachChatMiddleware(middlewares, env) {
     let body;
     try {
       body = await readJsonBody(req);
-    } catch {
-      res.statusCode = 400;
+    } catch (err) {
+      res.statusCode = err?.statusCode === 413 ? 413 : 400;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ error: 'JSON body không hợp lệ.' }));
+      res.end(
+        JSON.stringify({
+          error:
+            err?.statusCode === 413
+              ? 'Nội dung gửi lên vượt quá giới hạn dung lượng.'
+              : 'JSON body không hợp lệ.',
+        })
+      );
       return;
     }
 
-    const geminiApiKey =
-      env.GEMINI_API_KEY ||
-      env.VITE_GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.VITE_GEMINI_API_KEY;
-    const groqApiKey =
-      env.GROQ_API_KEY ||
-      env.VITE_GROQ_API_KEY ||
-      process.env.GROQ_API_KEY ||
-      process.env.VITE_GROQ_API_KEY;
+    const geminiApiKey = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+    const groqApiKey = env.GROQ_API_KEY || process.env.GROQ_API_KEY;
     try {
       const result = await handleChatRequest(body, { geminiApiKey, groqApiKey });
       res.statusCode = result.status;
@@ -103,33 +118,28 @@ function attachChatMiddleware(middlewares, env) {
     let body;
     try {
       body = await readJsonBody(req);
-    } catch {
-      res.statusCode = 400;
+    } catch (err) {
+      res.statusCode = err?.statusCode === 413 ? 413 : 400;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.end(JSON.stringify({ error: 'JSON body không hợp lệ.' }));
+      res.end(
+        JSON.stringify({
+          error:
+            err?.statusCode === 413
+              ? 'Nội dung gửi lên vượt quá giới hạn dung lượng.'
+              : 'JSON body không hợp lệ.',
+        })
+      );
       return;
     }
 
-    const geminiApiKey =
-      env.GEMINI_API_KEY ||
-      env.VITE_GEMINI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      process.env.VITE_GEMINI_API_KEY;
-    const geminiApiKeyBackup =
-      env.GEMINI_API_KEY_BACKUP ||
-      env.VITE_GEMINI_API_KEY_BACKUP ||
-      process.env.GEMINI_API_KEY_BACKUP ||
-      process.env.VITE_GEMINI_API_KEY_BACKUP;
+    const geminiApiKey = env.GEMINI_API_KEY || process.env.GEMINI_API_KEY;
+    const geminiApiKeyBackup = env.GEMINI_API_KEY_BACKUP || process.env.GEMINI_API_KEY_BACKUP;
     const geminiEssayModel =
       env.GEMINI_ESSAY_MODEL ||
       process.env.GEMINI_ESSAY_MODEL ||
       env.GEMINI_MODEL ||
       process.env.GEMINI_MODEL;
-    const groqApiKey =
-      env.GROQ_API_KEY ||
-      env.VITE_GROQ_API_KEY ||
-      process.env.GROQ_API_KEY ||
-      process.env.VITE_GROQ_API_KEY;
+    const groqApiKey = env.GROQ_API_KEY || process.env.GROQ_API_KEY;
 
     try {
       const result = await handleGradeEssayRequest(body, {

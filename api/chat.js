@@ -9,18 +9,19 @@ dns.setDefaultResultOrder('ipv4first');
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const MODEL_CACHE_TTL_MS = 15 * 60 * 1000;
-const PER_MODEL_TIMEOUT_MS = 12000;
-const MAX_MODEL_ATTEMPTS = 10;
+const PER_MODEL_TIMEOUT_MS = 8500;
+const OVERALL_DEADLINE_MS = 28000;
+const GROQ_RESERVE_MS = 9000;
+const MAX_MODEL_ATTEMPTS = 3;
+const MAX_BODY_BYTES = 128 * 1024;
+const MAX_CHAT_MSG_CHARS = 4000;
 
 const STATIC_FALLBACK_MODELS = [
-  'gemini-3.8-flash',
-  'gemini-3.7-flash',
-  'gemini-3.6-flash',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
   'gemini-3.5-flash',
   'gemini-3.5-flash-lite',
   'gemini-3.1-flash-lite',
-  'gemini-flash-latest',
-  'gemini-flash-lite-latest',
 ];
 
 let cachedModels = null;
@@ -50,13 +51,13 @@ function rankGeminiModel(shortName) {
   return { shortName, tier, versionScore, isPreview };
 }
 
-async function fetchAvailableGeminiModels(apiKey) {
+async function fetchAvailableGeminiModels(apiKey, timeoutMs = 4000) {
   try {
     const res = await fetch(
       `${GEMINI_API_BASE}?key=${encodeURIComponent(String(apiKey).trim())}`,
       {
         method: 'GET',
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(Math.max(1500, Math.min(4000, timeoutMs))),
       }
     );
     if (!res.ok) return null;
@@ -95,10 +96,10 @@ async function fetchAvailableGeminiModels(apiKey) {
   }
 }
 
-async function getCandidateModels(apiKey) {
+async function getCandidateModels(apiKey, timeoutMs = 4000) {
   const now = Date.now();
   if (!cachedModels || now > cachedModelsExpiresAt) {
-    const discovered = await fetchAvailableGeminiModels(apiKey);
+    const discovered = await fetchAvailableGeminiModels(apiKey, timeoutMs);
     if (discovered && discovered.length > 0) {
       cachedModels = discovered;
       cachedModelsExpiresAt = now + MODEL_CACHE_TTL_MS;
@@ -116,13 +117,13 @@ async function getCandidateModels(apiKey) {
   return Array.from(new Set(prioritized.map((m) => m.trim().replace(/^models\//, ''))));
 }
 
-async function callGeminiModel(modelName, apiKey, requestBody) {
+async function callGeminiModel(modelName, apiKey, requestBody, timeoutMs = PER_MODEL_TIMEOUT_MS) {
   return fetch(`${buildGeminiEndpoint(modelName)}?key=${encodeURIComponent(apiKey)}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
-    signal: AbortSignal.timeout(PER_MODEL_TIMEOUT_MS),
+    signal: AbortSignal.timeout(Math.max(1500, timeoutMs)),
     body: JSON.stringify(requestBody),
   });
 }
@@ -133,10 +134,14 @@ function buildGeminiContents(messages, exercise, subjectId = null) {
 
   for (const msg of safeMessages) {
     if (!msg || typeof msg.content !== 'string') continue;
-    const text = msg.content.trim();
+    const text = msg.content.trim().slice(0, MAX_CHAT_MSG_CHARS);
     if (!text) continue;
     const role = msg.role === 'assistant' ? 'model' : 'user';
     if (contents.length === 0 && role !== 'user') continue;
+    if (contents.length > 0 && contents[contents.length - 1].role === role) {
+      contents[contents.length - 1].parts[0].text += `\n\n${text}`;
+      continue;
+    }
     contents.push({
       role,
       parts: [{ text }],
@@ -172,8 +177,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     return {
       status: 500,
       data: {
-        error:
-          'Chưa cấu hình GEMINI_API_KEY hoặc VITE_GROQ_API_KEY trên máy chủ. Hãy thêm vào biến môi trường Vercel hoặc file .env khi chạy local.',
+        error: 'Hệ thống trợ giảng AI chưa được cấu hình khóa truy cập trên máy chủ.',
       },
     };
   }
@@ -182,6 +186,13 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     return {
       status: 400,
       data: { error: 'Dữ liệu gửi lên không hợp lệ.' },
+    };
+  }
+
+  if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES) {
+    return {
+      status: 413,
+      data: { error: 'Nội dung gửi lên vượt quá giới hạn dung lượng cho phép.' },
     };
   }
 
@@ -202,10 +213,12 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     };
   }
 
+  const deadline = Date.now() + OVERALL_DEADLINE_MS;
+  const geminiDeadline = cleanGroqKey ? deadline - GROQ_RESERVE_MS : deadline;
   let lastStatus = 502;
-  let lastErrorMsg = 'Không thể kết nối tới máy chủ Gemini. Bạn kiểm tra lại mạng và thử lại nhé.';
+  let lastErrorMsg = 'Không thể kết nối tới máy chủ trợ giảng AI. Bạn kiểm tra lại mạng và thử lại nhé.';
 
-  if (cleanGeminiKey) {
+  if (cleanGeminiKey && Date.now() + 1500 < geminiDeadline) {
     const systemInstruction = buildSystemInstruction(exercise, mode, {
       compactForGroq: false,
       subjectId,
@@ -222,17 +235,29 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
       },
     };
 
-    const candidates = (await getCandidateModels(cleanGeminiKey)).slice(0, MAX_MODEL_ATTEMPTS);
+    const candidates = (await getCandidateModels(cleanGeminiKey, geminiDeadline - Date.now())).slice(
+      0,
+      MAX_MODEL_ATTEMPTS
+    );
 
     for (const modelName of candidates) {
+      const remainingGeminiMs = geminiDeadline - Date.now();
+      if (remainingGeminiMs <= 1000) break;
+
       try {
-        const response = await callGeminiModel(modelName, cleanGeminiKey, requestBody);
+        const response = await callGeminiModel(
+          modelName,
+          cleanGeminiKey,
+          requestBody,
+          Math.min(PER_MODEL_TIMEOUT_MS, remainingGeminiMs)
+        );
         const payload = await response.json().catch(() => null);
 
         if (response.ok) {
           const reply =
             payload?.candidates?.[0]?.content?.parts
-              ?.map((part) => part?.text || '')
+              ?.filter((part) => part && part.thought !== true)
+              .map((part) => part?.text || '')
               .join('')
               .trim() || '';
 
@@ -240,11 +265,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
             lastWorkingModel = modelName;
             return {
               status: 200,
-              data: {
-                reply,
-                model: modelName,
-                provider: 'gemini',
-              },
+              data: { reply },
             };
           }
 
@@ -255,11 +276,15 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
         }
 
         const upstreamMessage = String(payload?.error?.message || '');
+        console.error('[api/chat] Primary upstream error:', {
+          model: modelName,
+          status: response.status,
+          message: upstreamMessage.slice(0, 200),
+        });
 
         if (response.status === 401 || response.status === 403) {
           lastStatus = response.status;
-          lastErrorMsg =
-            'Không thể xác thực kết nối Gemini. Em kiểm tra lại GEMINI_API_KEY trong môi trường giúp anh nhé.';
+          lastErrorMsg = 'Hệ thống trợ giảng AI đang gặp lỗi xác thực cấu hình máy chủ.';
           break;
         }
 
@@ -280,7 +305,6 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
               'Đường truyền đang hơi quá tải tạm thời (503). Em thử gửi lại cho anh sau vài giây nha!';
           } else {
             lastErrorMsg =
-              upstreamMessage ||
               'Hệ thống tạm thời gián đoạn một chút, em thử gửi lại giúp anh nhé.';
           }
           continue;
@@ -288,14 +312,13 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
 
         lastStatus = response.status;
         lastErrorMsg =
-          upstreamMessage ||
           'Tin nhắn gửi lên chưa hợp lệ rồi. Em thử diễn đạt lại câu hỏi giúp anh nhé.';
         break;
       } catch (err) {
         if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
           lastStatus = 504;
           lastErrorMsg =
-            'Kết nối phản hồi chậm quá 12 giây (hết thời gian chờ). Em thử gửi lại cho anh nhé!';
+            'Kết nối phản hồi chậm (hết thời gian chờ). Em thử gửi lại cho anh nhé!';
           continue;
         }
         lastStatus = 502;
@@ -305,13 +328,8 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     }
   }
 
-  // Automatic fallback to Groq API when Gemini fails, times out, hits 429/503, or is unconfigured
-  if (cleanGroqKey) {
-    console.debug('[Seonghyeon AI] Gemini unavailable, switching to Groq fallback...', {
-      lastStatus,
-      lastErrorMsg,
-    });
-
+  // Automatic fallback when primary provider fails, times out, hits 429/503, or is unconfigured
+  if (cleanGroqKey && Date.now() + 2000 < deadline) {
     const groqResult = await callGroqFallback({
       messages,
       exercise,
@@ -319,6 +337,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
       subjectId,
       displayName,
       apiKey: cleanGroqKey,
+      timeoutMs: Math.max(4000, Math.min(10000, deadline - Date.now())),
     });
 
     if (groqResult.ok) {
@@ -326,14 +345,16 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
         status: 200,
         data: {
           reply: groqResult.reply,
-          model: groqResult.model,
-          provider: 'groq',
         },
       };
     }
 
     lastStatus = groqResult.status || lastStatus;
-    lastErrorMsg = groqResult.error || lastErrorMsg;
+    if (groqResult.status === 429) {
+      lastErrorMsg = 'Hiện có hơi nhiều bạn nhắn hỏi cùng lúc (429). Em đợi vài giây rồi gửi lại cho anh nhé!';
+    } else if (groqResult.status === 504) {
+      lastErrorMsg = 'Kết nối phản hồi chậm (hết thời gian chờ). Em thử gửi lại cho anh nhé!';
+    }
   }
 
   return {
@@ -367,8 +388,8 @@ export default async function handler(req, res) {
     }
 
     const result = await handleChatRequest(body, {
-      geminiApiKey: process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY,
-      groqApiKey: process.env.GROQ_API_KEY || process.env.VITE_GROQ_API_KEY,
+      geminiApiKey: process.env.GEMINI_API_KEY,
+      groqApiKey: process.env.GROQ_API_KEY,
     });
     res.status(result.status).json(result.data);
   } catch {

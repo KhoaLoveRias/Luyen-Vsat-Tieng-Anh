@@ -347,21 +347,18 @@ export async function loadSubjectExamData(subjectId, { force = false } = {}) {
         cache: 'no-store',
       });
       if (!res.ok) {
-        const empty = createEmptySubjectData(subjectId);
-        cacheBySubject.set(subjectId, empty);
-        registerDynamicExercises(subjectId, empty.practice, { replace: true });
-        return empty;
+        return cacheBySubject.get(subjectId) || createEmptySubjectData(subjectId);
       }
       const json = await res.json().catch(() => null);
+      if (!json || typeof json !== 'object' || Array.isArray(json)) {
+        return cacheBySubject.get(subjectId) || createEmptySubjectData(subjectId);
+      }
       const normalized = normalizeSubjectPayload(subjectId, json);
       cacheBySubject.set(subjectId, normalized);
       registerDynamicExercises(subjectId, normalized.practice, { replace: true });
       return normalized;
     } catch {
-      const empty = createEmptySubjectData(subjectId);
-      cacheBySubject.set(subjectId, empty);
-      registerDynamicExercises(subjectId, empty.practice, { replace: true });
-      return empty;
+      return cacheBySubject.get(subjectId) || createEmptySubjectData(subjectId);
     } finally {
       inflightBySubject.delete(subjectId);
     }

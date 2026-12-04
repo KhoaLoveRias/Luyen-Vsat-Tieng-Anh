@@ -384,6 +384,7 @@ export default function Part3View({
             <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
               <div className="passage-paper space-y-3 rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
                 {headerStrip}
+                <PassageIntro intro={item.intro} />
                 {instructionBox}
                 {optionsPoolBlock}
                 <PassageNotesSection notes={item.notes} />

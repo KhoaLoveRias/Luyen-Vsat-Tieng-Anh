@@ -64,6 +64,7 @@ export default function SavedView({
   onRemoveSaved,
   subjectId = 'english',
   subjectConfig = null,
+  activeBank = null,
 }) {
   const [filterPart, setFilterPart] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -134,7 +135,7 @@ export default function SavedView({
         };
       })
       .filter(Boolean);
-  }, [db?.savedCodes, db?.savedItems, completedSet, subjectId]);
+  }, [db?.savedCodes, db?.savedItems, completedSet, subjectId, activeBank]);
 
   const filteredEntries = useMemo(() => {
     const rawQuery = searchQuery.trim().toLowerCase();
@@ -350,7 +351,7 @@ export default function SavedView({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-16 right-4 z-50 flex items-center gap-2 rounded-xl border-2 border-[#46A302] bg-[#58CC02] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg"
+          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 flex items-center gap-2 rounded-xl border-2 border-[#46A302] bg-[#58CC02] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg md:bottom-6"
         >
           <Check className="h-3.5 w-3.5 text-white" />
           <span>Đã copy mã {copiedCode}</span>

@@ -19,7 +19,8 @@ import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 const PENALTY_CATEGORY_PATTERNS = [
   /lệch dạng/i,
   /lạc đề/i,
-  /vượt giới hạn 200/i,
+  /(?:vượt|quá).{0,20}200\s*chữ/i,
+  /(?:quá ngắn|chưa đạt dung lượng|<\s*(?:60|100|130)\s*chữ)/i,
   /tách.*đoạn/i,
   /thiếu phản đề/i,
   /dẫn chứng/i,

@@ -103,16 +103,16 @@ export function gradePart4(item, answers = {}) {
   const results = blanks.map((b) => {
     const raw = typeof answers[b.id] === 'string' ? answers[b.id] : '';
     const trimmed = raw.trim();
-    const normalized = normalizeShortValue(trimmed);
+    const rawNormalized = normalizeShortValue(trimmed);
+    const normalized = !isShortAnswer
+      ? rawNormalized.replace(/^[.,!?;:'"]+|[.,!?;:'"]+$/g, '')
+      : rawNormalized;
     const stdAnswer = b.correctAnswer ?? b.answer ?? '';
-    const rawAccept = Array.isArray(b.accept) && b.accept.length > 0 ? b.accept : stdAnswer ? [stdAnswer] : [];
-    const acceptList = rawAccept.map(normalizeShortValue).filter(Boolean);
-    if (/^-?\d+[.,]\d+$/.test(normalized)) {
-      const alt = normalized.includes(',') ? normalized.replace(',', '.') : normalized.replace('.', ',');
-      if (!acceptList.includes(alt) && acceptList.includes(normalized)) {
-        acceptList.push(alt);
-      }
-    }
+    const rawAccept = [
+      ...(stdAnswer ? [stdAnswer] : []),
+      ...(Array.isArray(b.accept) ? b.accept : []),
+    ];
+    const acceptList = Array.from(new Set(rawAccept.map(normalizeShortValue).filter(Boolean)));
     const requiresSingleWord = !isShortAnswer && !acceptList.some((a) => /\s/.test(a));
     const isSingleWord = normalized.length > 0 && (!requiresSingleWord || !/\s/.test(normalized));
     const normalizedAlt = /^-?\d+[.,]\d+$/.test(normalized)

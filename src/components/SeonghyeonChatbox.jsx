@@ -8,9 +8,8 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { findExerciseByCode, getExercisePreview } from '../utils/exerciseLookup';
-import { callGroqFallback } from '../utils/seonghyeonPrompt';
 
-const AVATAR_SOURCES = ['/seonghyeon.jpg', '/seohyon.jpg'];
+const AVATAR_SOURCES = ['/seohyon.jpg'];
 
 function getWelcomeMessage(subjectId = 'english', displayName = '') {
   const isLit = subjectId === 'literature';
@@ -163,6 +162,7 @@ export default function SeonghyeonChatbox({
   onClose,
   isExamLocked = false,
   requestedExercise = null,
+  onConsumeRequest = null,
   subjectId = 'english',
   subjectName = 'Tiếng Anh',
   displayName = '',
@@ -301,37 +301,13 @@ export default function SeonghyeonChatbox({
           const candidateReply = String(data?.reply || '').trim();
           if (candidateReply) {
             replyText = candidateReply;
-            console.debug(
-              '[Seonghyeon Chat] Reply received via',
-              data?.provider || 'gemini',
-              data?.model || ''
-            );
           }
         } else {
-          console.debug('[Seonghyeon Chat] /api/chat failed:', response.status, data?.error);
+          console.debug('[Seonghyeon Chat] /api/chat failed:', response.status);
         }
       } catch (primaryErr) {
         if (primaryErr?.name === 'AbortError') throw primaryErr;
         console.debug('[Seonghyeon Chat] /api/chat network error:', primaryErr?.message);
-      }
-
-      if (!replyText) {
-        const clientGroqKey = import.meta.env.VITE_GROQ_API_KEY;
-        if (clientGroqKey && String(clientGroqKey).trim()) {
-          console.debug('[Seonghyeon Chat] Switching to direct Groq fallback...');
-          const groqResult = await callGroqFallback({
-            messages: mappedMessages,
-            exercise: exercisePayload,
-            mode,
-            subjectId: resolvedSubj,
-            displayName,
-            apiKey: clientGroqKey,
-            signal: controller.signal,
-          });
-          if (groqResult.ok && groqResult.reply) {
-            replyText = groqResult.reply;
-          }
-        }
       }
 
       if (!replyText) {
@@ -393,7 +369,8 @@ export default function SeonghyeonChatbox({
     if (lastRequestNonceRef.current === requestedExercise.nonce) return;
     lastRequestNonceRef.current = requestedExercise.nonce;
 
-    const found = findExerciseByCode(requestedExercise.code, subjectId) || findExerciseByCode(requestedExercise.code);
+    const found = findExerciseByCode(requestedExercise.code, subjectId);
+    onConsumeRequest?.();
     if (!found) return;
 
     // Avoid redundant API call if this exact code already has an active conversation
@@ -403,7 +380,7 @@ export default function SeonghyeonChatbox({
     }
 
     triggerExplainForCode(found);
-  }, [requestedExercise, isExamLocked, activeExercise?.code, triggerExplainForCode]);
+  }, [requestedExercise, isExamLocked, activeExercise?.code, triggerExplainForCode, subjectId, onConsumeRequest]);
 
   const handleResetCode = () => {
     if (abortControllerRef.current) {

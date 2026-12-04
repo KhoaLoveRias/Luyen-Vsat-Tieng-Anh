@@ -86,9 +86,9 @@ export function countVietnameseWords(text) {
   const clean = String(text || '').trim();
   if (!clean) return 0;
   const tokens = clean
-    .replace(/[\u201C\u201D\u2018\u2019"'()[\]{}<>.,!?;:…—–\-/\\|@#$%^&*_+=~`]/g, ' ')
-    .trim()
+    .replace(/[—–…]/g, ' ')
     .split(/\s+/)
+    .map((tok) => tok.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, ''))
     .filter((tok) => tok.length > 0 && /[\p{L}\p{N}]/u.test(tok));
   return tokens.length;
 }
@@ -268,8 +268,8 @@ export function runTier1EssayCheck(essayText, promptText = '') {
     return { passed: false, reason, result: buildZeroResult({ reason, wordCount, paragraphCount }) };
   }
 
-  // Check spam repeated characters (e.g. "aaaaaaa", "hehehehe")
-  if (/(.)\1{6,}/u.test(clean.replace(/\s+/g, ''))) {
+  // Check spam repeated characters (e.g. "aaaaaaa", "hehehehe"), allowing large numbers with 0s like "10000000"
+  if (/(?!0)(.)\1{6,}/u.test(clean.replace(/\s+/g, ''))) {
     const reason = 'Phát hiện chuỗi ký tự lặp lại bất thường (spam). Bài viết nhận 0 điểm.';
     return { passed: false, reason, result: buildZeroResult({ reason, wordCount, paragraphCount }) };
   }
@@ -351,18 +351,27 @@ export function analyzeEvidenceQuality(essayText) {
       clean
     );
 
-  // Mid-sentence multi-word proper nouns (excluding start-of-sentence and generic terms)
+  // Mid-sentence and sentence-initial multi-word proper nouns (excluding generic terms)
   let hasMidSentenceProperNoun = false;
+  const properNounRe = /(?<![\p{L}\p{N}])\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)+(?![\p{L}\p{N}])/gu;
+  const sentenceStartProperRe =
+    /^[\u201C"'(]*(\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)+)(?![\p{L}\p{N}])/u;
   const sentences = clean.split(/[.!?…]+/).map((s) => s.trim()).filter(Boolean);
   for (const sent of sentences) {
     const words = sent.split(/\s+/);
     if (words.length < 3) continue;
     const body = words.slice(1).join(' ');
-    const matches = body.match(/\b\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+)+\b/gu) || [];
+    const matches = body.match(properNounRe) || [];
     for (const m of matches) {
       if (!GENERIC_PROPER_NOUNS.has(m.toLowerCase())) {
         hasMidSentenceProperNoun = true;
         break;
+      }
+    }
+    if (!hasMidSentenceProperNoun) {
+      const startMatch = sent.match(sentenceStartProperRe);
+      if (startMatch && !GENERIC_PROPER_NOUNS.has(startMatch[1].toLowerCase())) {
+        hasMidSentenceProperNoun = true;
       }
     }
     if (hasMidSentenceProperNoun) break;
@@ -398,7 +407,7 @@ export function hasCounterArgumentSignal(essayText) {
   const clean = String(essayText || '').trim();
   if (!clean) return false;
   const directMarkers =
-    /(tuy nhiên|tuy vậy|dẫu vậy|\bsong\b|ngược lại|trái lại|thế nhưng|mặt trái|ở chiều ngược lại|phản đề|không có nghĩa là|không đồng nghĩa|phê phán|đáng phê phán|cực đoan|bài xích|đáng tiếc|đáng buồn|chớ nên|đừng nhầm lẫn|tránh rơi vào|thay vì|một bộ phận)/i.test(
+    /(tuy nhiên|tuy vậy|dẫu vậy|(?:^|[.,;!?]\s*)song(?:\s|,)|ngược lại|trái lại|thế nhưng|mặt trái|ở chiều ngược lại|ở góc nhìn khác|nhìn từ chiều ngược lại|một mặt.{1,80}mặt khác|không thể phủ nhận|tránh thái độ|phản đề|không có nghĩa là|không đồng nghĩa|phê phán|đáng phê phán|cực đoan|bài xích|đáng tiếc|đáng buồn|chớ nên|đừng nhầm lẫn|tránh rơi vào|thay vì|một bộ phận)/i.test(
       clean
     );
   if (directMarkers) return true;
@@ -590,7 +599,7 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
   if (!['specific', 'vague', 'missing'].includes(evidenceQuality)) {
     evidenceQuality = evidenceInfo ? evidenceInfo.quality : 'specific';
   } else if (evidenceInfo) {
-    if (evidenceQuality === 'specific' && !evidenceInfo.hasSpecific) {
+    if (evidenceQuality === 'specific' && !evidenceInfo.hasSpecific && evidenceInfo.hasVagueCliché) {
       evidenceQuality = evidenceInfo.quality;
     } else if (evidenceQuality === 'vague' && evidenceInfo.quality === 'missing') {
       evidenceQuality = 'missing';
@@ -707,7 +716,7 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
 
       if (counterArgumentStatus === 'required_missing') {
         maxContent = Math.min(maxContent, 12.0);
-        if (rawScore > 12.0) {
+        if (rawScore > 0) {
           score = Math.min(score, Math.max(0, roundQuarter(rawScore - 2.0)));
         }
         if (evidenceQuality !== 'specific') {
@@ -822,6 +831,28 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
     improvements.unshift(`Gộp ${paragraphCount} đoạn thành duy nhất 01 đoạn văn liền mạch.`);
   }
 
+  const dedupedPenalties = Array.from(penaltiesSet).reduce((acc, item) => {
+    const patterns = [
+      /lệch dạng/i,
+      /lạc đề/i,
+      /(?:vượt|quá).{0,20}200\s*chữ/i,
+      /(?:quá ngắn|chưa đạt dung lượng|<\s*(?:60|100|130)\s*chữ)/i,
+      /tách.*đoạn/i,
+      /thiếu phản đề/i,
+      /dẫn chứng/i,
+    ];
+    const catIdx = patterns.findIndex((re) => re.test(item));
+    if (catIdx !== -1) {
+      const existingIdx = acc.findIndex((x) => patterns[catIdx].test(x));
+      if (existingIdx !== -1) {
+        if (item.length > acc[existingIdx].length) acc[existingIdx] = item;
+        return acc;
+      }
+    }
+    acc.push(item);
+    return acc;
+  }, []);
+
   return {
     ...rawGrade,
     totalScore,
@@ -834,7 +865,7 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
     offTopicReason,
     evidenceQuality,
     counterArgumentStatus,
-    penaltiesApplied: Array.from(penaltiesSet),
+    penaltiesApplied: dedupedPenalties,
     criteria,
     strengths: Array.isArray(rawGrade.strengths)
       ? rawGrade.strengths.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
@@ -1122,10 +1153,14 @@ export function gradeEssayOfflineFallback({
 }
 
 const CLIENT_AI_TIMEOUT_MS = 45000;
-const NON_RETRYABLE_STATUSES = new Set([400, 401, 403]);
+const NON_RETRYABLE_STATUSES = new Set([400, 401, 403, 413]);
 const NON_RETRYABLE_CODES = new Set([
   'MISSING_API_KEY',
   'INVALID_PAYLOAD',
+  'PAYLOAD_TOO_LARGE',
+  'AI_AUTH_ERROR',
+  'AI_BAD_REQUEST',
+  'AI_MODEL_UNAVAILABLE',
   'GEMINI_400',
   'GEMINI_401',
   'GEMINI_403',
@@ -1258,8 +1293,8 @@ export async function gradeEssay({
             ...data,
             mode: 'ai',
             gradingSource: 'ai',
-            provider: data.provider || 'gemini',
-            model: data.model || '',
+            provider: 'ai',
+            model: '',
             tier1Blocked: false,
             fallbackReasonCode: null,
             fallbackReasonVi: '',
@@ -1286,12 +1321,16 @@ export async function gradeEssay({
       }
 
       const errBody = await res.json().catch(() => null);
-      const reasonCode =
-        errBody?.errorCode ||
-        (errBody?.upstreamStatus ? `GEMINI_${errBody.upstreamStatus}` : `HTTP_${res.status}`);
-      const reasonVi =
-        String(errBody?.messageVi || errBody?.error || '').trim() ||
-        defaultReasonForStatus(res.status);
+      const rawCode = String(errBody?.errorCode || '').trim();
+      const reasonCode = rawCode
+        ? rawCode.replace(/^GEMINI_/i, 'AI_')
+        : errBody?.upstreamStatus
+          ? `AI_HTTP_${errBody.upstreamStatus}`
+          : `HTTP_${res.status}`;
+      const rawReasonVi = String(errBody?.messageVi || errBody?.error || '').trim();
+      const reasonVi = rawReasonVi
+        ? rawReasonVi.replace(/\b(?:Gemini|Groq)\b/gi, 'hệ thống AI').replace(/GEMINI_/g, 'AI_')
+        : defaultReasonForStatus(res.status);
 
       fallbackReasonCode = reasonCode;
       fallbackReasonVi = reasonVi;

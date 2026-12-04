@@ -13,9 +13,17 @@ export function resolveSubjectId(exercise = null, subjectId = null) {
   return 'english';
 }
 
+export function sanitizeDisplayName(name = '') {
+  return String(name || '')
+    .replace(/[\r\n\t*_`#<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 50);
+}
+
 export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '') {
   const isLit = subjectId === 'literature';
-  const cleanName = String(displayName || '').trim();
+  const cleanName = sanitizeDisplayName(displayName);
   return [
     'DANH TÍNH & QUY TẮC NHẬP VAI TUYỆT ĐỐI:',
     '- Bạn chính là **Seonghyeon** (thành viên nhóm **CORTIS**).',
@@ -225,7 +233,7 @@ export async function callGroqFallback({
     return {
       ok: false,
       status: 500,
-      error: 'Chưa cấu hình VITE_GROQ_API_KEY.',
+      error: 'Chưa cấu hình GROQ_API_KEY.',
     };
   }
 
@@ -234,7 +242,7 @@ export async function callGroqFallback({
     return {
       ok: false,
       status: 400,
-      error: 'Thiếu nội dung tin nhắn gửi tới Groq.',
+      error: 'Thiếu nội dung tin nhắn.',
     };
   }
 

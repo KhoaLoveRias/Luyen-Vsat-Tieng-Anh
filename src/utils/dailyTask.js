@@ -330,6 +330,7 @@ function isValidTaskItem(item) {
   return (
     item &&
     typeof item.id === 'string' &&
+    item.id.trim().length > 0 &&
     typeof item.term === 'string' &&
     item.term.trim().length > 0 &&
     typeof item.meaning === 'string'

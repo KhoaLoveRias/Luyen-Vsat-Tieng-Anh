@@ -92,12 +92,18 @@ export default function MockExamView({
 
   useEffect(() => {
     setConfirmExit(false);
+    setConfirmSubmit(false);
     setIsMobileBarOpen(false);
     if (status !== 'submitted') {
       setShowConvertModal(false);
       setShowScale30Inline(false);
     }
   }, [status, exam?.id, attempt]);
+
+  useEffect(() => {
+    setActiveQuestion(1);
+    setPdfError('');
+  }, [exam?.id, attempt]);
 
   useEffect(() => {
     if (!isMobileBarOpen) return undefined;
@@ -354,7 +360,7 @@ export default function MockExamView({
     } else if (result) {
       const pts = result.questionScores[qNum] ?? 0;
       const maxPts = isLiterature && qNum === 21 ? 30 : 6;
-      if (pts >= maxPts * 0.85) {
+      if (pts >= maxPts * 0.8) {
         btnCls = 'border-[#46A302] bg-[#58CC02] text-white';
         badgeType = 'check';
       } else if (pts > 0) {
@@ -829,8 +835,9 @@ export default function MockExamView({
 
             <button
               type="button"
+              disabled={isRetryingEssay}
               onClick={onRetrySame}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-orange px-2.5 text-xs sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-orange px-2.5 text-xs sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
             >
               <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
               <span>Thi lại đề này</span>
@@ -838,8 +845,9 @@ export default function MockExamView({
 
             <button
               type="button"
+              disabled={isRetryingEssay}
               onClick={onNewExam}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-green px-2.5 text-xs sm:flex-none sm:px-4 cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-green px-2.5 text-xs sm:flex-none sm:px-4 cursor-pointer disabled:cursor-wait disabled:opacity-65"
             >
               <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
               <span>Đề thi mới</span>
@@ -848,10 +856,11 @@ export default function MockExamView({
             {onExit && (
               <button
                 type="button"
+                disabled={isRetryingEssay}
                 onClick={onExit}
                 title="Thoát bài thi"
                 aria-label="Thoát bài thi"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
               >
                 <LogOut className="h-4 w-4" strokeWidth={2.5} />
               </button>
@@ -861,7 +870,7 @@ export default function MockExamView({
       )}
 
       {/* PART 1: Questions 1–7 */}
-      <section className="space-y-3 overflow-visible lg:space-y-5">
+      <section className={`space-y-3 overflow-visible lg:space-y-5 ${isSubmittingMock && !isSubmitted ? 'pointer-events-none opacity-80' : ''}`}>
         <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part1?.mockTitle || 'PART 1 – Câu 1–7: Đọc thông báo / tin nhắn (True / False)'}
@@ -894,7 +903,7 @@ export default function MockExamView({
       </section>
 
       {/* PART 2: Questions 8–15 */}
-      <section className="space-y-3 overflow-visible lg:space-y-5">
+      <section className={`space-y-3 overflow-visible lg:space-y-5 ${isSubmittingMock && !isSubmitted ? 'pointer-events-none opacity-80' : ''}`}>
         <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#2B6600] sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part2?.mockTitle ||
@@ -957,7 +966,7 @@ export default function MockExamView({
       </section>
 
       {/* PART 3: Questions 16–20 */}
-      <section className="space-y-3 overflow-visible lg:space-y-5">
+      <section className={`space-y-3 overflow-visible lg:space-y-5 ${isSubmittingMock && !isSubmitted ? 'pointer-events-none opacity-80' : ''}`}>
         <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
           <h3 className="text-xs font-black text-[#7A4400] sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part3?.mockTitle || 'PART 3 – Câu 16–20: Nối cột Matching 4×6'}
@@ -1277,8 +1286,9 @@ export default function MockExamView({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    disabled={isRetryingEssay}
                     onClick={onNewExam}
-                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-sm font-extrabold cursor-pointer"
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-sm font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
                   >
                     <Sparkles className="h-4 w-4" strokeWidth={2.5} />
                     <span>Làm đề mới</span>
@@ -1288,10 +1298,11 @@ export default function MockExamView({
                     <button
                       type="button"
                       data-sound="back"
+                      disabled={isRetryingEssay}
                       onClick={onExit}
                       title="Thoát bài thi"
                       aria-label="Thoát bài thi"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
                     >
                       <LogOut className="h-4 w-4" strokeWidth={2.5} />
                     </button>

@@ -1,0 +1,51 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'khoa@vsat.local' ||
+        (
+          exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          (
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true ||
+            get(/databases/$(database)/documents/users/$(request.auth.uid)).data.profile.isAdmin == true
+          )
+        )
+      );
+    }
+
+    function hasNoAdminEscalation() {
+      let incomingIsAdmin = request.resource.data.get('isAdmin', false);
+      let existingIsAdmin = resource == null ? false : resource.data.get('isAdmin', false);
+      let incomingProfileAdmin = request.resource.data.get('profile', {}).get('isAdmin', false);
+      let existingProfileAdmin =
+        resource == null ? false : resource.data.get('profile', {}).get('isAdmin', false);
+      return (incomingIsAdmin == existingIsAdmin || isAdmin()) &&
+        (incomingProfileAdmin == existingProfileAdmin || isAdmin());
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid) && hasNoAdminEscalation();
+      allow delete: if isAdmin();
+    }
+
+    match /system/config {
+      allow read: if isSignedIn();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

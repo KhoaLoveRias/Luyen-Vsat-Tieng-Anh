@@ -113,7 +113,7 @@ function sanitizeCodeList(list, subjectId = DEFAULT_SUBJECT_ID, savedItems = {})
 }
 
 function migrateLegacyCompletedCodes(storage, subjectId = DEFAULT_SUBJECT_ID) {
-  if (!storage || subjectId !== 'english') return [];
+  if (!storage || subjectId !== 'english' || !isSubjectCatalogLoaded(subjectId)) return [];
   try {
     const raw = storage.getItem(LEGACY_COMPLETED_KEY);
     if (!raw) return [];
@@ -161,13 +161,21 @@ export function loadDatabase(subjectId = DEFAULT_SUBJECT_ID) {
     }
 
     const cleanSavedItems = sanitizeSavedItems(parsed.savedItems);
-    return {
+    const completedCodes = sanitizeCodeList(parsed.completedCodes, subjectId, cleanSavedItems).valid;
+    const migratedCompleted =
+      completedCodes.length === 0 ? migrateLegacyCompletedCodes(storage, subjectId) : [];
+    const finalCompleted = completedCodes.length > 0 ? completedCodes : migratedCompleted;
+    const nextDb = {
       version: 2,
-      completedCodes: sanitizeCodeList(parsed.completedCodes, subjectId, cleanSavedItems).valid,
+      completedCodes: finalCompleted,
       savedCodes: sanitizeCodeList(parsed.savedCodes, subjectId, cleanSavedItems).valid,
       savedItems: cleanSavedItems,
       updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
     };
+    if (migratedCompleted.length > 0) {
+      saveDatabase(nextDb, subjectId);
+    }
+    return nextDb;
   } catch {
     return createEmptyDatabase();
   }
@@ -206,12 +214,13 @@ export function markCodeCompleted(
 ) {
   const found = findExerciseByCode(rawCode, subjectId);
   if (!found) return currentDb;
-  if (currentDb.completedCodes.includes(found.code)) return currentDb;
+  const completed = Array.isArray(currentDb?.completedCodes) ? currentDb.completedCodes : [];
+  if (completed.includes(found.code)) return currentDb;
 
   return saveDatabase(
     {
       ...currentDb,
-      completedCodes: [...currentDb.completedCodes, found.code],
+      completedCodes: [...completed, found.code],
     },
     subjectId
   );
@@ -299,7 +308,8 @@ export function resetPartCompletedCodes(
 ) {
   if (!SOLO_PART_KEYS.includes(partKey)) return currentDb;
 
-  const nextCompleted = currentDb.completedCodes.filter((code) => {
+  const completed = Array.isArray(currentDb?.completedCodes) ? currentDb.completedCodes : [];
+  const nextCompleted = completed.filter((code) => {
     const entry = findExerciseByCode(code, subjectId);
     return entry && entry.partKey !== partKey;
   });

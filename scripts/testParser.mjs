@@ -5,7 +5,11 @@ import path from 'node:path';
 import { normalizeExamJsonRecord } from './examSchema.mjs';
 import { syncAllExams } from './syncExams.mjs';
 import { validateExamRecord } from './validateExams.mjs';
-import { computeWordCountAnalysis, formatRubricToText } from '../src/utils/essayGrader.js';
+import {
+  computeWordCountAnalysis,
+  countVietnameseWords,
+  formatRubricToText,
+} from '../src/utils/essayGrader.js';
 import { normalizeAiGrade } from '../api/grade-essay.js';
 
 function testEnglishJsonSchemaAndValidator() {
@@ -486,7 +490,7 @@ function testRealRepoDataIntegrity() {
   const engFiles = fs.readdirSync(engDir).filter((f) => f.endsWith('.json')).sort();
   const litFiles = fs.readdirSync(litDir).filter((f) => f.endsWith('.json')).sort();
   assert.equal(engFiles.length, 50, `Expected 50 English JSONs, got ${engFiles.length}`);
-  assert.equal(litFiles.length, 3, `Expected 3 Literature JSONs, got ${litFiles.length}`);
+  assert.equal(litFiles.length, 12, `Expected 12 Literature JSONs, got ${litFiles.length}`);
 
   for (const f of engFiles) {
     const raw = JSON.parse(fs.readFileSync(path.join(engDir, f), 'utf8'));
@@ -497,39 +501,64 @@ function testRealRepoDataIntegrity() {
   }
 
   let totalLitQuestions = 0;
+  const seenMcqIds = new Set();
   for (const f of litFiles) {
     const raw = JSON.parse(fs.readFileSync(path.join(litDir, f), 'utf8'));
     const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: litDir });
     const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'ngu-van' });
     assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
     assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+
+    for (const q of norm.parts.part1) {
+      assert.equal(q.source, '', `${f} ${q.code} must have empty source`);
+      if (q.notes !== undefined) assert.ok(Array.isArray(q.notes), `${f} ${q.code} notes must be array`);
+    }
+    for (const c of norm.parts.part2) {
+      assert.equal(c.source, '', `${f} ${c.code} must have empty source`);
+      if (c.notes !== undefined) assert.ok(Array.isArray(c.notes), `${f} ${c.code} notes must be array`);
+      for (const m of c.mcq || []) {
+        assert.equal(typeof m.id, 'string', `${f} mcq id must be string`);
+        assert.equal(seenMcqIds.has(m.id), false, `${f} duplicate mcq id ${m.id}`);
+        seenMcqIds.add(m.id);
+      }
+    }
+    for (const q of norm.parts.part3) {
+      assert.equal(q.source, '', `${f} ${q.code} must have empty source`);
+      assert.ok(String(q.content || '').trim().length > 0, `${f} ${q.code} missing Part 3 passage`);
+      if (q.notes !== undefined) assert.ok(Array.isArray(q.notes), `${f} ${q.code} notes must be array`);
+    }
+    for (const q of norm.parts.part4) {
+      assert.equal(q.leadInSource, '', `${f} ${q.code} must have empty leadInSource`);
+      if (q.notes !== undefined) assert.ok(Array.isArray(q.notes), `${f} ${q.code} notes must be array`);
+    }
+
     totalLitQuestions +=
       norm.parts.part1.length +
       norm.parts.part2.reduce((s, c) => s + (c.tfGroups?.length || 0) + (c.mcq?.length || 0), 0) +
       norm.parts.part3.length +
       norm.parts.part4.length;
   }
-  assert.equal(totalLitQuestions, 63, `Expected 63 total Literature questions, got ${totalLitQuestions}`);
+  assert.equal(totalLitQuestions, 252, `Expected 252 total Literature questions, got ${totalLitQuestions}`);
 
-  // Specifically verify DE_VSAT_NGU_VAN_001.json Q1 (1.1.69) & Q4 (quân chủng Hải quân)
   const lit001 = JSON.parse(fs.readFileSync(path.join(litDir, 'DE_VSAT_NGU_VAN_001.json'), 'utf8'));
   const q1 = lit001.parts.part1[0];
-  assert.ok(q1.text.includes('1.1.69 - Một năm mới bắt đầu!'));
-  assert.ok(q1.text.includes('Nhật ký Đặng Thùy Trâm'));
+  assert.ok(String(q1.content || '').trim().length > 50);
   assert.equal(q1.statements.length, 4);
-  assert.ok(!q1.statements[0].text.includes('Trích'));
-  assert.ok(lit001.parts.part1[3].text.includes('quân chủng Hải quân'));
+  assert.equal(lit001.parts.part1[3].statements.length, 4);
 
-  console.log('PASS Test 6: Real repo data (50 English JSONs + 3 clean Literature JSONs / 63 questions)');
+  console.log('PASS Test 6: Real repo data (50 English JSONs + 12 clean Literature JSONs / 252 questions)');
 }
 
 function testWordCountAndAiGradeHardCaps() {
   assert.equal(computeWordCountAnalysis(200).status, 'optimal');
   assert.equal(computeWordCountAnalysis(200).penalty, 0);
   assert.equal(computeWordCountAnalysis(201).status, 'over');
-  assert.equal(computeWordCountAnalysis(201).minPenalty, 0.5);
-  assert.equal(computeWordCountAnalysis(225).minPenalty, 1.5);
-  assert.equal(computeWordCountAnalysis(260).minPenalty, 2.5);
+  assert.equal(computeWordCountAnalysis(201).minPenalty, 1.0);
+  assert.equal(computeWordCountAnalysis(225).minPenalty, 2.0);
+  assert.equal(computeWordCountAnalysis(260).minPenalty, 3.0);
+
+  // Decimal numbers, dates, and hyphenated terms stay 1 word each
+  assert.equal(countVietnameseWords('3,5 và 20/11/2023 và COVID-19'), 5);
 
   const capped = normalizeAiGrade(
     {
@@ -549,12 +578,28 @@ function testWordCountAndAiGradeHardCaps() {
   assert.equal(capped.criteria[0].score, 1.5);
   assert.equal(capped.criteria[1].score, 1.5);
   assert.equal(capped.criteria[2].score, 7.5);
-  assert.equal(capped.criteria[3].score, 5.0);
-  assert.equal(capped.totalScore, 15.5);
+  assert.equal(capped.criteria[3].score, 2.5);
+  assert.equal(capped.totalScore, 13.0);
   assert.ok(capped.penaltiesApplied.some((p) => /200 chữ/.test(p)));
   assert.ok(capped.penaltiesApplied.some((p) => /đoạn văn/.test(p)));
   assert.ok(capped.penaltiesApplied.some((p) => /lệch dạng/i.test(p)));
-  console.log('PASS Test 7: Word count >200, multi-paragraph (<=1.5đ), and off-type hard caps verified');
+
+  // Required missing counter-argument still deducts 2.0đ even when rawScore <= 12.0
+  const lowCounter = normalizeAiGrade(
+    {
+      criteria: [
+        { key: 'form', score: 4.0, comment: 'Ổn' },
+        { key: 'topic', score: 4.0, comment: 'Đúng' },
+        { key: 'content', score: 10.0, comment: 'Chưa phản đề' },
+        { key: 'creativity', score: 3.0, comment: 'Khá' },
+      ],
+      evidenceQuality: 'specific',
+      counterArgumentStatus: 'required_missing',
+    },
+    { wordCount: 180, paragraphCount: 1, rubricData: { counterArgumentRequired: true } }
+  );
+  assert.equal(lowCounter.criteria[2].score, 8.0);
+  console.log('PASS Test 7: Word count >200, multi-paragraph (<=1.5đ), off-type, and counter-arg hard caps verified');
 }
 
 async function main() {

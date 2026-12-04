@@ -55,7 +55,7 @@ import {
   removeSavedCode,
   toggleSavedCode,
 } from './utils/database';
-import { SOLO_PART_KEYS } from './utils/exerciseLookup';
+import { isSubjectCatalogLoaded, SOLO_PART_KEYS } from './utils/exerciseLookup';
 import { PART_THEMES } from './utils/theme';
 import {
   loadAllActiveDailyTasks,
@@ -210,7 +210,6 @@ export default function App() {
     displayName: 'Bạn học V-SAT',
     username: '',
     avatar: DEFAULT_AVATAR_ID,
-    password: '',
     isAdmin: false,
   });
   const [maintenanceConfig, setMaintenanceConfig] = useState({
@@ -218,6 +217,7 @@ export default function App() {
     maintenanceMessage: DEFAULT_MAINTENANCE_MESSAGE,
     updatedAt: null,
   });
+  const [maintenanceConfigLoaded, setMaintenanceConfigLoaded] = useState(!isFirebaseConfigured);
   const [vsatRounds, setVsatRounds] = useState(DEFAULT_VSAT_ROUNDS);
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
@@ -339,6 +339,22 @@ export default function App() {
   const [mockAutoSubmitted, setMockAutoSubmitted] = useState(false);
   const [confirmExitToSubjectHub, setConfirmExitToSubjectHub] = useState(false);
 
+  const activeSubjectRef = useRef(effectiveSubjectId);
+  activeSubjectRef.current = effectiveSubjectId;
+  const mockAttemptRef = useRef(mockAttempt);
+  mockAttemptRef.current = mockAttempt;
+  const mockStatusRef = useRef(mockStatus);
+  mockStatusRef.current = mockStatus;
+  const mockExamIdRef = useRef(mockExam?.id || null);
+  mockExamIdRef.current = mockExam?.id || null;
+  const mockSecondsLeftRef = useRef(mockSecondsLeft);
+  mockSecondsLeftRef.current = mockSecondsLeft;
+  const mockEndAtRef = useRef(null);
+  const soloGradingTokenRef = useRef(0);
+  const isSubmittingMockRef = useRef(false);
+  const autoSubmittedAttemptRef = useRef(-1);
+  const [todayKey, setTodayKey] = useState(() => getLocalDateKey());
+
   const showToast = useCallback((type, text) => {
     setToast({ type, text });
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -386,6 +402,20 @@ export default function App() {
     };
   }, []);
 
+  // Roll over todayKey automatically at midnight
+  useEffect(() => {
+    const checkDate = () => {
+      const next = getLocalDateKey();
+      setTodayKey((prev) => (prev === next ? prev : next));
+    };
+    const timer = window.setInterval(checkDate, 60000);
+    document.addEventListener('visibilitychange', checkDate);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', checkDate);
+    };
+  }, []);
+
   // Synchronize today's Daily Task batch from dynamic PDF bank
   useEffect(() => {
     if (!dailyBanksLoaded) return;
@@ -401,10 +431,10 @@ export default function App() {
 
     if (activeDailyItems.length === 0) {
       setDailyTask(null);
+      saveDailyTask(null, effectiveSubjectId);
       return;
     }
 
-    const todayKey = getLocalDateKey();
     const previousTask = loadDailyTask(effectiveSubjectId);
     const nextTask = buildDailyTaskForDate(activeDailyItems, activeSubject, {
       dateKey: todayKey,
@@ -412,7 +442,7 @@ export default function App() {
     });
     setDailyTask(nextTask);
     saveDailyTask(nextTask, effectiveSubjectId);
-  }, [dailyBanksLoaded, dailyBankBySubject, effectiveSubjectId, activeSubject]);
+  }, [dailyBanksLoaded, dailyBankBySubject, effectiveSubjectId, activeSubject, todayKey]);
 
   // Keep practice partStates synchronized when exam catalog loads or updates
   useEffect(() => {
@@ -464,6 +494,7 @@ export default function App() {
             updatedAt: null,
           });
           setVsatRounds(DEFAULT_VSAT_ROUNDS);
+          setMaintenanceConfigLoaded(true);
           return;
         }
         const data = snap.data() || {};
@@ -477,9 +508,11 @@ export default function App() {
           updatedAt: data.updatedAt || null,
         });
         setVsatRounds(normalizeVsatRounds(data.vsatRounds));
+        setMaintenanceConfigLoaded(true);
       },
       (err) => {
         console.debug('[Maintenance] listener error:', err?.message);
+        setMaintenanceConfigLoaded(true);
       }
     );
 
@@ -494,27 +527,34 @@ export default function App() {
     };
   }, []);
 
-  const reloadSubjectStateFromStorage = useCallback(
-    (subjectId = DEFAULT_SUBJECT_ID) => {
-      const subj = getSubjectById(subjectId);
-      const nextDb = loadDatabase(subj.id);
-      const bankItems = dailyBankBySubject[subj.id]?.items || [];
-      const nextDailyStats = getDailyBankStats(subj.id, bankItems);
-      const bankForSubject = examDataBySubject[subj.id]?.practice || EMPTY_PRACTICE_BANK;
+  const examDataBySubjectRef = useRef(examDataBySubject);
+  examDataBySubjectRef.current = examDataBySubject;
+  const dailyBankBySubjectRef = useRef(dailyBankBySubject);
+  dailyBankBySubjectRef.current = dailyBankBySubject;
+  const dailyBanksLoadedRef = useRef(dailyBanksLoaded);
+  dailyBanksLoadedRef.current = dailyBanksLoaded;
+  const lastAuthedUidRef = useRef(null);
 
-      loadedSubjectRef.current = subj.id;
-      setDb(nextDb);
-      setPartStates(createInitialPartState(bankForSubject));
-      if (dailyBanksLoaded) {
-        const nextTask = buildDailyTaskForDate(bankItems, subj, {
-          dateKey: getLocalDateKey(),
-          previousTask: loadDailyTask(subj.id),
-        });
-        setDailyTask(nextTask);
-      } else {
-        setDailyTask(null);
-      }
-      setDailyStats(nextDailyStats);
+  const reloadSubjectStateFromStorage = useCallback((subjectId = DEFAULT_SUBJECT_ID) => {
+    const subj = getSubjectById(subjectId);
+    const nextDb = loadDatabase(subj.id);
+    const bankItems = dailyBankBySubjectRef.current[subj.id]?.items || [];
+    const nextDailyStats = getDailyBankStats(subj.id, bankItems);
+    const bankForSubject = examDataBySubjectRef.current[subj.id]?.practice || EMPTY_PRACTICE_BANK;
+
+    loadedSubjectRef.current = subj.id;
+    setDb(nextDb);
+    setPartStates(createInitialPartState(bankForSubject));
+    if (dailyBanksLoadedRef.current && subj.hasDailyTask) {
+      const nextTask = buildDailyTaskForDate(bankItems, subj, {
+        dateKey: getLocalDateKey(),
+        previousTask: loadDailyTask(subj.id),
+      });
+      setDailyTask(nextTask);
+    } else {
+      setDailyTask(null);
+    }
+    setDailyStats(nextDailyStats);
     setIsDailyCompleting(false);
     setWrongIds(loadWrongIds(subj.id));
     setDailyStudy(loadDailyStudy(subj.id));
@@ -528,7 +568,7 @@ export default function App() {
     setSoundEnabled(loadSoundEnabled());
     setSeonghyeonEnabled(loadSeonghyeonEnabled());
     setDarkMode(loadDarkMode());
-  }, [examDataBySubject, dailyBankBySubject, dailyBanksLoaded]);
+  }, []);
 
   const scheduleCloudSync = useCallback(({ immediate = false } = {}) => {
     const currentUser = userRef.current;
@@ -554,8 +594,13 @@ export default function App() {
 
   // Auto-login & Cloud Firestore hydration + legacy localStorage migration
   useEffect(() => {
+    let active = true;
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!active) return;
+
       if (!firebaseUser) {
+        lastAuthedUidRef.current = null;
         isHydratedRef.current = false;
         if (syncTimerRef.current) {
           clearTimeout(syncTimerRef.current);
@@ -566,9 +611,13 @@ export default function App() {
           displayName: 'Bạn học V-SAT',
           username: '',
           avatar: DEFAULT_AVATAR_ID,
-          password: '',
           isAdmin: false,
         });
+        setSelectedMockExamId('');
+        setShowVsatInfo(false);
+        setHubSettingsView(null);
+        setSubjectSettingsSubView('main');
+        setChatRequest(null);
         setActiveSubjectId(null);
         setIsSubjectHubOpen(false);
         setActivePart(null);
@@ -584,6 +633,11 @@ export default function App() {
         return;
       }
 
+      if (lastAuthedUidRef.current === firebaseUser.uid && isHydratedRef.current) {
+        setUser(firebaseUser);
+        return;
+      }
+
       setAuthLoading(true);
       isHydratedRef.current = false;
 
@@ -591,7 +645,9 @@ export default function App() {
         const pending = pendingProfileRef.current || {};
         pendingProfileRef.current = null;
         const { profile, migrated } = await loadAndMigrateUserCloudData(firebaseUser, pending);
+        if (!active) return;
 
+        lastAuthedUidRef.current = firebaseUser.uid;
         setUserProfile(profile);
         setUser(firebaseUser);
         setActiveSubjectId(null);
@@ -613,44 +669,87 @@ export default function App() {
           showToast('success', 'Đã tự động gộp và đồng bộ dữ liệu cũ lên tài khoản!');
         }
       } catch (err) {
+        if (!active) return;
         console.error('[Auth] Failed to load cloud profile:', err);
         const fallbackName =
           firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'Bạn học V-SAT';
+        lastAuthedUidRef.current = firebaseUser.uid;
         setUserProfile({
           displayName: fallbackName,
           username: firebaseUser.email?.split('@')[0] || '',
           avatar: DEFAULT_AVATAR_ID,
-          password: '',
           isAdmin: false,
         });
         setUser(firebaseUser);
         reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
         isHydratedRef.current = true;
       } finally {
-        setAuthLoading(false);
+        if (active) {
+          setAuthLoading(false);
+        }
       }
     });
 
-    return () => unsubscribe();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
   }, [reloadSubjectStateFromStorage, showToast]);
 
-  // Real-time background study timer (ticks every 1 second when actively practicing inside a subject)
+  // Canonicalize persisted wrongIds & db once the subject exam catalog finishes loading
   useEffect(() => {
-    if (!user || isAnyHubView) return undefined;
-    const timer = window.setInterval(() => {
+    if (!isSubjectCatalogLoaded(effectiveSubjectId)) return;
+    setWrongIds(loadWrongIds(effectiveSubjectId));
+    setDb(loadDatabase(effectiveSubjectId));
+  }, [examDataBySubject, effectiveSubjectId]);
+
+  const isAdminUserFlag = useMemo(
+    () => Boolean(user) && isAdminUser(userProfile, user),
+    [user, userProfile]
+  );
+  const isMaintenanceBlocked =
+    Boolean(user) && !authLoading && maintenanceConfig.isMaintenance && !isAdminUserFlag;
+
+  // Real-time background study timer (batched every 10s on active study/exam views to avoid 1Hz full-App re-renders)
+  const isActiveStudyView =
+    isInSubject && (isSoloPart || isMockTab || isDailyTab || isWrongTab);
+  useEffect(() => {
+    if (!user || !isActiveStudyView || isMaintenanceBlocked) return undefined;
+    let lastFlushAt = Date.now();
+
+    const flushElapsed = () => {
+      const now = Date.now();
+      const delta = Math.floor((now - lastFlushAt) / 1000);
+      if (delta <= 0) return;
+      lastFlushAt += delta * 1000;
       const today = getLocalDateKey();
       setDailyStudy((prev) =>
-        prev.date !== today ? { date: today, seconds: 1 } : { date: today, seconds: prev.seconds + 1 }
+        prev.date !== today
+          ? { date: today, seconds: delta }
+          : { date: today, seconds: prev.seconds + delta }
       );
-      setTotalStudySeconds((prev) => prev + 1);
-      studySyncCounterRef.current += 1;
+      setTotalStudySeconds((prev) => prev + delta);
+      studySyncCounterRef.current += delta;
       if (studySyncCounterRef.current >= 20) {
         studySyncCounterRef.current = 0;
         scheduleCloudSync();
       }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [user, isAnyHubView, scheduleCloudSync]);
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        flushElapsed();
+      }
+    };
+
+    const timer = window.setInterval(flushElapsed, 10000);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+      flushElapsed();
+    };
+  }, [user, isActiveStudyView, isMaintenanceBlocked, scheduleCloudSync]);
 
   // Flush study time & progress when tab is hidden
   useEffect(() => {
@@ -760,7 +859,7 @@ export default function App() {
   );
 
   const handleUpdateUserProfile = useCallback(
-    async ({ displayName, avatar, password }) => {
+    async ({ displayName, avatar, currentPassword = '', newPassword = '', password = '' }) => {
       const cleanDisplayName = String(displayName || '').trim();
       if (!cleanDisplayName) {
         const msg = 'Tên hiển thị không được để trống.';
@@ -768,13 +867,11 @@ export default function App() {
         return { ok: false, error: msg };
       }
 
-      const oldPassword =
-        typeof userProfileRef.current?.password === 'string' ? userProfileRef.current.password : '';
-      const newPassword = typeof password === 'string' ? password : oldPassword;
-      const isPasswordChanged = newPassword !== oldPassword;
+      const targetPassword = String(newPassword || password || '');
+      const isPasswordChanged = targetPassword.length > 0;
 
       if (isPasswordChanged) {
-        if (newPassword.length < 6) {
+        if (targetPassword.length < 6) {
           const msg = 'Mật khẩu mới phải có ít nhất 6 ký tự.';
           showToast('error', msg);
           return { ok: false, error: msg };
@@ -782,11 +879,14 @@ export default function App() {
 
         if (userRef.current) {
           try {
-            if (oldPassword && userRef.current.email) {
-              const credential = EmailAuthProvider.credential(userRef.current.email, oldPassword);
+            if (currentPassword && userRef.current.email) {
+              const credential = EmailAuthProvider.credential(
+                userRef.current.email,
+                currentPassword
+              );
               await reauthenticateWithCredential(userRef.current, credential);
             }
-            await updatePassword(userRef.current, newPassword);
+            await updatePassword(userRef.current, targetPassword);
           } catch (err) {
             const msg = mapPasswordUpdateError(err);
             showToast('error', msg);
@@ -795,11 +895,11 @@ export default function App() {
         }
       }
 
+      const { password: _removedPassword, ...restProfile } = userProfileRef.current || {};
       const nextProfile = {
-        ...userProfileRef.current,
+        ...restProfile,
         displayName: cleanDisplayName,
         avatar: avatar || DEFAULT_AVATAR_ID,
-        password: newPassword,
       };
 
       userProfileRef.current = nextProfile;
@@ -866,11 +966,11 @@ export default function App() {
         if (!(dailyTask.preLearnedIds || []).includes(itemId)) {
           unmarkDailyItemLearned(dailyTask.type, itemId, effectiveSubjectId);
           setDailyStats(getDailyBankStats(effectiveSubjectId, activeDailyItems));
-        }
-        if (isPrimary) {
-          setLifetimeVocabCount((prev) => Math.max(0, prev - 1));
-        } else {
-          setLifetimePvCount((prev) => Math.max(0, prev - 1));
+          if (isPrimary) {
+            setLifetimeVocabCount((prev) => Math.max(0, prev - 1));
+          } else {
+            setLifetimePvCount((prev) => Math.max(0, prev - 1));
+          }
         }
       }
 
@@ -973,7 +1073,12 @@ export default function App() {
 
   const handleSubmitMock = useCallback(
     async (isAuto = false) => {
-      if (!mockExam || isSubmittingMock) return;
+      if (!mockExam || isSubmittingMockRef.current) return;
+      const reqSubjectId = effectiveSubjectId;
+      const reqAttempt = mockAttempt;
+      const reqExamId = mockExam.id;
+      mockEndAtRef.current = null;
+      isSubmittingMockRef.current = true;
       setIsSubmittingMock(true);
 
       try {
@@ -987,6 +1092,15 @@ export default function App() {
             essayText: mockAnswers?.part4?.text || '',
             onStatusChange: setMockEssayGradingStatus,
           });
+        }
+
+        if (
+          activeSubjectRef.current !== reqSubjectId ||
+          mockAttemptRef.current !== reqAttempt ||
+          mockExamIdRef.current !== reqExamId ||
+          mockStatusRef.current !== 'running'
+        ) {
+          return;
         }
 
         const graded = gradeMockExam(mockExam, mockAnswers, { essayGradeResult });
@@ -1100,12 +1214,16 @@ export default function App() {
           launchConfetti({ intensity: 'high' });
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        console.error('[MockSubmit] Failed to submit mock exam:', err);
+        showToast('error', 'Có lỗi xảy ra khi nộp bài. Vui lòng thử lại.');
       } finally {
+        isSubmittingMockRef.current = false;
         setIsSubmittingMock(false);
         setMockEssayGradingStatus('');
       }
     },
-    [mockExam, mockAnswers, mockAttempt, effectiveSubjectId, soundEnabled, isSubmittingMock]
+    [mockExam, mockAnswers, mockAttempt, effectiveSubjectId, soundEnabled, showToast]
   );
 
   const handleRetryAiMockEssay = useCallback(async () => {
@@ -1119,6 +1237,9 @@ export default function App() {
       return;
     }
 
+    const reqSubjectId = effectiveSubjectId;
+    const reqAttempt = mockAttempt;
+    const reqExamId = mockExam.id;
     setIsRetryingMockEssay(true);
     setMockEssayGradingStatus('grading');
     try {
@@ -1130,6 +1251,15 @@ export default function App() {
         essayText: mockAnswers?.part4?.text || '',
         onStatusChange: setMockEssayGradingStatus,
       });
+
+      if (
+        activeSubjectRef.current !== reqSubjectId ||
+        mockAttemptRef.current !== reqAttempt ||
+        mockExamIdRef.current !== reqExamId ||
+        mockStatusRef.current !== 'submitted'
+      ) {
+        return;
+      }
 
       const updatedGraded = gradeMockExam(mockExam, mockAnswers, { essayGradeResult });
       setMockResult(updatedGraded);
@@ -1168,24 +1298,47 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (mockStatus !== 'running') return undefined;
-    const timer = window.setInterval(() => {
-      setMockSecondsLeft((prev) => {
-        if (prev <= 1) {
-          window.clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [mockStatus]);
+    if (mockStatus !== 'running' || isSubmittingMock || isMaintenanceBlocked) {
+      mockEndAtRef.current = null;
+      return undefined;
+    }
+
+    if (!mockEndAtRef.current) {
+      mockEndAtRef.current = Date.now() + Math.max(0, mockSecondsLeftRef.current) * 1000;
+    }
+
+    const syncRemaining = () => {
+      if (!mockEndAtRef.current) return;
+      const next = Math.max(0, Math.ceil((mockEndAtRef.current - Date.now()) / 1000));
+      setMockSecondsLeft((prev) => (prev === next ? prev : next));
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncRemaining();
+      }
+    };
+
+    syncRemaining();
+    const timer = window.setInterval(syncRemaining, 500);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [mockStatus, isSubmittingMock, isMaintenanceBlocked]);
 
   useEffect(() => {
-    if (mockStatus === 'running' && mockSecondsLeft === 0) {
+    if (
+      mockStatus === 'running' &&
+      mockSecondsLeft === 0 &&
+      !isMaintenanceBlocked &&
+      autoSubmittedAttemptRef.current !== mockAttempt
+    ) {
+      autoSubmittedAttemptRef.current = mockAttempt;
       handleSubmitMock(true);
     }
-  }, [mockStatus, mockSecondsLeft, handleSubmitMock]);
+  }, [mockStatus, mockSecondsLeft, isMaintenanceBlocked, mockAttempt, handleSubmitMock]);
 
   useEffect(() => {
     if (activePart !== 'mock' && isExamStarted) {
@@ -1193,13 +1346,7 @@ export default function App() {
     }
   }, [activePart, isExamStarted]);
 
-  const handleStartNewMock = () => {
-    const newExam = pickFullMockExam(
-      activeSubjectExams,
-      selectedMockExamId || null,
-      mockExam,
-      activeSubject
-    );
+  const startMockWithExam = (newExam) => {
     if (!newExam) {
       showToast('error', `Hiện chưa có đề thi cho môn ${activeSubject.name}.`);
       return;
@@ -1209,6 +1356,7 @@ export default function App() {
       activeSubject?.mockDurationSeconds ||
       (effectiveSubjectId === 'literature' ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS);
 
+    mockEndAtRef.current = Date.now() + duration * 1000;
     setMockExam(newExam);
     setMockAttempt((a) => a + 1);
     setMockAnswers(createEmptyMockAnswers(effectiveSubjectId, newExam));
@@ -1220,16 +1368,33 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleStartNewMock = () => {
+    const newExam = pickFullMockExam(
+      activeSubjectExams,
+      selectedMockExamId || null,
+      mockExam,
+      activeSubject
+    );
+    startMockWithExam(newExam);
+  };
+
+  const handleStartRandomNewMock = () => {
+    setSelectedMockExamId('');
+    const newExam = pickFullMockExam(activeSubjectExams, null, mockExam, activeSubject);
+    startMockWithExam(newExam);
+  };
+
   const handleRetrySameMock = () => {
     if (!mockExam) return;
     const isLit = mockExam.subjectId === 'literature';
+    const duration =
+      mockExam.durationSeconds ||
+      activeSubject?.mockDurationSeconds ||
+      (isLit ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS);
+    mockEndAtRef.current = Date.now() + duration * 1000;
     setMockAttempt((a) => a + 1);
     setMockAnswers(createEmptyMockAnswers(mockExam.subjectId || (isLit ? 'literature' : 'english'), mockExam));
-    setMockSecondsLeft(
-      mockExam.durationSeconds ||
-        activeSubject?.mockDurationSeconds ||
-        (isLit ? LITERATURE_MOCK_DURATION_SECONDS : MOCK_DURATION_SECONDS)
-    );
+    setMockSecondsLeft(duration);
     setMockResult(null);
     setMockAutoSubmitted(false);
     setMockStatus('running');
@@ -1252,6 +1417,18 @@ export default function App() {
       const nextDb = loadDatabase(nextSubject.id);
 
       loadedSubjectRef.current = nextSubject.id;
+      soloGradingTokenRef.current += 1;
+      mockEndAtRef.current = null;
+      if (dailyClearTimerRef.current) {
+        clearTimeout(dailyClearTimerRef.current);
+        dailyClearTimerRef.current = null;
+      }
+      setIsGradingEssay(false);
+      setEssayGradingStatus('');
+      setIsRetryingMockEssay(false);
+      setMockEssayGradingStatus('');
+      setChatOpen(false);
+      setChatRequest(null);
       setDailyPopoverOpen(false);
       setIsExamStarted(false);
       setMockStatus('idle');
@@ -1311,6 +1488,13 @@ export default function App() {
     }
     setDailyPopoverOpen(false);
     setChatOpen(false);
+    setChatRequest(null);
+    soloGradingTokenRef.current += 1;
+    mockEndAtRef.current = null;
+    setIsGradingEssay(false);
+    setEssayGradingStatus('');
+    setIsRetryingMockEssay(false);
+    setMockEssayGradingStatus('');
     setSubjectNavHistory([]);
     setConfirmExitToSubjectHub(false);
     setSubjectSettingsSubView('main');
@@ -1335,6 +1519,13 @@ export default function App() {
       }
       setDailyPopoverOpen(false);
       setChatOpen(false);
+      setChatRequest(null);
+      soloGradingTokenRef.current += 1;
+      mockEndAtRef.current = null;
+      setIsGradingEssay(false);
+      setEssayGradingStatus('');
+      setIsRetryingMockEssay(false);
+      setMockEssayGradingStatus('');
       setSubjectNavHistory([]);
       setConfirmExitToSubjectHub(false);
       setSubjectSettingsSubView('main');
@@ -1390,6 +1581,12 @@ export default function App() {
   }, [isExamLocked, mockStatus]);
 
   const handleConfirmExitToSubjectHub = useCallback(() => {
+    soloGradingTokenRef.current += 1;
+    mockEndAtRef.current = null;
+    setIsGradingEssay(false);
+    setEssayGradingStatus('');
+    setIsRetryingMockEssay(false);
+    setMockEssayGradingStatus('');
     setConfirmExitToSubjectHub(false);
     setDailyPopoverOpen(false);
     setIsExamStarted(false);
@@ -1449,6 +1646,7 @@ export default function App() {
       }
       if (key === 'settings') {
         setChatOpen(false);
+        setChatRequest(null);
         setSubjectSettingsSubView('main');
         setSubjectSettingsNonce((n) => n + 1);
       }
@@ -1550,6 +1748,9 @@ export default function App() {
     if (!currentItem || !isSoloPart || currentState?.isRevealed || isGradingEssay) return;
 
     if (activePart === 'part4' && currentItem?.type === 'essay') {
+      const reqToken = ++soloGradingTokenRef.current;
+      const reqSubjectId = effectiveSubjectId;
+      const reqCode = currentItem.code;
       setIsGradingEssay(true);
       setEssayGradingStatus('grading');
       try {
@@ -1561,18 +1762,21 @@ export default function App() {
           essayText: currentState?.answers?.text || '',
           onStatusChange: setEssayGradingStatus,
         });
+        if (soloGradingTokenRef.current !== reqToken || activeSubjectRef.current !== reqSubjectId) {
+          return;
+        }
         const result = {
           ...essayRes,
           correct: essayRes.totalScore,
           total: essayRes.maxScore || 30,
         };
-        setDb((prevDb) => markCodeCompleted(currentItem.code, prevDb, effectiveSubjectId));
+        setDb((prevDb) => markCodeCompleted(reqCode, prevDb, reqSubjectId));
         setLifetimeExercisesCount((prev) => prev + 1);
         setSubjectAccuracy((prev) =>
-          recordSubjectAccuracy(result.correct, result.total, prev, effectiveSubjectId)
+          recordSubjectAccuracy(result.correct, result.total, prev, reqSubjectId)
         );
         setPartAccuracy((prev) =>
-          recordPartAccuracy(activePart, result.correct, result.total, prev, effectiveSubjectId)
+          recordPartAccuracy('part4', result.correct, result.total, prev, reqSubjectId)
         );
         if (result.totalScore >= 15) {
           playCorrectSound(soundEnabled);
@@ -1581,15 +1785,17 @@ export default function App() {
         }
         setPartStates((prev) => ({
           ...prev,
-          [activePart]: {
-            ...prev[activePart],
+          part4: {
+            ...prev.part4,
             isRevealed: true,
             gradeResult: result,
           },
         }));
       } finally {
-        setIsGradingEssay(false);
-        setEssayGradingStatus('');
+        if (soloGradingTokenRef.current === reqToken) {
+          setIsGradingEssay(false);
+          setEssayGradingStatus('');
+        }
       }
       return;
     }
@@ -1642,6 +1848,8 @@ export default function App() {
       return;
     }
 
+    const reqToken = ++soloGradingTokenRef.current;
+    const reqSubjectId = effectiveSubjectId;
     setIsGradingEssay(true);
     setEssayGradingStatus('grading');
     try {
@@ -1653,6 +1861,9 @@ export default function App() {
         essayText: currentState?.answers?.text || '',
         onStatusChange: setEssayGradingStatus,
       });
+      if (soloGradingTokenRef.current !== reqToken || activeSubjectRef.current !== reqSubjectId) {
+        return;
+      }
       const result = {
         ...essayRes,
         correct: essayRes.totalScore,
@@ -1660,8 +1871,8 @@ export default function App() {
       };
       setPartStates((prev) => ({
         ...prev,
-        [activePart]: {
-          ...prev[activePart],
+        part4: {
+          ...prev.part4,
           isRevealed: true,
           gradeResult: result,
         },
@@ -1680,10 +1891,12 @@ export default function App() {
         );
       }
     } finally {
-      setIsGradingEssay(false);
-      setEssayGradingStatus('');
+      if (soloGradingTokenRef.current === reqToken) {
+        setIsGradingEssay(false);
+        setEssayGradingStatus('');
+      }
     }
-  }, [currentItem, isSoloPart, activePart, currentState, isGradingEssay, soundEnabled, showToast]);
+  }, [currentItem, isSoloPart, activePart, currentState, isGradingEssay, effectiveSubjectId, soundEnabled, showToast]);
 
   const handleRevealWrong = useCallback(
     (entry, result) => {
@@ -1710,7 +1923,7 @@ export default function App() {
   );
 
   const handleRetry = () => {
-    if (!isSoloPart) return;
+    if (!isSoloPart || isGradingEssay) return;
     setPartStates((prev) => ({
       ...prev,
       [activePart]: {
@@ -1723,7 +1936,7 @@ export default function App() {
   };
 
   const handleRollNew = useCallback(() => {
-    if (!isSoloPart) return;
+    if (!isSoloPart || isGradingEssay) return;
     const nextItem = pickRandomExercise(activeBank[activePart], currentItem?.code ?? null);
 
     setPartStates((prev) => ({
@@ -1736,7 +1949,7 @@ export default function App() {
       },
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [isSoloPart, activePart, activeBank, currentItem?.code]);
+  }, [isSoloPart, isGradingEssay, activePart, activeBank, currentItem?.code]);
 
   // High-speed keyboard shortcuts for Solo Part 1–4 on Laptop/PC
   useEffect(() => {
@@ -1744,6 +1957,8 @@ export default function App() {
       isAnyHubView ||
       !isSoloPart ||
       !currentItem ||
+      isGradingEssay ||
+      isMaintenanceBlocked ||
       chatOpen ||
       dailyPopoverOpen ||
       confirmExitToSubjectHub
@@ -1762,7 +1977,7 @@ export default function App() {
       }
 
       if (e.key === 'Enter') {
-        if (!currentState?.isRevealed) {
+        if (!currentState?.isRevealed && currentItem?.type !== 'essay') {
           e.preventDefault();
           handleReveal();
         }
@@ -1886,9 +2101,32 @@ export default function App() {
       await saveUserCloudData(userRef.current.uid, userProfileRef.current);
     }
 
+    try {
+      await signOut(auth);
+    } catch (err) {
+      if (!force) {
+        showToast('error', err?.message || 'Không thể đăng xuất. Vui lòng thử lại.');
+        return;
+      }
+    }
+
     isHydratedRef.current = false;
+    soloGradingTokenRef.current += 1;
+    mockEndAtRef.current = null;
+    if (dailyClearTimerRef.current) {
+      clearTimeout(dailyClearTimerRef.current);
+      dailyClearTimerRef.current = null;
+    }
+    setIsGradingEssay(false);
+    setEssayGradingStatus('');
+    setIsRetryingMockEssay(false);
+    setMockEssayGradingStatus('');
     clearAllVsatLocalStorage();
     reloadSubjectStateFromStorage(DEFAULT_SUBJECT_ID);
+    setSelectedMockExamId('');
+    setMockAnswers(createEmptyMockAnswers());
+    setMockSecondsLeft(MOCK_DURATION_SECONDS);
+    setMockAutoSubmitted(false);
     setActiveSubjectId(null);
     setIsSubjectHubOpen(false);
     setShowVsatInfo(false);
@@ -1904,27 +2142,19 @@ export default function App() {
     setMockStatus('idle');
     setMockExam(null);
     setMockResult(null);
-
-    try {
-      await signOut(auth);
-    } catch (err) {
-      showToast('error', err?.message || 'Không thể đăng xuất. Vui lòng thử lại.');
-    }
   }, [isExamLocked, reloadSubjectStateFromStorage, showToast]);
 
   const handleExitMock = useCallback(() => {
+    mockEndAtRef.current = null;
+    setIsRetryingMockEssay(false);
+    setMockEssayGradingStatus('');
     setIsExamStarted(false);
     setMockStatus('idle');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  const isAdmin = useMemo(
-    () => Boolean(user) && isAdminUser(userProfile, user),
-    [user, userProfile]
-  );
-
-  const showMaintenanceOverlay =
-    Boolean(user) && !authLoading && maintenanceConfig.isMaintenance && !isAdmin;
+  const isAdmin = isAdminUserFlag;
+  const showMaintenanceOverlay = isMaintenanceBlocked;
 
   const handleUpdateMaintenance = useCallback(
     async ({ isMaintenance, maintenanceMessage }) => {
@@ -1995,7 +2225,7 @@ export default function App() {
 
   const canShowSeonghyeon = seonghyeonEnabled && isInSubject && !isSettingsTab;
 
-  if (authLoading) {
+  if (authLoading || (Boolean(user) && !isAdmin && !maintenanceConfigLoaded)) {
     return (
       <div className="bg-study-canvas flex min-h-screen items-center justify-center p-4">
         <div className="card-3d flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl p-6 text-center">
@@ -2020,6 +2250,15 @@ export default function App() {
         onPendingProfile={(profile) => {
           pendingProfileRef.current = profile;
         }}
+      />
+    );
+  }
+
+  if (showMaintenanceOverlay) {
+    return (
+      <MaintenanceOverlay
+        message={maintenanceConfig.maintenanceMessage}
+        onLogout={() => handleLogout({ force: true })}
       />
     );
   }
@@ -2084,8 +2323,10 @@ export default function App() {
           className={
             !isAnyHubView && isMockTab && isExamStarted
               ? 'mx-auto w-full max-w-none flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-6 xl:px-10 lg:py-6'
-              : `mx-auto w-full max-w-7xl flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-8 xl:px-10 lg:py-5 ${
-                  showMobileBottomBar ? 'pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-5' : ''
+              : `mx-auto w-full max-w-7xl flex-1 px-2.5 sm:px-4 md:px-6 lg:px-8 xl:px-10 ${
+                  showMobileBottomBar
+                    ? 'pt-3 sm:pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-5 lg:py-5'
+                    : 'py-3 sm:py-4 lg:py-5'
                 }`
           }
         >
@@ -2175,7 +2416,7 @@ export default function App() {
             onSelectExamId={setSelectedMockExamId}
             onStart={handleStartNewMock}
             onRetrySame={handleRetrySameMock}
-            onNewExam={handleStartNewMock}
+            onNewExam={handleStartRandomNewMock}
             onExit={handleExitMock}
             onBack={handleOpenSubjectHub}
             onChangeAnswers={setMockAnswers}
@@ -2199,6 +2440,7 @@ export default function App() {
             wrongIds={wrongIds}
             subject={activeSubject}
             db={db}
+            activeBank={activeBank}
             onToggleSave={handleToggleSave}
             onAskSeonghyeon={(code) => {
               setChatRequest({ code, nonce: Date.now() });
@@ -2259,6 +2501,7 @@ export default function App() {
             onRemoveSaved={handleRemoveSaved}
             subjectId={effectiveSubjectId}
             subjectConfig={activeSubject}
+            activeBank={activeBank}
           />
         ) : (
           <>
@@ -2271,7 +2514,7 @@ export default function App() {
                 partMeta={activeMeta}
                 item={currentItem}
                 isCompletedCurrent={isCompletedCurrent}
-                disableRollNew={!currentItem}
+                disableRollNew={!currentItem || isGradingEssay}
                 isSaved={isSavedCurrent}
                 onToggleSave={handleToggleSave}
                 onRollNew={handleRollNew}
@@ -2462,6 +2705,7 @@ export default function App() {
           onClose={() => setChatOpen(false)}
           isExamLocked={isExamLocked}
           requestedExercise={chatRequest}
+          onConsumeRequest={() => setChatRequest(null)}
           subjectId={effectiveSubjectId}
           subjectName={activeSubject.name}
           displayName={userProfile.displayName}

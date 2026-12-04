@@ -7,7 +7,6 @@ import {
   Check,
   Eye,
   EyeOff,
-  Info,
   Loader2,
   Lock,
   Save,
@@ -32,12 +31,12 @@ export default function AccountInfoView({
 }) {
   const initialDisplayName = String(userProfile?.displayName || '').trim();
   const initialAvatar = userProfile?.avatar || DEFAULT_AVATAR_ID;
-  const storedPassword = typeof userProfile?.password === 'string' ? userProfile.password : '';
   const username = userProfile?.username || '';
 
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [avatar, setAvatar] = useState(initialAvatar);
-  const [password, setPassword] = useState(storedPassword);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
@@ -48,13 +47,14 @@ export default function AccountInfoView({
   useEffect(() => {
     setDisplayName(initialDisplayName);
     setAvatar(initialAvatar);
-    setPassword(storedPassword);
-  }, [initialDisplayName, initialAvatar, storedPassword]);
+    setCurrentPassword('');
+    setNewPassword('');
+  }, [initialDisplayName, initialAvatar]);
 
   const isDirty =
     displayName.trim() !== initialDisplayName ||
     avatar !== initialAvatar ||
-    password !== storedPassword;
+    newPassword.length > 0;
 
   useEffect(() => {
     if (!showUnsavedModal) return undefined;
@@ -97,7 +97,7 @@ export default function AccountInfoView({
       return false;
     }
 
-    if (password !== storedPassword && password.length < 6) {
+    if (newPassword.length > 0 && newPassword.length < 6) {
       playLockThudSound();
       setError('Mật khẩu mới phải có ít nhất 6 ký tự.');
       setShowUnsavedModal(false);
@@ -109,7 +109,8 @@ export default function AccountInfoView({
       const result = await onSaveProfile?.({
         displayName: cleanName,
         avatar,
-        password,
+        currentPassword,
+        newPassword,
       });
       if (result !== false && result?.ok !== false) {
         playSuccessChimeSound();
@@ -246,13 +247,13 @@ export default function AccountInfoView({
           </p>
         </div>
 
-        {/* Mật Khẩu + Eye Toggle */}
+        {/* Đổi Mật Khẩu (Tuỳ chọn) + Eye Toggle */}
         <div>
           <label
             htmlFor="account-password"
             className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]"
           >
-            Mật khẩu
+            Mật khẩu mới (tuỳ chọn)
           </label>
           <div className="relative">
             <Lock
@@ -262,12 +263,12 @@ export default function AccountInfoView({
             <input
               id="account-password"
               type={showPassword ? 'text' : 'password'}
-              value={password}
+              value={newPassword}
               onChange={(e) => {
-                setPassword(e.target.value);
+                setNewPassword(e.target.value);
                 if (error) setError('');
               }}
-              placeholder="Nhập mật khẩu mới (ít nhất 6 ký tự)"
+              placeholder="Để trống nếu không muốn đổi mật khẩu"
               autoComplete="new-password"
               className="h-11 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-12 text-base font-bold text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#9CA3AF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm"
             />
@@ -287,15 +288,35 @@ export default function AccountInfoView({
             </button>
           </div>
           <p className="mt-1 text-[11px] font-semibold text-[#94A3B8]">
-            Tối thiểu 6 ký tự. Bạn có thể chỉnh sửa trực tiếp để đổi mật khẩu đăng nhập.
+            Tối thiểu 6 ký tự nếu muốn đặt mật khẩu đăng nhập mới.
           </p>
 
-          {showPassword && !storedPassword && !password && (
-            <div className="mt-2 flex items-start gap-2 rounded-xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-3 py-2 text-[11px] font-bold text-[#0F4C75]">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1899D6]" strokeWidth={2.5} />
-              <span>
-                Tài khoản cũ chưa lưu mật khẩu hiện tại trên đám mây. Bạn có thể nhập mật khẩu mới trực tiếp tại đây hoặc đăng xuất rồi đăng nhập lại để đồng bộ.
-              </span>
+          {newPassword.length > 0 && (
+            <div className="mt-3">
+              <label
+                htmlFor="account-current-password"
+                className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]"
+              >
+                Mật khẩu hiện tại (tuỳ chọn)
+              </label>
+              <div className="relative">
+                <Lock
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
+                  strokeWidth={2.5}
+                />
+                <input
+                  id="account-current-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={currentPassword}
+                  onChange={(e) => {
+                    setCurrentPassword(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="Nhập mật khẩu hiện tại nếu hệ thống yêu cầu xác nhận"
+                  autoComplete="current-password"
+                  className="h-11 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 text-base font-bold text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#9CA3AF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm"
+                />
+              </div>
             </div>
           )}
         </div>

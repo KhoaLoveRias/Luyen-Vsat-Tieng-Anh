@@ -238,15 +238,21 @@ export default function ExamBankView({
               <button
                 key={subject.id}
                 type="button"
-                data-sound="nav"
+                data-sound={subject.locked ? 'lock' : 'nav'}
+                disabled={Boolean(subject.locked)}
                 onClick={() => {
+                  if (subject.locked) return;
                   setSearchQuery('');
                   setSelectedSubjectId(subject.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 style={{ animationDelay: `${idx * 40}ms` }}
-                className={`animate-hub-stagger group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left cursor-pointer transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 active:translate-y-[3px] active:border-b-2 active:duration-75 sm:rounded-3xl sm:border-b-8 sm:p-4 sm:active:translate-y-[3px] sm:active:border-b-4 lg:p-5 ${
-                  subject.accent?.cardBorderHover || 'hover:border-[#1CB0F6]'
+                className={`animate-hub-stagger group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 sm:rounded-3xl sm:border-b-8 sm:p-4 lg:p-5 ${
+                  subject.locked
+                    ? 'cursor-not-allowed opacity-60'
+                    : `cursor-pointer hover:-translate-y-1 active:translate-y-[3px] active:border-b-2 active:duration-75 sm:active:translate-y-[3px] sm:active:border-b-4 ${
+                        subject.accent?.cardBorderHover || 'hover:border-[#1CB0F6]'
+                      }`
                 }`}
               >
                 <div
@@ -519,7 +525,7 @@ export default function ExamBankView({
                     <div className="space-y-2.5">
                       {(Array.isArray(section.questions) ? section.questions : []).map((q, qIdx) => (
                         <div
-                          key={q.number ?? qIdx}
+                          key={`${q.number ?? 'q'}-${qIdx}`}
                           className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs sm:text-sm"
                         >
                           {q.instruction && q.type === 'tf' && (

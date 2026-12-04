@@ -527,7 +527,7 @@ export default function AdminPanelView({
 
           <button
             type="button"
-            data-sound="success"
+            data-sound="none"
             disabled={isSavingRounds}
             onClick={handleSaveRounds}
             className="inline-flex h-11 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green px-5 text-xs sm:text-sm disabled:opacity-60 cursor-pointer"

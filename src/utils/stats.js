@@ -230,6 +230,21 @@ function saveMockHistory(history, subjectId = DEFAULT_SUBJECT_ID) {
   }
 }
 
+function isValidNumericScore(val) {
+  return (
+    val !== null &&
+    val !== undefined &&
+    val !== '' &&
+    typeof val !== 'boolean' &&
+    !Array.isArray(val) &&
+    Number.isFinite(Number(val))
+  );
+}
+
+function roundTwoDecimals(val) {
+  return Math.round((Number(val) || 0) * 100) / 100;
+}
+
 export function loadMockHistory(subjectId = DEFAULT_SUBJECT_ID) {
   ensureLegacyEnglishStatsMigrated(subjectId);
   if (typeof window === 'undefined') return [];
@@ -240,10 +255,10 @@ export function loadMockHistory(subjectId = DEFAULT_SUBJECT_ID) {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
     return parsed
-      .filter((entry) => entry && Number.isFinite(Number(entry.score)))
+      .filter((entry) => entry && isValidNumericScore(entry.score))
       .map((entry) => ({
         score: Number(entry.score),
-        maxScore: Number.isFinite(Number(entry.maxScore)) ? Number(entry.maxScore) : 150,
+        maxScore: isValidNumericScore(entry.maxScore) ? Number(entry.maxScore) : 150,
         submittedAt:
           typeof entry.submittedAt === 'string' ? entry.submittedAt : new Date().toISOString(),
         autoSubmitted: Boolean(entry.autoSubmitted),
@@ -318,7 +333,7 @@ function readIntegerCounter(key) {
   if (typeof window === 'undefined') return null;
   try {
     const raw = window.localStorage.getItem(key);
-    if (raw === null) return null;
+    if (raw === null || raw.trim() === '') return null;
     const parsed = Number(raw);
     if (!Number.isFinite(parsed) || parsed < 0) return null;
     return Math.floor(parsed);
@@ -412,13 +427,13 @@ export function recordSubjectAccuracy(
   current = { correct: 0, total: 0 },
   subjectId = DEFAULT_SUBJECT_ID
 ) {
-  const addTotal = Math.max(0, Math.floor(Number(totalDelta) || 0));
-  const addCorrect = Math.max(0, Math.min(addTotal, Math.floor(Number(correctDelta) || 0)));
+  const addTotal = Math.max(0, roundTwoDecimals(totalDelta));
+  const addCorrect = Math.max(0, Math.min(addTotal, roundTwoDecimals(correctDelta)));
   if (addTotal <= 0) return current;
 
   const next = {
-    correct: Math.max(0, Math.floor(Number(current?.correct) || 0)) + addCorrect,
-    total: Math.max(0, Math.floor(Number(current?.total) || 0)) + addTotal,
+    correct: roundTwoDecimals(Math.max(0, Number(current?.correct) || 0) + addCorrect),
+    total: roundTwoDecimals(Math.max(0, Number(current?.total) || 0) + addTotal),
   };
 
   if (typeof window !== 'undefined') {
@@ -455,8 +470,8 @@ function normalizePartAccuracy(raw) {
   if (!raw || typeof raw !== 'object') return base;
   for (const key of PART_KEYS) {
     const entry = raw[key];
-    const total = Math.max(0, Math.floor(Number(entry?.total) || 0));
-    const correct = Math.max(0, Math.min(total, Math.floor(Number(entry?.correct) || 0)));
+    const total = Math.max(0, roundTwoDecimals(entry?.total));
+    const correct = Math.max(0, Math.min(total, roundTwoDecimals(entry?.correct)));
     base[key] = { correct, total };
   }
   return base;
@@ -509,12 +524,12 @@ export function recordMultiPartAccuracy(
   for (const key of PART_KEYS) {
     const d = deltas[key];
     if (!d) continue;
-    const addTotal = Math.max(0, Math.floor(Number(d.total) || 0));
-    const addCorrect = Math.max(0, Math.min(addTotal, Math.floor(Number(d.correct) || 0)));
+    const addTotal = Math.max(0, roundTwoDecimals(d.total));
+    const addCorrect = Math.max(0, Math.min(addTotal, roundTwoDecimals(d.correct)));
     if (addTotal > 0) {
       next[key] = {
-        correct: next[key].correct + addCorrect,
-        total: next[key].total + addTotal,
+        correct: roundTwoDecimals(next[key].correct + addCorrect),
+        total: roundTwoDecimals(next[key].total + addTotal),
       };
       changed = true;
     }

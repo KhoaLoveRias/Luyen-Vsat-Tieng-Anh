@@ -1,5 +1,9 @@
 import { DEFAULT_SUBJECT_ID } from '../config/subjects';
-import { findExerciseByCode, normalizeExerciseCode } from './exerciseLookup';
+import {
+  findExerciseByCode,
+  isSubjectCatalogLoaded,
+  normalizeExerciseCode,
+} from './exerciseLookup';
 
 export function getWrongIdsStorageKey(subjectId = DEFAULT_SUBJECT_ID) {
   return `vsat_${subjectId}_wrong_ids`;
@@ -7,11 +11,20 @@ export function getWrongIdsStorageKey(subjectId = DEFAULT_SUBJECT_ID) {
 
 function sanitizeWrongIds(list, subjectId = DEFAULT_SUBJECT_ID) {
   if (!Array.isArray(list)) return [];
+  const catalogLoaded = isSubjectCatalogLoaded(subjectId);
   const seen = new Set();
   const valid = [];
   for (const raw of list) {
     const normalized = normalizeExerciseCode(raw);
-    const found = normalized ? findExerciseByCode(normalized, subjectId) : null;
+    if (!normalized) continue;
+    if (!catalogLoaded) {
+      if (!seen.has(normalized)) {
+        seen.add(normalized);
+        valid.push(normalized);
+      }
+      continue;
+    }
+    const found = findExerciseByCode(normalized, subjectId);
     if (found && !seen.has(found.code)) {
       seen.add(found.code);
       valid.push(found.code);

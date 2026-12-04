@@ -1,4 +1,4 @@
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { deleteField, doc, getDoc, setDoc } from 'firebase/firestore';
 import { DEFAULT_AVATAR_ID } from '../config/avatars';
 import { SYNCABLE_SUBJECTS } from '../config/subjects';
 import { db as firestoreDb, isFirebaseConfigured } from '../firebase';
@@ -132,7 +132,17 @@ function mergeMockHistories(cloudList = [], localList = []) {
   const addAll = (list) => {
     if (!Array.isArray(list)) return;
     for (const entry of list) {
-      if (!entry || !Number.isFinite(Number(entry.score))) continue;
+      if (
+        !entry ||
+        entry.score === null ||
+        entry.score === undefined ||
+        entry.score === '' ||
+        typeof entry.score === 'boolean' ||
+        Array.isArray(entry.score) ||
+        !Number.isFinite(Number(entry.score))
+      ) {
+        continue;
+      }
       const key = `${entry.submittedAt || ''}_${entry.score}`;
       if (!map.has(key)) {
         map.set(key, {
@@ -339,13 +349,6 @@ function resolveProfile(firebaseUser, cloudProfile = {}, fallbackProfile = {}, r
     cloudProfile?.avatar || fallbackProfile?.avatar || DEFAULT_AVATAR_ID
   ).trim();
 
-  const password =
-    typeof fallbackProfile?.password === 'string' && fallbackProfile.password.length > 0
-      ? fallbackProfile.password
-      : typeof cloudProfile?.password === 'string'
-        ? cloudProfile.password
-        : '';
-
   const isAdmin = Boolean(
     rootData?.isAdmin === true ||
       cloudProfile?.isAdmin === true ||
@@ -356,7 +359,6 @@ function resolveProfile(firebaseUser, cloudProfile = {}, fallbackProfile = {}, r
     displayName,
     username,
     avatar: avatar || DEFAULT_AVATAR_ID,
-    password,
     isAdmin,
   };
 }
@@ -394,7 +396,11 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   if (!isFirebaseConfigured) {
     const profile = resolveProfile(firebaseUser, {}, fallbackProfile);
     if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(CLOUD_OWNER_KEY, uid);
+      try {
+        window.localStorage.setItem(CLOUD_OWNER_KEY, uid);
+      } catch {
+        // Ignore storage quota / private mode failures
+      }
     }
     return { profile, migrated: false };
   }
@@ -429,13 +435,20 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   let finalSubjects = cloudData.subjects || {};
   let migrated = false;
 
+  const hasLegacyPassword = Boolean(
+    cloudData.profile && Object.prototype.hasOwnProperty.call(cloudData.profile, 'password')
+  );
+
   if (unownedLocal) {
     finalSubjects = mergeSnapshots(cloudData.subjects || {}, unownedLocal.subjects || {});
     migrated = true;
     await setDoc(
       userDocRef,
       {
-        profile,
+        profile: {
+          ...profile,
+          ...(hasLegacyPassword ? { password: deleteField() } : {}),
+        },
         subjects: finalSubjects,
         updatedAt: new Date().toISOString(),
       },
@@ -444,12 +457,15 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   } else if (
     !cloudData.profile?.displayName ||
     !cloudData.profile?.avatar ||
-    (fallbackProfile?.password && cloudData.profile?.password !== fallbackProfile.password)
+    hasLegacyPassword
   ) {
     await setDoc(
       userDocRef,
       {
-        profile,
+        profile: {
+          ...profile,
+          ...(hasLegacyPassword ? { password: deleteField() } : {}),
+        },
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
@@ -482,7 +498,7 @@ export async function saveUserCloudData(uid, profile) {
           displayName: profile?.displayName || 'Bạn học V-SAT',
           username: profile?.username || '',
           avatar: profile?.avatar || DEFAULT_AVATAR_ID,
-          ...(profile?.password ? { password: profile.password } : {}),
+          password: deleteField(),
           ...(profile?.isAdmin === true ? { isAdmin: true } : {}),
         },
         preferences: snapshot.preferences,

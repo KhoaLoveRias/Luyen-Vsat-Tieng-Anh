@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { validateExamRecord } from './validateExams.mjs';
 
-const DEFAULT_MODEL = 'gemini-4-hydrogen';
+const DEFAULT_MODEL = 'gemini-flash-latest';
 const ROOT_DIR = process.cwd();
 const EXAM_DIR = path.join(ROOT_DIR, 'public', 'exams', 'ngu-van');
 const EXEMPLAR_PATH = path.join(EXAM_DIR, 'DE_VSAT_NGU_VAN_001.json');
@@ -173,12 +173,14 @@ function makeGeminiCaller(apiKeys, delayMs, model) {
         const res = await fetch(url, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(120_000),
           body: JSON.stringify(body),
         });
 
         if (!res.ok) {
           const errText = await res.text().catch(() => '');
-          const retryable = res.status === 429 || res.status === 503;
+          const retryable =
+            res.status === 429 || res.status === 500 || res.status === 502 || res.status === 503;
           const safeMsg = errText.replace(/key=[^&\s"']+/gi, 'key=***').slice(0, 300);
           throw new ApiRateOrHardError(`HTTP ${res.status} từ ${model}: ${safeMsg}`, {
             status: res.status,

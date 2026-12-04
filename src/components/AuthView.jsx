@@ -160,7 +160,6 @@ export default function AuthView({ onPendingProfile }) {
           displayName: cleanDisplayName,
           username: cleanUsername,
           avatar: avatarId,
-          password,
         });
         const cred = await createUserWithEmailAndPassword(auth, mappedEmail, password);
         playSuccessChimeSound();
@@ -179,7 +178,6 @@ export default function AuthView({ onPendingProfile }) {
     try {
       onPendingProfile?.({
         username: cleanUsername,
-        password,
       });
       await signInWithEmailAndPassword(auth, mappedEmail, password);
       playSuccessChimeSound();
@@ -223,7 +221,8 @@ export default function AuthView({ onPendingProfile }) {
               </div>
             </div>
             <p className="mt-2.5 text-xs font-bold leading-relaxed text-slate-500 dark:text-slate-400">
-              Nền tảng ôn luyện kỳ thi đánh giá đầu vào đại học V-SAT
+              Nền tảng ôn luyện kỳ thi đánh giá đầu vào đại học{' '}
+              <span className="whitespace-nowrap">V-SAT</span>
             </p>
           </div>
 
@@ -454,7 +453,7 @@ export default function AuthView({ onPendingProfile }) {
                       </div>
                     )}
 
-                    <div className="grid grid-cols-4 gap-2.5">
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-2.5">
                       {USER_AVATARS.map((item) => {
                         const isSelected = avatarId === item.id;
                         return (
@@ -468,8 +467,8 @@ export default function AuthView({ onPendingProfile }) {
                             aria-pressed={isSelected}
                             className={`relative flex flex-col items-center justify-center gap-1 rounded-2xl border-2 p-2 transition-all cursor-pointer ${
                               isSelected
-                                ? 'border-sky-500 border-b-4 bg-sky-50 ring-2 ring-sky-400/35 -translate-y-0.5 dark:border-sky-400 dark:border-b-sky-600 dark:bg-sky-950/60'
-                                : 'border-slate-200/90 bg-slate-50/80 hover:border-sky-300 hover:bg-[#FFFFFF] dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-sky-700 dark:hover:bg-slate-900'
+                                ? 'border-sky-500 border-b-4 bg-sky-50 ring-2 ring-sky-400/35 dark:border-sky-400 dark:border-b-sky-600 dark:bg-sky-950/60'
+                                : 'border-slate-200/90 border-b-4 bg-slate-50/80 hover:border-sky-300 hover:bg-[#FFFFFF] dark:border-slate-800 dark:bg-slate-950/50 dark:hover:border-sky-700 dark:hover:bg-slate-900'
                             }`}
                           >
                             <UserAvatar avatarId={item.id} size="md" />

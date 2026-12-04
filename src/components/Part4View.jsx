@@ -295,7 +295,7 @@ function ClozePart4View({
                 const stdBlankAns = blank?.correctAnswer ?? blank?.answer ?? '';
                 const val = answers?.[blankId] ?? '';
                 const trimmed = val.trim();
-                const hasSpace = /\s/.test(trimmed);
+                const hasSpace = !allowsMultiWord && /\s/.test(trimmed);
                 const res = resultMap.get(blankId);
 
                 let inputCls =
@@ -609,7 +609,7 @@ export default function Part4View(props) {
       props.isRevealed && scoreVal !== undefined ? (
         <span
           className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${
-            scoreVal >= 22.5
+            scoreVal >= 24
               ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
               : scoreVal >= 15
                 ? 'border-[#FFC800] bg-[#FFF0CC] text-[#B86800]'

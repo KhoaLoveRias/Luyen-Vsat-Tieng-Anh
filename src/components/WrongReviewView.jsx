@@ -6,7 +6,7 @@ import Part1View from './Part1View';
 import Part2View from './Part2View';
 import Part3View from './Part3View';
 import Part4View from './Part4View';
-import { findExerciseByCode } from '../utils/exerciseLookup';
+import { findExerciseByCode, normalizeExerciseCode } from '../utils/exerciseLookup';
 import {
   countAnswered,
   gradePart1,
@@ -34,6 +34,7 @@ export default function WrongReviewView({
   wrongIds = [],
   subject,
   db,
+  activeBank = null,
   onToggleSave,
   onAskSeonghyeon,
   onRevealWrong,
@@ -50,7 +51,7 @@ export default function WrongReviewView({
   const [gradeResult, setGradeResult] = useState(null);
   const [justMastered, setJustMastered] = useState(false);
 
-  // Sync if wrongIds is populated from empty or subject changes
+  // Sync if wrongIds is populated from empty, catalog finishes loading, or subject changes
   useEffect(() => {
     setActiveEntry((prev) => {
       if (prev && prev.subjectId === subjectId && (wrongIds.includes(prev.code) || isRevealed)) {
@@ -58,7 +59,7 @@ export default function WrongReviewView({
       }
       return pickRandomWrongEntry(wrongIds, subjectId);
     });
-  }, [wrongIds, subjectId, isRevealed]);
+  }, [wrongIds, subjectId, isRevealed, activeBank]);
 
   // Reset local answer state when subject changes
   useEffect(() => {
@@ -171,9 +172,17 @@ export default function WrongReviewView({
 
   const theme = PART_THEMES.wrong;
   const isCompletedCurrent = Boolean(
-    activeEntry?.code && db?.completedCodes?.includes(activeEntry.code)
+    activeEntry?.code &&
+      Array.isArray(db?.completedCodes) &&
+      db.completedCodes.includes(activeEntry.code)
   );
-  const isSavedCurrent = Boolean(activeEntry?.code && db?.savedCodes?.includes(activeEntry.code));
+  const isSavedCurrent = Boolean(
+    activeEntry?.code &&
+      Array.isArray(db?.savedCodes) &&
+      db.savedCodes.some(
+        (c) => normalizeExerciseCode(c) === normalizeExerciseCode(activeEntry.code)
+      )
+  );
 
   if (!activeEntry || !currentItem) {
     return (
@@ -291,7 +300,7 @@ export default function WrongReviewView({
         totalCount={totalSubQuestions}
         isRevealed={isRevealed}
         gradeResult={gradeResult}
-        disableRollNew={wrongIds.length === 0}
+        disableRollNew={wrongIds.length === 0 && !justMastered}
         onReveal={handleReveal}
         onRetry={handleRetry}
         onRollNew={handleRollNew}
