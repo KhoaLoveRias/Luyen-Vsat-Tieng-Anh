@@ -1,6 +1,6 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
 import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from '../utils/examStore';
-import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
+import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
@@ -171,7 +171,6 @@ export default function Part2View({
               ))}
             </div>
 
-            <PassageSource source={item.source} />
             <PassageNotesSection notes={item.notes} />
           </article>
         </div>
@@ -381,7 +380,6 @@ export default function Part2View({
                       <div className="font-reading whitespace-pre-line font-medium">
                         {q.content || q.passage || q.quote}
                       </div>
-                      <PassageSource source={q.source} />
                       <PassageNotesSection notes={q.notes} />
                     </div>
                   )}

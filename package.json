@@ -6,6 +6,7 @@
   "scripts": {
     "sync-exams": "node scripts/syncExams.mjs",
     "sync:exams": "node scripts/syncExams.mjs",
+    "gen-lit": "node scripts/generate-literature-exams.mjs",
     "test:parser": "node scripts/testParser.mjs",
     "predev": "node scripts/syncExams.mjs",
     "dev": "vite",

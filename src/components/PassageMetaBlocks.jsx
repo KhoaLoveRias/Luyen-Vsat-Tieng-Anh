@@ -13,17 +13,8 @@ export function PassageIntro({ intro, className = '' }) {
   );
 }
 
-export function PassageSource({ source, className = '' }) {
-  const clean = typeof source === 'string' ? source.trim() : '';
-  if (!clean) return null;
-
-  return (
-    <p
-      className={`mt-3 text-right text-xs font-semibold italic text-[#78716C] dark:text-slate-400 ${className}`}
-    >
-      — {clean}
-    </p>
-  );
+export function PassageSource() {
+  return null;
 }
 
 export function PassageNotesSection({ notes, className = '' }) {

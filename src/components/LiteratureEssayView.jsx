@@ -14,7 +14,42 @@ import {
   countParagraphs,
   countVietnameseWords,
 } from '../utils/essayGrader';
-import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
+import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
+
+const PENALTY_CATEGORY_PATTERNS = [
+  /lệch dạng/i,
+  /lạc đề/i,
+  /vượt giới hạn 200/i,
+  /tách.*đoạn/i,
+  /thiếu phản đề/i,
+  /dẫn chứng/i,
+];
+
+function dedupePenalties(penalties) {
+  if (!Array.isArray(penalties)) return [];
+  const exactSeen = new Set();
+  const list = [];
+  for (const raw of penalties) {
+    const clean = String(raw || '').trim();
+    if (!clean) continue;
+    const key = clean.toLowerCase();
+    if (exactSeen.has(key)) continue;
+    exactSeen.add(key);
+
+    const catIdx = PENALTY_CATEGORY_PATTERNS.findIndex((re) => re.test(clean));
+    if (catIdx !== -1) {
+      const existingIdx = list.findIndex((item) => PENALTY_CATEGORY_PATTERNS[catIdx].test(item));
+      if (existingIdx !== -1) {
+        if (clean.length > list[existingIdx].length) {
+          list[existingIdx] = clean;
+        }
+        continue;
+      }
+    }
+    list.push(clean);
+  }
+  return list;
+}
 
 export default function LiteratureEssayView({
   item,
@@ -111,7 +146,6 @@ export default function LiteratureEssayView({
         {(item?.content || item?.leadInQuote || item?.passage) && (
           <div className="mt-3 rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3.5 text-sm font-medium leading-relaxed text-[#2D2A26] dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-200">
             <p className="font-reading whitespace-pre-line">{item.content || item.leadInQuote || item.passage}</p>
-            <PassageSource source={item.source || item.leadInSource || item.quoteSource} className="mt-2" />
           </div>
         )}
 
@@ -238,8 +272,8 @@ export default function LiteratureEssayView({
                 <p className="text-[11px] font-bold text-[#6B21A8] dark:text-purple-300/80">
                   {gradeResult.mode === 'tier1'
                     ? 'Tầng 1: Tiền kiểm tra tự động'
-                    : gradeResult.mode === 'ai'
-                      ? `AI chấm bài (${gradeResult.provider || 'AI'}${gradeResult.model ? ` • ${gradeResult.model}` : ''})`
+                    : gradeResult.gradingSource === 'ai' || gradeResult.mode === 'ai'
+                      ? 'Giám khảo AI chấm bài'
                       : 'Bộ chấm dự phòng offline'}{' '}
                   • {gradeResult.wordCount ?? wordCount} chữ • {gradeResult.paragraphCount ?? paragraphCount} đoạn
                 </p>
@@ -339,21 +373,23 @@ export default function LiteratureEssayView({
             </div>
           )}
 
-          {Array.isArray(gradeResult.penaltiesApplied) &&
-            gradeResult.penaltiesApplied.length > 0 &&
-            !gradeResult.tier1Blocked && (
+          {(() => {
+            const uniquePenalties = dedupePenalties(gradeResult.penaltiesApplied);
+            if (uniquePenalties.length === 0 || gradeResult.tier1Blocked) return null;
+            return (
               <div className="rounded-xl border-2 border-[#FF4B4B] bg-[#FFF5F5] p-3 dark:border-rose-500/60 dark:bg-rose-950/50">
                 <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#B91C1C] dark:text-rose-300">
                   <ShieldAlert className="h-4 w-4 shrink-0 text-[#EA2B2B]" />
                   Lỗi trừ điểm cứng đã áp dụng
                 </h4>
                 <ul className="space-y-1 text-xs font-bold text-[#9E1C1C] dark:text-rose-200">
-                  {gradeResult.penaltiesApplied.map((p, idx) => (
+                  {uniquePenalties.map((p, idx) => (
                     <li key={idx}>• {p}</li>
                   ))}
                 </ul>
               </div>
-            )}
+            );
+          })()}
 
           <div className="grid gap-2.5 sm:grid-cols-2">
             {(gradeResult.criteria || []).map((c) => {

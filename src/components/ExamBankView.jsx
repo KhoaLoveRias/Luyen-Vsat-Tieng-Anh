@@ -28,7 +28,7 @@ import {
   loadSubjectExamData,
   subscribeExamsUpdated,
 } from '../utils/examStore';
-import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
+import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -504,7 +504,6 @@ export default function ExamBankView({
                             <div className="font-reading whitespace-pre-line font-medium">
                               {pEntry.content}
                             </div>
-                            <PassageSource source={pEntry.source} />
                             <PassageNotesSection notes={pEntry.notes} />
                           </div>
                         ))}
@@ -544,7 +543,6 @@ export default function ExamBankView({
                               )}
                               <PassageIntro intro={q.intro} className="mb-2" />
                               <div className="whitespace-pre-line">{q.passage}</div>
-                              <PassageSource source={q.source} className="mt-2" />
                             </div>
                           )}
 

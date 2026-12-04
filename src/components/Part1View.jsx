@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi, getPassageBodyText, getStatementAnswer } from '../utils/examStore';
-import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
+import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 
 const KIND_STYLES = {
   notice: {
@@ -224,7 +224,6 @@ export default function Part1View({
               {passageBody}
             </div>
 
-            <PassageSource source={item.source} />
             <PassageNotesSection notes={item.notes} />
           </div>
         </div>

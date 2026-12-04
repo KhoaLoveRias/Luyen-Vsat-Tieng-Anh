@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { BookOpenCheck, Check, PenLine, X } from 'lucide-react';
 import LiteratureEssayView from './LiteratureEssayView';
 import PassageNotes from './PassageNotes';
-import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
+import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 import { getExplanationVi } from '../utils/examStore';
 
 function ShortAnswerPart4View({
@@ -391,7 +391,6 @@ function ClozePart4View({
                 );
               })}
             </div>
-            <PassageSource source={item.source} />
             <PassageNotesSection notes={item.notes} />
           </div>
 

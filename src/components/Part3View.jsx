@@ -1,7 +1,7 @@
 import { AlertTriangle, BookOpenCheck, Check, GitCompareArrows, X } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi } from '../utils/examStore';
-import { PassageIntro, PassageNotesSection, PassageSource } from './PassageMetaBlocks';
+import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 
 const CATEGORY_META = {
   social: {
@@ -363,7 +363,6 @@ export default function Part3View({
                   {passageBody}
                 </div>
 
-                <PassageSource source={item.source} />
                 <PassageNotesSection notes={item.notes} />
               </div>
             </div>
@@ -387,7 +386,6 @@ export default function Part3View({
                 {headerStrip}
                 {instructionBox}
                 {optionsPoolBlock}
-                <PassageSource source={item.source} />
                 <PassageNotesSection notes={item.notes} />
               </div>
             </div>
