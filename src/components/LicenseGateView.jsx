@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  CheckCircle2,
   Clock,
   KeyRound,
   Loader2,
@@ -16,6 +15,15 @@ import {
 import VsatLogo from './VsatLogo';
 import LicensePricingContact from './LicensePricingContact';
 
+function formatActivatedPlanBadge(license) {
+  const rawLabel = typeof license?.planLabel === 'string' ? license.planLabel.trim() : '';
+  if (!rawLabel) return 'Gói bản quyền';
+  if (rawLabel.toLowerCase() === 'vĩnh viễn' || rawLabel.toLowerCase().startsWith('gói ')) {
+    return rawLabel;
+  }
+  return `Gói ${rawLabel}`;
+}
+
 export default function LicenseGateView({
   userProfile = null,
   licenseStatus = null,
@@ -25,22 +33,38 @@ export default function LicenseGateView({
   const [rawInput, setRawInput] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-  const [successMsg, setSuccessMsg] = useState('');
+  const [activatedLicense, setActivatedLicense] = useState(null);
+  const inputRef = useRef(null);
+  const reloadTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (reloadTimerRef.current) {
+        window.clearTimeout(reloadTimerRef.current);
+        reloadTimerRef.current = null;
+      }
+    };
+  }, []);
 
   const isExpired = Boolean(licenseStatus?.isExpired);
   const cleanCode = normalizeLicenseKey(rawInput);
 
   const handleInputChange = (event) => {
     setError('');
-    setSuccessMsg('');
     setRawInput(formatLicenseKeyGroups(event.target.value));
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (submitting) return;
+    if (submitting || activatedLicense) return;
+
+    // Dismiss mobile virtual keyboard immediately before starting transaction
+    inputRef.current?.blur();
+    if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
+
     setError('');
-    setSuccessMsg('');
 
     if (cleanCode.length !== 16) {
       setError('Vui lòng nhập đủ 16 ký tự mã kích hoạt.');
@@ -53,8 +77,22 @@ export default function LicenseGateView({
       if (!result?.ok) {
         setError(result?.error || 'Mã kích hoạt không hợp lệ.');
       } else {
-        setSuccessMsg('Kích hoạt bản quyền thành công! Đang vào ứng dụng...');
         setRawInput('');
+        setActivatedLicense(result.license || { planLabel: 'Bản quyền' });
+
+        const prefersReducedMotion =
+          typeof window !== 'undefined' &&
+          typeof window.matchMedia === 'function' &&
+          window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const transitionDelayMs = prefersReducedMotion ? 650 : 1300;
+
+        reloadTimerRef.current = window.setTimeout(() => {
+          reloadTimerRef.current = null;
+          document.documentElement.style.overflow = '';
+          document.body.style.overflow = '';
+          window.scrollTo(0, 0);
+          window.location.reload();
+        }, transitionDelayMs);
       }
     } catch (err) {
       setError(err?.message || 'Đã có lỗi xảy ra. Vui lòng thử lại.');
@@ -62,6 +100,57 @@ export default function LicenseGateView({
       setSubmitting(false);
     }
   };
+
+  if (activatedLicense) {
+    const planBadgeLabel = formatActivatedPlanBadge(activatedLicense);
+
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-8 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <div className="w-full max-w-md">
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-2xl border border-slate-200 bg-white px-6 py-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:px-7 sm:py-9"
+          >
+            <div className="license-success-pop mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-emerald-200 bg-emerald-50 dark:border-emerald-800/70 dark:bg-emerald-950/50">
+              <svg
+                viewBox="0 0 36 36"
+                fill="none"
+                aria-hidden="true"
+                className="h-9 w-9 text-emerald-600 dark:text-emerald-400"
+              >
+                <path
+                  d="M9.5 18.5L15.2 24.2L26.8 12.2"
+                  stroke="currentColor"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="license-check-draw"
+                />
+              </svg>
+            </div>
+
+            <div className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" strokeWidth={2.3} />
+              <span>{planBadgeLabel}</span>
+            </div>
+
+            <h1 className="mt-3 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
+              Kích hoạt bản quyền thành công
+            </h1>
+
+            <p className="mt-2 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
+              Đang chuẩn bị không gian ôn thi...
+            </p>
+
+            <div className="mx-auto mt-5 h-1.5 w-full max-w-[240px] overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+              <div className="license-progress-fill h-full w-full rounded-full bg-emerald-600 dark:bg-emerald-400" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 py-8 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -124,6 +213,7 @@ export default function LicenseGateView({
                   strokeWidth={2.2}
                 />
                 <input
+                  ref={inputRef}
                   id="license-key-input"
                   type="text"
                   value={rawInput}
@@ -133,7 +223,7 @@ export default function LicenseGateView({
                   autoCorrect="off"
                   spellCheck={false}
                   maxLength={19}
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3.5 font-mono text-sm font-semibold tracking-wider text-slate-900 uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-colors focus:border-[#1D4ED8] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-400"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3.5 font-mono text-[16px] font-semibold tracking-wider text-slate-900 uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-colors focus:border-[#1D4ED8] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-400"
                 />
               </div>
               <p className="mt-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -148,16 +238,6 @@ export default function LicenseGateView({
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
                 <span>{error}</span>
-              </div>
-            )}
-
-            {successMsg && (
-              <div
-                role="status"
-                className="flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-xs font-medium text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300"
-              >
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
-                <span>{successMsg}</span>
               </div>
             )}
 

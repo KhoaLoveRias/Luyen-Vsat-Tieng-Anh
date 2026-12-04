@@ -2194,6 +2194,7 @@ export default function App() {
     setMockExam(null);
     setMockResult(null);
     setShowOnboarding(false);
+    setIsActivatingTransition(false);
   }, [isExamLocked, reloadSubjectStateFromStorage, showToast]);
 
   const handleExitMock = useCallback(() => {
@@ -2213,6 +2214,8 @@ export default function App() {
     [userLicense, licenseClock]
   );
 
+  const [isActivatingTransition, setIsActivatingTransition] = useState(false);
+
   const handleRedeemLicense = useCallback(
     async (rawCode) => {
       const currentUser = userRef.current;
@@ -2229,6 +2232,27 @@ export default function App() {
     },
     [showToast]
   );
+
+  const handleGateRedeemLicense = useCallback(async (rawCode) => {
+    const currentUser = userRef.current;
+    if (!currentUser?.uid) {
+      return { ok: false, error: 'Bạn cần đăng nhập để kích hoạt mã bản quyền.' };
+    }
+    setIsActivatingTransition(true);
+    try {
+      const result = await redeemLicenseKey(currentUser.uid, rawCode);
+      if (result.ok && result.license) {
+        setUserLicense(result.license);
+        setLicenseClock(Date.now());
+      } else {
+        setIsActivatingTransition(false);
+      }
+      return result;
+    } catch (err) {
+      setIsActivatingTransition(false);
+      throw err;
+    }
+  }, []);
 
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
@@ -2432,8 +2456,9 @@ export default function App() {
     );
   }
 
-  if (isFirebaseConfigured && !isAdmin && !licenseStatus.isActive) {
+  if (isFirebaseConfigured && !isAdmin && (!licenseStatus.isActive || isActivatingTransition)) {
     const shouldShowUnlicensedTour =
+      !isActivatingTransition &&
       isMobileViewport &&
       !showMaintenanceOverlay &&
       (showOnboarding || !hasSeenUnlicensedOnboarding(user.uid));
@@ -2455,7 +2480,7 @@ export default function App() {
       <LicenseGateView
         userProfile={userProfile}
         licenseStatus={licenseStatus}
-        onRedeemKey={handleRedeemLicense}
+        onRedeemKey={handleGateRedeemLicense}
         onLogout={() => handleLogout({ force: true })}
       />
     );
