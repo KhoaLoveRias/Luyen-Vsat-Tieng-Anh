@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   EmailAuthProvider,
   onAuthStateChanged,
@@ -44,6 +44,7 @@ import WrongReviewView from './components/WrongReviewView';
 import SettingsView from './components/SettingsView';
 import IosInstallGuideModal from './components/IosInstallGuideModal';
 import MaintenanceOverlay from './components/MaintenanceOverlay';
+import OnboardingTour from './components/OnboardingTour';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
 import { usePwaInstall } from './utils/usePwaInstall';
 import {
@@ -141,6 +142,8 @@ import {
   DEFAULT_VSAT_ROUNDS,
   normalizeVsatRounds,
 } from './utils/vsatSchedule';
+
+const ONBOARDING_STORAGE_KEY = 'vsat_onboarding_seen_v1';
 
 function mapPasswordUpdateError(error) {
   const code = error?.code || '';
@@ -2157,6 +2160,47 @@ export default function App() {
   const isAdmin = isAdminUserFlag;
   const showMaintenanceOverlay = isMaintenanceBlocked;
 
+  const [showOnboarding, setShowOnboarding] = useState(false);
+  const hasEvaluatedOnboardingRef = useRef(false);
+
+  // Evaluate auto-onboarding strictly once when initial authLoading finishes
+  useLayoutEffect(() => {
+    if (authLoading || hasEvaluatedOnboardingRef.current) return;
+    hasEvaluatedOnboardingRef.current = true;
+    if (user !== null || showMaintenanceOverlay) return;
+
+    let hasSeen = false;
+    try {
+      hasSeen = window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === 'true';
+    } catch {
+      hasSeen = false;
+    }
+
+    if (!hasSeen) {
+      setShowOnboarding(true);
+    }
+  }, [authLoading, user, showMaintenanceOverlay]);
+
+  useEffect(() => {
+    if (showMaintenanceOverlay) {
+      setShowOnboarding(false);
+    }
+  }, [showMaintenanceOverlay]);
+
+  const handleCloseOnboarding = useCallback(() => {
+    try {
+      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors in restricted modes
+    }
+    setShowOnboarding(false);
+  }, []);
+
+  const handleOpenOnboarding = useCallback(() => {
+    if (showMaintenanceOverlay) return;
+    setShowOnboarding(true);
+  }, [showMaintenanceOverlay]);
+
   const handleUpdateMaintenance = useCallback(
     async ({ isMaintenance, maintenanceMessage }) => {
       if (!isAdmin || !isFirebaseConfigured) {
@@ -2247,11 +2291,16 @@ export default function App() {
 
   if (!user) {
     return (
-      <AuthView
-        onPendingProfile={(profile) => {
-          pendingProfileRef.current = profile;
-        }}
-      />
+      <>
+        <AuthView
+          onPendingProfile={(profile) => {
+            pendingProfileRef.current = profile;
+          }}
+        />
+        {showOnboarding && !showMaintenanceOverlay && (
+          <OnboardingTour onClose={handleCloseOnboarding} />
+        )}
+      </>
     );
   }
 
@@ -2351,6 +2400,7 @@ export default function App() {
               onUpdateVsatRounds={handleUpdateVsatRounds}
               initialSubView={hubSettingsView}
               initialSubViewNonce={hubSettingsNonce}
+              onOpenOnboarding={handleOpenOnboarding}
             />
           ) : showVsatInfo ? (
             <VsatInfoView
@@ -2471,6 +2521,7 @@ export default function App() {
             initialSubView={subjectSettingsSubView}
             initialSubViewNonce={subjectSettingsNonce}
             onOpenExamBank={() => handleSelectPart('exam-bank')}
+            onOpenOnboarding={handleOpenOnboarding}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -2727,6 +2778,10 @@ export default function App() {
         isOpen={pwa.showIosInstallGuide && !pwa.isStandalone && !isExamLocked}
         onClose={pwa.closeIosInstallGuide}
       />
+
+      {showOnboarding && !showMaintenanceOverlay && (
+        <OnboardingTour onClose={handleCloseOnboarding} />
+      )}
     </div>
   );
 }

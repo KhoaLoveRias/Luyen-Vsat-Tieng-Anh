@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   Bot,
   ChevronRight,
+  Compass,
   Crown,
   Library,
   Moon,
@@ -62,6 +63,7 @@ export default function SettingsView({
   initialSubView = 'main',
   initialSubViewNonce = 0,
   onOpenExamBank = null,
+  onOpenOnboarding = null,
 }) {
   const [activeSubView, setActiveSubView] = useState(initialSubView || 'main'); // 'main' | 'account' | 'exam-bank' | 'admin'
 
@@ -230,6 +232,37 @@ export default function SettingsView({
           </span>
         </div>
       </button>
+
+      {/* 0.6. Xem lại hướng dẫn sử dụng */}
+      {onOpenOnboarding && (
+        <button
+          type="button"
+          data-sound="nav"
+          onClick={() => onOpenOnboarding()}
+          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+        >
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+                <Compass className="h-5 w-5" strokeWidth={2.5} />
+              </div>
+
+              <div className="min-w-0">
+                <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                  Xem lại hướng dẫn sử dụng
+                </h2>
+                <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                  Giới thiệu 4 tính năng nổi bật của V-SAT Practice
+                </p>
+              </div>
+            </div>
+
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
+              <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+            </span>
+          </div>
+        </button>
+      )}
 
       {/* 0.75. Admin Panel (chỉ hiển thị với tài khoản quản trị) */}
       {isAdmin && (
