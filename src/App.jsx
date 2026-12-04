@@ -260,6 +260,14 @@ export default function App() {
   const isInSubject = activeSubjectId !== null;
   const isSubjectHubView = currentView === 'subject-hub';
   const isAnyHubView = isMainHubView || isSubjectHubView;
+  const isMockTab = currentView === 'mock';
+  const isSavedTab = currentView === 'saved';
+  const isWrongTab = currentView === 'wrong';
+  const isDailyTab = currentView === 'daily';
+  const isStatsTab = currentView === 'stats';
+  const isExamBankTab = currentView === 'exam-bank';
+  const isSettingsTab = currentView === 'settings';
+  const isSoloPart = SOLO_PART_KEYS.includes(currentView);
   const [examDataBySubject, setExamDataBySubject] = useState({});
   const [dailyBankBySubject, setDailyBankBySubject] = useState({});
   const [dailyBanksLoaded, setDailyBanksLoaded] = useState(false);
@@ -1024,15 +1032,6 @@ export default function App() {
     [activePartsList, activePart]
   );
   const activeTheme = PART_THEMES[activePart] || PART_THEMES.part1;
-
-  const isMockTab = currentView === 'mock';
-  const isSavedTab = currentView === 'saved';
-  const isWrongTab = currentView === 'wrong';
-  const isDailyTab = currentView === 'daily';
-  const isStatsTab = currentView === 'stats';
-  const isExamBankTab = currentView === 'exam-bank';
-  const isSettingsTab = currentView === 'settings';
-  const isSoloPart = SOLO_PART_KEYS.includes(currentView);
   const mockStats = useMemo(() => getMockStats(mockHistory), [mockHistory]);
   const isExamLocked = !isAnyHubView && isMockTab && mockStatus === 'running';
   const hasActiveWrongExercise = useMemo(() => {
@@ -2010,6 +2009,8 @@ export default function App() {
     isAnyHubView,
     isSoloPart,
     currentItem,
+    isGradingEssay,
+    isMaintenanceBlocked,
     chatOpen,
     dailyPopoverOpen,
     confirmExitToSubjectHub,
@@ -2726,13 +2727,6 @@ export default function App() {
         isOpen={pwa.showIosInstallGuide && !pwa.isStandalone && !isExamLocked}
         onClose={pwa.closeIosInstallGuide}
       />
-
-      {showMaintenanceOverlay && (
-        <MaintenanceOverlay
-          message={maintenanceConfig.maintenanceMessage}
-          onLogout={() => handleLogout({ force: true })}
-        />
-      )}
     </div>
   );
 }
