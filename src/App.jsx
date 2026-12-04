@@ -145,9 +145,7 @@ import {
 } from './utils/vsatSchedule';
 import { getLicenseStatus, redeemLicenseKey } from './utils/license';
 
-const ONBOARDING_SESSION_STORAGE_KEY = 'vsat_onboarding_seen_session_v1';
 const ONBOARDING_UNLICENSED_SESSION_PREFIX = 'vsat_onboarding_unlicensed_seen_';
-const LEGACY_ONBOARDING_LOCAL_STORAGE_KEY = 'vsat_onboarding_seen_v1';
 const MOBILE_ONBOARDING_MEDIA_QUERY = '(max-width: 767px)';
 
 function getUnlicensedOnboardingStorageKey(uid) {
@@ -2239,7 +2237,6 @@ export default function App() {
     }
     return window.matchMedia(MOBILE_ONBOARDING_MEDIA_QUERY).matches;
   });
-  const hasEvaluatedOnboardingRef = useRef(false);
   const seenUnlicensedUidsRef = useRef(new Set());
 
   const hasSeenUnlicensedOnboarding = useCallback((uid) => {
@@ -2287,32 +2284,6 @@ export default function App() {
     return () => mediaQuery.removeListener(handleMediaChange);
   }, []);
 
-  // Evaluate guest auto-onboarding strictly once when initial authLoading finishes (mobile-only)
-  useLayoutEffect(() => {
-    if (authLoading || hasEvaluatedOnboardingRef.current) return;
-    hasEvaluatedOnboardingRef.current = true;
-
-    try {
-      window.localStorage.removeItem(LEGACY_ONBOARDING_LOCAL_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors in restricted modes
-    }
-
-    if (!isMobileViewport || user !== null || showMaintenanceOverlay) return;
-
-    let hasSeenInSession = false;
-    try {
-      hasSeenInSession =
-        window.sessionStorage.getItem(ONBOARDING_SESSION_STORAGE_KEY) === 'true';
-    } catch {
-      hasSeenInSession = false;
-    }
-
-    if (!hasSeenInSession) {
-      setShowOnboarding(true);
-    }
-  }, [authLoading, isMobileViewport, user, showMaintenanceOverlay]);
-
   // Trigger onboarding once per session+uid after login when account has no valid license (mobile-only)
   useLayoutEffect(() => {
     if (!isUnlicensedAccount || !isMobileViewport || showMaintenanceOverlay) return;
@@ -2328,10 +2299,10 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    if (showMaintenanceOverlay) {
+    if (showMaintenanceOverlay || !user) {
       setShowOnboarding(false);
     }
-  }, [showMaintenanceOverlay]);
+  }, [showMaintenanceOverlay, user]);
 
   const handleCloseOnboarding = useCallback(() => {
     const currentUser = userRef.current;
@@ -2339,13 +2310,6 @@ export default function App() {
       seenUnlicensedUidsRef.current.add(currentUser.uid);
       try {
         window.sessionStorage.setItem(getUnlicensedOnboardingStorageKey(currentUser.uid), 'true');
-      } catch {
-        // Ignore storage errors in restricted modes
-      }
-    } else {
-      try {
-        window.sessionStorage.setItem(ONBOARDING_SESSION_STORAGE_KEY, 'true');
-        window.localStorage.removeItem(LEGACY_ONBOARDING_LOCAL_STORAGE_KEY);
       } catch {
         // Ignore storage errors in restricted modes
       }
@@ -2451,16 +2415,11 @@ export default function App() {
 
   if (!user) {
     return (
-      <>
-        <AuthView
-          onPendingProfile={(profile) => {
-            pendingProfileRef.current = profile;
-          }}
-        />
-        {isMobileViewport && showOnboarding && !showMaintenanceOverlay && (
-          <OnboardingTour onClose={handleCloseOnboarding} />
-        )}
-      </>
+      <AuthView
+        onPendingProfile={(profile) => {
+          pendingProfileRef.current = profile;
+        }}
+      />
     );
   }
 
