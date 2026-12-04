@@ -44,6 +44,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /license_keys/{keyCode} {
+      // Người dùng đã đăng nhập chỉ được đọc đúng 1 key họ nhập (không được list toàn bộ kho)
+      // và xóa key đó trong cùng Firestore transaction khi kích hoạt thành công.
+      allow get, delete: if isSignedIn();
+      allow list, create, update: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -43,6 +43,7 @@ import MockExamView from './components/MockExamView';
 import WrongReviewView from './components/WrongReviewView';
 import SettingsView from './components/SettingsView';
 import IosInstallGuideModal from './components/IosInstallGuideModal';
+import LicenseGateView from './components/LicenseGateView';
 import MaintenanceOverlay from './components/MaintenanceOverlay';
 import OnboardingTour from './components/OnboardingTour';
 import SeonghyeonChatbox from './components/SeonghyeonChatbox';
@@ -142,6 +143,7 @@ import {
   DEFAULT_VSAT_ROUNDS,
   normalizeVsatRounds,
 } from './utils/vsatSchedule';
+import { getLicenseStatus, redeemLicenseKey } from './utils/license';
 
 const ONBOARDING_SESSION_STORAGE_KEY = 'vsat_onboarding_seen_session_v1';
 const LEGACY_ONBOARDING_LOCAL_STORAGE_KEY = 'vsat_onboarding_seen_v1';
@@ -224,6 +226,9 @@ export default function App() {
   });
   const [maintenanceConfigLoaded, setMaintenanceConfigLoaded] = useState(!isFirebaseConfigured);
   const [vsatRounds, setVsatRounds] = useState(DEFAULT_VSAT_ROUNDS);
+  const [userLicense, setUserLicense] = useState(null);
+  const [licenseLoaded, setLicenseLoaded] = useState(!isFirebaseConfigured);
+  const [licenseClock, setLicenseClock] = useState(() => Date.now());
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
   const [isSubjectHubOpen, setIsSubjectHubOpen] = useState(false);
@@ -531,6 +536,43 @@ export default function App() {
 
     return () => unsubscribe();
   }, [user?.uid]);
+
+  // Real-time Firestore listener for current user's License Key status
+  useEffect(() => {
+    if (!isFirebaseConfigured || !user?.uid) {
+      setUserLicense(null);
+      setLicenseLoaded(!isFirebaseConfigured);
+      return undefined;
+    }
+
+    setLicenseLoaded(false);
+    const userDocRef = doc(firestoreDb, 'users', user.uid);
+    const unsubscribe = onSnapshot(
+      userDocRef,
+      (snap) => {
+        const data = snap.exists() ? snap.data() || {} : {};
+        setUserLicense(data.license || null);
+        setLicenseLoaded(true);
+      },
+      (err) => {
+        console.debug('[License] listener error:', err?.message);
+        setLicenseLoaded(true);
+      }
+    );
+
+    return () => unsubscribe();
+  }, [user?.uid]);
+
+  // Refresh license remaining clock every 60s for timed licenses
+  useEffect(() => {
+    if (!userLicense || userLicense.isLifetime || userLicense.plan === 'lifetime') {
+      return undefined;
+    }
+    const timer = window.setInterval(() => {
+      setLicenseClock(Date.now());
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [userLicense]);
 
   useEffect(() => {
     return () => {
@@ -2162,6 +2204,28 @@ export default function App() {
   const isAdmin = isAdminUserFlag;
   const showMaintenanceOverlay = isMaintenanceBlocked;
 
+  const licenseStatus = useMemo(
+    () => getLicenseStatus(userLicense, new Date(licenseClock)),
+    [userLicense, licenseClock]
+  );
+
+  const handleRedeemLicense = useCallback(
+    async (rawCode) => {
+      const currentUser = userRef.current;
+      if (!currentUser?.uid) {
+        return { ok: false, error: 'Bạn cần đăng nhập để kích hoạt mã bản quyền.' };
+      }
+      const result = await redeemLicenseKey(currentUser.uid, rawCode);
+      if (result.ok && result.license) {
+        setUserLicense(result.license);
+        setLicenseClock(Date.now());
+        showToast('success', `Đã kích hoạt gói ${result.license.planLabel} thành công!`);
+      }
+      return result;
+    },
+    [showToast]
+  );
+
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -2313,7 +2377,10 @@ export default function App() {
 
   const canShowSeonghyeon = seonghyeonEnabled && isInSubject && !isSettingsTab;
 
-  if (authLoading || (Boolean(user) && !isAdmin && !maintenanceConfigLoaded)) {
+  if (
+    authLoading ||
+    (Boolean(user) && !isAdmin && (!maintenanceConfigLoaded || !licenseLoaded))
+  ) {
     return (
       <div className="bg-study-canvas flex min-h-screen items-center justify-center p-4">
         <div className="card-3d flex w-full max-w-xs flex-col items-center gap-3 rounded-3xl p-6 text-center">
@@ -2351,6 +2418,17 @@ export default function App() {
     return (
       <MaintenanceOverlay
         message={maintenanceConfig.maintenanceMessage}
+        onLogout={() => handleLogout({ force: true })}
+      />
+    );
+  }
+
+  if (isFirebaseConfigured && !isAdmin && !licenseStatus.isActive) {
+    return (
+      <LicenseGateView
+        userProfile={userProfile}
+        licenseStatus={licenseStatus}
+        onRedeemKey={handleRedeemLicense}
         onLogout={() => handleLogout({ force: true })}
       />
     );
@@ -2444,6 +2522,8 @@ export default function App() {
               initialSubView={hubSettingsView}
               initialSubViewNonce={hubSettingsNonce}
               onOpenOnboarding={handleOpenOnboarding}
+              licenseStatus={licenseStatus}
+              onRedeemLicense={handleRedeemLicense}
             />
           ) : showVsatInfo ? (
             <VsatInfoView
@@ -2565,6 +2645,8 @@ export default function App() {
             initialSubViewNonce={subjectSettingsNonce}
             onOpenExamBank={() => handleSelectPart('exam-bank')}
             onOpenOnboarding={handleOpenOnboarding}
+            licenseStatus={licenseStatus}
+            onRedeemLicense={handleRedeemLicense}
           />
         ) : isStatsTab ? (
           <StatsView

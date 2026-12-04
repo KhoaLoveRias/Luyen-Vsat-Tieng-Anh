@@ -145,66 +145,54 @@ export default function SubjectHubView({
 
         {/* 2. Lưới Thông số bản thân (2×2 Mobile, 4 cột Desktop) */}
         <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 md:grid-cols-4">
-          <div
-            style={{ animationDelay: '0ms' }}
-            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70"
-          >
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777] dark:text-slate-400">
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#58CC02]" strokeWidth={2.5} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" strokeWidth={2.2} />
               <span className="truncate">Đã hoàn thành</span>
             </div>
-            <p className="mt-1 text-base font-black tabular-nums text-[#3C3C3C] dark:text-slate-100 sm:text-lg">
+            <p className="mt-1 text-base font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-lg">
               {animatedDoneCount} bài
             </p>
-            <p className="mt-0.5 truncate text-[10px] font-bold text-[#94A3B8]">
+            <p className="mt-0.5 truncate text-[10px] font-medium tabular-nums text-slate-500">
               {accuracy?.total > 0 ? `${accuracy.total} câu đã chấm` : 'Sẵn sàng luyện tập'}
             </p>
           </div>
 
-          <div
-            style={{ animationDelay: '40ms' }}
-            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70"
-          >
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777] dark:text-slate-400">
-              <Target className="h-3.5 w-3.5 shrink-0 text-[#1CB0F6]" strokeWidth={2.5} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <Target className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" strokeWidth={2.2} />
               <span className="truncate">Tỉ lệ chính xác</span>
             </div>
-            <p className="mt-1 text-base font-black tabular-nums text-[#3C3C3C] dark:text-slate-100 sm:text-lg">
+            <p className="mt-1 text-base font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-lg">
               {accuracyDisplay}
             </p>
-            <p className="mt-0.5 truncate text-[10px] font-bold text-[#94A3B8]">
+            <p className="mt-0.5 truncate text-[10px] font-medium tabular-nums text-slate-500">
               {hasAccuracy ? `${accuracy.correct}/${accuracy.total} ý đúng` : 'Chưa có dữ liệu'}
             </p>
           </div>
 
-          <div
-            style={{ animationDelay: '80ms' }}
-            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70"
-          >
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777] dark:text-slate-400">
-              <Trophy className="h-3.5 w-3.5 shrink-0 text-[#FF9600]" strokeWidth={2.5} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-600" strokeWidth={2.2} />
               <span className="truncate">Điểm thi thử</span>
             </div>
-            <p className="mt-1 truncate text-base font-black tabular-nums text-[#3C3C3C] dark:text-slate-100 sm:text-lg">
+            <p className="mt-1 truncate text-base font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-lg">
               {bestScore !== null ? `${bestScore}/150` : 'Chưa thi'}
             </p>
-            <p className="mt-0.5 truncate text-[10px] font-bold text-[#94A3B8]">
+            <p className="mt-0.5 truncate text-[10px] font-medium tabular-nums text-slate-500">
               {latestMockScore !== null ? `Gần nhất: ${latestMockScore}/150` : `Đề ${mockMinutes} phút`}
             </p>
           </div>
 
-          <div
-            style={{ animationDelay: '120ms' }}
-            className="animate-hub-stagger rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70"
-          >
-            <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#777777] dark:text-slate-400">
-              <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-[#A55EEA]" strokeWidth={2.5} />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
+              <FileCheck2 className="h-3.5 w-3.5 shrink-0 text-[#1D4ED8]" strokeWidth={2.2} />
               <span className="truncate">Đề thi đã xong</span>
             </div>
-            <p className="mt-1 text-base font-black tabular-nums text-[#3C3C3C] dark:text-slate-100 sm:text-lg">
+            <p className="mt-1 text-base font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-lg">
               {animatedMockCount} đề
             </p>
-            <p className="mt-0.5 truncate font-mono text-[10px] font-bold text-[#94A3B8]">
+            <p className="mt-0.5 truncate font-mono text-[10px] font-semibold tabular-nums text-slate-500">
               Hôm nay: {formatStudyTimeDigital(animatedStudySeconds)}
             </p>
           </div>
@@ -216,8 +204,7 @@ export default function SubjectHubView({
         <button
           type="button"
           onClick={() => onSelectPart?.('daily')}
-          style={{ animationDelay: '160ms' }}
-          className="animate-hub-stagger group card-3d-interactive w-full rounded-2xl border-[#FFC800] bg-gradient-to-r from-[#FFF9EB] via-[#FFFDF7] to-white p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#FF9600] active:translate-y-[3px] active:border-b-2 active:duration-75 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:translate-y-[3px] sm:active:border-b-4 dark:border-[#b45309] dark:from-[#292012] dark:via-[#1e293b] dark:to-[#1e293b]"
+          className="group card-3d-interactive w-full rounded-2xl border-amber-200 bg-amber-50/40 p-4 text-left hover:border-amber-300 cursor-pointer sm:p-5 dark:border-amber-800/60 dark:bg-amber-950/20"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
@@ -289,111 +276,111 @@ export default function SubjectHubView({
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-          {/* Luyện lại câu sai */}
+        {/* Asymmetric 2-tier utility layout: Primary Focus (Luyện lại câu sai) + 2-column secondary pair */}
+        <div className="space-y-3 sm:space-y-3.5">
+          {/* Primary utility: Luyện lại câu sai */}
           <button
             type="button"
             onClick={() => onSelectPart?.('wrong')}
-            style={{ animationDelay: '200ms' }}
-            className="animate-hub-stagger group card-3d-interactive flex min-w-0 flex-col justify-between rounded-2xl p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#F43F5E] active:translate-y-[3px] active:border-b-2 active:duration-75 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:border-b-4"
+            className="group card-3d-interactive flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left hover:border-red-300 cursor-pointer sm:p-5"
           >
-            <div className="min-w-0">
-              <div className="flex items-start justify-between gap-2">
-                <div className="icon-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[#FDA4AF] bg-[#FFE4E6] text-[#E11D48] transition-transform duration-200 ease-out group-hover:scale-110 sm:h-12 sm:w-12 sm:rounded-2xl">
-                  <Flame className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
-                </div>
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-black tabular-nums ${
-                    wrongCount > 0
-                      ? 'bg-[#FF4B4B] text-white shadow-xs'
-                      : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#777777] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
-                  }`}
-                >
-                  {wrongCount} câu
-                </span>
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-400">
+                <Flame className="h-5 w-5" strokeWidth={2.2} />
               </div>
-
-              <h3 className="mt-3 text-sm font-black tracking-tight text-[#3C3C3C] dark:text-slate-100 sm:mt-4 sm:text-base lg:text-lg">
-                Luyện lại câu sai
-              </h3>
-              <p className="mt-1 line-clamp-2 text-[11px] font-bold leading-snug text-[#777777] dark:text-slate-400 sm:text-xs">
-                Ôn lại các bài từng làm sai đến khi đúng 100%
-              </p>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base">
+                    Luyện lại câu sai
+                  </h3>
+                  <span
+                    className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                      wrongCount > 0
+                        ? 'bg-red-600 text-white'
+                        : 'border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
+                    }`}
+                  >
+                    {wrongCount} câu
+                  </span>
+                </div>
+                <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Ôn tập đúng những bài đã làm sai để khắc phục lỗ hổng kiến thức
+                </p>
+              </div>
             </div>
 
-            <div className="mt-3.5 flex items-center justify-end border-t-2 border-[#F0F0F0] pt-2.5 text-[11px] font-extrabold text-[#E11D48] dark:border-slate-700/80 dark:text-rose-400 sm:mt-4 sm:pt-3 sm:text-xs">
-              <span className="inline-flex items-center gap-0.5">
-                <span>Ôn ngay</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
-              </span>
-            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400">
+              <span className="hidden sm:inline">Ôn ngay</span>
+              <ArrowRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={2.4} />
+            </span>
           </button>
 
-          {/* Đã lưu */}
-          <button
-            type="button"
-            onClick={() => onSelectPart?.('saved')}
-            style={{ animationDelay: '245ms' }}
-            className="animate-hub-stagger group card-3d-interactive flex min-w-0 flex-col justify-between rounded-2xl p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#00B8A9] active:translate-y-[3px] active:border-b-2 active:duration-75 cursor-pointer sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:border-b-4"
-          >
-            <div className="min-w-0">
-              <div className="flex items-start justify-between gap-2">
-                <div className="icon-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[#64DFD3] bg-[#D7F7F4] text-[#00897B] transition-transform duration-200 ease-out group-hover:scale-110 sm:h-12 sm:w-12 sm:rounded-2xl">
-                  <Bookmark className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+          {/* Secondary 2-column pair: Đã lưu & Thông số chi tiết */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            {/* Đã lưu */}
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('saved')}
+              className="group card-3d-interactive flex min-w-0 flex-col justify-between rounded-2xl p-4 text-left hover:border-[#1D4ED8]/50 cursor-pointer sm:p-5"
+            >
+              <div className="min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-[#1D4ED8] dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400">
+                    <Bookmark className="h-5 w-5" strokeWidth={2.2} />
+                  </div>
+                  <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    {savedCount} câu
+                  </span>
                 </div>
-                <span className="shrink-0 rounded-full border border-[#64DFD3] bg-[#D7F7F4] px-2.5 py-0.5 text-[11px] font-black tabular-nums text-[#00897B] dark:border-teal-700 dark:bg-teal-950/70 dark:text-teal-300">
-                  {savedCount} câu
-                </span>
+
+                <h3 className="mt-3 text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base">
+                  Đã lưu
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
+                  Xem và làm lại các câu hỏi đã đánh dấu
+                </p>
               </div>
 
-              <h3 className="mt-3 text-sm font-black tracking-tight text-[#3C3C3C] dark:text-slate-100 sm:mt-4 sm:text-base lg:text-lg">
-                Đã lưu
-              </h3>
-              <p className="mt-1 line-clamp-2 text-[11px] font-bold leading-snug text-[#777777] dark:text-slate-400 sm:text-xs">
-                Xem và làm lại các câu hỏi đã đánh dấu
-              </p>
-            </div>
-
-            <div className="mt-3.5 flex items-center justify-end border-t-2 border-[#F0F0F0] pt-2.5 text-[11px] font-extrabold text-[#00897B] dark:border-slate-700/80 dark:text-teal-300 sm:mt-4 sm:pt-3 sm:text-xs">
-              <span className="inline-flex items-center gap-0.5">
-                <span>Mở ngay</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
-              </span>
-            </div>
-          </button>
-
-          {/* Thông số chi tiết */}
-          <button
-            type="button"
-            onClick={() => onSelectPart?.('stats')}
-            style={{ animationDelay: '290ms' }}
-            className="animate-hub-stagger group card-3d-interactive col-span-2 flex min-w-0 flex-col justify-between rounded-2xl p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 hover:border-[#00CD9C] active:translate-y-[3px] active:border-b-2 active:duration-75 cursor-pointer sm:col-span-1 sm:rounded-3xl sm:border-b-8 sm:p-5 sm:active:border-b-4"
-          >
-            <div className="min-w-0">
-              <div className="flex items-start justify-between gap-2">
-                <div className="icon-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-[#6BE5C7] bg-[#D6FAF0] text-[#009973] transition-transform duration-200 ease-out group-hover:scale-110 sm:h-12 sm:w-12 sm:rounded-2xl">
-                  <BarChart3 className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
-                </div>
-                <span className="shrink-0 rounded-full border border-[#6BE5C7] bg-[#D6FAF0] px-2.5 py-0.5 text-[11px] font-black tabular-nums text-[#009973] dark:border-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-                  {mockStats?.count || 0} lượt thi
+              <div className="mt-3.5 flex items-center justify-end border-t border-slate-100 pt-2.5 text-xs font-semibold text-[#1D4ED8] dark:border-slate-800 dark:text-blue-400">
+                <span className="inline-flex items-center gap-0.5">
+                  <span>Mở ngay</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={2.4} />
                 </span>
               </div>
+            </button>
 
-              <h3 className="mt-3 text-sm font-black tracking-tight text-[#3C3C3C] dark:text-slate-100 sm:mt-4 sm:text-base lg:text-lg">
-                Thông số chi tiết
-              </h3>
-              <p className="mt-1 line-clamp-2 text-[11px] font-bold leading-snug text-[#777777] dark:text-slate-400 sm:text-xs">
-                Thống kê từng Part, thời gian học &amp; lịch sử điểm thi thử
-              </p>
-            </div>
+            {/* Thông số chi tiết */}
+            <button
+              type="button"
+              onClick={() => onSelectPart?.('stats')}
+              className="group card-3d-interactive flex min-w-0 flex-col justify-between rounded-2xl p-4 text-left hover:border-emerald-300 cursor-pointer sm:p-5"
+            >
+              <div className="min-w-0">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-400">
+                    <BarChart3 className="h-5 w-5" strokeWidth={2.2} />
+                  </div>
+                  <span className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-bold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    {mockStats?.count || 0} lượt thi
+                  </span>
+                </div>
 
-            <div className="mt-3.5 flex items-center justify-end border-t-2 border-[#F0F0F0] pt-2.5 text-[11px] font-extrabold text-[#009973] dark:border-slate-700/80 dark:text-emerald-300 sm:mt-4 sm:pt-3 sm:text-xs">
-              <span className="inline-flex items-center gap-0.5">
-                <span>Xem chi tiết</span>
-                <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" strokeWidth={2.5} />
-              </span>
-            </div>
-          </button>
+                <h3 className="mt-3 text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base">
+                  Thông số chi tiết
+                </h3>
+                <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
+                  Thống kê từng Part, thời gian học &amp; lịch sử điểm thi thử
+                </p>
+              </div>
+
+              <div className="mt-3.5 flex items-center justify-end border-t border-slate-100 pt-2.5 text-xs font-semibold text-emerald-700 dark:border-slate-800 dark:text-emerald-400">
+                <span className="inline-flex items-center gap-0.5">
+                  <span>Xem chi tiết</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={2.4} />
+                </span>
+              </div>
+            </button>
+          </div>
         </div>
       </section>
     </div>

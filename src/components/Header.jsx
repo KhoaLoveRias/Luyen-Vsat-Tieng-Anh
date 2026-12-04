@@ -678,7 +678,7 @@ export default function Header({
               ) : (
                 <Timer className="h-3.5 w-3.5 shrink-0" />
               )}
-              <span>{formatTimeMMSS(mockSecondsLeft)}</span>
+              <span className="tabular-nums">{formatTimeMMSS(mockSecondsLeft)}</span>
             </button>
           )}
 
@@ -727,21 +727,8 @@ export default function Header({
   };
 
   return (
-    <header
-      className={`sticky top-0 z-40 safe-area-top w-full border-b-2 bg-white/85 backdrop-blur-md shadow-[0_2px_12px_-4px_rgba(15,23,42,0.08)] ${
-        !isHubView && activeSubject?.accent?.headerBorder
-          ? activeSubject.accent.headerBorder
-          : 'border-b-[#E2E8F0]'
-      }`}
-    >
-      <div
-        aria-hidden="true"
-        className={`h-[3px] w-full bg-gradient-to-r ${
-          !isHubView && activeSubject?.accent?.headerGlow
-            ? activeSubject.accent.headerGlow
-            : 'from-[#1CB0F6] via-[#10B981] to-[#A55EEA]'
-        }`}
-      />
+    <header className="sticky top-0 z-40 safe-area-top w-full border-b border-slate-200 bg-white/95 backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+      <div aria-hidden="true" className="h-[2px] w-full bg-[#1D4ED8]" />
 
       {/* Desktop Subject Top Navbar (>= 768px when inside a subject) */}
       {!isHubView && renderDesktopSubjectNavbar()}
@@ -889,7 +876,7 @@ export default function Header({
               ) : (
                 <Timer className="h-3.5 w-3.5 shrink-0" />
               )}
-              <span>{formatTimeMMSS(mockSecondsLeft)}</span>
+              <span className="tabular-nums">{formatTimeMMSS(mockSecondsLeft)}</span>
             </button>
           )}
 

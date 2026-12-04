@@ -603,15 +603,12 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
           </div>
         </div>
 
-        {/* Center 3 Gamified 3D Stat Tiles */}
+        {/* Schedule Summary Tiles */}
         <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-3">
-          {/* Tile 1: Months Remaining (Most prominent accent color) */}
-          <div
-            style={{ animationDelay: '0ms' }}
-            className="animate-hub-stagger flex flex-col items-center justify-center rounded-2xl border-2 border-b-4 border-[#E58600] bg-gradient-to-b from-[#FFA928] to-[#FF9600] px-2 py-3.5 text-center text-white shadow-sm dark:border-[#B45309] dark:from-[#F59E0B] dark:to-[#D97706] sm:rounded-3xl sm:px-4 sm:py-5"
-          >
+          {/* Tile 1: Months Remaining */}
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#1E40AF] bg-[#1D4ED8] px-2 py-3.5 text-center text-white sm:px-4 sm:py-5">
             <span
-              className={`font-extrabold leading-none tracking-tight tabular-nums drop-shadow-xs ${
+              className={`font-bold leading-none tracking-tight tabular-nums ${
                 isCurrentMonth
                   ? 'text-sm sm:text-2xl'
                   : 'text-2xl sm:text-3xl'
@@ -623,7 +620,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                   ? 'THÁNG NÀY'
                   : padTwo(monthsRemaining)}
             </span>
-            <span className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-white/95 sm:mt-2 sm:text-xs">
+            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-100 sm:mt-2 sm:text-xs">
               {isAllFinished
                 ? 'HOÀN THÀNH'
                 : isCurrentMonth
@@ -633,27 +630,21 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
           </div>
 
           {/* Tile 2: Estimated Month/Year */}
-          <div
-            style={{ animationDelay: '55ms' }}
-            className="animate-hub-stagger flex flex-col items-center justify-center rounded-2xl border-2 border-b-4 border-[#84D8FF] bg-[#EAF7FF] px-2 py-3.5 text-center dark:border-sky-500/45 dark:bg-sky-950/50 sm:rounded-3xl sm:px-4 sm:py-5"
-          >
-            <span className="text-base font-extrabold leading-none tracking-tight tabular-nums text-[#0284C7] dark:text-[#38BDF8] sm:text-2xl">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-2 py-3.5 text-center dark:border-slate-700 dark:bg-slate-800/70 sm:px-4 sm:py-5">
+            <span className="text-base font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-2xl">
               {activeRound.shortMonthYear}
             </span>
-            <span className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-[#1899D6] dark:text-sky-300 sm:mt-2 sm:text-xs">
+            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:mt-2 sm:text-xs">
               THỜI GIAN DỰ KIẾN
             </span>
           </div>
 
           {/* Tile 3: Round Progress */}
-          <div
-            style={{ animationDelay: '110ms' }}
-            className="animate-hub-stagger flex flex-col items-center justify-center rounded-2xl border-2 border-b-4 border-[#CE82FF] bg-[#F0DEFF] px-2 py-3.5 text-center dark:border-purple-500/45 dark:bg-purple-950/50 sm:rounded-3xl sm:px-4 sm:py-5"
-          >
-            <span className="text-base font-extrabold leading-none tracking-tight tabular-nums text-[#7D43C7] dark:text-[#D8B4FE] sm:text-2xl">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-2 py-3.5 text-center dark:border-slate-700 dark:bg-slate-800/70 sm:px-4 sm:py-5">
+            <span className="text-base font-bold leading-none tracking-tight tabular-nums text-[#1D4ED8] dark:text-blue-400 sm:text-2xl">
               ĐỢT {activeRound.round} / {totalRounds}
             </span>
-            <span className="mt-1.5 text-[10px] font-black uppercase tracking-wider text-[#7D43C7] dark:text-purple-300 sm:mt-2 sm:text-xs">
+            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:mt-2 sm:text-xs">
               LỘ TRÌNH KỲ THI
             </span>
           </div>
@@ -723,8 +714,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
               type="button"
               data-sound="nav"
               onClick={() => openSection(card.key)}
-              style={{ animationDelay: `${160 + idx * 55}ms` }}
-              className="animate-hub-stagger group card-3d-interactive w-full rounded-2xl border-2 border-b-4 p-4 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 hover:-translate-y-1 active:translate-y-[3px] active:border-b-2 active:duration-75 sm:rounded-3xl sm:p-5 lg:p-6 cursor-pointer"
+              className="group card-3d-interactive w-full rounded-2xl p-4 text-left hover:border-[#1D4ED8]/50 sm:p-5 lg:p-6 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">

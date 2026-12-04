@@ -246,23 +246,13 @@ export default function ExamBankView({
                   setSelectedSubjectId(subject.id);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                style={{ animationDelay: `${idx * 40}ms` }}
-                className={`animate-hub-stagger group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left transition-[transform,border-color,border-bottom-width,box-shadow] duration-150 sm:rounded-3xl sm:border-b-8 sm:p-4 lg:p-5 ${
+                className={`group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left sm:p-4 lg:p-5 ${
                   subject.locked
                     ? 'cursor-not-allowed opacity-60'
-                    : `cursor-pointer hover:-translate-y-1 active:translate-y-[3px] active:border-b-2 active:duration-75 sm:active:translate-y-[3px] sm:active:border-b-4 ${
-                        subject.accent?.cardBorderHover || 'hover:border-[#1CB0F6]'
-                      }`
+                    : 'cursor-pointer hover:border-[#1D4ED8]/50'
                 }`}
               >
-                <div
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${
-                    subject.accent?.headerGlow || 'from-[#1CB0F6] to-[#10B981]'
-                  }`}
-                />
-
-                <div className="min-w-0 pt-0.5">
+                <div className="min-w-0">
                   <div
                     className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 ${
                       subject.accent?.iconBox || 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'

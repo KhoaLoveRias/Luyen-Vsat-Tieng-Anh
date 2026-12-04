@@ -192,37 +192,18 @@ export default function AuthView({ onPendingProfile }) {
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-slate-50 px-3.5 py-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100 sm:px-6 sm:py-10">
-      {/* Subtle Dot Grid Background */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-70 dark:opacity-35"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(148, 163, 184, 0.36) 1px, transparent 1px)',
-          backgroundSize: '22px 22px',
-        }}
-      />
-
-      {/* Soft Diffused Sky Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-sky-400/12 blur-3xl dark:bg-sky-500/10 md:h-[540px] md:w-[720px]"
-      />
-
       <div className="relative z-10 w-full max-w-md animate-auth-card">
-        <div className="relative overflow-hidden rounded-3xl border-2 border-b-4 border-slate-200/90 border-b-slate-300 bg-[#FFFFFF] p-5 shadow-sm dark:border-slate-800 dark:border-b-slate-950 dark:bg-slate-900 sm:p-7">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-7">
           {/* Brand Header */}
           <div className="text-center">
             <h1 className="sr-only">
-              Nền tảng ôn luyện kỳ thi đánh giá đầu vào đại học V-SAT
+              Ôn thi V-SAT chuẩn cấu trúc — 800+ đề 8 môn, tra cứu điểm chuẩn đại học và luyện lại câu sai
             </h1>
             <div className="flex justify-center">
-              <div className="animate-logo-bob">
-                <VsatLogo variant="header" size="lg" ariaLabel="V-SAT Practice" />
-              </div>
+              <VsatLogo variant="header" size="lg" ariaLabel="V-SAT Practice" />
             </div>
-            <p className="mt-2.5 text-xs font-bold leading-relaxed text-slate-500 dark:text-slate-400">
-              Nền tảng ôn luyện kỳ thi đánh giá đầu vào đại học{' '}
-              <span className="whitespace-nowrap">V-SAT</span>
+            <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
+              Ôn thi V-SAT chuẩn cấu trúc — 800+ đề 8 môn, tra cứu điểm chuẩn đại học &amp; luyện lại câu sai
             </p>
           </div>
 
@@ -247,15 +228,15 @@ export default function AuthView({ onPendingProfile }) {
                 </div>
               )}
 
-              {/* Unified Sky-Blue 2-Tab Switcher */}
+              {/* Unified Primary Cobalt 2-Tab Switcher */}
               <div
                 role="tablist"
                 aria-label="Chế độ tài khoản"
-                className="relative mt-5 grid grid-cols-2 gap-2 rounded-2xl border-2 border-slate-200/90 bg-slate-50 p-1.5 dark:border-slate-800 dark:bg-slate-950/70"
+                className="relative mt-5 grid grid-cols-2 gap-1.5 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-950/70"
               >
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-y-1.5 left-1.5 w-[calc(50%-0.375rem)] rounded-xl border-2 border-b-4 border-sky-600 border-b-sky-700 bg-sky-500 shadow-xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] dark:border-sky-500 dark:border-b-sky-700 ${
+                  className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-[#1D4ED8] shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     tab === 'register' ? 'translate-x-full' : 'translate-x-0'
                   }`}
                 />
@@ -504,7 +485,7 @@ export default function AuthView({ onPendingProfile }) {
                   type="submit"
                   data-sound="nav"
                   disabled={submitting}
-                  className="mt-1 flex h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-b-4 border-sky-600 border-b-sky-700 bg-sky-500 text-sm font-black text-white shadow-xs transition-all hover:bg-sky-400 active:translate-y-[2px] active:border-b-2 disabled:cursor-wait disabled:opacity-70 dark:border-sky-500 dark:border-b-sky-700 dark:hover:bg-sky-400 cursor-pointer"
+                  className="mt-1 flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#1E40AF] bg-[#1D4ED8] text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E40AF] active:translate-y-[1px] disabled:cursor-wait disabled:opacity-70 cursor-pointer"
                 >
                   {submitting ? (
                     <>
