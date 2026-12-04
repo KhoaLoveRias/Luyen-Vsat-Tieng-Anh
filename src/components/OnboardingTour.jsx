@@ -427,14 +427,14 @@ export default function OnboardingTour({ onClose }) {
             key={`pricing-head-${step}`}
             className={`shrink-0 space-y-1.5 text-center ${enterClass}`}
           >
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1 text-[11px] font-bold text-[#1D4ED8] dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200/80 bg-blue-50 px-3 py-1 text-[11px] font-semibold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300">
               <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
               <span>Gói bản quyền V-SAT</span>
             </div>
-            <h2 className="text-xl font-black tracking-tight text-[#1E293B] dark:text-slate-100">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {currentFrame.title}
             </h2>
-            <p className="mx-auto max-w-xs text-xs font-semibold leading-relaxed text-[#64748B] dark:text-slate-400">
+            <p className="mx-auto max-w-xs text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
               {currentFrame.description}
             </p>
           </div>
@@ -459,10 +459,10 @@ export default function OnboardingTour({ onClose }) {
             key={`text-${step}`}
             className={`shrink-0 space-y-2.5 text-center ${enterClass} onboarding-stagger`}
           >
-            <h2 className="text-xl font-black tracking-tight text-[#1E293B] dark:text-slate-100">
+            <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
               {currentFrame.title}
             </h2>
-            <p className="mx-auto max-w-xs text-sm font-semibold leading-relaxed text-[#64748B] dark:text-slate-400">
+            <p className="mx-auto max-w-xs text-sm font-medium leading-relaxed text-slate-600 dark:text-slate-400">
               {currentFrame.description}
             </p>
           </div>
@@ -487,7 +487,7 @@ export default function OnboardingTour({ onClose }) {
                   aria-current={isActive ? 'step' : undefined}
                   className={`h-2 rounded-full transition-all duration-200 cursor-pointer ${
                     isActive
-                      ? 'w-7 bg-[#1D4ED8] dark:bg-blue-400'
+                      ? 'w-7 bg-blue-600 dark:bg-blue-400'
                       : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700 dark:hover:bg-slate-500'
                   }`}
                 />
@@ -529,8 +529,8 @@ export default function OnboardingTour({ onClose }) {
                 data-sound="magic"
                 disabled={isExiting}
                 onClick={() => triggerExit('start')}
-                className={`btn-3d btn-3d-green group inline-flex h-12 min-w-[168px] items-center justify-center gap-2 rounded-2xl px-6 text-sm font-black transition-all duration-200 cursor-pointer ${
-                  exitType === 'start' ? 'scale-95 brightness-110 shadow-lg' : ''
+                className={`btn-3d btn-3d-blue group inline-flex h-12 min-w-[168px] items-center justify-center gap-2 rounded-2xl px-6 text-sm font-semibold shadow-sm transition-all duration-200 cursor-pointer ${
+                  exitType === 'start' ? 'scale-95 brightness-110 shadow-md' : ''
                 }`}
               >
                 <span>Bắt đầu ngay</span>

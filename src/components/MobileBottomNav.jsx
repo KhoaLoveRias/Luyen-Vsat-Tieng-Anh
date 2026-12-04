@@ -65,7 +65,7 @@ export default function MobileBottomNav({
   return createPortal(
     <>
       {/* Fixed Bottom Navigation Bar (< 768px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#E2E8F0] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
         <nav
           aria-label="Điều hướng nhanh trên di động"
           className="grid h-16 grid-cols-5 items-end px-1 pt-1 pb-1.5"
@@ -78,18 +78,18 @@ export default function MobileBottomNav({
             aria-expanded={partSheetOpen}
             className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
               partSheetOpen
-                ? 'text-[#1899D6] dark:text-sky-400'
-                : 'text-[#64748B] hover:text-[#3C3C3C] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <span
               className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
-                partSheetOpen ? 'bg-[#DDF4FF] dark:bg-sky-950/70' : ''
+                partSheetOpen ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Layers className="h-[18px] w-[18px]" strokeWidth={2.4} />
+              <Layers className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
-            <span className="text-[10px] font-extrabold leading-none tracking-tight">
+            <span className="text-[10px] font-semibold leading-none tracking-tight">
               Luyện Part
             </span>
           </button>
@@ -104,18 +104,18 @@ export default function MobileBottomNav({
             }}
             className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
               isExamBankActive
-                ? 'text-[#059669] dark:text-emerald-400'
-                : 'text-[#64748B] hover:text-[#3C3C3C] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <span
               className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
-                isExamBankActive ? 'bg-[#D1FAE5] dark:bg-emerald-950/70' : ''
+                isExamBankActive ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Library className="h-[18px] w-[18px]" strokeWidth={2.4} />
+              <Library className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
-            <span className="text-[10px] font-extrabold leading-none tracking-tight">
+            <span className="text-[10px] font-semibold leading-none tracking-tight">
               Kho đề
             </span>
           </button>
@@ -132,10 +132,10 @@ export default function MobileBottomNav({
               aria-label="Về màn hình Chọn môn"
               className="flex flex-col items-center justify-center gap-0.5 cursor-pointer group"
             >
-              <span className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-lg ring-4 ring-white transition-transform duration-150 group-active:scale-95 dark:ring-slate-900">
-                <Home className="h-6 w-6" strokeWidth={2.5} />
+              <span className="-mt-5 flex h-13 w-13 items-center justify-center rounded-full border border-blue-700 bg-blue-600 text-white shadow-sm ring-4 ring-white transition-colors duration-150 group-hover:bg-blue-700 group-active:scale-95 dark:ring-slate-900">
+                <Home className="h-5 w-5" strokeWidth={2.4} />
               </span>
-              <span className="text-[10px] font-black leading-none text-[#1899D6] dark:text-sky-400">
+              <span className="text-[10px] font-bold leading-none text-blue-600 dark:text-blue-400">
                 Home
               </span>
             </button>
@@ -151,17 +151,21 @@ export default function MobileBottomNav({
             }}
             className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
               isMockActive
-                ? 'text-[#EA2B2B] dark:text-rose-400'
-                : 'text-[#64748B] hover:text-[#3C3C3C] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
-            <span className="relative flex h-7 w-10 items-center justify-center rounded-xl">
-              <Timer className="h-[18px] w-[18px]" strokeWidth={2.4} />
-              <span className="absolute -top-1 -right-2 rounded-full bg-[#FF4B4B] px-1.5 py-0.5 text-[9px] font-black leading-none text-white shadow-xs">
+            <span
+              className={`relative flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+                isMockActive ? 'bg-blue-50 dark:bg-blue-950/70' : ''
+              }`}
+            >
+              <Timer className="h-[18px] w-[18px]" strokeWidth={2.3} />
+              <span className="absolute -top-1 -right-2 rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-bold tabular-nums leading-none text-white shadow-xs">
                 {mockMinutes}p
               </span>
             </span>
-            <span className="text-[10px] font-extrabold leading-none tracking-tight">
+            <span className="text-[10px] font-semibold leading-none tracking-tight">
               Thi thử
             </span>
           </button>
@@ -176,18 +180,18 @@ export default function MobileBottomNav({
             }}
             className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
               isSettingsActive
-                ? 'text-[#1899D6] dark:text-sky-400'
-                : 'text-[#64748B] hover:text-[#3C3C3C] dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'text-blue-600 dark:text-blue-400'
+                : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
             }`}
           >
             <span
               className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
-                isSettingsActive ? 'bg-[#DDF4FF] dark:bg-sky-950/70' : ''
+                isSettingsActive ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Settings className="h-[18px] w-[18px]" strokeWidth={2.4} />
+              <Settings className="h-[18px] w-[18px]" strokeWidth={2.3} />
             </span>
-            <span className="text-[10px] font-extrabold leading-none tracking-tight">
+            <span className="text-[10px] font-semibold leading-none tracking-tight">
               Cài đặt
             </span>
           </button>
@@ -212,10 +216,10 @@ export default function MobileBottomNav({
 
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F1F5F9] dark:border-slate-800">
               <div className="min-w-0">
-                <h2 className="text-base font-black text-[#3C3C3C] dark:text-slate-100">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Chọn phần luyện tập
                 </h2>
-                <p className="truncate text-xs font-bold text-[#777777] dark:text-slate-400">
+                <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-400">
                   {activeSubject?.brandTitle || activeSubject?.name || 'V-SAT'}
                 </p>
               </div>
@@ -252,17 +256,17 @@ export default function MobileBottomNav({
                         <Icon className="h-5 w-5" strokeWidth={2.5} />
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-black text-[#3C3C3C] dark:text-slate-100">
+                        <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
                           {part.label}
                         </p>
                         {part.subtitle && (
-                          <p className="mt-0.5 truncate text-[11px] font-bold text-[#777777] dark:text-slate-400">
+                          <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
                             {part.subtitle}
                           </p>
                         )}
                       </div>
                     </div>
-                    <ArrowRight className={`h-4 w-4 shrink-0 ${theme.accentText}`} strokeWidth={2.5} />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.4} />
                   </button>
                 );
               })}

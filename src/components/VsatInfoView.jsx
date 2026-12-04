@@ -275,13 +275,13 @@ const REGION_FILTERS = ['Tất cả', 'Miền Nam', 'Miền Bắc', 'Miền Trun
 
 const ROUND_STATUS_BADGE_STYLES = {
   reg_open:
-    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
+    'border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
   reg_upcoming:
-    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300',
+    'border-amber-200/80 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300',
   exam_ongoing:
-    'border-[#1D4ED8] bg-[#1D4ED8] text-white dark:border-blue-500 dark:bg-blue-600 dark:text-white',
+    'border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300',
   exam_upcoming:
-    'border-blue-200 bg-blue-50 text-[#1D4ED8] dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300',
+    'border-blue-200/80 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300',
   ended:
     'border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400',
 };
@@ -439,10 +439,10 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                         type="button"
                         data-sound="tick"
                         onClick={() => setRegionFilter(region)}
-                        className={`rounded-xl border-2 border-b-4 px-3 py-1.5 text-xs font-black transition-all active:translate-y-[1px] active:border-b-2 cursor-pointer ${
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                           isSelected
-                            ? 'border-[#8854D0] bg-[#A55EEA] text-white'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#555555] hover:border-[#CE82FF]'
+                            ? 'border-blue-700 bg-blue-600 text-white shadow-xs'
+                            : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                         }`}
                       >
                         {region}
@@ -573,34 +573,49 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
       </div>
 
       {/* 1. Lịch tổ chức kỳ thi V-SAT 2027 (08 đợt thi) */}
-      <section className="card-3d rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6">
         {/* Schedule Header + Live Countdown */}
-        <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-xl border border-blue-200/80 bg-gradient-to-br from-white to-blue-50/50 p-3.5 dark:border-blue-800/60 dark:from-slate-900 dark:to-blue-950/30 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-[#1D4ED8] dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-400">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-400">
               <CalendarClock className="h-5 w-5" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
               <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
                 Lịch tổ chức kỳ thi V-SAT 2027
               </h1>
-              <p className="mt-0.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400 sm:text-sm">
+              <p className="mt-0.5 text-xs font-medium tabular-nums text-slate-600 dark:text-slate-400 sm:text-sm">
                 08 đợt thi · Từ tháng 12/2026 đến tháng 07/2027
               </p>
             </div>
           </div>
 
-          <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs font-bold tabular-nums text-[#1D4ED8] dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300 sm:self-center">
+          <div className="inline-flex shrink-0 flex-wrap items-center gap-2 self-start sm:self-center">
             {isAllFinished ? (
-              <span>Đã hoàn thành 08 đợt thi</span>
+              <span className="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                Đã hoàn thành 08 đợt thi
+              </span>
             ) : isExamOngoing ? (
-              <span>
-                Đang thi {activeRound.label} · {activeRound.examRangeLabel}
+              <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-blue-50 px-3 py-1.5 text-xs font-bold tabular-nums text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                <span>
+                  Đang thi {activeRound.label} · {activeRound.examRangeLabel}
+                </span>
               </span>
             ) : (
-              <span>
-                Còn <strong className="font-black text-red-600 dark:text-red-400">{daysRemaining} ngày</strong> tới {activeRound.label} ({activeRound.examStartLabel})
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center rounded-lg border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-bold tabular-nums text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300 sm:text-sm">
+                  {daysRemaining} ngày
+                </span>
+                <div className="text-left leading-tight">
+                  <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    nữa đến {activeRound.label}
+                  </p>
+                  <p className="text-[11px] font-medium tabular-nums text-slate-600 dark:text-slate-400">
+                    {activeRound.examRangeLabel}
+                  </p>
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -617,7 +632,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                 key={item.round}
                 className={`rounded-xl border p-3.5 transition-colors ${
                   item.isHighlighted
-                    ? 'border-blue-300 bg-blue-50/40 dark:border-blue-500/60 dark:bg-blue-950/25'
+                    ? 'border-blue-200/90 bg-blue-50/35 dark:border-blue-500/60 dark:bg-blue-950/25'
                     : isEnded
                       ? 'border-slate-200 bg-slate-50/70 opacity-65 dark:border-slate-800 dark:bg-slate-900/50'
                       : 'border-slate-200 bg-white dark:border-slate-700/80 dark:bg-slate-900'
@@ -627,7 +642,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                   <span
                     className={`text-sm font-bold tabular-nums ${
                       item.isHighlighted
-                        ? 'text-[#1D4ED8] dark:text-blue-400'
+                        ? 'text-blue-700 dark:text-blue-400'
                         : isEnded
                           ? 'text-slate-500 dark:text-slate-400'
                           : 'text-slate-900 dark:text-slate-100'
@@ -637,9 +652,12 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                   </span>
 
                   <span
-                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
                   >
-                    {item.roundStatusLabel}
+                    {item.roundStatus === 'exam_ongoing' && (
+                      <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                    )}
+                    <span>{item.roundStatusLabel}</span>
                   </span>
                 </div>
 
@@ -675,18 +693,18 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
 
         {/* Khối Lưu ý chung */}
         <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700/80 dark:bg-slate-800/60 sm:p-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200 sm:text-sm">
-            <Info className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-blue-400" strokeWidth={2.2} />
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+            <Info className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.2} />
             <span>Lưu ý chung</span>
           </div>
           <ul className="mt-2 space-y-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
             <li>
               • Lệ phí thi tham khảo: Ngữ văn{' '}
-              <strong className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
+              <strong className="font-bold tabular-nums text-slate-900 dark:text-slate-100">
                 240.000đ / môn / lượt thi
               </strong>
               ; các môn còn lại{' '}
-              <strong className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
+              <strong className="font-bold tabular-nums text-slate-900 dark:text-slate-100">
                 170.000đ / môn / lượt thi
               </strong>
               .

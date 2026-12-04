@@ -131,12 +131,16 @@
   }
 
   .btn-3d-blue {
-    background-color: #1d4ed8;
-    border-color: #1e40af;
+    background-color: #2563eb;
+    border-color: #1d4ed8;
     color: #ffffff;
   }
 
   .btn-3d-blue:hover:not(:disabled) {
+    background-color: #1d4ed8;
+  }
+
+  .btn-3d-blue:active:not(:disabled) {
     background-color: #1e40af;
   }
 
@@ -151,23 +155,23 @@
   }
 
   .btn-3d-coral {
-    background-color: #dc2626;
-    border-color: #b91c1c;
+    background-color: #e11d48;
+    border-color: #be123c;
     color: #ffffff;
   }
 
   .btn-3d-coral:hover:not(:disabled) {
-    background-color: #b91c1c;
+    background-color: #be123c;
   }
 
   .btn-3d-purple {
-    background-color: #1d4ed8;
-    border-color: #1e40af;
+    background-color: #2563eb;
+    border-color: #1d4ed8;
     color: #ffffff;
   }
 
   .btn-3d-purple:hover:not(:disabled) {
-    background-color: #1e40af;
+    background-color: #1d4ed8;
   }
 
   .btn-3d-white {
@@ -179,6 +183,10 @@
   .btn-3d-white:hover:not(:disabled) {
     background-color: #f8fafc;
     border-color: #cbd5e1;
+  }
+
+  .btn-3d-white:active:not(:disabled) {
+    background-color: #f1f5f9;
   }
 }
 

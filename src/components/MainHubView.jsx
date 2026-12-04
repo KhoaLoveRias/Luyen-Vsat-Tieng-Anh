@@ -34,50 +34,50 @@ const SUBJECT_ICON_MAP = {
 const SUBJECT_CARD_STYLES = {
   math: {
     iconBox:
-      'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/60',
-    cardHover: 'hover:border-blue-300 dark:hover:border-blue-500/60',
+      'bg-blue-50 text-blue-600 border-blue-100/80 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/60',
+    cardHover: 'hover:border-blue-300/90 dark:hover:border-blue-500/60',
   },
   literature: {
     iconBox:
-      'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-900/60',
-    cardHover: 'hover:border-rose-300 dark:hover:border-rose-500/60',
+      'bg-rose-50 text-rose-600 border-rose-100/80 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-900/60',
+    cardHover: 'hover:border-rose-300/90 dark:hover:border-rose-500/60',
   },
   english: {
     iconBox:
-      'bg-sky-50 text-sky-600 border-sky-100 dark:bg-sky-950/50 dark:text-sky-400 dark:border-sky-900/60',
-    cardHover: 'hover:border-sky-300 dark:hover:border-sky-500/60',
+      'bg-sky-50 text-sky-600 border-sky-100/80 dark:bg-sky-950/50 dark:text-sky-400 dark:border-sky-900/60',
+    cardHover: 'hover:border-sky-300/90 dark:hover:border-sky-500/60',
   },
   physics: {
     iconBox:
-      'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-900/60',
-    cardHover: 'hover:border-indigo-300 dark:hover:border-indigo-500/60',
+      'bg-indigo-50 text-indigo-600 border-indigo-100/80 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-900/60',
+    cardHover: 'hover:border-indigo-300/90 dark:hover:border-indigo-500/60',
   },
   chemistry: {
     iconBox:
-      'bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-950/50 dark:text-orange-400 dark:border-orange-900/60',
-    cardHover: 'hover:border-orange-300 dark:hover:border-orange-500/60',
+      'bg-orange-50 text-orange-600 border-orange-100/80 dark:bg-orange-950/50 dark:text-orange-400 dark:border-orange-900/60',
+    cardHover: 'hover:border-orange-300/90 dark:hover:border-orange-500/60',
   },
   biology: {
     iconBox:
-      'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/60',
-    cardHover: 'hover:border-emerald-300 dark:hover:border-emerald-500/60',
+      'bg-emerald-50 text-emerald-600 border-emerald-100/80 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/60',
+    cardHover: 'hover:border-emerald-300/90 dark:hover:border-emerald-500/60',
   },
   history: {
     iconBox:
-      'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-900/60',
-    cardHover: 'hover:border-amber-300 dark:hover:border-amber-500/60',
+      'bg-amber-50 text-amber-600 border-amber-100/80 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-900/60',
+    cardHover: 'hover:border-amber-300/90 dark:hover:border-amber-500/60',
   },
   geography: {
     iconBox:
-      'bg-teal-50 text-teal-600 border-teal-100 dark:bg-teal-950/50 dark:text-teal-400 dark:border-teal-900/60',
-    cardHover: 'hover:border-teal-300 dark:hover:border-teal-500/60',
+      'bg-teal-50 text-teal-600 border-teal-100/80 dark:bg-teal-950/50 dark:text-teal-400 dark:border-teal-900/60',
+    cardHover: 'hover:border-teal-300/90 dark:hover:border-teal-500/60',
   },
 };
 
 const DEFAULT_SUBJECT_CARD_STYLE = {
   iconBox:
-    'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/60',
-  cardHover: 'hover:border-blue-300 dark:hover:border-blue-500/60',
+    'bg-blue-50 text-blue-600 border-blue-100/80 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/60',
+  cardHover: 'hover:border-blue-300/90 dark:hover:border-blue-500/60',
 };
 
 export default function MainHubView({
@@ -137,7 +137,7 @@ export default function MainHubView({
               <UserAvatar avatarId={avatarId} size="lg" />
               <div className="min-w-0">
                 <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
-                  Xin chào, <span className="text-[#1D4ED8] dark:text-blue-400">{displayName}</span>
+                  Xin chào, <span className="text-blue-600 dark:text-blue-400">{displayName}</span>
                 </h1>
                 <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
                   Ôn thi V-SAT chuẩn cấu trúc — chọn môn học để luyện từng phần hoặc làm đề thi thử bấm giờ.
@@ -152,7 +152,7 @@ export default function MainHubView({
                 onClick={onLogout}
                 title="Đăng xuất"
                 aria-label="Đăng xuất"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white text-slate-500 hover:text-red-600 cursor-pointer sm:h-10 sm:w-10"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-rose-900/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer sm:h-10 sm:w-10"
               >
                 <LogOut className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
               </button>
@@ -163,38 +163,44 @@ export default function MainHubView({
         {/* Thanh đếm ngược kỳ thi V-SAT & Tra cứu điểm chuẩn */}
         <section
           aria-label="Đếm ngược kỳ thi V-SAT"
-          className="card-3d flex items-center justify-between gap-3 rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4"
+          className="flex items-center justify-between gap-3 rounded-2xl border border-blue-200/80 bg-gradient-to-br from-white to-blue-50/50 px-4 py-3.5 shadow-xs dark:border-blue-800/60 dark:from-slate-900 dark:to-blue-950/30 sm:px-5 sm:py-4"
         >
           <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#1D4ED8] dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400 sm:h-11 sm:w-11">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-400 sm:h-11 sm:w-11">
               <CalendarClock className="h-5 w-5" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold leading-snug tabular-nums text-slate-900 dark:text-slate-100 sm:text-sm">
-                {isAllFinished ? (
-                  <>Đã hoàn thành lộ trình 8 đợt thi V-SAT 2027</>
-                ) : isExamOngoing ? (
-                  <>
-                    Đang thi V-SAT{' '}
-                    <span className="text-[#1D4ED8] dark:text-blue-400">{activeRound.label}</span>{' '}
-                    <span className="font-medium text-slate-500 dark:text-slate-400">
-                      ({activeRound.examRangeLabel})
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    Còn{' '}
-                    <span className="text-red-600 dark:text-red-400">{daysRemaining} ngày</span>{' '}
-                    tới V-SAT{' '}
-                    <span className="text-[#1D4ED8] dark:text-blue-400">{activeRound.label}</span>{' '}
-                    <span className="font-medium text-slate-500 dark:text-slate-400">
-                      ({activeRound.examStartLabel})
-                    </span>
-                  </>
-                )}
-              </p>
-              <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Lịch 8 đợt thi V-SAT 2027 &amp; tra cứu trường đại học
+              {isAllFinished ? (
+                <p className="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-sm">
+                  Đã hoàn thành lộ trình 8 đợt thi V-SAT 2027
+                </p>
+              ) : isExamOngoing ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200/80 bg-blue-50 px-2 py-0.5 text-xs font-bold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
+                    Đang thi
+                  </span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+                    {activeRound.label}
+                  </span>
+                  <span className="text-xs font-medium tabular-nums text-slate-600 dark:text-slate-400">
+                    ({activeRound.examRangeLabel})
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="inline-flex items-center rounded-lg border border-blue-100 bg-blue-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/70 dark:text-blue-300 sm:text-sm">
+                    {daysRemaining} ngày
+                  </span>
+                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100 sm:text-sm">
+                    nữa đến {activeRound.label}
+                  </span>
+                </div>
+              )}
+              <p className="mt-1 text-[11px] font-medium tabular-nums text-slate-600 dark:text-slate-400 sm:text-xs">
+                {!isAllFinished && !isExamOngoing
+                  ? `Ngày thi: ${activeRound.examRangeLabel}`
+                  : 'Lịch 8 đợt thi V-SAT 2027 & tra cứu trường ĐH'}
               </p>
             </div>
           </div>
@@ -203,7 +209,7 @@ export default function MainHubView({
             type="button"
             data-sound="nav"
             onClick={() => onOpenVsatInfo?.()}
-            className="group inline-flex h-9 shrink-0 items-center gap-1 rounded-xl btn-3d btn-3d-blue px-3 text-xs whitespace-nowrap sm:h-10 sm:px-3.5 sm:text-sm cursor-pointer"
+            className="group inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 whitespace-nowrap sm:h-10 sm:px-3.5 sm:text-sm cursor-pointer"
           >
             <span>Tra cứu</span>
             <ChevronRight
@@ -285,12 +291,12 @@ export default function MainHubView({
 
                 <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-slate-800">
                   {isLocked ? (
-                    <div className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-100 px-2 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 sm:h-10 sm:px-3">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 dark:text-slate-500 sm:text-sm">
                       <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                       <span>Đang cập nhật</span>
                     </div>
                   ) : (
-                    <div className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-blue px-2 text-xs sm:h-10 sm:px-3 sm:text-sm">
+                    <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 transition-colors group-hover:text-blue-700 dark:text-blue-400 dark:group-hover:text-blue-300 sm:text-sm">
                       <span>Vào ôn luyện</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 sm:h-4 sm:w-4"

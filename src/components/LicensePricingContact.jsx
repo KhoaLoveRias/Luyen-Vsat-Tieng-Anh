@@ -118,12 +118,12 @@ export default function LicensePricingContact({ compact = false, className = '' 
                 compact ? 'px-2 py-2.5' : 'px-2.5 py-3'
               } ${
                 isFeatured
-                  ? 'border-2 border-blue-700 bg-blue-50/50 shadow-xs dark:border-blue-500 dark:bg-blue-950/35'
+                  ? 'border-2 border-blue-600 bg-blue-50/50 shadow-xs dark:border-blue-500 dark:bg-blue-950/35'
                   : 'border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'
               }`}
             >
               {plan.badge && (
-                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-blue-700 px-2 py-0.5 text-[9.5px] font-bold tracking-tight text-white shadow-xs dark:bg-blue-600">
+                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-blue-600 px-2 py-0.5 text-[9.5px] font-semibold tracking-tight text-white shadow-xs dark:bg-blue-500">
                   {plan.badge}
                 </span>
               )}

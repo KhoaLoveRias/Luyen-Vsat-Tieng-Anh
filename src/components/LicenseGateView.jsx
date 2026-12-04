@@ -167,7 +167,7 @@ export default function LicenseGateView({
                 </>
               ) : (
                 <>
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#1D4ED8] dark:text-blue-400" strokeWidth={2.2} />
+                  <ShieldCheck className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" strokeWidth={2.2} />
                   <span>Yêu cầu kích hoạt tài khoản</span>
                 </>
               )}
@@ -223,7 +223,7 @@ export default function LicenseGateView({
                   autoCorrect="off"
                   spellCheck={false}
                   maxLength={19}
-                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3.5 font-mono text-[16px] font-semibold tracking-wider text-slate-900 uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-colors focus:border-[#1D4ED8] focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-400"
+                  className="h-11 w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3.5 font-mono text-[16px] font-semibold tracking-wider text-slate-900 uppercase placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-colors focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-400"
                 />
               </div>
               <p className="mt-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -234,7 +234,7 @@ export default function LicenseGateView({
             {error && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+                className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
               >
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
                 <span>{error}</span>
@@ -245,7 +245,7 @@ export default function LicenseGateView({
               type="submit"
               data-sound="nav"
               disabled={submitting || cleanCode.length !== 16}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#1E40AF] bg-[#1D4ED8] text-sm font-semibold text-white shadow-xs transition-colors hover:bg-[#1E40AF] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               {submitting ? (
                 <>
@@ -274,7 +274,7 @@ export default function LicenseGateView({
                 type="button"
                 data-sound="back"
                 onClick={onLogout}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:text-red-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-700 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-rose-900/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" strokeWidth={2.2} />
                 <span>Đăng xuất / Đổi tài khoản</span>
