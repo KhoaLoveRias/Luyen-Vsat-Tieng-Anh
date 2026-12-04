@@ -14,6 +14,7 @@ import {
   normalizeLicenseKey,
 } from '../utils/license';
 import VsatLogo from './VsatLogo';
+import LicensePricingContact from './LicensePricingContact';
 
 export default function LicenseGateView({
   userProfile = null,
@@ -179,6 +180,13 @@ export default function LicenseGateView({
               )}
             </button>
           </form>
+
+          <div className="mt-5 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <p className="mb-1 text-center text-xs font-bold text-slate-700 dark:text-slate-200">
+              Bảng giá gói ôn thi V-SAT
+            </p>
+            <LicensePricingContact compact />
+          </div>
 
           {onLogout && (
             <div className="mt-5 border-t border-slate-100 pt-4 text-center dark:border-slate-800">

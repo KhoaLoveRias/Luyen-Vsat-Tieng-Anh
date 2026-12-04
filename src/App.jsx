@@ -146,8 +146,13 @@ import {
 import { getLicenseStatus, redeemLicenseKey } from './utils/license';
 
 const ONBOARDING_SESSION_STORAGE_KEY = 'vsat_onboarding_seen_session_v1';
+const ONBOARDING_UNLICENSED_SESSION_PREFIX = 'vsat_onboarding_unlicensed_seen_';
 const LEGACY_ONBOARDING_LOCAL_STORAGE_KEY = 'vsat_onboarding_seen_v1';
 const MOBILE_ONBOARDING_MEDIA_QUERY = '(max-width: 767px)';
+
+function getUnlicensedOnboardingStorageKey(uid) {
+  return `${ONBOARDING_UNLICENSED_SESSION_PREFIX}${uid}`;
+}
 
 function mapPasswordUpdateError(error) {
   const code = error?.code || '';
@@ -2190,6 +2195,7 @@ export default function App() {
     setMockStatus('idle');
     setMockExam(null);
     setMockResult(null);
+    setShowOnboarding(false);
   }, [isExamLocked, reloadSubjectStateFromStorage, showToast]);
 
   const handleExitMock = useCallback(() => {
@@ -2234,6 +2240,26 @@ export default function App() {
     return window.matchMedia(MOBILE_ONBOARDING_MEDIA_QUERY).matches;
   });
   const hasEvaluatedOnboardingRef = useRef(false);
+  const seenUnlicensedUidsRef = useRef(new Set());
+
+  const hasSeenUnlicensedOnboarding = useCallback((uid) => {
+    if (!uid) return true;
+    if (seenUnlicensedUidsRef.current.has(uid)) return true;
+    try {
+      return window.sessionStorage.getItem(getUnlicensedOnboardingStorageKey(uid)) === 'true';
+    } catch {
+      return false;
+    }
+  }, []);
+
+  const isUnlicensedAccount =
+    Boolean(user?.uid) &&
+    isFirebaseConfigured &&
+    !isAdmin &&
+    !authLoading &&
+    maintenanceConfigLoaded &&
+    licenseLoaded &&
+    !licenseStatus.isActive;
 
   // Track mobile-only viewport (< 768px) and auto-close tour if resized to desktop
   useEffect(() => {
@@ -2261,7 +2287,7 @@ export default function App() {
     return () => mediaQuery.removeListener(handleMediaChange);
   }, []);
 
-  // Evaluate auto-onboarding strictly once when initial authLoading finishes (mobile-only)
+  // Evaluate guest auto-onboarding strictly once when initial authLoading finishes (mobile-only)
   useLayoutEffect(() => {
     if (authLoading || hasEvaluatedOnboardingRef.current) return;
     hasEvaluatedOnboardingRef.current = true;
@@ -2287,6 +2313,20 @@ export default function App() {
     }
   }, [authLoading, isMobileViewport, user, showMaintenanceOverlay]);
 
+  // Trigger onboarding once per session+uid after login when account has no valid license (mobile-only)
+  useLayoutEffect(() => {
+    if (!isUnlicensedAccount || !isMobileViewport || showMaintenanceOverlay) return;
+    if (!hasSeenUnlicensedOnboarding(user.uid)) {
+      setShowOnboarding(true);
+    }
+  }, [
+    isUnlicensedAccount,
+    isMobileViewport,
+    showMaintenanceOverlay,
+    user?.uid,
+    hasSeenUnlicensedOnboarding,
+  ]);
+
   useEffect(() => {
     if (showMaintenanceOverlay) {
       setShowOnboarding(false);
@@ -2294,14 +2334,24 @@ export default function App() {
   }, [showMaintenanceOverlay]);
 
   const handleCloseOnboarding = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(ONBOARDING_SESSION_STORAGE_KEY, 'true');
-      window.localStorage.removeItem(LEGACY_ONBOARDING_LOCAL_STORAGE_KEY);
-    } catch {
-      // Ignore storage errors in restricted modes
+    const currentUser = userRef.current;
+    if (currentUser?.uid && isFirebaseConfigured && !isAdmin && !licenseStatus.isActive) {
+      seenUnlicensedUidsRef.current.add(currentUser.uid);
+      try {
+        window.sessionStorage.setItem(getUnlicensedOnboardingStorageKey(currentUser.uid), 'true');
+      } catch {
+        // Ignore storage errors in restricted modes
+      }
+    } else {
+      try {
+        window.sessionStorage.setItem(ONBOARDING_SESSION_STORAGE_KEY, 'true');
+        window.localStorage.removeItem(LEGACY_ONBOARDING_LOCAL_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors in restricted modes
+      }
     }
     setShowOnboarding(false);
-  }, []);
+  }, [isAdmin, licenseStatus.isActive]);
 
   const handleOpenOnboarding = useCallback(() => {
     if (!isMobileViewport || showMaintenanceOverlay) return;
@@ -2424,6 +2474,24 @@ export default function App() {
   }
 
   if (isFirebaseConfigured && !isAdmin && !licenseStatus.isActive) {
+    const shouldShowUnlicensedTour =
+      isMobileViewport &&
+      !showMaintenanceOverlay &&
+      (showOnboarding || !hasSeenUnlicensedOnboarding(user.uid));
+
+    if (shouldShowUnlicensedTour) {
+      return (
+        <div className="min-h-screen bg-study-canvas dark:bg-slate-950">
+          {showOnboarding && (
+            <OnboardingTour
+              key={`unlicensed-${user.uid}`}
+              onClose={handleCloseOnboarding}
+            />
+          )}
+        </div>
+      );
+    }
+
     return (
       <LicenseGateView
         userProfile={userProfile}

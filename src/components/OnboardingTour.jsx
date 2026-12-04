@@ -13,8 +13,10 @@ import {
   Languages,
   RotateCcw,
   Search,
+  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import LicensePricingContact from './LicensePricingContact';
 
 function IntroIllustration() {
   return (
@@ -251,6 +253,13 @@ const ONBOARDING_FRAMES = [
     description:
       'Theo dõi sát các đợt thi V-SAT sắp tới và tự động gom câu từng làm sai để ôn chắc trước ngày thi.',
   },
+  {
+    id: 5,
+    type: 'pricing',
+    title: 'Bảng giá gói ôn thi V-SAT',
+    description:
+      'Mở khóa toàn bộ kho đề, chấm tự luận & tra cứu điểm chuẩn',
+  },
 ];
 
 export default function OnboardingTour({ onClose }) {
@@ -263,6 +272,7 @@ export default function OnboardingTour({ onClose }) {
   const totalSteps = ONBOARDING_FRAMES.length;
   const currentFrame = ONBOARDING_FRAMES[step];
   const CurrentIllustration = currentFrame.Illustration;
+  const isPricingFrame = currentFrame.type === 'pricing';
   const isFirstStep = step === 0;
   const isLastStep = step === totalSteps - 1;
   const isExiting = exitType !== null;
@@ -410,27 +420,54 @@ export default function OnboardingTour({ onClose }) {
         )}
       </header>
 
-      {/* Main Content: Vector Illustration (top) + Staggered Centered Text (bottom) */}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-6 py-2">
-        <div
-          key={`illus-${step}`}
-          className={`flex min-h-0 flex-1 items-center justify-center ${enterClass}`}
-        >
-          <CurrentIllustration />
-        </div>
+      {/* Main Content: Vector Illustration (Frames 1-4) or Pricing & Contact (Frame 5) */}
+      {isPricingFrame ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 px-5 py-2">
+          <div
+            key={`pricing-head-${step}`}
+            className={`shrink-0 space-y-1.5 text-center ${enterClass}`}
+          >
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/70 px-3 py-1 text-[11px] font-bold text-[#1D4ED8] dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300">
+              <ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
+              <span>Gói bản quyền V-SAT</span>
+            </div>
+            <h2 className="text-xl font-black tracking-tight text-[#1E293B] dark:text-slate-100">
+              {currentFrame.title}
+            </h2>
+            <p className="mx-auto max-w-xs text-xs font-semibold leading-relaxed text-[#64748B] dark:text-slate-400">
+              {currentFrame.description}
+            </p>
+          </div>
 
-        <div
-          key={`text-${step}`}
-          className={`shrink-0 space-y-2.5 text-center ${enterClass} onboarding-stagger`}
-        >
-          <h2 className="text-xl font-black tracking-tight text-[#1E293B] dark:text-slate-100">
-            {currentFrame.title}
-          </h2>
-          <p className="mx-auto max-w-xs text-sm font-semibold leading-relaxed text-[#64748B] dark:text-slate-400">
-            {currentFrame.description}
-          </p>
+          <div
+            key={`pricing-body-${step}`}
+            className={`w-full max-w-sm shrink-0 ${enterClass} onboarding-stagger`}
+          >
+            <LicensePricingContact compact />
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-6 px-6 py-2">
+          <div
+            key={`illus-${step}`}
+            className={`flex min-h-0 flex-1 items-center justify-center ${enterClass}`}
+          >
+            <CurrentIllustration />
+          </div>
+
+          <div
+            key={`text-${step}`}
+            className={`shrink-0 space-y-2.5 text-center ${enterClass} onboarding-stagger`}
+          >
+            <h2 className="text-xl font-black tracking-tight text-[#1E293B] dark:text-slate-100">
+              {currentFrame.title}
+            </h2>
+            <p className="mx-auto max-w-xs text-sm font-semibold leading-relaxed text-[#64748B] dark:text-slate-400">
+              {currentFrame.description}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Footer Controls: Pagination Dots + Back / Next / Start Now */}
       <footer className="shrink-0 px-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
