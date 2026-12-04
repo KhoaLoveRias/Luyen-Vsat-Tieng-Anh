@@ -4,7 +4,6 @@ import {
   Building2,
   CalendarClock,
   CheckCircle2,
-  ChevronDown,
   ChevronRight,
   ClipboardList,
   GraduationCap,
@@ -17,7 +16,6 @@ import {
 import {
   DEFAULT_VSAT_ROUNDS,
   getUpcomingVsatSchedule,
-  padTwo,
 } from '../utils/vsatSchedule';
 
 const REGISTRATION_STEPS = [
@@ -275,11 +273,23 @@ const MENU_CARDS = [
 
 const REGION_FILTERS = ['Tất cả', 'Miền Nam', 'Miền Bắc', 'Miền Trung'];
 
+const ROUND_STATUS_BADGE_STYLES = {
+  reg_open:
+    'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300',
+  reg_upcoming:
+    'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300',
+  exam_ongoing:
+    'border-[#1D4ED8] bg-[#1D4ED8] text-white dark:border-blue-500 dark:bg-blue-600 dark:text-white',
+  exam_upcoming:
+    'border-blue-200 bg-blue-50 text-[#1D4ED8] dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300',
+  ended:
+    'border-slate-200 bg-slate-100 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400',
+};
+
 export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS }) {
   const [now, setNow] = useState(() => new Date());
   const [activeSection, setActiveSection] = useState('hub'); // 'hub' | 'guide' | 'universities' | 'venues'
   const [navDirection, setNavDirection] = useState('forward'); // 'forward' | 'back'
-  const [showSchedule, setShowSchedule] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState('Tất cả');
 
@@ -311,11 +321,10 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
 
   const {
     activeRound,
-    totalRounds,
-    monthsRemaining,
-    isCurrentMonth,
+    daysRemaining,
+    isExamOngoing,
     isAllFinished,
-    remainingRounds,
+    roundsWithStatus,
   } = schedule;
 
   const openSection = (sectionKey) => {
@@ -563,144 +572,132 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
         </span>
       </div>
 
-      {/* 1. Prominent Gamified 3D Countdown Card */}
-      <section className="card-3d relative overflow-hidden rounded-2xl border-2 border-b-4 p-4 sm:rounded-3xl sm:p-6">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#FF9600] via-[#FFC800] to-[#1CB0F6]"
-        />
-
-        {/* Header above 3 tiles */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+      {/* 1. Lịch tổ chức kỳ thi V-SAT 2027 (08 đợt thi) */}
+      <section className="card-3d rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 sm:p-6">
+        {/* Schedule Header + Live Countdown */}
+        <div className="flex flex-col gap-3 border-b border-slate-100 pb-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700] sm:h-12 sm:w-12">
-              <CalendarClock className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-[#1D4ED8] dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-400">
+              <CalendarClock className="h-5 w-5" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-base font-black tracking-tight text-[#3C3C3C] dark:text-slate-100 sm:text-lg lg:text-xl">
-                  {isAllFinished
-                    ? 'KỲ THI V-SAT — HOÀN THÀNH 7 ĐỢT'
-                    : `KỲ THI V-SAT — ĐỢT ${activeRound.round}`}
-                </h1>
-                {isAllFinished ? (
-                  <span className="inline-flex items-center gap-1 rounded-lg border-2 border-[#89E219] bg-[#D7FFB8] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#46A302] sm:text-[11px]">
-                    ĐÃ HOÀN THÀNH
-                  </span>
-                ) : isCurrentMonth ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#89E219] bg-[#D7FFB8] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#46A302] sm:text-[11px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#46A302] animate-pulse" />
-                    ĐANG DIỄN RA
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#FFCF80] bg-[#FFF0CC] px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wide text-[#CC7700] sm:text-[11px]">
-                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF9600] animate-pulse" />
-                    SẮP DIỄN RA
-                  </span>
-                )}
-              </div>
+              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
+                Lịch tổ chức kỳ thi V-SAT 2027
+              </h1>
+              <p className="mt-0.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400 sm:text-sm">
+                08 đợt thi · Từ tháng 12/2026 đến tháng 07/2027
+              </p>
             </div>
           </div>
-        </div>
 
-        {/* Schedule Summary Tiles */}
-        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:mt-5 sm:gap-3">
-          {/* Tile 1: Months Remaining */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#1E40AF] bg-[#1D4ED8] px-2 py-3.5 text-center text-white sm:px-4 sm:py-5">
-            <span
-              className={`font-bold leading-none tracking-tight tabular-nums ${
-                isCurrentMonth
-                  ? 'text-sm sm:text-2xl'
-                  : 'text-2xl sm:text-3xl'
-              }`}
-            >
-              {isAllFinished
-                ? '00'
-                : isCurrentMonth
-                  ? 'THÁNG NÀY'
-                  : padTwo(monthsRemaining)}
-            </span>
-            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-blue-100 sm:mt-2 sm:text-xs">
-              {isAllFinished
-                ? 'HOÀN THÀNH'
-                : isCurrentMonth
-                  ? 'ĐANG DIỄN RA'
-                  : 'THÁNG CÒN LẠI'}
-            </span>
-          </div>
-
-          {/* Tile 2: Estimated Month/Year */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-2 py-3.5 text-center dark:border-slate-700 dark:bg-slate-800/70 sm:px-4 sm:py-5">
-            <span className="text-base font-bold leading-none tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-2xl">
-              {activeRound.shortMonthYear}
-            </span>
-            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:mt-2 sm:text-xs">
-              THỜI GIAN DỰ KIẾN
-            </span>
-          </div>
-
-          {/* Tile 3: Round Progress */}
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-2 py-3.5 text-center dark:border-slate-700 dark:bg-slate-800/70 sm:px-4 sm:py-5">
-            <span className="text-base font-bold leading-none tracking-tight tabular-nums text-[#1D4ED8] dark:text-blue-400 sm:text-2xl">
-              ĐỢT {activeRound.round} / {totalRounds}
-            </span>
-            <span className="mt-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 sm:mt-2 sm:text-xs">
-              LỘ TRÌNH KỲ THI
-            </span>
+          <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs font-bold tabular-nums text-[#1D4ED8] dark:border-blue-800/70 dark:bg-blue-950/50 dark:text-blue-300 sm:self-center">
+            {isAllFinished ? (
+              <span>Đã hoàn thành 08 đợt thi</span>
+            ) : isExamOngoing ? (
+              <span>
+                Đang thi {activeRound.label} · {activeRound.examRangeLabel}
+              </span>
+            ) : (
+              <span>
+                Còn <strong className="font-black text-red-600 dark:text-red-400">{daysRemaining} ngày</strong> tới {activeRound.label} ({activeRound.examStartLabel})
+              </span>
+            )}
           </div>
         </div>
 
-        {/* Subtle Note + Compact Schedule Toggle at Bottom */}
-        <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t-2 border-[#E2E8F0] pt-3.5 dark:border-slate-700 sm:flex-row">
-          <p className="text-center text-[11px] font-bold text-[#777777] dark:text-slate-400 sm:text-left sm:text-xs">
-            Lịch dự kiến theo tháng • Ngày thi &amp; giờ thi cụ thể theo thông báo của từng cụm trường
-          </p>
+        {/* 08 Exam Rounds Grid */}
+        <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2 sm:gap-3">
+          {roundsWithStatus.map((item) => {
+            const isEnded = item.roundStatus === 'ended';
+            const badgeStyle =
+              ROUND_STATUS_BADGE_STYLES[item.roundStatus] || ROUND_STATUS_BADGE_STYLES.reg_upcoming;
 
-          <button
-            type="button"
-            data-sound="tick"
-            aria-expanded={showSchedule}
-            onClick={() => setShowSchedule((prev) => !prev)}
-            className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] px-3 text-xs font-extrabold text-[#555555] transition-all hover:border-[#84D8FF] hover:text-[#1899D6] active:translate-y-[1px] active:border-b-2 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
-          >
-            <span>Lịch các đợt còn lại</span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                showSchedule ? 'rotate-180' : ''
-              }`}
-              strokeWidth={2.5}
-            />
-          </button>
-        </div>
+            return (
+              <article
+                key={item.round}
+                className={`rounded-xl border p-3.5 transition-colors ${
+                  item.isHighlighted
+                    ? 'border-blue-300 bg-blue-50/40 dark:border-blue-500/60 dark:bg-blue-950/25'
+                    : isEnded
+                      ? 'border-slate-200 bg-slate-50/70 opacity-65 dark:border-slate-800 dark:bg-slate-900/50'
+                      : 'border-slate-200 bg-white dark:border-slate-700/80 dark:bg-slate-900'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`text-sm font-bold tabular-nums ${
+                      item.isHighlighted
+                        ? 'text-[#1D4ED8] dark:text-blue-400'
+                        : isEnded
+                          ? 'text-slate-500 dark:text-slate-400'
+                          : 'text-slate-900 dark:text-slate-100'
+                    }`}
+                  >
+                    {item.label}
+                  </span>
 
-        {/* Collapsible Mini List of Remaining Rounds (Month/Year) */}
-        <div className="expand-grid" data-open={showSchedule ? 'true' : 'false'}>
-          <div className="overflow-hidden">
-            <div className="mt-3 border-t-2 border-[#E2E8F0] pt-3 dark:border-slate-700">
-              {remainingRounds.length === 0 ? (
-                <p className="text-xs font-bold text-[#777777] dark:text-slate-400">
-                  {isAllFinished
-                    ? 'Đã hoàn thành tất cả 7 đợt thi trong lộ trình.'
-                    : 'Đây là đợt thi cuối cùng trong lộ trình 7 đợt.'}
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-2">
-                  {remainingRounds.map((item) => (
-                    <span
-                      key={item.round}
-                      className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-xs font-extrabold tabular-nums text-[#3C3C3C] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
-                    >
-                      <span>{item.label}</span>
-                      <span className="text-[#94A3B8]">—</span>
-                      <span className="text-[#0284C7] dark:text-[#38BDF8]">
-                        {item.monthYearLabel}
-                      </span>
-                    </span>
-                  ))}
+                  <span
+                    className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeStyle}`}
+                  >
+                    {item.roundStatusLabel}
+                  </span>
                 </div>
-              )}
-            </div>
+
+                <div className="mt-2.5 space-y-1 text-xs sm:text-[13px]">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-medium text-slate-500 dark:text-slate-400">
+                      Ngày thi:
+                    </span>
+                    <span
+                      className={`font-bold tabular-nums ${
+                        isEnded
+                          ? 'text-slate-500 dark:text-slate-400'
+                          : 'text-slate-900 dark:text-slate-100'
+                      }`}
+                    >
+                      {item.examRangeLabel}
+                    </span>
+                  </div>
+
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-medium text-slate-500 dark:text-slate-400">
+                      Thời gian đăng ký:
+                    </span>
+                    <span className="font-medium tabular-nums text-slate-600 dark:text-slate-300">
+                      {item.regRangeLabel}
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Khối Lưu ý chung */}
+        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700/80 dark:bg-slate-800/60 sm:p-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-slate-800 dark:text-slate-200 sm:text-sm">
+            <Info className="h-4 w-4 shrink-0 text-[#1D4ED8] dark:text-blue-400" strokeWidth={2.2} />
+            <span>Lưu ý chung</span>
           </div>
+          <ul className="mt-2 space-y-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300">
+            <li>
+              • Lệ phí thi tham khảo: Ngữ văn{' '}
+              <strong className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
+                240.000đ / môn / lượt thi
+              </strong>
+              ; các môn còn lại{' '}
+              <strong className="font-bold tabular-nums text-slate-800 dark:text-slate-100">
+                170.000đ / môn / lượt thi
+              </strong>
+              .
+            </li>
+            <li>
+              • Lịch thi cá nhân thường được công bố trước ngày thi đầu tiên 3 ngày; nên đăng ký tối đa 06 môn mỗi đợt.
+            </li>
+            <li className="italic text-slate-500 dark:text-slate-400">
+              • Lịch thi chi tiết và cổng đăng ký có thể khác nhau đôi chút tùy điểm thi/trường đại học tổ chức V-SAT tại từng khu vực — thí sinh nhớ theo dõi thông báo chính thức của điểm thi mình đăng ký.
+            </li>
+          </ul>
         </div>
       </section>
 

@@ -13,7 +13,6 @@ import {
   Lock,
   LogOut,
   ScrollText,
-  Sparkles,
 } from 'lucide-react';
 import {
   DEFAULT_VSAT_ROUNDS,
@@ -30,6 +29,55 @@ const SUBJECT_ICON_MAP = {
   Dna,
   Landmark,
   Globe2,
+};
+
+const SUBJECT_CARD_STYLES = {
+  math: {
+    iconBox:
+      'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/60',
+    cardHover: 'hover:border-blue-300 dark:hover:border-blue-500/60',
+  },
+  literature: {
+    iconBox:
+      'bg-rose-50 text-rose-600 border-rose-100 dark:bg-rose-950/50 dark:text-rose-400 dark:border-rose-900/60',
+    cardHover: 'hover:border-rose-300 dark:hover:border-rose-500/60',
+  },
+  english: {
+    iconBox:
+      'bg-sky-50 text-sky-600 border-sky-100 dark:bg-sky-950/50 dark:text-sky-400 dark:border-sky-900/60',
+    cardHover: 'hover:border-sky-300 dark:hover:border-sky-500/60',
+  },
+  physics: {
+    iconBox:
+      'bg-indigo-50 text-indigo-600 border-indigo-100 dark:bg-indigo-950/50 dark:text-indigo-400 dark:border-indigo-900/60',
+    cardHover: 'hover:border-indigo-300 dark:hover:border-indigo-500/60',
+  },
+  chemistry: {
+    iconBox:
+      'bg-orange-50 text-orange-600 border-orange-100 dark:bg-orange-950/50 dark:text-orange-400 dark:border-orange-900/60',
+    cardHover: 'hover:border-orange-300 dark:hover:border-orange-500/60',
+  },
+  biology: {
+    iconBox:
+      'bg-emerald-50 text-emerald-600 border-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-900/60',
+    cardHover: 'hover:border-emerald-300 dark:hover:border-emerald-500/60',
+  },
+  history: {
+    iconBox:
+      'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-900/60',
+    cardHover: 'hover:border-amber-300 dark:hover:border-amber-500/60',
+  },
+  geography: {
+    iconBox:
+      'bg-teal-50 text-teal-600 border-teal-100 dark:bg-teal-950/50 dark:text-teal-400 dark:border-teal-900/60',
+    cardHover: 'hover:border-teal-300 dark:hover:border-teal-500/60',
+  },
+};
+
+const DEFAULT_SUBJECT_CARD_STYLE = {
+  iconBox:
+    'bg-blue-50 text-blue-600 border-blue-100 dark:bg-blue-950/50 dark:text-blue-400 dark:border-blue-900/60',
+  cardHover: 'hover:border-blue-300 dark:hover:border-blue-500/60',
 };
 
 export default function MainHubView({
@@ -77,7 +125,7 @@ export default function MainHubView({
     [vsatRounds, now]
   );
 
-  const { activeRound, isAllFinished, monthsRemaining } = schedule;
+  const { activeRound, isAllFinished, isExamOngoing, daysRemaining } = schedule;
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-5 py-1 sm:space-y-6 sm:py-3 lg:py-6">
@@ -124,27 +172,29 @@ export default function MainHubView({
             <div className="min-w-0">
               <p className="text-xs font-bold leading-snug tabular-nums text-slate-900 dark:text-slate-100 sm:text-sm">
                 {isAllFinished ? (
-                  <>Đã hoàn thành lộ trình 7 đợt thi V-SAT</>
-                ) : monthsRemaining === 0 ? (
+                  <>Đã hoàn thành lộ trình 8 đợt thi V-SAT 2027</>
+                ) : isExamOngoing ? (
                   <>
-                    Kì thi V-SAT{' '}
-                    <span className="text-[#1D4ED8] dark:text-blue-400">{activeRound.label}</span> —{' '}
-                    <span className="text-amber-700 dark:text-amber-400">{activeRound.monthYearLabel}</span>
+                    Đang thi V-SAT{' '}
+                    <span className="text-[#1D4ED8] dark:text-blue-400">{activeRound.label}</span>{' '}
+                    <span className="font-medium text-slate-500 dark:text-slate-400">
+                      ({activeRound.examRangeLabel})
+                    </span>
                   </>
                 ) : (
                   <>
                     Còn{' '}
-                    <span className="text-red-600 dark:text-red-400">{monthsRemaining} tháng</span>{' '}
+                    <span className="text-red-600 dark:text-red-400">{daysRemaining} ngày</span>{' '}
                     tới V-SAT{' '}
                     <span className="text-[#1D4ED8] dark:text-blue-400">{activeRound.label}</span>{' '}
                     <span className="font-medium text-slate-500 dark:text-slate-400">
-                      ({activeRound.monthYearLabel})
+                      ({activeRound.examStartLabel})
                     </span>
                   </>
                 )}
               </p>
               <p className="mt-0.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                Lịch 7 đợt thi, cụm thi &amp; tra cứu trường đại học
+                Lịch 8 đợt thi V-SAT 2027 &amp; tra cứu trường đại học
               </p>
             </div>
           </div>
@@ -180,6 +230,7 @@ export default function MainHubView({
             const Icon = SUBJECT_ICON_MAP[subject.iconName] || Languages;
             const isLocked = Boolean(subject.locked);
             const isShaking = isLocked && shakingSubjectId === subject.id;
+            const subjectStyle = SUBJECT_CARD_STYLES[subject.id] || DEFAULT_SUBJECT_CARD_STYLE;
 
             return (
               <button
@@ -195,8 +246,8 @@ export default function MainHubView({
                 }
                 className={
                   isLocked
-                    ? `${isShaking ? 'animate-locked-shake' : ''} card-3d relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left opacity-70 cursor-not-allowed select-none sm:p-4 lg:p-5`
-                    : 'group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left cursor-pointer hover:border-[#1D4ED8]/50 sm:p-4 lg:p-5'
+                    ? `${isShaking ? 'animate-locked-shake' : ''} card-3d relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left opacity-70 cursor-not-allowed select-none sm:p-4`
+                    : `group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left cursor-pointer sm:p-4 ${subjectStyle.cardHover}`
                 }
               >
                 <div className="min-w-0">
@@ -205,30 +256,24 @@ export default function MainHubView({
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border sm:h-11 sm:w-11 ${
                         isLocked
                           ? 'border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500'
-                          : 'border-blue-100 bg-blue-50 text-[#1D4ED8] dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400'
+                          : subjectStyle.iconBox
                       }`}
                     >
                       <Icon className="h-5 w-5" strokeWidth={2.2} />
                     </div>
 
-                    {isLocked ? (
+                    {isLocked && (
                       <span
                         aria-label="Môn học đang khóa"
                         className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-slate-100 text-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-500"
                       >
                         <Lock className="h-3.5 w-3.5" strokeWidth={2.2} />
                       </span>
-                    ) : (
-                      subject.badgeLabel && (
-                        <span className="hidden items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 sm:inline-flex">
-                          {subject.badgeLabel}
-                        </span>
-                      )
                     )}
                   </div>
 
                   <h3
-                    className={`mt-3 truncate text-base font-bold tracking-tight sm:mt-3.5 sm:text-lg ${
+                    className={`mt-3 truncate text-base font-bold tracking-tight sm:text-lg ${
                       isLocked
                         ? 'text-slate-500 dark:text-slate-400'
                         : 'text-slate-900 dark:text-slate-100'
@@ -236,14 +281,9 @@ export default function MainHubView({
                   >
                     {subject.name}
                   </h3>
-                  {subject.subtitle && (
-                    <p className="mt-1 line-clamp-2 hidden text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:block">
-                      {subject.subtitle}
-                    </p>
-                  )}
                 </div>
 
-                <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-slate-800 sm:mt-4">
+                <div className="mt-3.5 border-t border-slate-100 pt-3 dark:border-slate-800">
                   {isLocked ? (
                     <div className="flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-slate-100 px-2 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 sm:h-10 sm:px-3">
                       <Lock className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />

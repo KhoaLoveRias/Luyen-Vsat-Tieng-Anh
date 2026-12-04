@@ -451,7 +451,7 @@ export default function AdminPanelView({
           </div>
           <div className="min-w-0">
             <h2 className="text-sm font-black text-[#3C3C3C] dark:text-slate-100 sm:text-base">
-              Quản lý lịch 7 đợt thi V-SAT
+              Quản lý lịch 8 đợt thi V-SAT
             </h2>
             <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] dark:text-slate-400 sm:text-[13px]">
               Thiết lập mốc Tháng/Năm cho từng đợt thi. Hệ thống đếm ngược sẽ tự động đồng bộ theo thời gian thực.
