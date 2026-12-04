@@ -1208,3 +1208,136 @@ html.dark .hover\:text-slate-700:hover {
 html.dark .focus\:bg-white:focus {
   background-color: #1e293b;
 }
+
+/* ===== Onboarding Tour Animations (GPU-only transform/opacity) ===== */
+@keyframes onboarding-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes onboarding-float-alt {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0);
+  }
+}
+
+@keyframes onboarding-halo-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 0.85;
+  }
+}
+
+@keyframes onboarding-enter-next {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes onboarding-enter-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes onboarding-exit-start {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -28px, 0) scale(1.03);
+  }
+}
+
+@keyframes onboarding-exit-skip {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 20px, 0) scale(0.97);
+  }
+}
+
+.onboarding-float {
+  animation: onboarding-float 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.onboarding-float-alt {
+  animation: onboarding-float-alt 4.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.onboarding-halo {
+  animation: onboarding-halo-pulse 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.onboarding-enter-next {
+  animation: onboarding-enter-next 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.onboarding-enter-prev {
+  animation: onboarding-enter-prev 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.onboarding-stagger {
+  animation-delay: 55ms;
+}
+
+.onboarding-exit-start {
+  animation: onboarding-exit-start 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.onboarding-exit-skip {
+  animation: onboarding-exit-skip 300ms ease-out forwards;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-float,
+  .onboarding-float-alt,
+  .onboarding-halo {
+    animation: none;
+  }
+
+  .onboarding-enter-next,
+  .onboarding-enter-prev {
+    animation-duration: 120ms;
+    animation-delay: 0ms;
+  }
+
+  .onboarding-exit-start,
+  .onboarding-exit-skip {
+    animation-duration: 140ms;
+  }
+}

@@ -233,13 +233,13 @@ export default function SettingsView({
         </div>
       </button>
 
-      {/* 0.6. Xem lại hướng dẫn sử dụng */}
+      {/* 0.6. Xem lại hướng dẫn sử dụng (Mobile-only) */}
       {onOpenOnboarding && (
         <button
           type="button"
           data-sound="nav"
           onClick={() => onOpenOnboarding()}
-          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer md:hidden"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3.5">

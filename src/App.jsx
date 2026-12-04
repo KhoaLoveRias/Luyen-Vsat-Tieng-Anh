@@ -143,7 +143,9 @@ import {
   normalizeVsatRounds,
 } from './utils/vsatSchedule';
 
-const ONBOARDING_STORAGE_KEY = 'vsat_onboarding_seen_v1';
+const ONBOARDING_SESSION_STORAGE_KEY = 'vsat_onboarding_seen_session_v1';
+const LEGACY_ONBOARDING_LOCAL_STORAGE_KEY = 'vsat_onboarding_seen_v1';
+const MOBILE_ONBOARDING_MEDIA_QUERY = '(max-width: 767px)';
 
 function mapPasswordUpdateError(error) {
   const code = error?.code || '';
@@ -2161,25 +2163,65 @@ export default function App() {
   const showMaintenanceOverlay = isMaintenanceBlocked;
 
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia(MOBILE_ONBOARDING_MEDIA_QUERY).matches;
+  });
   const hasEvaluatedOnboardingRef = useRef(false);
 
-  // Evaluate auto-onboarding strictly once when initial authLoading finishes
+  // Track mobile-only viewport (< 768px) and auto-close tour if resized to desktop
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return undefined;
+    }
+    const mediaQuery = window.matchMedia(MOBILE_ONBOARDING_MEDIA_QUERY);
+    const handleMediaChange = (event) => {
+      setIsMobileViewport(event.matches);
+      if (!event.matches) {
+        setShowOnboarding(false);
+      }
+    };
+
+    setIsMobileViewport(mediaQuery.matches);
+    if (!mediaQuery.matches) {
+      setShowOnboarding(false);
+    }
+
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', handleMediaChange);
+      return () => mediaQuery.removeEventListener('change', handleMediaChange);
+    }
+    mediaQuery.addListener(handleMediaChange);
+    return () => mediaQuery.removeListener(handleMediaChange);
+  }, []);
+
+  // Evaluate auto-onboarding strictly once when initial authLoading finishes (mobile-only)
   useLayoutEffect(() => {
     if (authLoading || hasEvaluatedOnboardingRef.current) return;
     hasEvaluatedOnboardingRef.current = true;
-    if (user !== null || showMaintenanceOverlay) return;
 
-    let hasSeen = false;
     try {
-      hasSeen = window.localStorage.getItem(ONBOARDING_STORAGE_KEY) === 'true';
+      window.localStorage.removeItem(LEGACY_ONBOARDING_LOCAL_STORAGE_KEY);
     } catch {
-      hasSeen = false;
+      // Ignore storage errors in restricted modes
     }
 
-    if (!hasSeen) {
+    if (!isMobileViewport || user !== null || showMaintenanceOverlay) return;
+
+    let hasSeenInSession = false;
+    try {
+      hasSeenInSession =
+        window.sessionStorage.getItem(ONBOARDING_SESSION_STORAGE_KEY) === 'true';
+    } catch {
+      hasSeenInSession = false;
+    }
+
+    if (!hasSeenInSession) {
       setShowOnboarding(true);
     }
-  }, [authLoading, user, showMaintenanceOverlay]);
+  }, [authLoading, isMobileViewport, user, showMaintenanceOverlay]);
 
   useEffect(() => {
     if (showMaintenanceOverlay) {
@@ -2189,7 +2231,8 @@ export default function App() {
 
   const handleCloseOnboarding = useCallback(() => {
     try {
-      window.localStorage.setItem(ONBOARDING_STORAGE_KEY, 'true');
+      window.sessionStorage.setItem(ONBOARDING_SESSION_STORAGE_KEY, 'true');
+      window.localStorage.removeItem(LEGACY_ONBOARDING_LOCAL_STORAGE_KEY);
     } catch {
       // Ignore storage errors in restricted modes
     }
@@ -2197,9 +2240,9 @@ export default function App() {
   }, []);
 
   const handleOpenOnboarding = useCallback(() => {
-    if (showMaintenanceOverlay) return;
+    if (!isMobileViewport || showMaintenanceOverlay) return;
     setShowOnboarding(true);
-  }, [showMaintenanceOverlay]);
+  }, [isMobileViewport, showMaintenanceOverlay]);
 
   const handleUpdateMaintenance = useCallback(
     async ({ isMaintenance, maintenanceMessage }) => {
@@ -2297,7 +2340,7 @@ export default function App() {
             pendingProfileRef.current = profile;
           }}
         />
-        {showOnboarding && !showMaintenanceOverlay && (
+        {isMobileViewport && showOnboarding && !showMaintenanceOverlay && (
           <OnboardingTour onClose={handleCloseOnboarding} />
         )}
       </>
@@ -2779,7 +2822,7 @@ export default function App() {
         onClose={pwa.closeIosInstallGuide}
       />
 
-      {showOnboarding && !showMaintenanceOverlay && (
+      {isMobileViewport && showOnboarding && !showMaintenanceOverlay && (
         <OnboardingTour onClose={handleCloseOnboarding} />
       )}
     </div>

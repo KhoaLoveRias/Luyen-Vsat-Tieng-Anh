@@ -46,7 +46,7 @@ export function clearAllVsatLocalStorage() {
     const keysToRemove = [];
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith('vsat_') && key !== 'vsat_onboarding_seen_v1') {
+      if (key && key.startsWith('vsat_')) {
         keysToRemove.push(key);
       }
     }
