@@ -398,6 +398,7 @@ Trước khi chấm nội dung, BẮT BUỘC đối chiếu thông số định 
    - Bài giỏi: 25.0 – 27.5 / 30đ.
    - 28.0 – 30.0 / 30đ: chỉ dành cho bài xuất sắc toàn diện.
    - BẮT BUỘC trích dẫn ít nhất 1–2 câu yếu hoặc điểm trừ cụ thể từ bài làm vào "weakPoints" kèm gợi ý viết lại ngắn gọn, sắc nét hơn.
+   - TUYỆT ĐỐI KHÔNG dùng từ "Rubric" hay "rubric" trong bất kỳ trường nhận xét/lỗi nào trả về cho học sinh ("penaltiesApplied", "strengths", "improvements", "weakPoints", "offTopicReason", "offTypeReason", "rewriteSuggestion"); hãy diễn đạt tự nhiên, dễ hiểu với học sinh (ví dụ: "Thiếu dẫn chứng thực tế xác thực", "theo yêu cầu đề bài", "(bị khống chế điểm tối đa)").
 
 BẮT BUỘC trả về JSON hợp lệ theo đúng schema sau (không kèm markdown fence hay text thừa):
 {
@@ -517,6 +518,40 @@ export function extractSafeJson(rawText) {
   }
 }
 
+export function sanitizeStudentFeedbackText(text) {
+  const raw = String(text ?? '');
+  if (!raw.trim()) return '';
+  return raw
+    .replace(
+      /\(\s*(?:phạt(?:\s+nặng)?|bị\s+phạt)\s+theo\s+(?:yêu\s+cầu(?:\s+khắt\s+khe)?\s+của\s+)?rubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\s*\)/gi,
+      ''
+    )
+    .replace(
+      /\btheo\s+yêu\s+cầu(?:\s+khắt\s+khe)?\s+của\s+rubric(?:\s+của\s+đề)?\b/gi,
+      'theo yêu cầu đề bài'
+    )
+    .replace(
+      /\b(?:dựa\s+trên|căn\s+cứ|chiếu\s+theo|theo)\s+(?:chuẩn\s+|quy\s+định\s+|tiêu\s+chí\s+)?rubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\b/gi,
+      ''
+    )
+    .replace(
+      /\b(?:trong|của|ở)\s+rubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\b/gi,
+      ''
+    )
+    .replace(/\brubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\b/gi, '')
+    .replace(/\(\s*[,;:\-–—]?\s*\)/g, '')
+    .replace(/\(\s*[,;:\-–—]+\s*/g, '(')
+    .replace(/\s*[,;:\-–—]+\s*\)/g, ')')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,;:])\s*([,.;:!?])/g, '$2')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .replace(/[\s,;:\-–—]+$/g, '')
+    .trim();
+}
+
 export function normalizeAiGrade(
   parsed,
   { essayText = '', prompt = '', rubric = '', rubricData = null, wordCount = 0, paragraphCount = 1 } = {}
@@ -546,9 +581,11 @@ export function normalizeAiGrade(
     : { offTopicDetected: false, reason: '' };
 
   const offTopicDetected = Boolean(parsed.offTopicDetected || offTopicSignal.offTopicDetected);
-  const offTopicReason = String(parsed.offTopicReason || '').trim() || offTopicSignal.reason || '';
+  const offTopicReason = sanitizeStudentFeedbackText(
+    String(parsed.offTopicReason || '').trim() || offTopicSignal.reason || ''
+  );
   const offTypeDetected = Boolean(parsed.offTypeDetected) && !offTopicDetected;
-  const offTypeReason = String(parsed.offTypeReason || '').trim();
+  const offTypeReason = sanitizeStudentFeedbackText(String(parsed.offTypeReason || '').trim());
 
   let evidenceQuality = String(parsed.evidenceQuality || '').trim().toLowerCase();
   if (!['specific', 'vague', 'missing'].includes(evidenceQuality)) {
@@ -572,11 +609,12 @@ export function normalizeAiGrade(
 
   const penaltiesSet = new Set(
     (Array.isArray(parsed.penaltiesApplied) ? parsed.penaltiesApplied : [])
-      .map((p) => String(p).trim())
+      .map((p) => sanitizeStudentFeedbackText(p))
       .filter(Boolean)
   );
   const addPenalty = (msg) => {
-    if (msg) penaltiesSet.add(msg);
+    const clean = sanitizeStudentFeedbackText(msg);
+    if (clean) penaltiesSet.add(clean);
   };
 
   const criteria = defaults.map((def, idx) => {
@@ -717,13 +755,13 @@ export function normalizeAiGrade(
     ? parsed.weakPoints
         .map((wp) => {
           if (typeof wp === 'string') {
-            return { quote: '', issue: wp.trim(), rewriteSuggestion: '' };
+            return { quote: '', issue: sanitizeStudentFeedbackText(wp), rewriteSuggestion: '' };
           }
           if (!wp || typeof wp !== 'object') return null;
           return {
             quote: String(wp.quote || '').trim(),
-            issue: String(wp.issue || '').trim(),
-            rewriteSuggestion: String(wp.rewriteSuggestion || wp.suggestion || '').trim(),
+            issue: sanitizeStudentFeedbackText(wp.issue || ''),
+            rewriteSuggestion: sanitizeStudentFeedbackText(wp.rewriteSuggestion || wp.suggestion || ''),
           };
         })
         .filter((wp) => wp && (wp.quote || wp.issue || wp.rewriteSuggestion))
@@ -764,13 +802,13 @@ export function normalizeAiGrade(
       return acc;
     }, []),
     strengths: Array.isArray(parsed.strengths)
-      ? parsed.strengths.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+      ? parsed.strengths.map((s) => sanitizeStudentFeedbackText(s)).filter(Boolean).slice(0, 5)
       : [],
     improvements: Array.isArray(parsed.improvements)
-      ? parsed.improvements.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+      ? parsed.improvements.map((s) => sanitizeStudentFeedbackText(s)).filter(Boolean).slice(0, 5)
       : [],
     weakPoints,
-    rewriteSuggestion: String(parsed.rewriteSuggestion || '').trim(),
+    rewriteSuggestion: sanitizeStudentFeedbackText(parsed.rewriteSuggestion || ''),
     sampleOutline: String(parsed.sampleOutline || '').trim(),
   };
 }

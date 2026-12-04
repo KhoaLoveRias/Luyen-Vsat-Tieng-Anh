@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { playLockThudSound } from '../utils/sound';
+import { sanitizeEssayFeedbackText } from '../utils/essayGrader';
 import Part1View from './Part1View';
 import Part2View from './Part2View';
 import Part3View from './Part3View';
@@ -624,7 +625,9 @@ export default function MockExamView({
                     </div>
                     <p className="font-semibold">
                       Nguyên nhân:{' '}
-                      {result.part4Grade.fallbackReasonVi || result.part4Grade.fallbackNotice}
+                      {sanitizeEssayFeedbackText(
+                        result.part4Grade.fallbackReasonVi || result.part4Grade.fallbackNotice
+                      )}
                     </p>
                   </div>
                 </div>

@@ -557,6 +557,40 @@ export function extractFallbackWeakPoints({
   return weakPoints;
 }
 
+export function sanitizeEssayFeedbackText(text) {
+  const raw = String(text ?? '');
+  if (!raw.trim()) return '';
+  return raw
+    .replace(
+      /\(\s*(?:phạt(?:\s+nặng)?|bị\s+phạt)\s+theo\s+(?:yêu\s+cầu(?:\s+khắt\s+khe)?\s+của\s+)?rubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\s*\)/gi,
+      ''
+    )
+    .replace(
+      /\btheo\s+yêu\s+cầu(?:\s+khắt\s+khe)?\s+của\s+rubric(?:\s+của\s+đề)?\b/gi,
+      'theo yêu cầu đề bài'
+    )
+    .replace(
+      /\b(?:dựa\s+trên|căn\s+cứ|chiếu\s+theo|theo)\s+(?:chuẩn\s+|quy\s+định\s+|tiêu\s+chí\s+)?rubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\b/gi,
+      ''
+    )
+    .replace(
+      /\b(?:trong|của|ở)\s+rubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\b/gi,
+      ''
+    )
+    .replace(/\brubric(?:\s+(?:của\s+đề|chấm\s+điểm|v-sat))?\b/gi, '')
+    .replace(/\(\s*[,;:\-–—]?\s*\)/g, '')
+    .replace(/\(\s*[,;:\-–—]+\s*/g, '(')
+    .replace(/\s*[,;:\-–—]+\s*\)/g, ')')
+    .replace(/\(\s+/g, '(')
+    .replace(/\s+\)/g, ')')
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,;:])\s*([,.;:!?])/g, '$2')
+    .replace(/\s{2,}/g, ' ')
+    .trim()
+    .replace(/[\s,;:\-–—]+$/g, '')
+    .trim();
+}
+
 export function applyEssayScoringGuardrails(rawGrade, context = {}) {
   if (!rawGrade || typeof rawGrade !== 'object' || !Array.isArray(rawGrade.criteria)) {
     return null;
@@ -589,10 +623,11 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
   const formIssues = essayText ? detectFormIssues(essayText) : [];
 
   const offTopicDetected = Boolean(rawGrade.offTopicDetected || offTopicSignal.offTopicDetected);
-  const offTopicReason =
-    String(rawGrade.offTopicReason || '').trim() || offTopicSignal.reason || '';
+  const offTopicReason = sanitizeEssayFeedbackText(
+    String(rawGrade.offTopicReason || '').trim() || offTopicSignal.reason || ''
+  );
   const offTypeDetected = Boolean(rawGrade.offTypeDetected) && !offTopicDetected;
-  const offTypeReason = String(rawGrade.offTypeReason || '').trim();
+  const offTypeReason = sanitizeEssayFeedbackText(String(rawGrade.offTypeReason || '').trim());
 
   // Resolve evidenceQuality strictly
   let evidenceQuality = String(rawGrade.evidenceQuality || '').trim().toLowerCase();
@@ -618,11 +653,12 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
 
   const penaltiesSet = new Set(
     (Array.isArray(rawGrade.penaltiesApplied) ? rawGrade.penaltiesApplied : [])
-      .map((p) => String(p).trim())
+      .map((p) => sanitizeEssayFeedbackText(p))
       .filter(Boolean)
   );
   const addPenalty = (msg) => {
-    if (msg) penaltiesSet.add(msg);
+    const clean = sanitizeEssayFeedbackText(msg);
+    if (clean) penaltiesSet.add(clean);
   };
 
   const defaults = [
@@ -787,13 +823,13 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
     ? rawGrade.weakPoints
         .map((wp) => {
           if (typeof wp === 'string') {
-            return { quote: '', issue: wp.trim(), rewriteSuggestion: '' };
+            return { quote: '', issue: sanitizeEssayFeedbackText(wp), rewriteSuggestion: '' };
           }
           if (!wp || typeof wp !== 'object') return null;
           return {
             quote: String(wp.quote || '').trim(),
-            issue: String(wp.issue || '').trim(),
-            rewriteSuggestion: String(wp.rewriteSuggestion || wp.suggestion || '').trim(),
+            issue: sanitizeEssayFeedbackText(wp.issue || ''),
+            rewriteSuggestion: sanitizeEssayFeedbackText(wp.rewriteSuggestion || wp.suggestion || ''),
           };
         })
         .filter((wp) => wp && (wp.quote || wp.issue || wp.rewriteSuggestion))
@@ -816,13 +852,14 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
           })
         : [];
 
-  const rewriteSuggestion =
+  const rewriteSuggestion = sanitizeEssayFeedbackText(
     String(rawGrade.rewriteSuggestion || '').trim() ||
-    weakPoints.find((wp) => wp.rewriteSuggestion)?.rewriteSuggestion ||
-    '';
+      weakPoints.find((wp) => wp.rewriteSuggestion)?.rewriteSuggestion ||
+      ''
+  );
 
   const improvements = Array.isArray(rawGrade.improvements)
-    ? rawGrade.improvements.map((t) => String(t).trim()).filter(Boolean)
+    ? rawGrade.improvements.map((t) => sanitizeEssayFeedbackText(t)).filter(Boolean)
     : [];
   if (wcInfo.status === 'over' && !improvements.some((t) => /200|vượt/i.test(t))) {
     improvements.unshift(`Dung lượng ${wordCount} chữ đã vượt giới hạn 200 chữ, bị trừ điểm dung lượng.`);
@@ -868,7 +905,7 @@ export function applyEssayScoringGuardrails(rawGrade, context = {}) {
     penaltiesApplied: dedupedPenalties,
     criteria,
     strengths: Array.isArray(rawGrade.strengths)
-      ? rawGrade.strengths.map((s) => String(s).trim()).filter(Boolean).slice(0, 5)
+      ? rawGrade.strengths.map((s) => sanitizeEssayFeedbackText(s)).filter(Boolean).slice(0, 5)
       : [],
     improvements: improvements.slice(0, 6),
     weakPoints,

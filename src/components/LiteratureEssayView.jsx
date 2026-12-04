@@ -13,6 +13,7 @@ import {
   computeWordCountAnalysis,
   countParagraphs,
   countVietnameseWords,
+  sanitizeEssayFeedbackText,
 } from '../utils/essayGrader';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 
@@ -31,7 +32,7 @@ function dedupePenalties(penalties) {
   const exactSeen = new Set();
   const list = [];
   for (const raw of penalties) {
-    const clean = String(raw || '').trim();
+    const clean = sanitizeEssayFeedbackText(raw);
     if (!clean) continue;
     const key = clean.toLowerCase();
     if (exactSeen.has(key)) continue;
@@ -258,7 +259,7 @@ export default function LiteratureEssayView({
         )}
       </div>
 
-      {/* AI Grading Result Scorecard (100% AI Grader, Rubric kept hidden under the hood) */}
+      {/* AI Grading Result Scorecard */}
       {isRevealed && gradeResult && (
         <section className="animate-result-pop space-y-4 rounded-2xl border-2 border-b-4 border-[#CE82FF] bg-[#F9F4FF] p-4 sm:p-5 dark:border-purple-500/50 dark:bg-slate-900">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#E9D5FF] pb-3 dark:border-slate-700">
@@ -308,7 +309,7 @@ export default function LiteratureEssayView({
                     )}
                   </div>
                   <p className="font-semibold leading-relaxed">
-                    Nguyên nhân: {gradeResult.fallbackReasonVi || gradeResult.fallbackNotice}
+                    Nguyên nhân: {sanitizeEssayFeedbackText(gradeResult.fallbackReasonVi || gradeResult.fallbackNotice)}
                   </p>
                 </div>
               </div>
@@ -346,7 +347,7 @@ export default function LiteratureEssayView({
           {gradeResult.tier1Blocked && (
             <div className="flex items-start gap-2 rounded-xl border-2 border-[#FF4B4B] bg-[#FFDFE0] p-3 text-xs font-extrabold text-[#9E1C1C] dark:border-rose-500/60 dark:bg-rose-950/60 dark:text-rose-200">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#EA2B2B]" />
-              <span>{gradeResult.tier1Reason}</span>
+              <span>{sanitizeEssayFeedbackText(gradeResult.tier1Reason)}</span>
             </div>
           )}
 
@@ -356,7 +357,9 @@ export default function LiteratureEssayView({
               <div>
                 <p>Cảnh báo nghiêm trọng: Bài viết có dấu hiệu lạc đề</p>
                 {gradeResult.offTopicReason && (
-                  <p className="mt-0.5 font-semibold opacity-90">{gradeResult.offTopicReason}</p>
+                  <p className="mt-0.5 font-semibold opacity-90">
+                    {sanitizeEssayFeedbackText(gradeResult.offTopicReason)}
+                  </p>
                 )}
               </div>
             </div>
@@ -368,7 +371,9 @@ export default function LiteratureEssayView({
               <div>
                 <p>Bài viết có dấu hiệu lệch dạng đề</p>
                 {gradeResult.offTypeReason && (
-                  <p className="mt-0.5 font-semibold opacity-90">{gradeResult.offTypeReason}</p>
+                  <p className="mt-0.5 font-semibold opacity-90">
+                    {sanitizeEssayFeedbackText(gradeResult.offTypeReason)}
+                  </p>
                 )}
               </div>
             </div>
@@ -392,126 +397,101 @@ export default function LiteratureEssayView({
             );
           })()}
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {(gradeResult.criteria || []).map((c) => {
-              const pct = c.maxScore > 0 ? Math.min(100, Math.round((c.score / c.maxScore) * 100)) : 0;
-              const isOffType = c.level && /lệch dạng/i.test(c.level);
-              return (
-                <div
-                  key={c.key}
-                  className="rounded-xl border-2 border-[#E9D5FF] bg-white p-3 dark:border-slate-700 dark:bg-slate-800/80"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs font-black text-[#3C3C3C] dark:text-slate-100">
-                        {c.name} <span className="text-[11px] font-bold text-[#7D43C7]">({c.weightPct}%)</span>
-                      </p>
-                      {c.level && (
-                        <span
-                          className={`mt-1 inline-block rounded-md px-1.5 py-0.5 text-[10px] font-extrabold ${
-                            isOffType
-                              ? 'bg-[#FFDFE0] text-[#B91C1C] dark:bg-rose-950/70 dark:text-rose-300'
-                              : pct >= 75
-                                ? 'bg-[#D7FFB8] text-[#2B6600] dark:bg-emerald-950/70 dark:text-emerald-300'
-                                : pct >= 50
-                                  ? 'bg-[#FFF4CC] text-[#9A5B00] dark:bg-amber-950/70 dark:text-amber-300'
-                                  : 'bg-[#FFDFE0] text-[#B91C1C] dark:bg-rose-950/70 dark:text-rose-300'
-                          }`}
-                        >
-                          {c.level}
-                        </span>
-                      )}
-                    </div>
-                    <span className="shrink-0 rounded-lg bg-[#F0DEFF] px-2 py-0.5 text-xs font-black tabular-nums text-[#6B21A8] dark:bg-purple-950/80 dark:text-purple-300">
-                      {c.score}/{c.maxScore}đ
-                    </span>
+          {(() => {
+            const cleanStrengths = Array.isArray(gradeResult.strengths)
+              ? gradeResult.strengths.map((s) => sanitizeEssayFeedbackText(s)).filter(Boolean)
+              : [];
+            const cleanImprovements = Array.isArray(gradeResult.improvements)
+              ? gradeResult.improvements.map((imp) => sanitizeEssayFeedbackText(imp)).filter(Boolean)
+              : [];
+            if (cleanStrengths.length === 0 && cleanImprovements.length === 0) return null;
+            const bothPresent = cleanStrengths.length > 0 && cleanImprovements.length > 0;
+            return (
+              <div className={`grid gap-3 ${bothPresent ? 'sm:grid-cols-2' : ''}`}>
+                {cleanStrengths.length > 0 && (
+                  <div className="rounded-xl border-2 border-[#89E219] bg-[#F1FBE8] p-3.5 dark:border-emerald-500/40 dark:bg-emerald-950/40">
+                    <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#2B6600] dark:text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4 text-[#46A302]" />
+                      Điểm mạnh
+                    </h4>
+                    <ul className="space-y-1 text-xs font-semibold text-[#365314] dark:text-emerald-200">
+                      {cleanStrengths.map((s, idx) => (
+                        <li key={idx}>• {s}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#F1F5F9] dark:bg-slate-700">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        pct >= 75 ? 'bg-[#58CC02]' : pct >= 50 ? 'bg-[#FF9600]' : 'bg-[#FF4B4B]'
-                      }`}
-                      style={{ width: `${pct}%` }}
-                    />
+                )}
+
+                {cleanImprovements.length > 0 && (
+                  <div className="rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3.5 dark:border-amber-500/40 dark:bg-amber-950/40">
+                    <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#9A5B00] dark:text-amber-300">
+                      <Sparkles className="h-4 w-4 text-[#FF9600]" />
+                      Góp ý cải thiện
+                    </h4>
+                    <ul className="space-y-1 text-xs font-semibold text-[#78350F] dark:text-amber-200">
+                      {cleanImprovements.map((imp, idx) => (
+                        <li key={idx}>• {imp}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <p className="mt-2 text-xs font-semibold leading-relaxed text-[#4B4B4B] dark:text-slate-300">
-                    {c.comment}
+                )}
+              </div>
+            );
+          })()}
+
+          {(() => {
+            const cleanWeakPoints = Array.isArray(gradeResult.weakPoints)
+              ? gradeResult.weakPoints
+                  .map((wp) => ({
+                    quote: String(wp?.quote || '').trim(),
+                    issue: sanitizeEssayFeedbackText(wp?.issue || ''),
+                    rewriteSuggestion: sanitizeEssayFeedbackText(wp?.rewriteSuggestion || ''),
+                  }))
+                  .filter((wp) => wp.quote || wp.issue || wp.rewriteSuggestion)
+              : [];
+            const cleanRewrite = sanitizeEssayFeedbackText(gradeResult.rewriteSuggestion || '');
+            if (cleanWeakPoints.length === 0 && !cleanRewrite) return null;
+
+            return (
+              <div className="rounded-xl border-2 border-[#CE82FF] bg-white p-3.5 dark:border-purple-500/50 dark:bg-slate-800/90">
+                <h4 className="mb-2 flex items-center gap-1.5 text-xs font-black text-[#6B21A8] dark:text-purple-300">
+                  <PenLine className="h-4 w-4 text-[#7D43C7]" />
+                  Điểm yếu trích xuất &amp; Gợi ý viết lại sắc nét hơn
+                </h4>
+
+                {cleanWeakPoints.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {cleanWeakPoints.map((wp, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-[#E9D5FF] bg-[#FAF5FF] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/70"
+                      >
+                        {wp.quote && (
+                          <p className="italic text-[#64748B] dark:text-slate-400">
+                            “{wp.quote}”
+                          </p>
+                        )}
+                        {wp.issue && (
+                          <p className="mt-1 font-bold text-[#B91C1C] dark:text-rose-300">
+                            Lỗi: {wp.issue}
+                          </p>
+                        )}
+                        {wp.rewriteSuggestion && (
+                          <p className="mt-1 font-semibold text-[#2B6600] dark:text-emerald-300">
+                            Gợi ý viết lại: {wp.rewriteSuggestion}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs font-semibold text-[#2B6600] dark:text-emerald-300">
+                    Gợi ý viết lại: {cleanRewrite}
                   </p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {Array.isArray(gradeResult.strengths) && gradeResult.strengths.length > 0 && (
-              <div className="rounded-xl border-2 border-[#89E219] bg-[#F1FBE8] p-3 dark:border-emerald-500/40 dark:bg-emerald-950/40">
-                <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#2B6600] dark:text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 text-[#46A302]" />
-                  Điểm mạnh
-                </h4>
-                <ul className="space-y-1 text-xs font-semibold text-[#365314] dark:text-emerald-200">
-                  {gradeResult.strengths.map((s, idx) => (
-                    <li key={idx}>• {s}</li>
-                  ))}
-                </ul>
+                )}
               </div>
-            )}
-
-            {Array.isArray(gradeResult.improvements) && gradeResult.improvements.length > 0 && (
-              <div className="rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3 dark:border-amber-500/40 dark:bg-amber-950/40">
-                <h4 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#9A5B00] dark:text-amber-300">
-                  <Sparkles className="h-4 w-4 text-[#FF9600]" />
-                  Góp ý cải thiện
-                </h4>
-                <ul className="space-y-1 text-xs font-semibold text-[#78350F] dark:text-amber-200">
-                  {gradeResult.improvements.map((imp, idx) => (
-                    <li key={idx}>• {imp}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {((Array.isArray(gradeResult.weakPoints) && gradeResult.weakPoints.length > 0) ||
-            gradeResult.rewriteSuggestion) && (
-            <div className="rounded-xl border-2 border-[#CE82FF] bg-white p-3.5 dark:border-purple-500/50 dark:bg-slate-800/90">
-              <h4 className="mb-2 flex items-center gap-1.5 text-xs font-black text-[#6B21A8] dark:text-purple-300">
-                <PenLine className="h-4 w-4 text-[#7D43C7]" />
-                Điểm yếu trích xuất &amp; Gợi ý viết lại sắc nét hơn
-              </h4>
-
-              {Array.isArray(gradeResult.weakPoints) && gradeResult.weakPoints.length > 0 ? (
-                <div className="space-y-2.5">
-                  {gradeResult.weakPoints.map((wp, idx) => (
-                    <div
-                      key={idx}
-                      className="rounded-xl border border-[#E9D5FF] bg-[#FAF5FF] p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900/70"
-                    >
-                      {wp.quote && (
-                        <p className="italic text-[#64748B] dark:text-slate-400">
-                          “{wp.quote}”
-                        </p>
-                      )}
-                      {wp.issue && (
-                        <p className="mt-1 font-bold text-[#B91C1C] dark:text-rose-300">
-                          Lỗi: {wp.issue}
-                        </p>
-                      )}
-                      {wp.rewriteSuggestion && (
-                        <p className="mt-1 font-semibold text-[#2B6600] dark:text-emerald-300">
-                          Gợi ý viết lại: {wp.rewriteSuggestion}
-                        </p>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs font-semibold text-[#2B6600] dark:text-emerald-300">
-                  Gợi ý viết lại: {gradeResult.rewriteSuggestion}
-                </p>
-              )}
-            </div>
-          )}
+            );
+          })()}
         </section>
       )}
     </div>
