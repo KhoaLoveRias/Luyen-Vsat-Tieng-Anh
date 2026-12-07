@@ -745,13 +745,13 @@ function testShortAnswerGraderAndPhysicsScoring() {
         Object.fromEntries(it.prompts.map((p) => [p.id, p.correctAnswer])),
       ])
     ),
-    part4: {
-      1: ' 1,59 ',
-      2: '12',
-      3: '-2,5',
-      4: '0,50',
-      5: '264',
-    },
+    part4: Object.fromEntries(
+      (mock.part4Item?.blanks || phy001.parts.part4[0].blanks).map((b, idx) => {
+        const raw = String(b.correctAnswer);
+        const formatted = idx % 2 === 0 ? ` ${raw.replace('.', ',')} ` : raw;
+        return [b.id, formatted];
+      })
+    ),
   };
   const graded = gradeMockExam(mock, perfectAnswers);
   assert.equal(graded.maxScore, 150);

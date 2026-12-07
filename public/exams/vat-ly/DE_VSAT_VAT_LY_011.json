@@ -1,0 +1,884 @@
+{
+  "schemaVersion": "2.0",
+  "id": "vat-ly-011",
+  "subjectId": "physics",
+  "subjectSlug": "vat-ly",
+  "examNumber": 11,
+  "code": "Đề 011",
+  "title": "Đề thi luyện tập V-SAT Vật lí 011",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "vl1_e011_01",
+        "id": "vat-ly-011-p1-q1",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 1,
+        "title": "Bản chất và tính chất của các tia phóng xạ α, β, γ",
+        "content": "Đồng vị phóng xạ $^{226}_{88}\\text{Ra}$ phóng xạ tia $\\alpha$ và biến đổi thành hạt nhân con $^{222}_{86}\\text{Rn}$ kèm theo bức xạ $\\gamma$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Tia $\\alpha$ mang điện tích dương (+2e) nên bị lệch khi đi qua điện trường và từ trường.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tia $\\alpha$ là dòng hạt $^4_2\\text{He}$ mang điện tích khác $0$ nên chịu lực điện và lực từ làm lệch quỹ đạo."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tia $\\gamma$ đi kèm không mang điện tích, không bị lệch trong điện trường và từ trường, và có khả năng đâm xuyên mạnh nhất trong các tia phóng xạ.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tia $\\gamma$ là sóng điện từ có bước sóng rất ngắn (photon năng lượng cao), trung hòa điện và đâm xuyên sâu hơn nhiều so với tia $\\alpha, \\beta$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trong phóng xạ $\\beta^-$, hạt nhân con sinh ra có số khối giảm đi $4$ và số proton giảm đi $2$ so với hạt nhân mẹ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Giảm $A$ đi $4$ và $Z$ đi $2$ là đặc điểm của phóng xạ $\\alpha$; trong phóng xạ $\\beta^-$, số khối $A$ không đổi còn $Z$ tăng thêm $1$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong phóng xạ $\\gamma$, hạt nhân phát ra photon năng lượng cao khi chuyển từ trạng thái kích thích về trạng thái cơ bản, làm thay đổi nguyên tử số $Z$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Phóng xạ $\\gamma$ không làm thay đổi số khối $A$ cũng như nguyên tử số $Z$ của hạt nhân."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_02",
+        "id": "vat-ly-011-p1-q2",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 2,
+        "title": "Phương pháp định tuổi cổ vật bằng đồng vị phóng xạ Carbon-14",
+        "content": "Để xác định niên đại của một mẫu gỗ cổ tìm thấy trong di tích khảo cổ, các nhà khoa học đo độ phóng xạ của đồng vị $^{14}_{6}\\text{C}$ (chu kì bán rã $T = 5730$ năm, phóng xạ $\\beta^-$). Kết quả cho thấy độ phóng xạ của mẫu gỗ cổ là $H = 9{,}6\\text{ phân rã/phút}$, trong khi một mẫu gỗ tươi cùng loại và cùng khối lượng có độ phóng xạ $H_0 = 16\\text{ phân rã/phút}$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Tuổi của mẫu gỗ cổ tính được xấp xỉ $4223$ năm.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Từ $H = H_0 \\cdot 2^{-t/T} \\Rightarrow t = T \\log_2\\left(\\frac{H_0}{H}\\right) = 5730 \\cdot \\log_2\\left(\\frac{1}{0{,}6}\\right) \\approx 4223$ năm."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tỉ số độ phóng xạ hiện tại so với lúc cây vừa bị chặt là $\\frac{H}{H_0} = 0{,}6$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Ta có $\\frac{H}{H_0} = \\frac{9{,}6}{16} = 0{,}6$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phương pháp định tuổi bằng $^{14}\\text{C}$ rất thích hợp để đo tuổi của các mẫu đá cổ đại có niên đại hàng tỉ năm.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Với $T = 5730$ năm, sau khoảng $50\\,000$ năm lượng $^{14}\\text{C}$ còn lại quá nhỏ không đo chính xác được; đo tuổi đá hàng tỉ năm phải dùng các đồng vị chu kì rất dài như $^{238}\\text{U}$ hoặc $^{40}\\text{K}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nguyên lí định tuổi bằng $^{14}\\text{C}$ dựa vào việc sau khi sinh vật chết đi, nó ngừng trao đổi carbon với khí quyển nên lượng $^{14}\\text{C}$ giảm dần theo quy luật hàm mũ.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Khi còn sống tỉ lệ $^{14}\\text{C}/^{12}\\text{C}$ được duy trì ổn định; khi chết đi, lượng $^{14}\\text{C}$ chỉ giảm dần do phân rã phóng xạ."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_03",
+        "id": "vat-ly-011-p1-q3",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 3,
+        "title": "Phân tích trạng thái đóng – mở khóa K₁, K₂ trong mạch điện kín",
+        "content": "Cho mạch điện như hình vẽ với nguồn điện $\\mathscr{E} = 21\\text{ V}$, $r = 1\\text{ }\\Omega$, các điện trở $R_0 = 3\\text{ }\\Omega$, $R_1 = 6\\text{ }\\Omega$ và $R_2 = 3\\text{ }\\Omega$. Bỏ qua điện trở các khóa $K_1, K_2$ và dây nối.",
+        "image": "/exams/vat-ly/assets/dc-sw-vl1_e011_03.svg",
+        "imageCaption": "Sơ đồ mạch điện có hai khóa $K_1, K_2$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Khi đóng đồng thời cả hai khóa $K_1$ và $K_2$, cường độ dòng điện qua mạch chính tăng lên thành $I' = 2{,}1\\text{ A}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Khi cả hai khóa cùng đóng, $R_{12} = 2\\text{ }\\Omega$, điện trở ngoài giảm còn $R_N = 5\\text{ }\\Omega$, nên $I' = \\frac{21}{6} = 3{,}5\\text{ A}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi chỉ đóng $K_2$ (mở $K_1$), cường độ dòng điện chạy qua $R_2$ là $3\\text{ A}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Mạch ngoài gồm $R_0\\text{ nt }R_2$ nên $I_2 = \\frac{\\mathscr{E}}{R_0 + R_2 + r} = 3\\text{ A}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi cả hai khóa $K_1$ và $K_2$ đều mở, mạch bị hở nên cường độ dòng điện qua nguồn bằng $0$ và hiệu điện thế hai cực nguồn bằng suất điện động $\\mathscr{E}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Khi mạch hở ($I = 0$), ta có $U_N = \\mathscr{E} - Ir = \\mathscr{E}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Việc đóng thêm nhánh song song $K_2$ làm tăng điện trở tương đương của mạch ngoài nên dòng điện qua nguồn giảm đi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Mắc thêm nhánh song song luôn làm giảm điện trở tương đương của mạch ngoài, do đó làm tăng dòng điện qua nguồn."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_04",
+        "id": "vat-ly-011-p1-q4",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 4,
+        "title": "Đồ thị nóng chảy của chất rắn kết tinh và vô định hình",
+        "content": "Hình vẽ biểu diễn đồ thị thay đổi nhiệt độ $t$ theo thời gian nung nóng $\\tau$ của hai mẫu chất rắn: đường $(I)$ là mẫu nước đá khối lượng $m = 0{,}5\\text{ kg}$ được cấp nhiệt với công suất không đổi $\\mathcal{P} = 350\\text{ W}$ (bỏ qua hao phí); đường $(II)$ là một chất rắn khác.",
+        "image": "/exams/vat-ly/assets/thermal-melt-vl1_e011_04.svg",
+        "imageCaption": "Đồ thị nhiệt độ theo thời gian của chất rắn kết tinh (I) và chất rắn vô định hình (II).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Trong suốt giai đoạn $BC$, do nhiệt độ không đổi nên nội năng của mẫu chất rắn $(I)$ cũng không đổi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Trong quá trình nóng chảy, vật vẫn nhận nhiệt lượng để phá vỡ liên kết tinh thể nên thế năng tương tác giữa các phân tử tăng, do đó nội năng của vật tăng dù nhiệt độ không đổi."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nhiệt nóng chảy riêng của nước đá tính từ đồ thị là $\\lambda = 672\\text{ kJ/kg}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Thời gian nóng chảy $\\Delta\\tau = 10 - 2 = 8\\text{ phút} = 480\\text{ s}$. Nhiệt lượng nóng chảy $Q = \\mathcal{P}\\Delta\\tau = 350 \\cdot 480 = 168\\,000\\text{ J}$. Suy ra $\\lambda = \\frac{Q}{m} = \\frac{168\\,000}{0{,}5} = 336\\text{ kJ/kg}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trong giai đoạn $BC$ (từ $\\tau = 2$ phút đến $\\tau = 10$ phút), mẫu nước đá tồn tại đồng thời cả hai thể rắn và lỏng.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Giai đoạn $BC$ kéo dài $8$ phút là giai đoạn nóng chảy, khi đó chất rắn và chất lỏng cùng tồn tại."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Đường $(I)$ biểu diễn quá trình nóng chảy của chất rắn kết tinh vì có đoạn nằm ngang $BC$ ở nhiệt độ xác định $0^\\circ\\text{C}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Chất rắn kết tinh có nhiệt độ nóng chảy xác định (đoạn $BC$ nằm ngang ở $0^\\circ\\text{C}$), còn chất rắn vô định hình nóng chảy liên tục theo dải nhiệt độ (đường $(II)$)."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_05",
+        "id": "vat-ly-011-p1-q5",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 5,
+        "title": "Phân tích đồ thị từ thông Φ(t) dạng đường gấp khúc",
+        "content": "Một cuộn dây kín gồm $N = 100$ vòng dây có tổng điện trở $R = 2\\text{ }\\Omega$ đặt trong từ trường biến thiên. Đồ thị biểu diễn sự biến thiên của từ thông $\\Phi$ qua mỗi vòng dây theo thời gian $t$ có dạng đường gấp khúc như hình vẽ.",
+        "image": "/exams/vat-ly/assets/mag-fluxpw-vl1_e011_05.svg",
+        "imageCaption": "Đồ thị $\\Phi(t)$ qua mỗi vòng dây của cuộn dây kín.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Chiều của dòng điện cảm ứng trong giai đoạn $0 \\to 0{,}2\\text{ s}$ ngược với chiều dòng điện cảm ứng trong giai đoạn $0{,}5 \\to 0{,}9\\text{ s}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Giai đoạn đầu từ thông tăng ($\\Delta\\Phi > 0$), giai đoạn sau từ thông giảm ($\\Delta\\Phi < 0$), nên theo định luật Lenz chiều dòng điện cảm ứng đảo ngược nhau."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Vì từ thông đạt giá trị cực đại trên đoạn $0{,}2 \\to 0{,}5\\text{ s}$ nên suất điện động cảm ứng cũng đạt cực đại trên đoạn này.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Suất điện động cảm ứng tỉ lệ với tốc độ biến thiên từ thông $|\\Delta\\Phi/\\Delta t|$ (độ dốc đồ thị), không phụ thuộc độ lớn tĩnh của $\\Phi$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trong khoảng thời gian từ $t = 0$ đến $t = 0{,}2\\text{ s}$, độ lớn suất điện động cảm ứng trong cuộn dây là $|e_1| = 2\\text{ V}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Định luật Faraday: $|e_1| = N\\frac{|\\Delta\\Phi|}{\\Delta t} = 100 \\cdot \\frac{4\\times 10^{-3}}{0{,}2} = 2\\text{ V}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Cường độ dòng điện cảm ứng trong cuộn dây ở giai đoạn đầu ($0 \\to 0{,}2\\text{ s}$) bằng $I_1 = 1\\text{ A}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Cường độ dòng cảm ứng: $I_1 = \\frac{|e_1|}{R} = \\frac{2}{2} = 1\\text{ A}$."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_06",
+        "id": "vat-ly-011-p1-q6",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 6,
+        "title": "Đọc đồ thị li độ – thời gian của hai dao động điều hòa",
+        "content": "Đồ thị li độ – thời gian $x(t)$ của hai vật dao động điều hòa $(1)$ và $(2)$ được biểu diễn như hình vẽ bên dưới. Quan sát đồ thị để xác định các đại lượng đặc trưng của hai dao động.",
+        "image": "/exams/vat-ly/assets/osc-two-vl1_e011_06.svg",
+        "imageCaption": "Đồ thị $x(t)$ của hai dao động điều hòa $(1)$ và $(2)$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Tại thời điểm $t = 0{,}2\\text{ s}$, vật $(1)$ đi qua vị trí cân bằng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tại $t = 0$, vật $(1)$ ở biên dương $x_1 = +8\\text{ cm}$, nên sau nửa chu kì $t = T/2 = 0{,}2\\text{ s}$, vật $(1)$ đến biên âm $x_1 = -8\\text{ cm}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Độ lệch pha giữa hai dao động có độ lớn $|\\Delta\\varphi| = \\frac{\\pi}{3}\\text{ rad}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tại $t = 0$, dao động $(1)$ ở biên dương ($\\varphi_1 = 0$); dao động $(2)$ có pha ban đầu $\\varphi_2 = -\\frac{\\pi}{2}$, nên $|\\Delta\\varphi| = \\frac{\\pi}{2}\\text{ rad}$ ($90^\\circ$)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tỉ số tốc độ cực đại của vật $(1)$ so với vật $(2)$ là $\\frac{v_{1\\max}}{v_{2\\max}} = 1{,}33$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì hai vật có cùng tần số góc $\\omega$ nên $\\frac{v_{1\\max}}{v_{2\\max}} = \\frac{A_1}{A_2} = \\frac{8}{6} = 1{,}33$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Biên độ của dao động $(1)$ là $A_1 = 8\\text{ cm}$ và của dao động $(2)$ là $A_2 = 6\\text{ cm}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đọc đỉnh cao nhất của mỗi đường cong trên trục $Ox$: $A_1 = 8\\text{ cm}$ và $A_2 = 6\\text{ cm}$."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_07",
+        "id": "vat-ly-011-p1-q7",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 7,
+        "title": "Hiệu suất ấm điện và quá trình hóa hơi của nước",
+        "content": "Một ấm siêu tốc có công suất định mức $\\mathcal{P} = 2000\\text{ W}$ và hiệu suất $H = 85\\%$ dùng để đun $m = 1{,}5\\text{ kg}$ nước từ nhiệt độ $t_0 = 25^\\circ\\text{C}$ đến khi sôi ở $100^\\circ\\text{C}$ (áp suất tiêu chuẩn). Cho nhiệt dung riêng của nước $c = 4200\\text{ J/(kg}\\cdot\\text{K)}$ và nhiệt hóa hơi riêng của nước ở $100^\\circ\\text{C}$ là $L = 2{,}26\\times 10^6\\text{ J/kg}$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Sự bay hơi của nước chỉ xảy ra khi nước đạt đến đúng $100^\\circ\\text{C}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sự bay hơi xảy ra ở bề mặt chất lỏng tại mọi nhiệt độ, còn sự sôi mới xảy ra ở nhiệt độ sôi xác định (trong cả lòng chất lỏng và trên mặt thoáng)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Thời gian đun nước từ $25^\\circ\\text{C}$ đến lúc bắt đầu sôi xấp xỉ $277{,}9\\text{ s}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Thời gian đun sôi $\\tau_1 = \\frac{Q_1}{H\\mathcal{P}} = \\frac{472\\,500}{1700} \\approx 277{,}9\\text{ s}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Nhiệt lượng có ích cần cung cấp để đun sôi khối nước đến $100^\\circ\\text{C}$ là $472{,}5\\text{ kJ}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Ta có $Q_1 = mc(100 - t_0) = 1{,}5 \\cdot 4200 \\cdot (100 - 25) = 472\\,500\\text{ J} = 472{,}5\\text{ kJ}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Thời gian để làm hóa hơi $150\\text{ g}$ nước đang sôi ở $100^\\circ\\text{C}$ xấp xỉ $199{,}4\\text{ s}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Ta có $\\tau_2 = \\frac{Q_2}{H\\mathcal{P}} = \\frac{339\\,000}{1700} \\approx 199{,}4\\text{ s}$."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_08",
+        "id": "vat-ly-011-p1-q8",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 8,
+        "title": "Biến đổi trạng thái khí lí tưởng trên đồ thị (V – T)",
+        "content": "Một khối khí lí tưởng thực hiện chu trình $(1) \\to (2) \\to (3) \\to (1)$ trên hệ tọa độ $(V - T)$ như hình vẽ, trong đó đoạn $(1) \\to (2)$ có đường kéo dài đi qua gốc tọa độ $O$. Biết áp suất khí ở trạng thái $(1)$ là $p_1 = 1\\text{ atm}$.",
+        "image": "/exams/vat-ly/assets/gas-vt-vl1_e011_08.svg",
+        "imageCaption": "Đồ thị $(V - T)$ của chu trình biến đổi trạng thái khối khí lí tưởng.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Quá trình $(3) \\to (1)$ là quá trình làm lạnh đẳng tích, trong đó áp suất khí giảm đi một nửa.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đoạn $(3) \\to (1)$ song song trục $OT$ nên $V_3 = V_1 = 8\\text{ L}$; $T$ giảm một nửa nên $p$ giảm một nửa từ $2\\text{ atm}$ về $1\\text{ atm}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Áp suất của khối khí ở trạng thái $(1)$ lớn hơn áp suất ở trạng thái $(3)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ta có $p_3 = 2\\text{ atm} = 2p_1 > p_1$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Quá trình $(1) \\to (2)$ tuân theo định luật Charles (đẳng áp) với áp suất $p_2 = p_1 = 1\\text{ atm}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đường thẳng qua gốc $O$ trên đồ thị $(V - T)$ ứng với $\\frac{V}{T} = \\text{const}$ nên là quá trình đẳng áp ($p_2 = p_1$)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Quá trình $(2) \\to (3)$ là quá trình nén đẳng nhiệt ở nhiệt độ $T = 640\\text{ K}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đoạn $(2) \\to (3)$ thẳng đứng ứng với $T_2 = T_3 = 640\\text{ K}$, thể tích giảm từ $16\\text{ L}$ về $8\\text{ L}$ nên là nén đẳng nhiệt."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e011_09",
+        "id": "vat-ly-011-p1-q9",
+        "examId": "vat-ly-011",
+        "kind": "problem",
+        "number": 9,
+        "title": "Sóng dừng trên sợi dây hai đầu cố định",
+        "content": "Trên một sợi dây đàn hồi dài $\\ell = 75\\text{ cm}$ có hai đầu cố định đang có sóng dừng ổn định với hình ảnh như hình vẽ. Tần số dao động của nguồn phát sóng là $f = 25\\text{ Hz}$.",
+        "image": "/exams/vat-ly/assets/wav-sw-ff-vl1_e011_09.svg",
+        "imageCaption": "Sóng dừng trên dây dài $\\ell = 75\\text{ cm}$ có hai đầu cố định.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Tốc độ truyền sóng trên dây bằng $v = 3{,}8\\text{ m/s}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tốc độ truyền sóng: $v = \\lambda f = 0{,}3 \\cdot 25 = 7{,}5\\text{ m/s}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khoảng cách giữa một nút sóng và một bụng sóng liền kề bằng $15\\text{ cm}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Khoảng cách giữa một nút và một bụng liền kề là $\\frac{\\lambda}{4} = 7{,}5\\text{ cm}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trên sợi dây có $5$ bụng sóng và $6$ nút sóng (tính cả hai đầu cố định).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Quan sát hình vẽ sóng dừng hai đầu cố định: có $k = 5$ bó sóng (bụng sóng) và $k + 1 = 6$ nút sóng."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Bước sóng của sóng truyền trên dây là $\\lambda = 15\\text{ cm}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Với hai đầu cố định, $\\ell = k\\frac{\\lambda}{2} \\Rightarrow \\lambda = \\frac{2\\ell}{k} = \\frac{2 \\cdot 75}{5} = 30\\text{ cm}$."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "vl2_e011_01",
+        "id": "vat-ly-011-p2-c1",
+        "examId": "vat-ly-011",
+        "title": "Thí nghiệm kiểm chứng định luật Charles về quá trình đẳng áp",
+        "instruction": "Dựa vào bảng số liệu thí nghiệm dưới đây để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "paragraphs": [
+          "Một học sinh khảo sát sự phụ thuộc của thể tích $V$ vào nhiệt độ $T$ của một lượng khí lí tưởng bị giam trong xi-lanh thủy tinh có pít-tông chuyển động rất nhẹ, luôn cân bằng với áp suất khí quyển $p = 100\\text{ kPa}$."
+        ],
+        "tables": [
+          {
+            "title": "Bảng số liệu đo thể tích khối khí theo nhiệt độ ở áp suất không đổi $p = 100\\text{ kPa}$",
+            "headers": [
+              "Nhiệt độ $t$ ($^\\circ\\text{C}$)",
+              "Nhiệt độ $T$ ($\\text{K}$)",
+              "Thể tích $V$ ($\\text{mL}$)"
+            ],
+            "rows": [
+              [
+                "$17$",
+                "$290$",
+                "$29$"
+              ],
+              [
+                "$27$",
+                "$300$",
+                "$30$"
+              ],
+              [
+                "$47$",
+                "$320$",
+                "$32$"
+              ],
+              [
+                "$67$",
+                "$340$",
+                "$34$"
+              ],
+              [
+                "$87$",
+                "$360$",
+                "$36$"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "vat-ly-011-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Từ bảng số liệu, tỉ số không đổi $\\frac{V}{T}$ của khối khí trong thí nghiệm bằng bao nhiêu?",
+            "options": {
+              "A": "$0{,}2\\text{ mL/K}$",
+              "B": "$0{,}05\\text{ mL/K}$",
+              "C": "$1\\text{ mL/K}$",
+              "D": "$0{,}1\\text{ mL/K}$"
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Lấy số liệu tại $T = 300\\text{ K}$: $\\frac{V}{T} = \\frac{30}{300} = 0{,}1\\text{ mL/K}$."
+          },
+          {
+            "id": "vat-ly-011-p2-q11",
+            "number": 11,
+            "type": "detail",
+            "question": "Nếu tiếp tục đun nóng đẳng áp khối khí đến nhiệt độ $t = 127^\\circ\\text{C}$ thì thể tích khối khí đạt bao nhiêu?",
+            "options": {
+              "A": "$12{,}7\\text{ mL}$",
+              "B": "$50\\text{ mL}$",
+              "C": "$20\\text{ mL}$",
+              "D": "$40\\text{ mL}$"
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Đổi $T = 127 + 273 = 400\\text{ K}$. Theo định luật Charles: $V = \\left(\\frac{V}{T}\\right)T = 0{,}1 \\cdot 400 = 40\\text{ mL}$."
+          },
+          {
+            "id": "vat-ly-011-p2-q12",
+            "number": 12,
+            "type": "inference",
+            "question": "Độ lớn công cơ học mà khối khí thực hiện khi giãn nở đẳng áp từ nhiệt độ $27^\\circ\\text{C}$ lên $87^\\circ\\text{C}$ là bao nhiêu?",
+            "options": {
+              "A": "$0{,}6\\text{ J}$",
+              "B": "$6\\text{ J}$",
+              "C": "$1{,}2\\text{ J}$",
+              "D": "$0{,}3\\text{ J}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Độ tăng thể tích $\\Delta V = 36 - 30 = 6\\text{ mL} = 6\\times 10^{-6}\\text{ m}^3$. Công $|A| = p\\Delta V = 100\\times 10^3 \\cdot 6\\times 10^{-6} = 0{,}6\\text{ J}$."
+          }
+        ]
+      },
+      {
+        "code": "vl2_e011_02",
+        "id": "vat-ly-011-p2-c2",
+        "examId": "vat-ly-011",
+        "title": "Chuông lặn khảo sát đại dương và định luật nén khí đẳng nhiệt",
+        "instruction": "Dựa vào thông tin và bảng áp suất theo độ sâu dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
+        "paragraphs": [
+          "Chuông lặn là buồng thép hình trụ hở đáy được thả thẳng đứng xuống biển để đưa thợ lặn và thiết bị xuống khảo sát đáy biển. Khi chuông hạ sâu xuống nước, áp suất thủy tĩnh tăng lên làm khối không khí bị giam trong chuông bị nén lại."
+        ],
+        "tables": [
+          {
+            "title": "Áp suất thủy tĩnh của nước biển theo độ sâu (áp suất khí quyển $p_0 = 1\\text{ atm}$, cứ sâu thêm $10\\text{ m}$ tăng $1\\text{ atm}$)",
+            "headers": [
+              "Độ sâu $h$ ($\\text{m}$)",
+              "$0$",
+              "$10$",
+              "$20$",
+              "$30$"
+            ],
+            "rows": [
+              [
+                "Áp suất $p$ ($\\text{atm}$)",
+                "$1{,}0$",
+                "$2{,}0$",
+                "$3{,}0$",
+                "$4{,}0$"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "vat-ly-011-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Coi nhiệt độ không khí trong chuông không đổi khi thả chuông lặn hở đáy có dung tích ban đầu $V_0 = 4\\text{ m}^3$ xuống độ sâu $h = 20\\text{ m}$. Thể tích phần không khí còn lại trong chuông là bao nhiêu?",
+            "options": {
+              "A": "$4\\text{ m}^3$",
+              "B": "$2{,}67\\text{ m}^3$",
+              "C": "$1{,}33\\text{ m}^3$",
+              "D": "$2\\text{ m}^3$"
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Theo định luật Boyle ($p_0 V_0 = p V$): tại $h = 20\\text{ m}$, $p = 3\\text{ atm}$, nên $V = \\frac{p_0 V_0}{p} = \\frac{1 \\cdot 4}{3} = 1{,}33\\text{ m}^3$."
+          },
+          {
+            "id": "vat-ly-011-p2-q14",
+            "number": 14,
+            "type": "detail",
+            "question": "Thể tích nước biển tràn vào trong chuông lặn ở độ sâu $h = 20\\text{ m}$ bằng bao nhiêu?",
+            "options": {
+              "A": "$5{,}33\\text{ m}^3$",
+              "B": "$1{,}33\\text{ m}^3$",
+              "C": "$2{,}67\\text{ m}^3$",
+              "D": "$4\\text{ m}^3$"
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Thể tích nước tràn vào bằng độ giảm thể tích khí: $V_{\\text{nước}} = V_0 - V = 4 - 1{,}33 = 2{,}67\\text{ m}^3$."
+          },
+          {
+            "id": "vat-ly-011-p2-q15",
+            "number": 15,
+            "type": "inference",
+            "question": "Để đẩy hết nước ra khỏi chuông lặn giúp thợ lặn làm việc khô ráo ở độ sâu $h$, các kĩ sư phải thực hiện biện pháp nào?",
+            "options": {
+              "A": "Bơm thêm không khí nén từ mặt biển vào chuông cho đến khi áp suất khí trong chuông bằng áp suất nước bên ngoài ở độ sâu đó.",
+              "B": "Hút bớt không khí trong chuông ra ngoài để giảm áp suất trong chuông.",
+              "C": "Đục thêm lỗ thoát khí ở đỉnh chuông lặn.",
+              "D": "Làm lạnh không khí bên trong chuông để tăng thể tích khí."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Bơm thêm không khí có áp suất bằng áp suất thủy tĩnh $p = p_0 + \\rho g h$ sẽ đẩy mực nước hạ xuống tận miệng đáy chuông."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "vl3_e011_01",
+        "id": "vat-ly-011-p3-q16",
+        "examId": "vat-ly-011",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi đường biểu diễn trên đồ thị khí lí tưởng ở Cột I (1–4) với đẳng quá trình tương ứng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Đường hyperbol trên hệ tọa độ $(p - V)$",
+            "correctAnswer": "C",
+            "explanationVi": "Vì $pV = \\text{const}$ nên đường đẳng nhiệt trong $(p - V)$ là đường hyperbol."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Đường thẳng kéo dài qua gốc $O$ trên hệ $(V - T)$",
+            "correctAnswer": "F",
+            "explanationVi": "Vì $V = \\text{const}\\cdot T$ khi $p$ không đổi nên đường đẳng áp trong $(V - T)$ qua gốc $O$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Đường thẳng kéo dài qua gốc $O$ trên hệ $(p - T)$",
+            "correctAnswer": "A",
+            "explanationVi": "Vì $p = \\text{const}\\cdot T$ khi $V$ không đổi nên đường đẳng tích trong $(p - T)$ qua gốc $O$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Đoạn thẳng song song trục $Op$ trên hệ $(p - V)$",
+            "correctAnswer": "B",
+            "explanationVi": "Trên hệ $(p - V)$, $V = \\text{const}$ là đường thẳng đứng song song trục áp suất $Op$."
+          }
+        ],
+        "options": {
+          "A": "Quá trình đẳng tích",
+          "B": "Quá trình đẳng tích (trong $(p - V)$)",
+          "C": "Quá trình đẳng nhiệt",
+          "D": "Quá trình nóng chảy của chất rắn vô định hình",
+          "E": "Quá trình phân rã phóng xạ theo hàm mũ",
+          "F": "Quá trình đẳng áp"
+        },
+        "distractors": "D (không phải đẳng quá trình của khí lí tưởng) và E (thuộc Vật lí hạt nhân) là 2 phương án nhiễu."
+      },
+      {
+        "code": "vl3_e011_02",
+        "id": "vat-ly-011-p3-q17",
+        "examId": "vat-ly-011",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Quan sát đồ thị đặc trưng Vôn – Ampe $I(U)$ dưới đây và ghép mỗi đại lượng ở cột trái với giá trị đúng ở cột phải.",
+        "image": "/exams/vat-ly/assets/dc-p3-vi-vl3_e011_02.svg",
+        "imageCaption": "Đồ thị $I(U)$ của hai điện trở $R_1, R_2$.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Giá trị điện trở $R_1$",
+            "correctAnswer": "E",
+            "explanationVi": "Từ đồ thị, $R_1 = U/I_1 = 4\\text{ }\\Omega$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Giá trị điện trở $R_2$",
+            "correctAnswer": "F",
+            "explanationVi": "Từ đồ thị, $R_2 = U/I_2 = 12\\text{ }\\Omega$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Điện trở tương đương khi ghép nối tiếp $R_1\\text{ nt }R_2$",
+            "correctAnswer": "A",
+            "explanationVi": "$R_{\\text{nt}} = R_1 + R_2 = 16\\text{ }\\Omega$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Điện trở tương đương khi ghép song song $R_1 // R_2$",
+            "correctAnswer": "C",
+            "explanationVi": "$R_{//} = \\frac{R_1 R_2}{R_1 + R_2} = 3\\text{ }\\Omega$."
+          }
+        ],
+        "options": {
+          "A": "$16\\text{ }\\Omega$",
+          "B": "$8\\text{ }\\Omega$",
+          "C": "$3\\text{ }\\Omega$",
+          "D": "$48\\text{ }\\Omega$",
+          "E": "$4\\text{ }\\Omega$",
+          "F": "$12\\text{ }\\Omega$"
+        },
+        "distractors": "B (nhầm lấy hiệu hai điện trở thay vì tổng hoặc song song) và D (nhầm tích hai điện trở là điện trở tương đương) là 2 phương án nhiễu."
+      },
+      {
+        "code": "vl3_e011_03",
+        "id": "vat-ly-011-p3-q18",
+        "examId": "vat-ly-011",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi đại lượng điện từ ở Cột I (1–4) với đơn vị đo chuẩn trong hệ SI ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Cảm ứng từ ($B$)",
+            "correctAnswer": "B",
+            "explanationVi": "Đơn vị chuẩn SI của cảm ứng từ là Tesla ($1\\text{ T} = 1\\text{ N/(A}\\cdot\\text{m)}$)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Từ thông ($\\Phi$)",
+            "correctAnswer": "C",
+            "explanationVi": "Đơn vị chuẩn SI của từ thông là Weber ($1\\text{ Wb} = 1\\text{ T}\\cdot\\text{m}^2$)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Suất điện động cảm ứng ($e_c$)",
+            "correctAnswer": "D",
+            "explanationVi": "Suất điện động cảm ứng có đơn vị SI là Vôn ($1\\text{ V} = 1\\text{ Wb/s}$)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Lực từ ($F$)",
+            "correctAnswer": "A",
+            "explanationVi": "Lực từ là một lực cơ học nên đơn vị chuẩn SI là Niu-tơn ($\\text{N}$)."
+          }
+        ],
+        "options": {
+          "A": "Niu-tơn ($\\text{N}$)",
+          "B": "Tesla ($\\text{T}$)",
+          "C": "Weber ($\\text{Wb}$)",
+          "D": "Vôn ($\\text{V}$)",
+          "E": "Becquerel ($\\text{Bq}$)",
+          "F": "Kelvin ($\\text{K}$)"
+        },
+        "distractors": "E (đơn vị của độ phóng xạ) và F (đơn vị của nhiệt độ tuyệt đối) là 2 phương án nhiễu."
+      },
+      {
+        "code": "vl3_e011_04",
+        "id": "vat-ly-011-p3-q19",
+        "examId": "vat-ly-011",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi đại lượng/hệ thức trong dao động điều hòa ở cột trái với công thức đúng tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Tốc độ cực đại của vật dao động điều hòa",
+            "correctAnswer": "B",
+            "explanationVi": "Vận tốc đạt cực đại $v_{\\max} = \\omega A$ khi vật qua vị trí cân bằng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Độ lớn gia tốc cực đại của vật dao động điều hòa",
+            "correctAnswer": "A",
+            "explanationVi": "Gia tốc có độ lớn cực đại $a_{\\max} = \\omega^2 A$ tại hai vị trí biên."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Chu kì dao động của con lắc lò xo",
+            "correctAnswer": "E",
+            "explanationVi": "Con lắc lò xo có $\\omega = \\sqrt{k/m} \\Rightarrow T = 2\\pi\\sqrt{m/k}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Hệ thức độc lập thời gian giữa li độ và vận tốc",
+            "correctAnswer": "F",
+            "explanationVi": "Vì $x$ và $v$ vuông pha nên $\\left(\\frac{x}{A}\\right)^2 + \\left(\\frac{v}{\\omega A}\\right)^2 = 1$."
+          }
+        ],
+        "options": {
+          "A": "$a_{\\max} = \\omega^2 A$",
+          "B": "$v_{\\max} = \\omega A$",
+          "C": "$W = \\frac{1}{2}kA$",
+          "D": "$T = 2\\pi\\sqrt{\\frac{k}{m}}$",
+          "E": "$T = 2\\pi\\sqrt{\\frac{m}{k}}$",
+          "F": "$A^2 = x^2 + \\frac{v^2}{\\omega^2}$"
+        },
+        "distractors": "C (thiếu bình phương biên độ trong công thức cơ năng) và D (nhầm nghịch đảo công thức chu kì con lắc lò xo) là 2 phương án nhiễu."
+      },
+      {
+        "code": "vl3_e011_05",
+        "id": "vat-ly-011-p3-q20",
+        "examId": "vat-ly-011",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi nội dung về Vật lí nhiệt ở Cột I (1–4) với biểu thức tính đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Định luật I nhiệt động lực học",
+            "correctAnswer": "B",
+            "explanationVi": "Độ biến thiên nội năng của hệ bằng tổng công và nhiệt lượng hệ nhận được: $\\Delta U = A + Q$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Nhiệt lượng thu vào khi chất lỏng nóng lên",
+            "correctAnswer": "E",
+            "explanationVi": "Nhiệt lượng làm thay đổi nhiệt độ khối chất khối lượng $m$ là $Q = mc\\Delta T$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Nhiệt lượng cần để hóa hơi hoàn toàn ở nhiệt độ sôi",
+            "correctAnswer": "D",
+            "explanationVi": "Nhiệt lượng hóa hơi tỉ lệ với khối lượng hóa hơi theo hệ thức $Q = Lm$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Liên hệ thang nhiệt độ Kelvin và Celsius",
+            "correctAnswer": "F",
+            "explanationVi": "Công thức quy đổi chuẩn SGK GDPT 2018 là $T(\\text{K}) = t(^\\circ\\text{C}) + 273$."
+          }
+        ],
+        "options": {
+          "A": "$pV = nRT$",
+          "B": "$\\Delta U = A + Q$",
+          "C": "$F = BIl\\sin\\alpha$",
+          "D": "$Q = Lm$",
+          "E": "$Q = mc\\Delta T$",
+          "F": "$T(\\text{K}) = t(^\\circ\\text{C}) + 273$"
+        },
+        "distractors": "A (phương trình Clapeyron của khí lí tưởng) và C (công thức độ lớn lực từ) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "vl4_e011_01",
+        "id": "vat-ly-011-p4",
+        "examId": "vat-ly-011",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Người ta thực hiện công $A = 200\\text{ J}$ để nén khối khí trong xi-lanh. Trong quá trình nén, khối khí truyền ra môi trường xung quanh một nhiệt lượng $180\\text{ J}$. Tính độ biến thiên nội năng $\\Delta U$ của khối khí theo đơn vị Jun ($\\text{J}$).",
+            "correctAnswer": "20",
+            "unit": "J",
+            "explanationVi": "Khí nhận công nên $A = +200\\text{ J}$, khí truyền nhiệt ra ngoài nên $Q = -180\\text{ J}$.\n$$\\Delta U = A + Q = 200 - 180 = 20\\text{ J}$$"
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Một liều dược chất phóng xạ $^{18}_{9}\\text{F}$ dùng trong chụp PET có chu kì bán rã $T = 110$ phút và độ phóng xạ ban đầu $H_0 = 400\\text{ MBq}$. Tính độ phóng xạ $H$ của liều thuốc sau $t = 220$ phút theo đơn vị $\\text{MBq}$ (làm tròn đến $1$ chữ số sau dấu phẩy).",
+            "correctAnswer": "100",
+            "unit": "MBq",
+            "explanationVi": "Áp dụng định luật phóng xạ cho độ phóng xạ:\n$$H = H_0 \\cdot 2^{-t/T} = 400 \\cdot 2^{-220/110} \\approx 100\\text{ MBq}$$"
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Mắc nối tiếp một bóng đèn loại $12\\text{ V} - 12\\text{ W}$ với một điện trở phụ $R_x$ vào nguồn điện không đổi $U = 24\\text{ V}$ như sơ đồ hình vẽ. Tính giá trị điện trở $R_x$ (theo đơn vị $\\Omega$) để bóng đèn sáng bình thường.",
+            "correctAnswer": "12",
+            "unit": "$\\Omega$",
+            "image": "/exams/vat-ly/assets/e011-dc-p4-lamp-23-489.svg",
+            "imageCaption": "Sơ đồ bóng đèn mắc nối tiếp điện trở phụ $R_x$.",
+            "explanationVi": "Dòng điện định mức của đèn: $I_{\\text{đm}} = \\frac{\\mathcal{P}_{\\text{đm}}}{U_{\\text{đm}}} = 1\\text{ A}$.\nHiệu điện thế trên $R_x$: $U_x = U - U_{\\text{đm}} = 12\\text{ V}$, suy ra $R_x = \\frac{U_x}{I_{\\text{đm}}} = 12\\text{ }\\Omega$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Tính tốc độ căn quân phương $v_{\\text{rms}}$ (theo đơn vị $\\text{m/s}$, làm tròn đến hàng đơn vị) của các phân tử khí Helium ($\\text{He}$) (khối lượng mol $M = 4\\text{ g/mol}$) ở nhiệt độ $t = 27^\\circ\\text{C}$. Lấy $R = 8{,}31\\text{ J/(mol}\\cdot\\text{K)}$.",
+            "correctAnswer": "1367",
+            "tolerance": 1.0,
+            "unit": "m/s",
+            "explanationVi": "Đổi $T = 27 + 273 = 300\\text{ K}$ và $M = 4\\times 10^{-3}\\text{ kg/mol}$.\n$$v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 \\cdot 8{,}31 \\cdot 300}{4\\times 10^{-3}}} \\approx 1367\\text{ m/s}$$"
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Trong thí nghiệm giao thoa khe Young có khoảng cách giữa hai khe $a = 1\\text{ mm}$, khi tịnh tiến màn quan sát ra xa mặt phẳng hai khe thêm một đoạn $\\Delta D = 1\\text{ m}$ thì khoảng vân trên màn tăng thêm $\\Delta i = 0{,}64\\text{ mm}$. Tính bước sóng $\\lambda$ của ánh sáng đơn sắc theo đơn vị $\\text{nm}$.",
+            "correctAnswer": "640",
+            "unit": "nm",
+            "explanationVi": "Ta có $\\Delta i = \\frac{\\lambda \\Delta D}{a} \\Rightarrow \\lambda = \\frac{a \\cdot \\Delta i}{\\Delta D} = \\frac{1 \\cdot 0{,}64}{1} = 0{,}64\\text{ }\\mu\\text{m} = 640\\text{ nm}$."
+          }
+        ]
+      }
+    ]
+  }
+}
