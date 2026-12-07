@@ -7,6 +7,7 @@ export const VALID_SUBJECT_SLUGS = [
   'tieng-anh',
   'ngu-van',
   'toan',
+  'vat-ly',
   'vat-li',
   'hoa-hoc',
   'sinh-hoc',

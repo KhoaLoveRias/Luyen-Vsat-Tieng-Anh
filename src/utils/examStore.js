@@ -1,5 +1,5 @@
-import { SUBJECTS } from '../config/subjects';
-import { registerDynamicExercises } from './exerciseLookup';
+import { SUBJECTS } from '../config/subjects.js';
+import { registerDynamicExercises } from './exerciseLookup.js';
 
 export const EMPTY_PRACTICE_BANK = {
   part1: [],
@@ -97,6 +97,10 @@ export function buildExamPreviewSections(exam, subject = null) {
         passage: getPassageBodyText(it),
         source: it.source || '',
         notes: it.notes,
+        image: it.image,
+        imageCaption: it.imageCaption,
+        images: it.images,
+        tables: it.tables,
         statements: (it.statements || []).map((st, sIdx) => ({
           label: st.label || String.fromCharCode(97 + sIdx),
           text: st.text,
@@ -142,6 +146,10 @@ export function buildExamPreviewSections(exam, subject = null) {
           passage: q.content || q.passage || q.quote || '',
           source: q.source || '',
           notes: q.notes,
+          image: q.image,
+          imageCaption: q.imageCaption,
+          images: q.images,
+          tables: q.tables,
           options: q.options,
           answer: q.correctAnswer ?? q.answer,
           explanation: getExplanationVi(q),
@@ -152,7 +160,12 @@ export function buildExamPreviewSections(exam, subject = null) {
     const passageEntries = parts.part2
       .map((c, idx) => {
         const cleaned = cleanPart2Paragraphs(c.paragraphs, c.content);
-        if (cleaned.length === 0) return null;
+        const hasMedia = Boolean(
+          c.image ||
+            (Array.isArray(c.images) && c.images.length > 0) ||
+            (Array.isArray(c.tables) && c.tables.length > 0)
+        );
+        if (cleaned.length === 0 && !hasMedia) return null;
         return {
           label: parts.part2.length > 1 ? `Cụm ${idx + 1}` : '',
           instruction: c.instruction || '',
@@ -162,6 +175,10 @@ export function buildExamPreviewSections(exam, subject = null) {
           paragraphs: cleaned,
           source: c.source || '',
           notes: c.notes,
+          image: c.image,
+          imageCaption: c.imageCaption,
+          images: c.images,
+          tables: c.tables,
         };
       })
       .filter(Boolean);
@@ -201,6 +218,10 @@ export function buildExamPreviewSections(exam, subject = null) {
         passage: it.content ?? it.passage ?? '',
         source: it.source || '',
         notes: it.notes,
+        image: it.image,
+        imageCaption: it.imageCaption,
+        images: it.images,
+        tables: it.tables,
         leftItems: (it.prompts || []).map((p) => ({ id: p.id, text: p.text })),
         rightOptions: it.options || {},
         answer: Object.fromEntries((it.prompts || []).map((p) => [p.id, p.correctAnswer ?? p.answer])),
@@ -236,11 +257,24 @@ export function buildExamPreviewSections(exam, subject = null) {
         title: pm.part4?.mockTitle || (isEnglish ? 'PART 4. OPEN CLOZE' : 'PHẦN IV. TRẢ LỜI NGẮN'),
         description: pm.part4?.subtitle || '',
         passage: p4.content ?? p4.text ?? '',
+        image: p4.image,
+        imageCaption: p4.imageCaption,
+        images: p4.images,
+        tables: p4.tables,
         questions: (p4.blanks || []).map((b, idx) => ({
           number: b.number ?? 21 + idx,
           type: 'short',
           prompt: b.prompt || `Blank (${b.number ?? 21 + idx})`,
-          answer: b.correctAnswer ?? b.answer ?? '—',
+          unit: b.unit || '',
+          image: b.image,
+          imageCaption: b.imageCaption,
+          images: b.images,
+          tables: b.tables,
+          notes: b.notes,
+          answer:
+            b.correctAnswer !== undefined && b.correctAnswer !== null
+              ? `${b.correctAnswer}${b.unit ? ` ${b.unit}` : ''}`
+              : b.answer ?? '—',
           explanation: getExplanationVi(b),
         })),
       });

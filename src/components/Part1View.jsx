@@ -12,6 +12,8 @@ import {
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi, getPassageBodyText, getStatementAnswer } from '../utils/examStore';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
+import MathText from './MathText';
+import QuestionMedia from './QuestionMedia';
 
 const KIND_STYLES = {
   notice: {
@@ -180,7 +182,7 @@ export default function Part1View({
               examLargeDesktop ? 'lg:px-4 lg:py-2.5 lg:text-[13px]' : ''
             }`}
           >
-            {instructionText}
+            <MathText text={instructionText} />
           </p>
 
           <div
@@ -208,7 +210,7 @@ export default function Part1View({
                   examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
                 }`}
               >
-                {item.title}
+                <MathText text={item.title} />
               </h2>
             )}
 
@@ -221,8 +223,10 @@ export default function Part1View({
                   : 'lg:text-[15px]'
               }`}
             >
-              {passageBody}
+              <MathText text={passageBody} />
             </div>
+
+            <QuestionMedia item={item} />
 
             <PassageNotesSection notes={item.notes} />
           </div>
@@ -269,7 +273,9 @@ export default function Part1View({
                     >
                       {st.id}
                     </span>
-                    <span className="whitespace-pre-line">{st.text}</span>
+                    <span className="whitespace-pre-line">
+                      <MathText text={st.text} />
+                    </span>
                   </div>
 
                   <div
@@ -387,10 +393,12 @@ export default function Part1View({
                     >
                       {stdAns === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                     </span>
-                    <span className="font-semibold italic text-[#777777]">{st.text}</span>
+                    <span className="font-semibold italic text-[#777777]">
+                      <MathText text={st.text} />
+                    </span>
                   </div>
                   <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
-                    {expVi}
+                    <MathText text={expVi} />
                   </p>
                 </div>
               );

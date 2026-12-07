@@ -129,6 +129,28 @@ function validateOptionalMediaAndNotes(errors, obj, location) {
     }
   }
 
+  if (obj.image !== undefined && obj.image !== null) {
+    if (typeof obj.image !== 'string' || !obj.image.trim()) {
+      errors.push({
+        rule: 'INVALID_IMAGE_FORMAT',
+        location,
+        message: 'Trường image phải là đường dẫn chuỗi hợp lệ.',
+      });
+    }
+  }
+
+  if (obj.imageCaption !== undefined && obj.imageCaption !== null) {
+    if (typeof obj.imageCaption !== 'string') {
+      errors.push({
+        rule: 'INVALID_IMAGE_CAPTION_FORMAT',
+        location,
+        message: 'Trường imageCaption phải là chuỗi văn bản.',
+      });
+    } else {
+      checkTextCleanliness(errors, obj.imageCaption, location, 'imageCaption');
+    }
+  }
+
   if (obj.images !== undefined && obj.images !== null) {
     const validImages =
       Array.isArray(obj.images) &&
@@ -141,6 +163,46 @@ function validateOptionalMediaAndNotes(errors, obj, location) {
         rule: 'INVALID_IMAGES_FORMAT',
         location,
         message: 'Trường images phải là mảng các object chứa url hợp lệ.',
+      });
+    }
+  }
+
+  if (obj.tables !== undefined && obj.tables !== null) {
+    if (!Array.isArray(obj.tables)) {
+      errors.push({
+        rule: 'INVALID_TABLES_FORMAT',
+        location,
+        message: 'Trường tables phải là mảng các bảng số liệu.',
+      });
+    } else {
+      obj.tables.forEach((tbl, tIdx) => {
+        const tLoc = `${location} • Bảng ${tIdx + 1}`;
+        const validHeaders =
+          Array.isArray(tbl?.headers) &&
+          tbl.headers.length > 0 &&
+          tbl.headers.every((h) => typeof h === 'string' || typeof h === 'number');
+        const validRows =
+          Array.isArray(tbl?.rows) &&
+          tbl.rows.every(
+            (row) =>
+              Array.isArray(row) &&
+              row.every((cell) => typeof cell === 'string' || typeof cell === 'number')
+          );
+        if (!tbl || typeof tbl !== 'object' || !validHeaders || !validRows) {
+          errors.push({
+            rule: 'INVALID_TABLES_FORMAT',
+            location: tLoc,
+            message: 'Bảng số liệu phải có headers (mảng không rỗng) và rows (mảng 2 chiều).',
+          });
+        } else {
+          if (tbl.title !== undefined && tbl.title !== null) {
+            validateOptionalTextField(errors, tbl.title, tLoc, 'tables.title');
+          }
+          tbl.headers.forEach((h) => checkTextCleanliness(errors, String(h), tLoc, 'tables.headers'));
+          tbl.rows.forEach((row) =>
+            row.forEach((cell) => checkTextCleanliness(errors, String(cell), tLoc, 'tables.rows'))
+          );
+        }
       });
     }
   }
@@ -807,14 +869,53 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
         trackSubitemId(errors, seenBlankIds, b?.id, bLoc);
         validateOptionalMediaAndNotes(errors, b, bLoc);
 
-        if (p4?.type === 'short-answer' && (!b?.prompt || !String(b.prompt).trim())) {
-          errors.push({
-            rule: 'EMPTY_SHORT_ANSWER_PROMPT',
-            location: bLoc,
-            message: 'Thiếu nội dung câu hỏi trả lời ngắn (prompt).',
-          });
+        if (p4?.type === 'short-answer') {
+          if (!b?.prompt || !String(b.prompt).trim()) {
+            errors.push({
+              rule: 'EMPTY_SHORT_ANSWER_PROMPT',
+              location: bLoc,
+              message: 'Thiếu nội dung câu hỏi trả lời ngắn (prompt).',
+            });
+          } else {
+            checkTextCleanliness(errors, b.prompt, bLoc, 'prompt');
+          }
+          if (b?.unit !== undefined && b?.unit !== null && typeof b.unit !== 'string') {
+            errors.push({
+              rule: 'INVALID_SHORT_ANSWER_UNIT',
+              location: bLoc,
+              message: 'Trường unit phải là chuỗi văn bản.',
+            });
+          }
+          if (b?.tolerance !== undefined && b?.tolerance !== null) {
+            const tol = Number(b.tolerance);
+            if (!Number.isFinite(tol) || tol < 0) {
+              errors.push({
+                rule: 'INVALID_SHORT_ANSWER_TOLERANCE',
+                location: bLoc,
+                message: 'Trường tolerance phải là số không âm hợp lệ.',
+              });
+            }
+          }
+          if (b?.acceptedAnswers !== undefined && b?.acceptedAnswers !== null) {
+            const okAcc =
+              Array.isArray(b.acceptedAnswers) &&
+              b.acceptedAnswers.every(
+                (v) => (typeof v === 'string' && v.trim().length > 0) || (typeof v === 'number' && Number.isFinite(v))
+              );
+            if (!okAcc) {
+              errors.push({
+                rule: 'INVALID_ACCEPTED_ANSWERS',
+                location: bLoc,
+                message: 'Trường acceptedAnswers phải là mảng chuỗi hoặc số hợp lệ.',
+              });
+            }
+          }
         }
-        if (!b?.correctAnswer || !String(b.correctAnswer).trim()) {
+        if (
+          b?.correctAnswer === undefined ||
+          b?.correctAnswer === null ||
+          !String(b.correctAnswer).trim()
+        ) {
           errors.push({
             rule: 'MISSING_SHORT_ANSWER',
             location: bLoc,
@@ -840,6 +941,18 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
       rule: 'MISSING_ESSAY_PART4',
       location: 'Part 4',
       message: 'Đề Ngữ văn thiếu câu viết văn (type: "essay") ở Part 4.',
+    });
+  }
+
+  if (
+    subjectSlug === 'vat-ly' &&
+    Array.isArray(part4) &&
+    !part4.some((p4) => p4?.type === 'short-answer')
+  ) {
+    errors.push({
+      rule: 'MISSING_SHORT_ANSWER_PART4',
+      location: 'Part 4',
+      message: 'Đề Vật lí thiếu phần Trả lời ngắn (type: "short-answer") ở Part 4.',
     });
   }
 

@@ -1,191 +1,11 @@
 import { useRef } from 'react';
 import { BookOpenCheck, Check, PenLine, X } from 'lucide-react';
 import LiteratureEssayView from './LiteratureEssayView';
-import PassageNotes from './PassageNotes';
+import ShortAnswerView from './ShortAnswerView';
+import MathText from './MathText';
+import QuestionMedia from './QuestionMedia';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 import { getExplanationVi } from '../utils/examStore';
-
-function ShortAnswerPart4View({
-  item,
-  answers,
-  isRevealed,
-  gradeResult,
-  onChange,
-  startNumber = 1,
-  anchorPrefix = null,
-  questionScores = null,
-  embedded = false,
-  examLargeDesktop = false,
-  subjectConfig = null,
-}) {
-  const blanks = Array.isArray(item?.blanks) ? item.blanks : [];
-  const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
-  const part4Placeholder = subjectConfig?.partMeta?.part4?.placeholder || 'Nhập đáp án...';
-
-  const handleInputChange = (blankId, value) => {
-    if (isRevealed) return;
-    onChange({
-      ...answers,
-      [blankId]: value,
-    });
-  };
-
-  const inner = (
-    <div className={`space-y-4 ${examLargeDesktop ? 'lg:space-y-5' : ''}`}>
-      <div className="space-y-3">
-        {blanks.map((b, idx) => {
-          const displayNum = anchorPrefix ? (b.number ?? startNumber + idx) : idx + 1;
-          const val = answers?.[b.id] ?? '';
-          const res = resultMap.get(b.id);
-          const stdAns = b.correctAnswer ?? b.answer ?? '';
-          const pts =
-            questionScores && questionScores[displayNum] !== undefined
-              ? questionScores[displayNum]
-              : null;
-
-          let cardCls = 'border-[#E2E8F0] bg-white';
-          let inputCls =
-            'border-[#CE82FF] bg-white text-[#3C3C3C] focus:border-[#1CB0F6] focus:ring-2 focus:ring-[#DDF4FF]';
-          if (isRevealed && res) {
-            cardCls = res.isCorrect
-              ? 'border-[#89E219] bg-[#F1FBE8]'
-              : 'border-[#FF9E9E] bg-[#FFF5F5]';
-            inputCls = res.isCorrect
-              ? 'border-[#58CC02] bg-[#D7FFB8] text-[#2B6600]'
-              : 'border-[#FF4B4B] bg-[#FFDFE0] text-[#9E1C1C]';
-          }
-
-          return (
-            <div
-              key={b.id}
-              id={anchorPrefix ? `${anchorPrefix}${displayNum}` : undefined}
-              className={`rounded-2xl border-2 border-b-4 p-3.5 transition-colors scroll-mt-28 md:scroll-mt-36 ${
-                examLargeDesktop ? 'lg:p-5' : ''
-              } ${cardCls}`}
-            >
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CE82FF] bg-[#F0DEFF] text-xs font-black text-[#7D43C7]">
-                    {displayNum}
-                  </span>
-                  <span className="text-xs font-black text-[#7D43C7] sm:text-sm">
-                    Câu {displayNum} — Trả lời ngắn
-                  </span>
-                </div>
-                {isRevealed && pts !== null && (
-                  <span
-                    className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${
-                      pts > 0
-                        ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
-                        : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
-                    }`}
-                  >
-                    +{pts}/6đ
-                  </span>
-                )}
-              </div>
-
-              {b.prompt && (
-                <p
-                  className={`mb-3 whitespace-pre-line text-[13.5px] font-bold leading-relaxed text-[#3C3C3C] sm:text-sm ${
-                    examLargeDesktop ? 'lg:text-base' : ''
-                  }`}
-                >
-                  {b.prompt}
-                </p>
-              )}
-
-              {b.notes && <PassageNotes notes={b.notes} className="mb-3" />}
-
-              <div className="flex flex-wrap items-center gap-2.5">
-                <input
-                  type="text"
-                  autoComplete="off"
-                  spellCheck={false}
-                  disabled={isRevealed}
-                  aria-label={`Đáp án câu ${displayNum}`}
-                  placeholder={part4Placeholder}
-                  value={val}
-                  onChange={(e) => handleInputChange(b.id, e.target.value)}
-                  className={`h-10 w-full max-w-xs rounded-xl border-2 px-3.5 text-sm font-extrabold transition focus:outline-none ${inputCls}`}
-                />
-
-                {isRevealed && res && (
-                  <div className="text-xs font-extrabold">
-                    {res.isCorrect ? (
-                      <span className="inline-flex items-center gap-1 text-[#46A302]">
-                        <Check className="h-4 w-4" /> Chính xác
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
-                        <X className="h-4 w-4" />
-                        {res.userAnswer ? `Bạn nhập “${res.userAnswer}”` : 'Chưa nhập'} — Đáp án đúng:{' '}
-                        <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
-                          {stdAns}
-                        </strong>
-                      </span>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {isRevealed && (
-        <section className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] p-3.5">
-          <div className="mb-2.5 flex items-center gap-1.5 border-b-2 border-[#F0DEFF] pb-2">
-            <BookOpenCheck className="h-4 w-4 text-[#7D43C7]" />
-            <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm">
-              Đáp án chuẩn &amp; Giải thích chi tiết (Tiếng Việt)
-            </h3>
-          </div>
-          <div className="space-y-2">
-            {blanks.map((b, idx) => {
-              const displayNum = anchorPrefix ? (b.number ?? startNumber + idx) : idx + 1;
-              const res = resultMap.get(b.id);
-              const stdAns = b.correctAnswer ?? b.answer ?? '';
-              const expVi = getExplanationVi(b);
-              return (
-                <div
-                  key={b.id}
-                  className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
-                    res?.isCorrect
-                      ? 'border-[#89E219] bg-[#F1FBE8]'
-                      : 'border-[#FF9E9E] bg-[#FFF5F5]'
-                  }`}
-                >
-                  <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                    <span className="font-extrabold text-[#3C3C3C]">Câu {displayNum}:</span>
-                    <span className="rounded-lg bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]">
-                      {stdAns}
-                    </span>
-                  </div>
-                  <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
-                    {expVi}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-    </div>
-  );
-
-  if (embedded) return inner;
-
-  return (
-    <div
-      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 sm:p-4 ${
-        examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
-      }`}
-    >
-      {inner}
-    </div>
-  );
-}
 
 function ClozePart4View({
   item,
@@ -250,11 +70,11 @@ function ClozePart4View({
                       examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
                     }`}
                   >
-                    {item.title}
+                    {item.title && <MathText text={item.title} />}
                   </h2>
                   <p className={`text-xs font-semibold text-[#78716C] ${examLargeDesktop ? 'lg:text-sm' : ''}`}>
                     {item.instruction ? (
-                      item.instruction
+                      <MathText text={item.instruction} />
                     ) : allowsMultiWord ? (
                       <>
                         Điền <strong>từ hoặc cụm từ phù hợp</strong> cho mỗi ô ({startNumber})–(
@@ -286,7 +106,11 @@ function ClozePart4View({
               {tokens.map((token, idx) => {
                 const match = token.match(/^\{\{(\d+)\}\}$/);
                 if (!match) {
-                  return <span key={idx}>{token}</span>;
+                  return (
+                    <span key={idx}>
+                      <MathText text={token} />
+                    </span>
+                  );
                 }
 
                 const blankId = Number(match[1]);
@@ -391,6 +215,7 @@ function ClozePart4View({
                 );
               })}
             </div>
+            <QuestionMedia item={item} />
             <PassageNotesSection notes={item.notes} />
           </div>
 
@@ -575,7 +400,7 @@ function ClozePart4View({
                     )}
                   </div>
                   <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
-                    {expVi}
+                    <MathText text={expVi} />
                   </p>
                 </div>
               );
@@ -643,7 +468,7 @@ export default function Part4View(props) {
   }
 
   if (item?.type === 'short-answer') {
-    return <ShortAnswerPart4View {...props} />;
+    return <ShortAnswerView {...props} />;
   }
 
   return <ClozePart4View {...props} />;

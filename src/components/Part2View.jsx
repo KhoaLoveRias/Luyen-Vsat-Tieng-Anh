@@ -1,6 +1,8 @@
 import { BookOpen, BookOpenCheck, Check, X } from 'lucide-react';
 import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from '../utils/examStore';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
+import MathText from './MathText';
+import QuestionMedia, { hasQuestionMedia } from './QuestionMedia';
 
 const MCQ_TYPE_LABELS = {
   vocabulary: 'Từ vựng',
@@ -30,7 +32,11 @@ function renderParagraphWithMarkers(text) {
         </span>
       );
     }
-    return <span key={idx}>{segment}</span>;
+    return (
+      <span key={idx}>
+        <MathText text={segment} />
+      </span>
+    );
   });
 }
 
@@ -88,7 +94,7 @@ export default function Part2View({
   const isSoloMode = embedded && !anchorPrefix;
   const tfCount = Array.isArray(item?.tfGroups) ? item.tfGroups.length : 0;
   const displayParagraphs = cleanPart2Paragraphs(item?.paragraphs, item?.content);
-  const hasPassage = displayParagraphs.length > 0;
+  const hasPassage = displayParagraphs.length > 0 || hasQuestionMedia(item);
 
   const renderScoreChip = (qNum) => {
     if (!isRevealed || !questionScores || questionScores[qNum] === undefined) return null;
@@ -126,7 +132,7 @@ export default function Part2View({
               examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
             }`}
           >
-            {instructionText}
+            <MathText text={instructionText} />
           </p>
 
           <article
@@ -142,34 +148,38 @@ export default function Part2View({
                     examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
                   }`}
                 >
-                  {item.title}
+                  <MathText text={item.title} />
                 </h2>
               </div>
             )}
 
             <PassageIntro intro={item.intro} />
 
-            <div
-              className={`font-reading space-y-2.5 text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[15px] ${
-                examLargeDesktop ? 'lg:space-y-4 lg:text-base xl:text-[17px] lg:leading-[1.85]' : ''
-              }`}
-            >
-              {displayParagraphs.map((para, idx) => (
-                <div
-                  key={idx}
-                  className={`rounded-xl border-2 border-[#ECE7DC] bg-white/85 p-3 ${
-                    examLargeDesktop ? 'lg:rounded-2xl lg:p-5' : ''
-                  }`}
-                >
-                  {subjectConfig?.id !== 'literature' && (displayParagraphs.length > 1 || tfCount > 0) && (
-                    <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase text-[#46A302]">
-                      Đoạn {idx + 1}
-                    </span>
-                  )}
-                  <span className="whitespace-pre-line">{renderParagraphWithMarkers(para)}</span>
-                </div>
-              ))}
-            </div>
+            {displayParagraphs.length > 0 && (
+              <div
+                className={`font-reading space-y-2.5 text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[15px] ${
+                  examLargeDesktop ? 'lg:space-y-4 lg:text-base xl:text-[17px] lg:leading-[1.85]' : ''
+                }`}
+              >
+                {displayParagraphs.map((para, idx) => (
+                  <div
+                    key={idx}
+                    className={`rounded-xl border-2 border-[#ECE7DC] bg-white/85 p-3 ${
+                      examLargeDesktop ? 'lg:rounded-2xl lg:p-5' : ''
+                    }`}
+                  >
+                    {subjectConfig?.id !== 'literature' && (displayParagraphs.length > 1 || tfCount > 0) && (
+                      <span className="mr-1.5 inline-block rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 font-sans text-[10px] font-extrabold uppercase text-[#46A302]">
+                        Đoạn {idx + 1}
+                      </span>
+                    )}
+                    <span className="whitespace-pre-line">{renderParagraphWithMarkers(para)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <QuestionMedia item={item} />
 
             <PassageNotesSection notes={item.notes} />
           </article>
@@ -251,7 +261,7 @@ export default function Part2View({
                             }`}
                           >
                             <span className="mr-1.5 font-black text-[#46A302]">{st.id}.</span>
-                            {st.text}
+                            <MathText text={st.text} />
                           </p>
                           <div
                             className={`flex shrink-0 gap-2 self-end sm:self-center ${
@@ -366,23 +376,26 @@ export default function Part2View({
                       examLargeDesktop ? 'lg:mb-4 lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
                     }`}
                   >
-                    {q.question}
+                    <MathText text={q.question} />
                   </p>
 
                   {(q.content || q.passage || q.quote) && (
                     <div className="mb-3 rounded-xl border-2 border-[#E7E2D5] bg-[#FCFaf4] p-3 text-[13px] leading-relaxed text-[#2D2A26] sm:text-sm">
                       {q.title && (
                         <h4 className="mb-2 text-sm font-black text-[#2D2A26] sm:text-[15px]">
-                          {q.title}
+                          <MathText text={q.title} />
                         </h4>
                       )}
                       <PassageIntro intro={q.intro} className="mb-2" />
                       <div className="font-reading whitespace-pre-line font-medium">
-                        {q.content || q.passage || q.quote}
+                        <MathText text={q.content || q.passage || q.quote} />
                       </div>
+                      <QuestionMedia item={q} />
                       <PassageNotesSection notes={q.notes} />
                     </div>
                   )}
+
+                  {!(q.content || q.passage || q.quote) && <QuestionMedia item={q} className="mb-3" />}
 
                   {!(q.content || q.passage || q.quote) && q.notes && (
                     <PassageNotesSection notes={q.notes} className="mb-3 border-t-0 pt-0" />
@@ -436,7 +449,7 @@ export default function Part2View({
                             {letter}
                           </span>
                           <span className="min-w-0 flex-1 whitespace-pre-line break-words leading-snug">
-                            {q.options[letter]}
+                            <MathText text={q.options[letter]} />
                           </span>
                         </button>
                       );
@@ -525,10 +538,12 @@ export default function Part2View({
                           >
                             {stdAns === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                           </span>
-                          <span className="font-semibold italic text-[#777777]">{st.text}</span>
+                          <span className="font-semibold italic text-[#777777]">
+                            <MathText text={st.text} />
+                          </span>
                         </div>
                         <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
-                          {expVi}
+                          <MathText text={expVi} />
                         </p>
                       </div>
                     );
@@ -571,7 +586,7 @@ export default function Part2View({
                       </span>
                     </div>
                     <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
-                      {expVi}
+                      <MathText text={expVi} />
                     </p>
                   </div>
                 );

@@ -1,5 +1,6 @@
 import { countVietnameseWords, formatRubricToText, gradeEssayOfflineFallback, runTier1EssayCheck } from './essayGrader.js';
 import { getStatementAnswer } from './examStore.js';
+import { gradeShortAnswer } from './shortAnswerGrader.js';
 
 export function gradePart1(item, answers = {}) {
   const results = (item?.statements || []).map((st) => {
@@ -100,28 +101,52 @@ export function gradePart4(item, answers = {}) {
 
   const blanks = Array.isArray(item?.blanks) ? item.blanks : [];
   const isShortAnswer = item?.type === 'short-answer';
+
+  if (isShortAnswer) {
+    const results = blanks.map((b) => {
+      const raw = answers[b.id] !== undefined && answers[b.id] !== null ? String(answers[b.id]) : '';
+      const trimmed = raw.trim();
+      const graded = gradeShortAnswer(raw, {
+        correctAnswer: b.correctAnswer,
+        answer: b.answer,
+        tolerance: b.tolerance,
+        acceptedAnswers: b.acceptedAnswers,
+        accept: b.accept,
+      });
+      const rawAccept = [
+        ...(graded.expectedAnswer !== '' ? [graded.expectedAnswer] : []),
+        ...(Array.isArray(b.acceptedAnswers) ? b.acceptedAnswers : []),
+        ...(Array.isArray(b.accept) ? b.accept : []),
+      ];
+      return {
+        id: b.id,
+        userAnswer: trimmed,
+        normalizedInput: graded.normalizedInput,
+        correctAnswer: graded.expectedAnswer,
+        tolerance: graded.tolerance,
+        accept: rawAccept,
+        isSingleWord: true,
+        isCorrect: graded.isCorrect,
+      };
+    });
+    const correct = results.filter((r) => r.isCorrect).length;
+    return { correct, total: blanks.length, results };
+  }
+
   const results = blanks.map((b) => {
     const raw = typeof answers[b.id] === 'string' ? answers[b.id] : '';
     const trimmed = raw.trim();
     const rawNormalized = normalizeShortValue(trimmed);
-    const normalized = !isShortAnswer
-      ? rawNormalized.replace(/^[.,!?;:'"]+|[.,!?;:'"]+$/g, '')
-      : rawNormalized;
+    const normalized = rawNormalized.replace(/^[.,!?;:'"]+|[.,!?;:'"]+$/g, '');
     const stdAnswer = b.correctAnswer ?? b.answer ?? '';
     const rawAccept = [
       ...(stdAnswer ? [stdAnswer] : []),
       ...(Array.isArray(b.accept) ? b.accept : []),
     ];
     const acceptList = Array.from(new Set(rawAccept.map(normalizeShortValue).filter(Boolean)));
-    const requiresSingleWord = !isShortAnswer && !acceptList.some((a) => /\s/.test(a));
+    const requiresSingleWord = !acceptList.some((a) => /\s/.test(a));
     const isSingleWord = normalized.length > 0 && (!requiresSingleWord || !/\s/.test(normalized));
-    const normalizedAlt = /^-?\d+[.,]\d+$/.test(normalized)
-      ? normalized.includes(',')
-        ? normalized.replace(',', '.')
-        : normalized.replace('.', ',')
-      : normalized;
-    const isCorrect =
-      isSingleWord && (acceptList.includes(normalized) || acceptList.includes(normalizedAlt));
+    const isCorrect = isSingleWord && acceptList.includes(normalized);
     return {
       id: b.id,
       userAnswer: trimmed,

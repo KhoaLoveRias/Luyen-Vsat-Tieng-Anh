@@ -29,6 +29,8 @@ import {
   subscribeExamsUpdated,
 } from '../utils/examStore';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
+import MathText from './MathText';
+import QuestionMedia from './QuestionMedia';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -493,13 +495,16 @@ export default function ExamBankView({
                             )}
                             {pEntry.title && (
                               <h4 className="mb-3 text-sm font-black text-[#2D2A26] sm:text-base">
-                                {pEntry.title}
+                                <MathText text={pEntry.title} />
                               </h4>
                             )}
                             <PassageIntro intro={pEntry.intro} />
-                            <div className="font-reading whitespace-pre-line font-medium">
-                              {pEntry.content}
-                            </div>
+                            {pEntry.content && (
+                              <div className="font-reading whitespace-pre-line font-medium">
+                                <MathText text={pEntry.content} />
+                              </div>
+                            )}
+                            <QuestionMedia item={pEntry} />
                             <PassageNotesSection notes={pEntry.notes} />
                           </div>
                         ))}
@@ -507,7 +512,8 @@ export default function ExamBankView({
                     ) : (
                       section.passage && (
                         <div className="passage-paper rounded-2xl p-3.5 text-xs font-medium leading-relaxed text-[#3C3C3C] whitespace-pre-line sm:text-sm">
-                          {section.passage}
+                          <MathText text={section.passage} />
+                          <QuestionMedia item={section} />
                         </div>
                       )
                     )}
@@ -520,27 +526,31 @@ export default function ExamBankView({
                         >
                           {q.instruction && q.type === 'tf' && (
                             <p className="mb-1 text-[11px] font-bold text-[#78716C]">
-                              {q.instruction}
+                              <MathText text={q.instruction} />
                             </p>
                           )}
                           <p className="font-bold text-[#3C3C3C] whitespace-pre-line">
                             <span className="font-black text-[#1899D6]">
                               Câu {q.number ?? qIdx + 1}.{' '}
                             </span>
-                            {q.prompt}
+                            <MathText text={q.prompt} />
                           </p>
 
                           {q.passage && (
                             <div className="mt-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs leading-relaxed text-[#555555]">
                               {q.passageTitle && q.type !== 'tf' && (
                                 <p className="mb-2 text-xs font-black text-[#2D2A26] sm:text-sm">
-                                  {q.passageTitle}
+                                  <MathText text={q.passageTitle} />
                                 </p>
                               )}
                               <PassageIntro intro={q.intro} className="mb-2" />
-                              <div className="whitespace-pre-line">{q.passage}</div>
+                              <div className="whitespace-pre-line">
+                                <MathText text={q.passage} />
+                              </div>
                             </div>
                           )}
+
+                          <QuestionMedia item={q} />
 
                           <PassageNotesSection notes={q.notes} className="mt-2" />
 
@@ -552,7 +562,9 @@ export default function ExamBankView({
                                   className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C] whitespace-pre-line"
                                 >
                                   <strong className="mr-1 font-black">{k}.</strong>
-                                  <span>{val}</span>
+                                  <span>
+                                    <MathText text={val} />
+                                  </span>
                                 </div>
                               ))}
                             </div>
@@ -568,7 +580,9 @@ export default function ExamBankView({
                                   <strong className="mr-1 font-black">
                                     {st.label || String.fromCharCode(97 + idx)})
                                   </strong>
-                                  <span>{st.text}</span>
+                                  <span>
+                                    <MathText text={st.text} />
+                                  </span>
                                 </div>
                               ))}
                             </div>
@@ -580,7 +594,7 @@ export default function ExamBankView({
                                 {(q.leftItems || []).map((item, idx) => (
                                   <div key={item.id ?? idx} className="font-semibold text-[#3C3C3C]">
                                     <strong className="mr-1">{item.id ?? idx + 1}.</strong>
-                                    {item.text}
+                                    <MathText text={item.text} />
                                   </div>
                                 ))}
                               </div>
@@ -588,7 +602,7 @@ export default function ExamBankView({
                                 {Object.entries(q.rightOptions || {}).map(([k, val]) => (
                                   <div key={k} className="font-semibold text-[#3C3C3C]">
                                     <strong className="mr-1">{k}.</strong>
-                                    {val}
+                                    <MathText text={val} />
                                   </div>
                                 ))}
                               </div>
@@ -608,9 +622,13 @@ export default function ExamBankView({
                                   </div>
                                 ) : (
                                   <>
-                                    <span>Đáp án: {formatPreviewAnswer(q)}</span>
+                                    <span>
+                                      Đáp án: <MathText text={formatPreviewAnswer(q)} />
+                                    </span>
                                     {q.explanation && (
-                                      <p className="mt-0.5 whitespace-pre-line font-semibold opacity-90">{q.explanation}</p>
+                                      <p className="mt-0.5 whitespace-pre-line font-semibold opacity-90">
+                                        <MathText text={q.explanation} />
+                                      </p>
                                     )}
                                   </>
                                 )}

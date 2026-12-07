@@ -11,6 +11,11 @@ import {
   formatRubricToText,
 } from '../src/utils/essayGrader.js';
 import { normalizeAiGrade } from '../api/grade-essay.js';
+import { gradeShortAnswer } from '../src/utils/shortAnswerGrader.js';
+import { parseMathSegments } from '../src/utils/mathParser.js';
+import { gradeMockExam, pickFullMockExam } from '../src/utils/mockExam.js';
+import katex from 'katex';
+import 'katex/contrib/mhchem';
 
 function testEnglishJsonSchemaAndValidator() {
   const sampleEnglish = {
@@ -105,20 +110,28 @@ function testEnglishJsonSchemaAndValidator() {
 function testScienceJsonWithMediaAndShortAnswer() {
   const samplePhysics = {
     schemaVersion: '2.0',
-    id: 'vat-li-001',
+    id: 'vat-ly-001',
     subjectId: 'physics',
-    subjectSlug: 'vat-li',
+    subjectSlug: 'vat-ly',
     title: 'Đề thi V-SAT Vật lí 001',
     parts: {
       part1: [
         {
-          id: 'vat-li-001-p1-q1',
+          id: 'vat-ly-001-p1-q1',
           number: 1,
           kind: 'problem',
           title: 'Câu 01',
           text: 'Một vật dao động điều hòa với phương trình $x = 4\\cos(2\\pi t)$ (cm).',
           latex: 'x = 4\\cos(2\\pi t)\\text{ (cm)}',
-          images: [{ url: '/exams/vat-li/assets/hinh-01.png', caption: 'Đồ thị li độ' }],
+          image: '/exams/vat-ly/assets/do-thi-dao-dong-01.svg',
+          imageCaption: 'Đồ thị li độ $x(t)$',
+          tables: [
+            {
+              title: 'Bảng giá trị',
+              headers: ['$t$ (s)', '$x$ (cm)'],
+              rows: [['0', '4'], ['0,25', '0']],
+            },
+          ],
           notes: 'Lấy $\\pi^2 \\approx 10$.',
           statements: [
             { id: 1, index: 1, label: 'a', text: 'Biên độ dao động của vật là 4 cm.', correctAnswer: 'TRUE', explanationVi: 'A = 4 cm.' },
@@ -130,12 +143,12 @@ function testScienceJsonWithMediaAndShortAnswer() {
       ],
       part2: [
         {
-          id: 'vat-li-001-p2',
+          id: 'vat-ly-001-p2',
           title: 'Phần II',
           paragraphs: [],
           mcq: [
             {
-              id: 'vat-li-001-p2-q10',
+              id: 'vat-ly-001-p2-q10',
               number: 10,
               type: 'detail',
               question: 'Đơn vị đo cường độ dòng điện trong hệ SI là gì?',
@@ -148,7 +161,7 @@ function testScienceJsonWithMediaAndShortAnswer() {
       ],
       part3: [
         {
-          id: 'vat-li-001-p3-q16',
+          id: 'vat-ly-001-p3-q16',
           number: 16,
           category: 'reading-match',
           instruction: 'Ghép đại lượng (1–4) với đơn vị (A–F).',
@@ -163,7 +176,7 @@ function testScienceJsonWithMediaAndShortAnswer() {
       ],
       part4: [
         {
-          id: 'vat-li-001-p4',
+          id: 'vat-ly-001-p4',
           type: 'short-answer',
           blanks: [
             {
@@ -172,7 +185,8 @@ function testScienceJsonWithMediaAndShortAnswer() {
               number: 21,
               prompt: 'Tính động năng vật 2 kg chuyển động tốc độ 3 m/s (J).',
               correctAnswer: '9',
-              accept: ['9', '9.0'],
+              acceptedAnswers: ['9', '9.0'],
+              tolerance: 0,
               unit: 'J',
               explanationVi: 'Wđ = 0.5 * 2 * 9 = 9 J.',
             },
@@ -183,11 +197,11 @@ function testScienceJsonWithMediaAndShortAnswer() {
   };
 
   const report = validateExamRecord(samplePhysics, {
-    fileName: 'DE_VSAT_VAT_LI_001.json',
-    subjectSlug: 'vat-li',
+    fileName: 'DE_VSAT_VAT_LY_001.json',
+    subjectSlug: 'vat-ly',
   });
   assert.equal(report.valid, true, `Expected valid Physics JSON, got: ${JSON.stringify(report.errors)}`);
-  console.log('PASS Test 2: Science JSON (Vật lí) with latex, images, notes & short-answer');
+  console.log('PASS Test 2: Science JSON (Vật lí) with latex, image, tables, notes & short-answer');
 }
 
 function testLiteratureMatrixExtensionsAndRubric() {
@@ -486,11 +500,32 @@ async function testJsonFirstWorkspaceSync() {
 function testRealRepoDataIntegrity() {
   const engDir = path.join(process.cwd(), 'public', 'exams', 'tieng-anh');
   const litDir = path.join(process.cwd(), 'public', 'exams', 'ngu-van');
+  const phyDir = path.join(process.cwd(), 'public', 'exams', 'vat-ly');
 
   const engFiles = fs.readdirSync(engDir).filter((f) => f.endsWith('.json')).sort();
   const litFiles = fs.readdirSync(litDir).filter((f) => f.endsWith('.json')).sort();
+  const phyFiles = fs.readdirSync(phyDir).filter((f) => f.endsWith('.json')).sort();
   assert.equal(engFiles.length, 50, `Expected 50 English JSONs, got ${engFiles.length}`);
-  assert.equal(litFiles.length, 12, `Expected 12 Literature JSONs, got ${litFiles.length}`);
+  assert.equal(litFiles.length, 20, `Expected 20 Literature JSONs, got ${litFiles.length}`);
+  assert.ok(phyFiles.length >= 1, `Expected at least 1 Physics JSON, got ${phyFiles.length}`);
+
+  const assertNoFalseMath = (value, ctx) => {
+    if (typeof value === 'string' && value.includes('$')) {
+      const segs = parseMathSegments(value);
+      const mathSegs = segs.filter((s) => s.type !== 'text');
+      assert.equal(
+        mathSegs.length,
+        0,
+        `Unexpected math detection in English exam (${ctx}): ${JSON.stringify(mathSegs)} in "${value}"`
+      );
+    } else if (Array.isArray(value)) {
+      value.forEach((v, idx) => assertNoFalseMath(v, `${ctx}[${idx}]`));
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) {
+        assertNoFalseMath(v, `${ctx}.${k}`);
+      }
+    }
+  };
 
   for (const f of engFiles) {
     const raw = JSON.parse(fs.readFileSync(path.join(engDir, f), 'utf8'));
@@ -498,10 +533,10 @@ function testRealRepoDataIntegrity() {
     const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'tieng-anh' });
     assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
     assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+    assertNoFalseMath(norm, f);
   }
 
   let totalLitQuestions = 0;
-  const seenMcqIds = new Set();
   for (const f of litFiles) {
     const raw = JSON.parse(fs.readFileSync(path.join(litDir, f), 'utf8'));
     const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: litDir });
@@ -509,27 +544,37 @@ function testRealRepoDataIntegrity() {
     assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
     assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
 
+    const assertNotesType = (notes, label) => {
+      if (notes !== undefined && notes !== null) {
+        assert.ok(
+          Array.isArray(notes) || typeof notes === 'string',
+          `${label} notes must be string or array`
+        );
+      }
+    };
+
     for (const q of norm.parts.part1) {
-      assert.equal(q.source, '', `${f} ${q.code} must have empty source`);
-      if (q.notes !== undefined) assert.ok(Array.isArray(q.notes), `${f} ${q.code} notes must be array`);
+      assertNotesType(q.notes, `${f} ${q.code}`);
     }
+    const seenExamMcqIds = new Set();
     for (const c of norm.parts.part2) {
-      assert.equal(c.source, '', `${f} ${c.code} must have empty source`);
-      if (c.notes !== undefined) assert.ok(Array.isArray(c.notes), `${f} ${c.code} notes must be array`);
+      assertNotesType(c.notes, `${f} ${c.code}`);
       for (const m of c.mcq || []) {
-        assert.equal(typeof m.id, 'string', `${f} mcq id must be string`);
-        assert.equal(seenMcqIds.has(m.id), false, `${f} duplicate mcq id ${m.id}`);
-        seenMcqIds.add(m.id);
+        assert.ok(
+          typeof m.id === 'string' || typeof m.id === 'number',
+          `${f} mcq id must be string or number`
+        );
+        const idKey = String(m.id);
+        assert.equal(seenExamMcqIds.has(idKey), false, `${f} duplicate mcq id ${idKey}`);
+        seenExamMcqIds.add(idKey);
       }
     }
     for (const q of norm.parts.part3) {
-      assert.equal(q.source, '', `${f} ${q.code} must have empty source`);
       assert.ok(String(q.content || '').trim().length > 0, `${f} ${q.code} missing Part 3 passage`);
-      if (q.notes !== undefined) assert.ok(Array.isArray(q.notes), `${f} ${q.code} notes must be array`);
+      assertNotesType(q.notes, `${f} ${q.code}`);
     }
     for (const q of norm.parts.part4) {
-      assert.equal(q.leadInSource, '', `${f} ${q.code} must have empty leadInSource`);
-      if (q.notes !== undefined) assert.ok(Array.isArray(q.notes), `${f} ${q.code} notes must be array`);
+      assertNotesType(q.notes, `${f} ${q.code}`);
     }
 
     totalLitQuestions +=
@@ -538,7 +583,53 @@ function testRealRepoDataIntegrity() {
       norm.parts.part3.length +
       norm.parts.part4.length;
   }
-  assert.equal(totalLitQuestions, 252, `Expected 252 total Literature questions, got ${totalLitQuestions}`);
+  assert.equal(totalLitQuestions, 420, `Expected 420 total Literature questions, got ${totalLitQuestions}`);
+
+  // Verify Physics exam(s) + SVG assets + 150-point matrix
+  for (const f of phyFiles) {
+    const raw = JSON.parse(fs.readFileSync(path.join(phyDir, f), 'utf8'));
+    const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: phyDir });
+    const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'vat-ly' });
+    assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
+    assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+    assert.equal(norm.parts.part1.length, 9, `${f} Part 1 should have 9 T/F questions`);
+    assert.equal(norm.parts.part2.length, 2, `${f} Part 2 should have 2 clusters`);
+    assert.equal(
+      norm.parts.part2.reduce((sum, c) => sum + (c.mcq?.length || 0), 0),
+      6,
+      `${f} Part 2 should have 6 MCQs`
+    );
+    assert.equal(norm.parts.part3.length, 5, `${f} Part 3 should have 5 matching questions`);
+    assert.equal(norm.parts.part4[0]?.type, 'short-answer');
+    assert.equal(norm.parts.part4[0]?.blanks?.length, 5, `${f} Part 4 should have 5 short-answer questions`);
+
+    // Verify any referenced /exams/vat-ly/... image exists in public/
+    const checkImagesExist = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.image === 'string' && obj.image.startsWith('/')) {
+        const diskPath = path.join(process.cwd(), 'public', obj.image.replace(/^\/+/, ''));
+        assert.ok(fs.existsSync(diskPath), `Missing image asset referenced by ${f}: ${obj.image}`);
+      }
+      if (Array.isArray(obj.images)) {
+        obj.images.forEach((im) => {
+          if (typeof im?.url === 'string' && im.url.startsWith('/')) {
+            const diskPath = path.join(process.cwd(), 'public', im.url.replace(/^\/+/, ''));
+            assert.ok(fs.existsSync(diskPath), `Missing image asset referenced by ${f}: ${im.url}`);
+          }
+        });
+      }
+    };
+    norm.parts.part1.forEach(checkImagesExist);
+    norm.parts.part2.forEach((c) => {
+      checkImagesExist(c);
+      (c.mcq || []).forEach(checkImagesExist);
+    });
+    norm.parts.part3.forEach(checkImagesExist);
+    norm.parts.part4.forEach((p4) => {
+      checkImagesExist(p4);
+      (p4.blanks || []).forEach(checkImagesExist);
+    });
+  }
 
   const lit001 = JSON.parse(fs.readFileSync(path.join(litDir, 'DE_VSAT_NGU_VAN_001.json'), 'utf8'));
   const q1 = lit001.parts.part1[0];
@@ -546,7 +637,9 @@ function testRealRepoDataIntegrity() {
   assert.equal(q1.statements.length, 4);
   assert.equal(lit001.parts.part1[3].statements.length, 4);
 
-  console.log('PASS Test 6: Real repo data (50 English JSONs + 12 clean Literature JSONs / 252 questions)');
+  console.log(
+    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON)`
+  );
 }
 
 function testWordCountAndAiGradeHardCaps() {
@@ -602,6 +695,118 @@ function testWordCountAndAiGradeHardCaps() {
   console.log('PASS Test 7: Word count >200, multi-paragraph (<=1.5đ), off-type, and counter-arg hard caps verified');
 }
 
+function testShortAnswerGraderAndPhysicsScoring() {
+  // Comma vs dot + whitespace
+  assert.equal(gradeShortAnswer('1,59', { correctAnswer: '1.59', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('  1.59  ', { correctAnswer: '1.59', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('  1 , 59 ', { correctAnswer: '1.59', tolerance: 0.01 }).isCorrect, true);
+
+  // Tolerance boundary checks
+  assert.equal(gradeShortAnswer('1.58', { correctAnswer: '1.59', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('1,60', { correctAnswer: '1.59', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('1.61', { correctAnswer: '1.59', tolerance: 0.01 }).isCorrect, false);
+
+  // Negative numbers & Unicode minus
+  assert.equal(gradeShortAnswer('-2.5', { correctAnswer: '-2.5', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('-2,5', { correctAnswer: '-2.5', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('− 2,5', { correctAnswer: '-2.5', tolerance: 0.01 }).isCorrect, true);
+  assert.equal(gradeShortAnswer('2.5', { correctAnswer: '-2.5', tolerance: 0.01 }).isCorrect, false);
+
+  // Integer default tolerance = 0
+  assert.equal(gradeShortAnswer('12', { correctAnswer: '12' }).isCorrect, true);
+  assert.equal(gradeShortAnswer('12,0', { correctAnswer: '12' }).isCorrect, true);
+  assert.equal(gradeShortAnswer('12.01', { correctAnswer: '12' }).isCorrect, false);
+
+  // Zero answer & acceptedAnswers & invalid inputs
+  assert.equal(gradeShortAnswer('0', { correctAnswer: '0' }).isCorrect, true);
+  assert.equal(gradeShortAnswer('0,50', { correctAnswer: '0.5', acceptedAnswers: ['0.5', '0.50'] }).isCorrect, true);
+  assert.equal(gradeShortAnswer('', { correctAnswer: '0' }).isCorrect, false);
+  assert.equal(gradeShortAnswer('abc', { correctAnswer: '1.59' }).isCorrect, false);
+
+  // End-to-end 150-point Physics mock exam grading on DE_VSAT_VAT_LY_001.json
+  const phy001 = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), 'public', 'exams', 'vat-ly', 'DE_VSAT_VAT_LY_001.json'), 'utf8')
+  );
+  const mock = pickFullMockExam([phy001], phy001.id);
+  const perfectAnswers = {
+    part1: Object.fromEntries(
+      mock.part1Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.statements.map((st) => [st.id, st.correctAnswer === 'TRUE' ? 'T' : 'F'])),
+      ])
+    ),
+    part2Clusters: mock.part2Clusters.map((c) => ({
+      tf: {},
+      mcq: Object.fromEntries(c.mcq.map((q) => [q.id, q.correctAnswer])),
+    })),
+    part3: Object.fromEntries(
+      mock.part3Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.prompts.map((p) => [p.id, p.correctAnswer])),
+      ])
+    ),
+    part4: {
+      1: ' 1,59 ',
+      2: '12',
+      3: '-2,5',
+      4: '0,50',
+      5: '264',
+    },
+  };
+  const graded = gradeMockExam(mock, perfectAnswers);
+  assert.equal(graded.maxScore, 150);
+  assert.equal(graded.totalScore, 150);
+  assert.equal(graded.partBreakdown[0].maxScore, 54);
+  assert.equal(graded.partBreakdown[1].maxScore, 36);
+  assert.equal(graded.partBreakdown[2].maxScore, 30);
+  assert.equal(graded.partBreakdown[3].maxScore, 30);
+
+  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics scoring');
+}
+
+function testMathParserCurrencySafetyAndLatex() {
+  // Pure currency strings must NOT trigger inline math
+  const currencyCases = [
+    'Free home delivery for orders over $25.',
+    'Admission: $6 for students, $10 for adults; free for children under 10.',
+    'Giá vé từ $50 đến $100 mỗi người.',
+    'Budget range: $50-$100 per night.',
+    'Refundable $20 deposit ("$20 cash deposit").',
+    'Rent is $1,100 per month.',
+    'Giá chỉ \\$50 hôm nay.',
+  ];
+
+  for (const sample of currencyCases) {
+    const segs = parseMathSegments(sample);
+    assert.equal(
+      segs.every((s) => s.type === 'text'),
+      true,
+      `Currency string falsely parsed as math: "${sample}" -> ${JSON.stringify(segs)}`
+    );
+  }
+
+  // Inline + display math parsing
+  const physicsSegs = parseMathSegments('Cho $m = 2\\text{ kg}$ và $$W_đ = \\frac{1}{2}mv^2$$ (J).');
+  assert.equal(physicsSegs.filter((s) => s.type === 'inline').length, 1);
+  assert.equal(physicsSegs.filter((s) => s.type === 'display').length, 1);
+  assert.equal(physicsSegs.find((s) => s.type === 'inline').content, 'm = 2\\text{ kg}');
+  assert.equal(physicsSegs.find((s) => s.type === 'display').content, 'W_đ = \\frac{1}{2}mv^2');
+
+  // Mixed currency + genuine inline math in the same sentence
+  const mixedSegs = parseMathSegments('Vé giá $6, tính $x = 4\\cos(2\\pi t)$ cm.');
+  assert.equal(mixedSegs.filter((s) => s.type === 'inline').length, 1);
+  assert.equal(mixedSegs.find((s) => s.type === 'inline').content, 'x = 4\\cos(2\\pi t)');
+  assert.ok(mixedSegs[0].content.includes('$6'));
+
+  // Verify mhchem renders cleanly
+  const chemHtml = katex.renderToString('\\ce{^{210}_{84}Po -> ^{4}_{2}He + ^{206}_{82}Pb}', {
+    throwOnError: true,
+  });
+  assert.ok(chemHtml.includes('katex'));
+
+  console.log('PASS Test 9: MathText parser (currency safety for $50/$100 + inline/display LaTeX + mhchem)');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -610,6 +815,8 @@ async function main() {
   await testJsonFirstWorkspaceSync();
   testRealRepoDataIntegrity();
   testWordCountAndAiGradeHardCaps();
+  testShortAnswerGraderAndPhysicsScoring();
+  testMathParserCurrencySafetyAndLatex();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

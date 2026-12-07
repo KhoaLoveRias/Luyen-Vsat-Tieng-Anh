@@ -1390,3 +1390,28 @@ html.dark .focus\:bg-white:focus {
     transform: scaleX(1);
   }
 }
+
+/* =========================================================
+   KaTeX Math & Science Rendering Polish (Desktop + Mobile)
+   ========================================================= */
+.math-inline .katex {
+  font-size: 1.04em;
+  line-height: 1.35;
+}
+
+.math-display-block .katex-display {
+  margin: 0.35em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+}
+
+html.dark .katex {
+  color: inherit;
+}
+
+/* Keep SVG/diagram figure cards bright in dark mode so circuit/graph strokes stay sharp */
+html.dark .science-figure-frame {
+  background-color: #ffffff !important;
+  border-color: #475569 !important;
+}

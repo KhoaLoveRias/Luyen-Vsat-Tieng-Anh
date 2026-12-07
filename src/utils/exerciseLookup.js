@@ -1,4 +1,4 @@
-import { DEFAULT_SUBJECT_ID, SUBJECTS } from '../config/subjects';
+import { DEFAULT_SUBJECT_ID, SUBJECTS } from '../config/subjects.js';
 
 export const SOLO_PART_KEYS = ['part1', 'part2', 'part3', 'part4'];
 
@@ -162,9 +162,13 @@ export function getExercisePreview(partKey, item) {
   }
 
   if (partKey === 'part4') {
+    const firstBlankPrompt =
+      item.type === 'short-answer' && Array.isArray(item.blanks) && item.blanks[0]?.prompt
+        ? item.blanks[0].prompt
+        : '';
     return {
       title: item.title || item.source || item.code,
-      excerpt: truncateText(item.prompt || item.content || item.text),
+      excerpt: truncateText(item.prompt || item.content || item.text || firstBlankPrompt),
     };
   }
 

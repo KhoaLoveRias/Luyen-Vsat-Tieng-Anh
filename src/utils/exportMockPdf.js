@@ -1,3 +1,7 @@
+import katex from 'katex';
+import 'katex/contrib/mhchem';
+import { SUBJECT_MAP } from '../config/subjects';
+import { parseMathSegments } from './mathParser';
 import { formatScore } from './mockExam';
 import { cleanPart2Paragraphs, getExplanationVi, getStatementAnswer } from './examStore';
 import { countParagraphs, countVietnameseWords } from './essayGrader';
@@ -5,6 +9,7 @@ import { countParagraphs, countVietnameseWords } from './essayGrader';
 export function getMockPdfFilename(exam) {
   if (exam?.subjectId === 'literature') return 'VSAT_Ngu_Van_De_Thi_Thu.pdf';
   if (exam?.subjectId === 'english') return 'VSAT_Tieng_Anh_De_Thi_Thu.pdf';
+  if (exam?.subjectId === 'physics') return 'VSAT_Vat_Ly_De_Thi_Thu.pdf';
   return 'VSAT_De_Thi_Thu.pdf';
 }
 
@@ -31,11 +36,85 @@ function formatDurationPdf(seconds) {
   return `${mins} phút ${String(secs).padStart(2, '0')} giây`;
 }
 
+function renderMathHtml(value, { preserveNewlines = false } = {}) {
+  const segments = parseMathSegments(value ?? '');
+  return segments
+    .map((seg) => {
+      if (seg.type === 'text') {
+        const escaped = escapeHtml(seg.content);
+        return preserveNewlines ? escaped.replace(/\n/g, '<br/>') : escaped;
+      }
+      try {
+        const html = katex.renderToString(seg.content, {
+          displayMode: seg.type === 'display',
+          throwOnError: false,
+          strict: 'ignore',
+          trust: false,
+        });
+        return seg.type === 'display' ? `<div style="margin:6px 0;text-align:center;">${html}</div>` : html;
+      } catch {
+        return escapeHtml(seg.type === 'display' ? `$$${seg.content}$$` : `$${seg.content}$`);
+      }
+    })
+    .join('');
+}
+
+function renderMediaHtml(item) {
+  if (!item || typeof item !== 'object') return '';
+  const parts = [];
+  const seen = new Set();
+  const imgs = [];
+  if (typeof item.image === 'string' && item.image.trim()) {
+    seen.add(item.image.trim());
+    imgs.push({ url: item.image.trim(), caption: item.imageCaption || '' });
+  }
+  if (Array.isArray(item.images)) {
+    for (const img of item.images) {
+      const url = typeof img === 'string' ? img.trim() : String(img?.url || '').trim();
+      if (url && !seen.has(url)) {
+        seen.add(url);
+        imgs.push({ url, caption: typeof img === 'object' ? img?.caption || '' : '' });
+      }
+    }
+  }
+  for (const img of imgs) {
+    parts.push(
+      `<div style="margin:8px 0;text-align:center;background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:6px;">
+        <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.caption || 'Hình minh họa')}" style="max-width:100%;max-height:240px;height:auto;display:inline-block;" />
+        ${img.caption ? `<div style="margin-top:4px;font-size:10px;font-style:italic;color:#475569;">${renderMathHtml(img.caption)}</div>` : ''}
+      </div>`
+    );
+  }
+  if (Array.isArray(item.tables)) {
+    for (const tbl of item.tables) {
+      if (!tbl || !Array.isArray(tbl.headers) || tbl.headers.length === 0) continue;
+      const headHtml = tbl.headers
+        .map((h) => `<th style="text-align:center;">${renderMathHtml(h)}</th>`)
+        .join('');
+      const rowsHtml = (Array.isArray(tbl.rows) ? tbl.rows : [])
+        .map(
+          (row) =>
+            `<tr class="avoid-break">${(Array.isArray(row) ? row : [])
+              .map((cell) => `<td style="text-align:center;">${renderMathHtml(cell)}</td>`)
+              .join('')}</tr>`
+        )
+        .join('');
+      parts.push(
+        `<div style="margin:8px 0;">
+          ${tbl.title ? `<div style="font-size:11px;font-weight:bold;margin-bottom:4px;color:#1e293b;">${renderMathHtml(tbl.title)}</div>` : ''}
+          <table class="vsat-table"><thead><tr>${headHtml}</tr></thead><tbody>${rowsHtml}</tbody></table>
+        </div>`
+      );
+    }
+  }
+  return parts.join('');
+}
+
 function formatParagraphMarkersForPdf(text) {
-  return escapeHtml(text).replace(
-    /(\[(?:I|II|III|IV)\])/g,
-    '<strong>$1</strong>'
-  );
+  const parts = String(text ?? '').split(/(\[(?:I|II|III|IV)\])/g);
+  return parts
+    .map((seg) => (/^\[(?:I|II|III|IV)\]$/.test(seg) ? `<strong>${seg}</strong>` : renderMathHtml(seg, { preserveNewlines: true })))
+    .join('');
 }
 
 function formatPart4TextForPdf(text, startNum = 21) {
@@ -71,7 +150,7 @@ function renderNotesBoxHtml(notes) {
       ? [notes.trim()]
       : [];
   if (list.length === 0) return '';
-  return `<div class="notes-box">${list.map((n) => `<div>• ${escapeHtml(n)}</div>`).join('')}</div>`;
+  return `<div class="notes-box">${list.map((n) => `<div>• ${renderMathHtml(n)}</div>`).join('')}</div>`;
 }
 
 function splitPassageParagraphs(text) {
@@ -82,23 +161,27 @@ function splitPassageParagraphs(text) {
   return clean.split(/\n+/).map((p) => p.trim()).filter(Boolean);
 }
 
-function renderPart1BlockHtml(item, qNum, { isLiterature = false } = {}) {
+function renderPart1BlockHtml(item, qNum, { isVietnamese = false, isLiterature = false } = {}) {
   const statementRows = (item?.statements || [])
     .map(
       (st) => `
       <tr class="avoid-break">
-        <td class="st-text">${escapeHtml(st.id)}. ${escapeHtml(st.text)}</td>
+        <td class="st-text">${escapeHtml(st.id)}. ${renderMathHtml(st.text)}</td>
         <td class="tf-col"></td>
         <td class="tf-col"></td>
       </tr>`
     )
     .join('');
 
-  const leftColHead = isLiterature ? 'Ngữ liệu đọc hiểu' : 'Messages/Notices/Advertisement';
-  const rightColHead = isLiterature ? 'Nhận định' : 'Statements';
-  const colTrue = isLiterature ? 'Đ' : 'T';
-  const colFalse = isLiterature ? 'S' : 'F';
-  const qLabel = isLiterature ? `Câu ${qNum}` : `Question ${qNum}`;
+  const leftColHead = isLiterature
+    ? 'Ngữ liệu đọc hiểu'
+    : isVietnamese
+      ? 'Nội dung / Dữ kiện'
+      : 'Messages/Notices/Advertisement';
+  const rightColHead = isVietnamese ? 'Nhận định' : 'Statements';
+  const colTrue = isVietnamese ? 'Đ' : 'T';
+  const colFalse = isVietnamese ? 'S' : 'F';
+  const qLabel = isVietnamese ? `Câu ${qNum}` : `Question ${qNum}`;
 
   return `
     <div class="part1-wrap avoid-break">
@@ -118,8 +201,9 @@ function renderPart1BlockHtml(item, qNum, { isLiterature = false } = {}) {
             <td class="notice-cell">
               <div class="q-label">${qLabel}</div>
               <div class="notice-box">
-                <div class="notice-title">${escapeHtml(item?.title || '')}</div>
-                <div class="notice-body">${escapeHtml(item?.content ?? item?.text ?? '').replace(/\n/g, '<br/>')}</div>
+                <div class="notice-title">${renderMathHtml(item?.title || '')}</div>
+                <div class="notice-body">${renderMathHtml(item?.content ?? item?.text ?? '', { preserveNewlines: true })}</div>
+                ${renderMediaHtml(item)}
               </div>
               ${renderNotesBoxHtml(item?.notes)}
             </td>
@@ -154,8 +238,11 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
   }
 
   const isLiterature = exam.subjectId === 'literature';
+  const isVietnamese = exam.subjectId !== 'english';
+  const subjectName = SUBJECT_MAP[exam.subjectId]?.name || exam.subjectTitle || exam.id;
   const p4Item = exam.part4Item || { title: 'Part 4', text: '', blanks: [] };
   const isEssayPart4 = p4Item.type === 'essay';
+  const isShortAnswerPart4 = p4Item.type === 'short-answer';
 
   const exportedAt = new Date().toLocaleDateString('vi-VN', {
     day: '2-digit',
@@ -184,12 +271,12 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     ? 'V-SAT Ngữ văn Practice • Đề Thi Tổng Hợp Chuẩn Ma Trận'
     : exam.subjectId === 'english'
       ? 'V-SAT English Practice • Đề Thi Tổng Hợp Chuẩn Ma Trận'
-      : 'V-SAT Practice • Đề Thi Tổng Hợp Chuẩn Ma Trận';
+      : `V-SAT ${subjectName} Practice • Đề Thi Tổng Hợp Chuẩn Ma Trận`;
   const docTitle = isLiterature
     ? 'Đề Thi Thử Kỳ Thi V-SAT — Môn Ngữ văn'
     : exam.subjectId === 'english'
       ? 'Đề Thi Thử Kỳ Thi V-SAT — Môn Tiếng Anh'
-      : `Đề Thi Thử Kỳ Thi V-SAT — ${exam.subjectTitle || exam.id}`;
+      : `Đề Thi Thử Kỳ Thi V-SAT — Môn ${subjectName}`;
 
   // 1. PART 1 UNITS
   const p1Range = part1Items.length > 0 ? `1–${part1Items.length}` : '1';
@@ -209,22 +296,22 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
         </div>
       </div>
 
-      <div class="section-heading">${isLiterature ? `PHẦN 1 – Câu ${p1Range}` : `PART 1 – Questions ${p1Range}`}</div>
+      <div class="section-heading">${isVietnamese ? `PHẦN 1 – Câu ${p1Range}` : `PART 1 – Questions ${p1Range}`}</div>
       <p class="section-instruction">
         ${
-          isLiterature
-            ? 'Đọc các ngữ liệu sau và xác định mỗi nhận định là Đúng (Đ) hay Sai (S).'
+          isVietnamese
+            ? 'Đọc các ngữ liệu / dữ kiện sau và xác định mỗi nhận định là Đúng (Đ) hay Sai (S).'
             : 'Read the notices/messages/advertisements and decide if the statements that follow each question are TRUE or FALSE. Write X in the corresponding column (T or F) to the right of each statement.'
         }
       </p>
-      ${firstPart1Item ? renderPart1BlockHtml(firstPart1Item, firstPart1QNum, { isLiterature }) : ''}
+      ${firstPart1Item ? renderPart1BlockHtml(firstPart1Item, firstPart1QNum, { isVietnamese, isLiterature }) : ''}
     </div>`;
 
   const part1RestUnits = part1Items
     .slice(1)
     .map((item, idx) => {
       const qNum = item?.number ?? idx + 2;
-      return `<div class="pdf-unit avoid-break">${renderPart1BlockHtml(item, qNum, { isLiterature })}</div>`;
+      return `<div class="pdf-unit avoid-break">${renderPart1BlockHtml(item, qNum, { isVietnamese, isLiterature })}</div>`;
     })
     .join('');
 
@@ -260,17 +347,18 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
         <div class="pdf-unit avoid-break">
           ${
             cIdx === 0
-              ? `<div class="section-heading">${isLiterature ? `PHẦN 2 – Câu ${p2Range}` : `PART 2 – Questions ${p2Range}`}</div>
+              ? `<div class="section-heading">${isVietnamese ? `PHẦN 2 – Câu ${p2Range}` : `PART 2 – Questions ${p2Range}`}</div>
                  <p class="section-instruction">${
-                   isLiterature
+                   isVietnamese
                      ? `Đọc các ngữ liệu và trả lời các câu hỏi ${p2Range}.`
                      : `Read the passage and answer questions ${p2Range}.`
                  }</p>`
               : ''
           }
-          <div class="passage-title">${escapeHtml(clusterLabel)}</div>
+          <div class="passage-title">${renderMathHtml(clusterLabel)}</div>
           ${introHtml}
           ${firstParagraphHtml}
+          ${paragraphs.length <= 1 ? renderMediaHtml(cluster) : ''}
           ${paragraphs.length <= 1 ? renderNotesBoxHtml(cluster?.notes) : ''}
         </div>`;
 
@@ -280,6 +368,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
           (para, pIdx) => `
           <div class="pdf-unit avoid-break">
             <p class="passage-p avoid-break">${formatParagraphMarkersForPdf(para)}</p>
+            ${pIdx === paragraphs.length - 2 ? renderMediaHtml(cluster) : ''}
             ${pIdx === paragraphs.length - 2 ? renderNotesBoxHtml(cluster?.notes) : ''}
           </div>`
         )
@@ -340,7 +429,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
           const lead =
             qIdx === 0
               ? `<p class="sub-prompt"><strong>${
-                  isLiterature
+                  isVietnamese
                     ? `Chọn đáp án đúng nhất A, B, C hoặc D cho các câu ${mcqStart}–${mcqEnd}:`
                     : `For questions ${mcqStart}–${mcqEnd}, choose the correct answer A, B, C, or D.`
                 }</strong></p>`
@@ -349,12 +438,13 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
           <div class="pdf-unit avoid-break">
             ${lead}
             <div class="question-block avoid-break">
-              <p class="mcq-q avoid-break"><strong>${isLiterature ? `Câu ${q.number}.` : `Question ${q.number}.`}</strong> ${escapeHtml(q.question)}</p>
+              <p class="mcq-q avoid-break"><strong>${isVietnamese ? `Câu ${q.number}.` : `Question ${q.number}.`}</strong> ${renderMathHtml(q.question, { preserveNewlines: true })}</p>
+              ${renderMediaHtml(q)}
               <div class="mcq-opts">
-                <div class="mcq-opt avoid-break"><strong>A.</strong> ${escapeHtml(q.options?.A)}</div>
-                <div class="mcq-opt avoid-break"><strong>B.</strong> ${escapeHtml(q.options?.B)}</div>
-                <div class="mcq-opt avoid-break"><strong>C.</strong> ${escapeHtml(q.options?.C)}</div>
-                <div class="mcq-opt avoid-break"><strong>D.</strong> ${escapeHtml(q.options?.D)}</div>
+                <div class="mcq-opt avoid-break"><strong>A.</strong> ${renderMathHtml(q.options?.A)}</div>
+                <div class="mcq-opt avoid-break"><strong>B.</strong> ${renderMathHtml(q.options?.B)}</div>
+                <div class="mcq-opt avoid-break"><strong>C.</strong> ${renderMathHtml(q.options?.C)}</div>
+                <div class="mcq-opt avoid-break"><strong>D.</strong> ${renderMathHtml(q.options?.D)}</div>
               </div>
             </div>
           </div>`;
@@ -376,12 +466,12 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
     .map((item, idx) => {
       const qNum = item?.number ?? p3Start + idx;
       const isSocial = item?.category === 'social';
-      const leftHead = isLiterature
+      const leftHead = isVietnamese
         ? 'Cột I (1–4)'
         : isSocial
           ? 'Sentence (1–4)'
           : 'Sentence beginnings';
-      const rightHead = isLiterature
+      const rightHead = isVietnamese
         ? 'Cột II (A–F)'
         : isSocial
           ? 'Response (A–F)'
@@ -389,7 +479,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
 
       const heading =
         idx === 0
-          ? `<div class="section-heading">${isLiterature ? `PHẦN 3 – Câu ${p3Range}` : `PART 3 – Questions ${p3Range}`}</div>`
+          ? `<div class="section-heading">${isVietnamese ? `PHẦN 3 – Câu ${p3Range}` : `PART 3 – Questions ${p3Range}`}</div>`
           : '';
 
       const rawPassage = item?.content ?? item?.passage ?? '';
@@ -430,8 +520,8 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
       const rows = optionKeys
         .map((letter, rowIdx) => {
           const prompt = prompts[rowIdx];
-          const leftText = prompt ? `${escapeHtml(prompt.id)}. ${escapeHtml(prompt.text)}` : '';
-          const rightText = `<strong>${letter}.</strong> ${escapeHtml(item?.options?.[letter] || '')}`;
+          const leftText = prompt ? `${escapeHtml(prompt.id)}. ${renderMathHtml(prompt.text)}` : '';
+          const rightText = `<strong>${letter}.</strong> ${renderMathHtml(item?.options?.[letter] || '')}`;
           return `
           <tr class="avoid-break">
             <td>${leftText}</td>
@@ -444,7 +534,8 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
       <div class="pdf-unit avoid-break">
         ${!passageUnits ? heading : ''}
         <div class="part3-wrap avoid-break">
-          <p class="part3-q"><strong>${isLiterature ? `Câu ${qNum}.` : `Question ${qNum}.`}</strong> ${escapeHtml(item?.instruction || '')}</p>
+          <p class="part3-q"><strong>${isVietnamese ? `Câu ${qNum}.` : `Question ${qNum}.`}</strong> ${renderMathHtml(item?.instruction || '')}</p>
+          ${!passageUnits ? renderMediaHtml(item) : ''}
           <table class="vsat-table">
             <colgroup>
               <col style="width: 48%;" />
@@ -524,6 +615,31 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
       .join('');
 
     part4Unit = promptUnit + studentEssayHeadUnit + studentEssayRestUnits;
+  } else if (isShortAnswerPart4) {
+    const p4Blanks = p4Item.blanks || [];
+    const p4EndNum = p4StartNum + Math.max(0, p4Blanks.length - 1);
+    const p4Range = p4Blanks.length > 1 ? `${p4StartNum}–${p4EndNum}` : `${p4StartNum}`;
+    part4Unit = p4Blanks
+      .map((b, idx) => {
+        const qNum = b.number ?? p4StartNum + idx;
+        const unitHtml = b.unit ? ` (${renderMathHtml(b.unit)})` : '';
+        const heading =
+          idx === 0
+            ? `<div class="section-heading">PHẦN 4 – Câu ${p4Range} (Trả lời ngắn)</div>
+               <p class="section-instruction">Tính toán và ghi kết quả số chính xác vào chỗ trống.</p>`
+            : '';
+        return `
+          <div class="pdf-unit avoid-break">
+            ${heading}
+            <div class="question-block avoid-break">
+              <p class="mcq-q avoid-break"><strong>Câu ${qNum}.</strong> ${renderMathHtml(b.prompt || '', { preserveNewlines: true })}</p>
+              ${renderMediaHtml(b)}
+              ${renderNotesBoxHtml(b.notes)}
+              <p class="passage-p" style="margin-top:6px;"><strong>Trả lời:</strong> _______________________${unitHtml}</p>
+            </div>
+          </div>`;
+      })
+      .join('');
   } else {
     const p4Blanks = p4Item.blanks || [];
     const p4EndNum = p4StartNum + Math.max(0, p4Blanks.length - 1);
@@ -621,12 +737,17 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
   } else {
     (p4Item.blanks || []).forEach((b, idx) => {
       const qNum = b.number ?? p4StartNum + idx;
-      const rawUser = (answers?.part4?.[b.id] || '').trim();
+      const rawUser = String(answers?.part4?.[b.id] ?? '').trim();
       const pts = result.questionScores?.[qNum] ?? 0;
+      const stdBase =
+        b.correctAnswer !== undefined && b.correctAnswer !== null
+          ? String(b.correctAnswer)
+          : b.answer ?? '';
+      const stdWithUnit = b.unit ? `${stdBase} ${b.unit}` : stdBase;
       answerRows.push({
         qNum,
-        part: `Part 4 (${p4Item.code || 'wrt'})`,
-        stdKey: b.correctAnswer ?? b.answer ?? '',
+        part: `Part 4 (${p4Item.code || (isShortAnswerPart4 ? 'sa' : 'wrt')})`,
+        stdKey: stdWithUnit,
         userKey: rawUser || '(Bỏ trống)',
         status: getStatusLabel(pts, 6),
       });
@@ -741,7 +862,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
               ${stIdx === 0 ? groupHeading : ''}
               <div class="exp-item avoid-break">
                 ${itemTitle}
-                <p class="exp-p avoid-break"><strong>Ý ${escapeHtml(st.id)} (${getStatementAnswer(st) === 'T' ? 'TRUE' : 'FALSE'}):</strong> ${escapeHtml(getExplanationVi(st))}</p>
+                <p class="exp-p avoid-break"><strong>Ý ${escapeHtml(st.id)} (${getStatementAnswer(st) === 'T' ? (isVietnamese ? 'ĐÚNG' : 'TRUE') : (isVietnamese ? 'SAI' : 'FALSE')}):</strong> ${renderMathHtml(getExplanationVi(st))}</p>
               </div>
             </div>`;
         })
@@ -772,7 +893,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
                   ${heading}
                   <div class="exp-item avoid-break">
                     ${itemTitle}
-                    <p class="exp-p avoid-break"><strong>Ý ${escapeHtml(st.id)} (${getStatementAnswer(st) === 'T' ? 'TRUE' : 'FALSE'}):</strong> ${escapeHtml(getExplanationVi(st))}</p>
+                    <p class="exp-p avoid-break"><strong>Ý ${escapeHtml(st.id)} (${getStatementAnswer(st) === 'T' ? (isVietnamese ? 'ĐÚNG' : 'TRUE') : (isVietnamese ? 'SAI' : 'FALSE')}):</strong> ${renderMathHtml(getExplanationVi(st))}</p>
                   </div>
                 </div>`;
             })
@@ -792,7 +913,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
               ${heading}
               <div class="exp-item avoid-break">
                 <div class="exp-title">Câu ${q.number}${clusterTag} — Đáp án ${escapeHtml(q.correctAnswer ?? q.answer ?? '')}</div>
-                <p class="exp-p avoid-break">${escapeHtml(getExplanationVi(q))}</p>
+                <p class="exp-p avoid-break">${renderMathHtml(getExplanationVi(q))}</p>
               </div>
             </div>`;
         })
@@ -821,7 +942,7 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
               ${pIdx === 0 ? groupHeading : ''}
               <div class="exp-item avoid-break">
                 ${itemTitle}
-                <p class="exp-p avoid-break"><strong>${escapeHtml(p.id)} → ${escapeHtml(p.correctAnswer ?? p.answer ?? '')}:</strong> ${escapeHtml(getExplanationVi(p))}</p>
+                <p class="exp-p avoid-break"><strong>${escapeHtml(p.id)} → ${escapeHtml(p.correctAnswer ?? p.answer ?? '')}:</strong> ${renderMathHtml(getExplanationVi(p))}</p>
               </div>
             </div>`;
         })
@@ -936,12 +1057,12 @@ export function buildMockExamPdfHtml({ exam, answers, result, elapsedSeconds = 0
           idx === 0
             ? `<div class="exp-group-heading">Giải thích chi tiết — Part 4 (Câu ${p4Range})</div>`
             : '';
-        return `
+      return `
           <div class="pdf-unit avoid-break">
             ${heading}
             <div class="exp-item avoid-break">
-              <div class="exp-title">Câu ${qNum} — Đáp án: ${escapeHtml(b.correctAnswer ?? b.answer ?? '')} (${escapeHtml(b.focus || 'Open Cloze')})</div>
-              <p class="exp-p avoid-break">${escapeHtml(getExplanationVi(b))}</p>
+              <div class="exp-title">Câu ${qNum} — Đáp án: ${escapeHtml(b.correctAnswer ?? b.answer ?? '')}${b.unit ? ` ${renderMathHtml(b.unit)}` : ''}${b.focus ? ` (${escapeHtml(b.focus)})` : isShortAnswerPart4 ? ' (Trả lời ngắn)' : ' (Open Cloze)'}</div>
+              <p class="exp-p avoid-break">${renderMathHtml(getExplanationVi(b))}</p>
             </div>
           </div>`;
       })
@@ -1446,6 +1567,33 @@ export async function exportMockExamToPdf({ exam, answers, result, elapsedSecond
     iframeDoc.open();
     iframeDoc.write(htmlString);
     iframeDoc.close();
+
+    // Clone KaTeX styles from main document so math formulas render cleanly in PDF
+    if (iframeDoc.head) {
+      document.querySelectorAll('link[rel="stylesheet"], style').forEach((node) => {
+        const text = node.textContent || '';
+        const href = node.getAttribute?.('href') || '';
+        if (href.includes('katex') || text.includes('.katex') || href.includes('/assets/index')) {
+          iframeDoc.head.appendChild(node.cloneNode(true));
+        }
+      });
+    }
+
+    // Wait for embedded images (SVG/PNG) inside PDF units to finish loading
+    const imgs = Array.from(iframeDoc.querySelectorAll('img'));
+    if (imgs.length > 0) {
+      await Promise.all(
+        imgs.map(
+          (img) =>
+            img.complete
+              ? Promise.resolve()
+              : new Promise((resolve) => {
+                  img.addEventListener('load', resolve, { once: true });
+                  img.addEventListener('error', resolve, { once: true });
+                })
+        )
+      );
+    }
 
     if (iframeDoc.fonts?.ready) {
       await iframeDoc.fonts.ready;

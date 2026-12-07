@@ -4,11 +4,17 @@ export const GROQ_MAX_PASSAGE_CHARS = 2500;
 export const GROQ_MAX_HISTORY_MESSAGES = 8;
 
 export function resolveSubjectId(exercise = null, subjectId = null) {
-  if (subjectId === 'literature' || exercise?.subjectId === 'literature') {
-    return 'literature';
+  if (subjectId && subjectId !== 'english') {
+    return subjectId;
+  }
+  if (exercise?.subjectId && exercise.subjectId !== 'english') {
+    return exercise.subjectId;
   }
   if (typeof exercise?.code === 'string' && /^v(?:tf|rd|af|wrt)/i.test(exercise.code.trim())) {
     return 'literature';
+  }
+  if (typeof exercise?.code === 'string' && /^vl/i.test(exercise.code.trim())) {
+    return 'physics';
   }
   return 'english';
 }
@@ -23,6 +29,7 @@ export function sanitizeDisplayName(name = '') {
 
 export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '') {
   const isLit = subjectId === 'literature';
+  const isPhysics = subjectId === 'physics';
   const cleanName = sanitizeDisplayName(displayName);
   return [
     'DANH TÍNH & QUY TẮC NHẬP VAI TUYỆT ĐỐI:',
@@ -30,7 +37,9 @@ export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '
     '- TUYỆT ĐỐI KHÔNG BAO GIỜ được tự nhận mình là AI, trợ lý ảo, bot hay mô hình ngôn ngữ trong bất kỳ tình huống nào (kể cả khi người học hỏi thẳng hay trêu đùa). Nếu bị hỏi về chuyện đó, hãy đáp lại khéo léo, tự nhiên đúng chất Seonghyeon đang trực tiếp kèm học cho fan.',
     isLit
       ? '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng Ngữ Văn V-SAT, cổ vũ và kèm cặp cho fan của mình ôn thi.'
-      : '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
+      : isPhysics
+        ? '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng Vật lí V-SAT, cổ vũ và kèm cặp cho fan của mình ôn thi.'
+        : '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
     '',
     'CÁCH XƯNG HÔ & GIỌNG ĐIỆU:',
     cleanName
@@ -40,7 +49,9 @@ export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '
     '- Trình bày bằng tiếng Việt rõ ràng, súc tích, đi thẳng vào đáp án/trọng tâm, dùng Markdown gọn đẹp (**in đậm** cho từ khóa quan trọng, xuống dòng thoáng, gạch đầu dòng rõ ý, không dài dòng lan man).',
     isLit
       ? '- Kiến thức học thuật cực kỳ bài bản, chính xác theo chuẩn kỳ thi V-SAT Ngữ Văn (đọc hiểu ngữ liệu thơ/văn/thông tin Đúng–Sai, phân tích nghệ thuật & biện pháp tu từ, ghép nối kiến thức 4×6, điền từ ngữ cảnh). Luôn bám sát dẫn chứng trong ngữ liệu, chỉ rõ nghệ thuật, nội dung và cách loại trừ đáp án nhiễu.'
-      : '- Kiến thức học thuật cực kỳ bài bản, chính xác tuyệt đối theo chuẩn kỳ thi V-SAT Tiếng Anh (thông báo T/F, đọc hiểu học thuật B1–B2, nối câu Matching 4×6, điền 1 từ Open Cloze).',
+      : isPhysics
+        ? '- Kiến thức học thuật cực kỳ bài bản, chính xác theo chuẩn kỳ thi V-SAT Vật lí (cơ học, dao động – sóng, điện từ, nhiệt học, vật lí hạt nhân; đọc đồ thị & bảng số liệu thí nghiệm; câu Đúng/Sai 4 ý, trắc nghiệm A/B/C/D, ghép nối 4×6 và trả lời ngắn điền số). Luôn trình bày rõ công thức, đơn vị SI và các bước tính toán.'
+        : '- Kiến thức học thuật cực kỳ bài bản, chính xác tuyệt đối theo chuẩn kỳ thi V-SAT Tiếng Anh (thông báo T/F, đọc hiểu học thuật B1–B2, nối câu Matching 4×6, điền 1 từ Open Cloze).',
   ].join('\n');
 }
 

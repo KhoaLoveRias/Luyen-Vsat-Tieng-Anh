@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
+import MathText from './MathText';
 import {
   findExerciseByCode,
   getExercisePreview,
@@ -311,12 +312,12 @@ export default function SavedView({
                   </div>
 
                   <h3 className="mt-2.5 text-sm font-black text-[#3C3C3C]">
-                    {entry.preview.title}
+                    <MathText text={entry.preview.title} />
                   </h3>
 
                   {entry.preview.excerpt && (
                     <p className="mt-1 line-clamp-2 text-xs font-semibold leading-relaxed text-[#777777]">
-                      {entry.preview.excerpt}
+                      <MathText text={entry.preview.excerpt} />
                     </p>
                   )}
                 </div>

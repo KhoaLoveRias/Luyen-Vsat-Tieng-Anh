@@ -2,6 +2,8 @@ import { AlertTriangle, BookOpenCheck, Check, GitCompareArrows, X } from 'lucide
 import { PART_THEMES } from '../utils/theme';
 import { getExplanationVi } from '../utils/examStore';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
+import MathText from './MathText';
+import QuestionMedia, { hasQuestionMedia } from './QuestionMedia';
 
 const CATEGORY_META = {
   social: {
@@ -96,6 +98,7 @@ export default function Part3View({
 
   const passageBody = String(item?.content ?? item?.passage ?? '').trim();
   const hasPassage = Boolean(passageBody);
+  const itemHasMedia = hasQuestionMedia(item);
 
   const headerStrip = (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
@@ -133,7 +136,7 @@ export default function Part3View({
         examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
       }`}
     >
-      {item.instruction}
+      <MathText text={item.instruction} />
     </p>
   );
 
@@ -180,7 +183,9 @@ export default function Part3View({
                 {key}
               </span>
               <div className="min-w-0 flex-1 whitespace-pre-line break-words leading-relaxed">
-                <span>{item.options[key]}</span>
+                <span>
+                  <MathText text={item.options[key]} />
+                </span>
                 {isDistractor && (
                   <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-[#B86800]">
                     Nhiễu
@@ -238,7 +243,7 @@ export default function Part3View({
                 >
                   {p.id}
                 </span>
-                {p.text}
+                <MathText text={p.text} />
               </p>
 
               <div
@@ -293,7 +298,8 @@ export default function Part3View({
 
             {selected && !isRevealed && (
               <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
-                <strong className="text-[#1899D6]">{selected}.</strong> {item.options[selected]}
+                <strong className="text-[#1899D6]">{selected}.</strong>{' '}
+                <MathText text={item.options[selected]} />
               </p>
             )}
 
@@ -320,7 +326,8 @@ export default function Part3View({
                       </strong>
                     </span>
                     <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
-                      <strong>{res.correctAnswer}.</strong> {item.options[res.correctAnswer]}
+                      <strong>{res.correctAnswer}.</strong>{' '}
+                      <MathText text={item.options[res.correctAnswer]} />
                     </p>
                   </div>
                 )}
@@ -349,7 +356,7 @@ export default function Part3View({
 
                 {item.passageTitle && (
                   <h3 className="mt-3 mb-3 text-base font-black tracking-tight text-[#2D2A26] sm:text-[17px]">
-                    {item.passageTitle}
+                    <MathText text={item.passageTitle} />
                   </h3>
                 )}
 
@@ -360,8 +367,10 @@ export default function Part3View({
                     !item.passageTitle && !item.intro ? 'mt-3' : ''
                   }`}
                 >
-                  {passageBody}
+                  <MathText text={passageBody} />
                 </div>
+
+                {itemHasMedia && <QuestionMedia item={item} />}
 
                 <PassageNotesSection notes={item.notes} />
               </div>
@@ -386,6 +395,7 @@ export default function Part3View({
                 {headerStrip}
                 <PassageIntro intro={item.intro} />
                 {instructionBox}
+                {itemHasMedia && <QuestionMedia item={item} />}
                 {optionsPoolBlock}
                 <PassageNotesSection notes={item.notes} />
               </div>
@@ -428,10 +438,12 @@ export default function Part3View({
                     <span className="rounded-lg bg-[#FFF0CC] px-2 py-0.5 text-[11px] font-extrabold text-[#B86800]">
                       {p.id} → {stdAns}
                     </span>
-                    <span className="font-semibold italic text-[#777777]">{p.text}</span>
+                    <span className="font-semibold italic text-[#777777]">
+                      <MathText text={p.text} />
+                    </span>
                   </div>
                   <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
-                    {expVi}
+                    <MathText text={expVi} />
                   </p>
                 </div>
               );
@@ -441,7 +453,9 @@ export default function Part3View({
           {item.distractors && (
           <div className="rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] p-2.5 text-xs text-[#78350F] sm:text-[13px]">
             <p className="mb-0.5 font-extrabold">2 phương án nhiễu (dư):</p>
-            <p className="font-semibold leading-relaxed">{item.distractors}</p>
+            <p className="font-semibold leading-relaxed">
+              <MathText text={item.distractors} />
+            </p>
           </div>
           )}
         </section>

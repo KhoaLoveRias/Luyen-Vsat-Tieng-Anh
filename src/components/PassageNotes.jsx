@@ -1,3 +1,5 @@
+import MathText from './MathText';
+
 export default function PassageNotes({ notes, className = '' }) {
   const list = Array.isArray(notes)
     ? notes.map((n) => String(n || '').trim()).filter(Boolean)
@@ -17,7 +19,7 @@ export default function PassageNotes({ notes, className = '' }) {
       <div className="space-y-1">
         {list.map((note, idx) => (
           <p key={idx} className="whitespace-pre-line">
-            {note}
+            <MathText text={note} />
           </p>
         ))}
       </div>
