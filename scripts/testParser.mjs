@@ -501,13 +501,16 @@ function testRealRepoDataIntegrity() {
   const engDir = path.join(process.cwd(), 'public', 'exams', 'tieng-anh');
   const litDir = path.join(process.cwd(), 'public', 'exams', 'ngu-van');
   const phyDir = path.join(process.cwd(), 'public', 'exams', 'vat-ly');
+  const mathDir = path.join(process.cwd(), 'public', 'exams', 'toan');
 
   const engFiles = fs.readdirSync(engDir).filter((f) => f.endsWith('.json')).sort();
   const litFiles = fs.readdirSync(litDir).filter((f) => f.endsWith('.json')).sort();
   const phyFiles = fs.readdirSync(phyDir).filter((f) => f.endsWith('.json')).sort();
+  const mathFiles = fs.readdirSync(mathDir).filter((f) => f.endsWith('.json')).sort();
   assert.equal(engFiles.length, 50, `Expected 50 English JSONs, got ${engFiles.length}`);
   assert.equal(litFiles.length, 20, `Expected 20 Literature JSONs, got ${litFiles.length}`);
-  assert.ok(phyFiles.length >= 1, `Expected at least 1 Physics JSON, got ${phyFiles.length}`);
+  assert.equal(phyFiles.length, 50, `Expected 50 Physics JSONs, got ${phyFiles.length}`);
+  assert.equal(mathFiles.length, 50, `Expected 50 Math JSONs, got ${mathFiles.length}`);
 
   const assertNoFalseMath = (value, ctx) => {
     if (typeof value === 'string' && value.includes('$')) {
@@ -631,6 +634,93 @@ function testRealRepoDataIntegrity() {
     });
   }
 
+  // Verify Math exam(s) + SVG assets + 90-min / 150-point matrix + strict KaTeX render
+  const assertAllKatexValid = (value, ctx) => {
+    if (typeof value === 'string' && value.includes('$')) {
+      const segs = parseMathSegments(value);
+      for (const seg of segs) {
+        if (seg.type !== 'text') {
+          const html = katex.renderToString(seg.content, {
+            displayMode: seg.type === 'display',
+            throwOnError: true,
+            strict: 'ignore',
+          });
+          assert.ok(html.includes('katex'), `KaTeX failed at ${ctx}: ${seg.content}`);
+        }
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((v, idx) => assertAllKatexValid(v, `${ctx}[${idx}]`));
+    } else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) {
+        assertAllKatexValid(v, `${ctx}.${k}`);
+      }
+    }
+  };
+
+  const referencedMathSvgs = new Set();
+  let totalMathPart4Blanks = 0;
+
+  for (const f of mathFiles) {
+    const raw = JSON.parse(fs.readFileSync(path.join(mathDir, f), 'utf8'));
+    const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: mathDir });
+    const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'toan' });
+    assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
+    assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+    assert.equal(norm.durationSeconds, 5400, `${f} durationSeconds should be 5400 (90 min)`);
+    assert.equal(norm.totalQuestions, 25, `${f} totalQuestions should be 25`);
+    assert.equal(norm.parts.part1.length, 9, `${f} Part 1 should have 9 T/F questions`);
+    assert.equal(norm.parts.part2.length, 2, `${f} Part 2 should have 2 clusters`);
+    assert.equal(
+      norm.parts.part2.reduce((sum, c) => sum + (c.mcq?.length || 0), 0),
+      6,
+      `${f} Part 2 should have 6 MCQs`
+    );
+    assert.equal(norm.parts.part3.length, 5, `${f} Part 3 should have 5 matching questions`);
+    assert.equal(norm.parts.part4[0]?.type, 'short-answer');
+    assert.equal(norm.parts.part4[0]?.blanks?.length, 5, `${f} Part 4 should have 5 short-answer questions`);
+
+    const checkMathImagesExist = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.image === 'string' && obj.image.startsWith('/')) {
+        const diskPath = path.join(process.cwd(), 'public', obj.image.replace(/^\/+/, ''));
+        assert.ok(fs.existsSync(diskPath), `Missing Math SVG asset referenced by ${f}: ${obj.image}`);
+        referencedMathSvgs.add(path.basename(diskPath));
+      }
+    };
+    norm.parts.part1.forEach(checkMathImagesExist);
+    norm.parts.part2.forEach((c) => {
+      checkMathImagesExist(c);
+      (c.mcq || []).forEach(checkMathImagesExist);
+    });
+    norm.parts.part3.forEach(checkMathImagesExist);
+    norm.parts.part4.forEach((p4) => {
+      checkMathImagesExist(p4);
+      (p4.blanks || []).forEach((b) => {
+        checkMathImagesExist(b);
+        const dotRes = gradeShortAnswer(String(b.correctAnswer), b);
+        const commaRes = gradeShortAnswer(String(b.correctAnswer).replace('.', ','), b);
+        assert.equal(dotRes.isCorrect, true, `${f} Q${b.number} dot grade failed for ${b.correctAnswer}`);
+        assert.equal(commaRes.isCorrect, true, `${f} Q${b.number} comma grade failed for ${b.correctAnswer}`);
+        if (Array.isArray(b.acceptedAnswers)) {
+          for (const acc of b.acceptedAnswers) {
+            assert.equal(
+              gradeShortAnswer(String(acc).replace('.', ','), b).isCorrect,
+              true,
+              `${f} Q${b.number} acceptedAnswer failed: ${acc}`
+            );
+          }
+        }
+        totalMathPart4Blanks += 1;
+      });
+    });
+
+    assertAllKatexValid(norm, f);
+  }
+  assert.equal(totalMathPart4Blanks, 250, `Expected 250 Math Part 4 blanks graded, got ${totalMathPart4Blanks}`);
+  const mathAssetDiskFiles = fs.readdirSync(path.join(mathDir, 'assets')).filter((x) => x.endsWith('.svg'));
+  const orphanMathSvgs = mathAssetDiskFiles.filter((x) => !referencedMathSvgs.has(x));
+  assert.equal(orphanMathSvgs.length, 0, `Orphan Math SVG files found: ${orphanMathSvgs.join(', ')}`);
+
   const lit001 = JSON.parse(fs.readFileSync(path.join(litDir, 'DE_VSAT_NGU_VAN_001.json'), 'utf8'));
   const q1 = lit001.parts.part1[0];
   assert.ok(String(q1.content || '').trim().length > 50);
@@ -638,7 +728,7 @@ function testRealRepoDataIntegrity() {
   assert.equal(lit001.parts.part1[3].statements.length, 4);
 
   console.log(
-    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON)`
+    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON with strict KaTeX & ${totalMathPart4Blanks}/250 Part IV shortAnswerGrader)`
   );
 }
 
@@ -761,7 +851,46 @@ function testShortAnswerGraderAndPhysicsScoring() {
   assert.equal(graded.partBreakdown[2].maxScore, 30);
   assert.equal(graded.partBreakdown[3].maxScore, 30);
 
-  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics scoring');
+  // End-to-end 90-min / 150-point Math mock exam grading on DE_VSAT_TOAN_001.json
+  const math001 = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), 'public', 'exams', 'toan', 'DE_VSAT_TOAN_001.json'), 'utf8')
+  );
+  const mathMock = pickFullMockExam([math001], math001.id);
+  assert.equal(mathMock.durationSeconds, 5400, 'Math mock exam must be 90 minutes (5400s)');
+  const mathPerfectAnswers = {
+    part1: Object.fromEntries(
+      mathMock.part1Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.statements.map((st) => [st.id, st.correctAnswer === 'TRUE' ? 'T' : 'F'])),
+      ])
+    ),
+    part2Clusters: mathMock.part2Clusters.map((c) => ({
+      tf: {},
+      mcq: Object.fromEntries(c.mcq.map((q) => [q.id, q.correctAnswer])),
+    })),
+    part3: Object.fromEntries(
+      mathMock.part3Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.prompts.map((p) => [p.id, p.correctAnswer])),
+      ])
+    ),
+    part4: Object.fromEntries(
+      (mathMock.part4Item?.blanks || math001.parts.part4[0].blanks).map((b, idx) => {
+        const raw = String(b.correctAnswer);
+        const formatted = idx % 2 === 0 ? ` ${raw.replace('.', ',')} ` : raw;
+        return [b.id, formatted];
+      })
+    ),
+  };
+  const mathGraded = gradeMockExam(mathMock, mathPerfectAnswers);
+  assert.equal(mathGraded.maxScore, 150);
+  assert.equal(mathGraded.totalScore, 150);
+  assert.equal(mathGraded.partBreakdown[0].maxScore, 54);
+  assert.equal(mathGraded.partBreakdown[1].maxScore, 36);
+  assert.equal(mathGraded.partBreakdown[2].maxScore, 30);
+  assert.equal(mathGraded.partBreakdown[3].maxScore, 30);
+
+  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics/Math scoring');
 }
 
 function testMathParserCurrencySafetyAndLatex() {
@@ -804,7 +933,27 @@ function testMathParserCurrencySafetyAndLatex() {
   });
   assert.ok(chemHtml.includes('katex'));
 
-  console.log('PASS Test 9: MathText parser (currency safety for $50/$100 + inline/display LaTeX + mhchem)');
+  // Verify V-SAT Math notation renders cleanly in KaTeX without breaking currency filtering
+  const mathNotationSamples = [
+    '$$\\begin{cases} x = 1 + 2t \\\\ y = -3 + t \\\\ z = 2 - 4t \\end{cases}$$',
+    'Cho $x \\in \\mathbb{R}$, $n \\in \\mathbb{N}^*$, $\\vec{u} = (1; 2; -1)$, $\\overrightarrow{AB}$.',
+    'Tính $C_n^k$, $\\int_a^b f(x)\\,\\mathrm{d}x$, $P(\\overline{A})$, $\\lim_{x\\to 1} f(x)$ và góc $60^\\circ$.',
+  ];
+  for (const sample of mathNotationSamples) {
+    const segs = parseMathSegments(sample);
+    const mathSegs = segs.filter((s) => s.type !== 'text');
+    assert.ok(mathSegs.length >= 1, `Expected math segments in "${sample}"`);
+    for (const seg of mathSegs) {
+      const rendered = katex.renderToString(seg.content, {
+        displayMode: seg.type === 'display',
+        throwOnError: true,
+        strict: 'ignore',
+      });
+      assert.ok(rendered.includes('katex'));
+    }
+  }
+
+  console.log('PASS Test 9: MathText parser (currency safety for $50/$100 + inline/display Math LaTeX + mhchem)');
 }
 
 async function main() {

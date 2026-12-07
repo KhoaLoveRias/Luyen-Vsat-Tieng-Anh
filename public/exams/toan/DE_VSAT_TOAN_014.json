@@ -1,0 +1,847 @@
+{
+  "schemaVersion": "2.0",
+  "id": "toan-014",
+  "subjectId": "math",
+  "subjectSlug": "toan",
+  "examNumber": 14,
+  "code": "Đề 014",
+  "title": "Đề thi luyện tập V-SAT Toán học 014",
+  "duration": "90 phút • 150 điểm",
+  "durationSeconds": 5400,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "toan1_e014_01",
+        "id": "toan-014-p1-q1",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 1,
+        "title": "Cấp số cộng: công thức tổng quát, tổng n số hạng và tính đơn điệu",
+        "content": "Cho cấp số cộng $(u_n)$ ($n \\in \\mathbb{N}^*$) có số hạng đầu $u_1 = 15$ và công sai $d = -3$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Dãy số $(u_n)$ là dãy số bị chặn trên và bị chặn dưới.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì $d = -3 \\neq 0$ nên $u_n \\to -\\infty$ khi $n \\to +\\infty$; dãy không bị chặn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tổng $14$ số hạng đầu tiên của cấp số cộng bằng $S_{14} = -63$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$S_{14} = \\frac{14(u_1 + u_{14})}{2} = \\frac{14(15 + -24)}{2} = -63$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Số hạng thứ $5$ của cấp số cộng là $u_5 = 3$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$u_5 = u_1 + 4d = 15 + 4\\cdot(-3) = 3$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Số hạng thứ $14$ của cấp số cộng là $u_{14} = -27$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$u_{14} = u_1 + 13d = 15 + 13\\cdot(-3) = -24$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_02",
+        "id": "toan-014-p1-q2",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 2,
+        "title": "Đọc đồ thị hàm số bậc ba và tương giao",
+        "content": "Cho hàm số bậc ba $y = f(x) = ax^3 + bx^2 + cx + d$ ($a \\neq 0$) có đồ thị đi qua hai điểm cực trị $(0; 2)$ và $(2; 6)$ như hình vẽ bên dưới.",
+        "image": "/exams/toan/assets/fx-graph-toan1_e014_02.svg",
+        "imageCaption": "Đồ thị hàm số bậc ba $y = f(x)$ trên mặt phẳng $Oxy$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Giá trị cực đại của hàm số là $y_{\\text{CĐ}} = 6$ và giá trị cực tiểu là $y_{\\text{CT}} = 2$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Quan sát đồ thị tại hai đỉnh cực trị, ta đọc được $y_{\\text{CĐ}} = 6$ và $y_{\\text{CT}} = 2$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Phương trình $f(x) = 8$ có $3$ nghiệm thực phân biệt.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì $8 > y_{\\text{CĐ}} = 6$ nên đường thẳng $y = 8$ chỉ cắt đồ thị tại duy nhất $1$ điểm."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Hệ số bậc cao nhất thỏa mãn $a < 0$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Nhánh tận cùng bên phải của đồ thị đi xuống (−∞) nên $a < 0$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hệ số tự do $d = f(0)$ bằng $2$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đồ thị cắt trục tung $Oy$ tại điểm $(0; 2)$ nên $d = f(0) = 2$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_03",
+        "id": "toan-014-p1-q3",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 3,
+        "title": "Ứng dụng đạo hàm tối ưu diện tích xây bể chứa không nắp",
+        "content": "Người ta cần xây một bể chứa nước hình hộp chữ nhật không nắp có đáy hình vuông cạnh $x$ (m) và thể tích $V = 32\\text{ m}^3$. Biết đơn giá xây dựng toàn bộ mặt đáy và bốn mặt bên đều là $2$ triệu đồng/$\\text{m}^2$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Chiều cao của bể tính theo cạnh đáy $x$ là $h = \\frac{32}{x^2}$ (m).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì $V = x^2 h = 32$ nên $h = \\frac{32}{x^2}$ (m)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi tối ưu chi phí, chiều cao của bể bằng $h = 2\\text{ m}$ (bằng một nửa cạnh đáy).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Với $x = 4\\text{ m}$, chiều cao $h = \\frac{32}{4^2} = 2\\text{ m} = \\frac{x}{2}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Nếu chọn cạnh đáy $x = 2\\text{ m}$ thì diện tích xây dựng là $64\\text{ m}^2$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tại $x = 2$: $S(2) = 2^2 + \\frac{128}{2} = 68\\text{ m}^2$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Để chi phí xây dựng nhỏ nhất thì cạnh đáy phải chọn $x = 5\\text{ m}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$S'(x) = 2x - \\frac{128}{x^2} = 0 \\Leftrightarrow x^3 = 64 \\Leftrightarrow x = 4\\text{ m}$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_04",
+        "id": "toan-014-p1-q4",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 4,
+        "title": "Ứng dụng tích phân tính thể tích vật thể theo mặt cắt parabol",
+        "content": "Một vật thể $(T)$ nằm giữa hai mặt phẳng $x = 0$ và $x = 4$. Khi cắt $(T)$ bởi mặt phẳng vuông góc với trục $Ox$ tại điểm có hoành độ $x \\in [0; 4]$, ta thu được thiết diện là một hình parabol có độ dài cạnh đáy $w(x) = 5\\sqrt{x}$ và chiều cao $h(x) = 3\\sqrt{x}$ (biết diện tích hình parabol đáy $w$, cao $h$ là $S = \\frac{2}{3}wh$).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Thể tích của vật thể $(T)$ được tính bằng $V = \\pi\\int_0^{4} S(x)\\,\\mathrm{d}x = 80\\pi$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Công thức thể tích theo diện tích thiết diện $S(x)$ là $V = \\int_a^b S(x)\\,\\mathrm{d}x$, không nhân thêm $\\pi$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Thể tích của vật thể $(T)$ bằng $V = 80$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$V = \\int_0^{4} S(x)\\,\\mathrm{d}x = \\int_0^{4} 10x\\,\\mathrm{d}x = 10\\cdot\\frac{4^2}{2} = 80$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Diện tích thiết diện tại hoành độ $x$ là $S(x) = 10x$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$S(x) = \\frac{2}{3} w(x) h(x) = \\frac{2}{3}(5\\sqrt{x})(3\\sqrt{x}) = 10x$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Tại mặt phẳng $x = 4$, diện tích thiết diện đạt $S(4) = 40$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Thay $x = 4$ vào $S(x)$: $S(4) = 10\\cdot 4 = 40$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_05",
+        "id": "toan-014-p1-q5",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 5,
+        "title": "Hình chóp đáy hình chữ nhật: vuông góc, khoảng cách và thể tích",
+        "content": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình chữ nhật với $AB = 12$, $AD = 9$, cạnh bên $SA \\perp (ABCD)$ và $SA = 15$ (như hình vẽ).",
+        "image": "/exams/toan/assets/pyr-rect-toan1_e014_05.svg",
+        "imageCaption": "Hình chóp $S.ABCD$ đáy hình chữ nhật $AB = 12, AD = 9$ và $SA = 15 \\perp (ABCD)$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Thể tích khối chóp $S.ABCD$ bằng $1620$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Công thức thể tích khối chóp có hệ số $\\frac{1}{3}$, nên $V = 540$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Góc giữa đường thẳng $SC$ và mặt phẳng đáy $(ABCD)$ bằng $60^\\circ$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ta có $AC = \\sqrt{12^2 + 9^2} = 15$, suy ra $\\tan\\widehat{SCA} = \\frac{SA}{AC} = 1$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Thể tích khối chóp $S.ABCD$ bằng $V = 540$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$V = \\frac{1}{3} AB\\cdot AD\\cdot SA = \\frac{1}{3}\\cdot 12\\cdot 9\\cdot 15 = 540$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Khoảng cách từ $A$ đến mặt phẳng $(SCD)$ bằng $\\frac{45\\sqrt{34}}{34}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Kẻ $AH \\perp SD$ thì $AH \\perp (SCD)$, nên $d(A,(SCD)) = \\frac{SA\\cdot AD}{\\sqrt{SA^2 + AD^2}} = \\frac{45\\sqrt{34}}{34}$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_06",
+        "id": "toan-014-p1-q6",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 6,
+        "title": "Khoảng cách, hình chiếu vuông góc và điểm đối xứng qua mặt phẳng Oxyz",
+        "content": "Trong không gian $Oxyz$, cho điểm $M(5; -5; 6)$ và mặt phẳng $(P): 2x - y + 2z - 9 = 0$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Khoảng cách từ điểm $M$ đến mặt phẳng $(P)$ bằng $d(M, (P)) = 6$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$d(M,(P)) = \\frac{|2\\cdot(5) + -1\\cdot(-5) + 2\\cdot(6) + (-9)|}{\\sqrt{2^2+-1^2+2^2}} = \\frac{18}{3} = 6$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Hình chiếu vuông góc của $M$ lên $(P)$ là điểm $H_1(2; -3; 2)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Điểm $H_1$ không thuộc mặt phẳng $(P)$; hình chiếu đúng là $H(1; -3; 2)$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Hình chiếu vuông góc của $M$ lên mặt phẳng $(P)$ là điểm $H(1; -3; 2)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đường thẳng qua $M$ vuông góc $(P)$ là $\\begin{cases} x = 5 + 2t \\\\ y = -5 - t \\\\ z = 6 + 2t \\end{cases}$, giao với $(P)$ tại $t = -2$ cho $H(1; -3; 2)$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Điểm đối xứng với $M$ qua mặt phẳng $(P)$ là $M'(-3; -1; -2)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì $H$ là trung điểm $MM'$ nên $M' = 2H - M = (-3; -1; -2)$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_07",
+        "id": "toan-014-p1-q7",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 7,
+        "title": "Mặt cầu dạng khai triển và mặt phẳng tiếp diện trong Oxyz",
+        "content": "Trong không gian $Oxyz$, cho mặt cầu $(S)$ có phương trình khai triển:\n$$ x^2 + y^2 + z^2 - 2x - 4y + 6z - 35 = 0 $$\nvà điểm $M(3; 5; 3)$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Điểm đối xứng với $M$ qua tâm $I$ của mặt cầu $(S)$ là $N(0; -1; -9)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Điểm đối xứng qua tâm $I$ là $N = 2I - M = (-1; -1; -9)$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Điểm $M(3; 5; 3)$ nằm trên mặt cầu $(S)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Ta có $IM = \\sqrt{2^2 + (3)^2 + (6)^2} = 7 = R$, nên $M \\in (S)$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tâm của mặt cầu $(S)$ có tọa độ là $(-1; -2; 3)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tọa độ tâm lấy dấu ngược với hệ số chia $2$ nên tâm đúng là $I(1; 2; -3)$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Mặt phẳng tiếp diện của mặt cầu $(S)$ tại điểm $M$ có phương trình $2x + 3y + 6z - 39 = 0$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tiếp diện tại $M$ nhận $\\overrightarrow{IM} = (2; 3; 6)$ làm VTPT và đi qua $M$, suy ra $2x + 3y + 6z - 39 = 0$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_08",
+        "id": "toan-014-p1-q8",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 8,
+        "title": "Xác suất có điều kiện trong phép thử rút không hoàn lại",
+        "content": "Một hộp đựng $9$ quả cầu trắng và $3$ quả cầu xanh có kích thước và khối lượng giống nhau. Lấy ngẫu nhiên lần lượt hai quả cầu không hoàn lại. Gọi $A$ là biến cố \"Quả cầu thứ nhất là loại trắng\" và $B$ là biến cố \"Quả cầu thứ hai là loại trắng\".",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Xác suất có điều kiện $P(B \\mid A) = \\frac{8}{11}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Khi $A$ đã xảy ra, còn $11$ quả cầu gồm $8$ loại trắng, nên $P(B \\mid A) = \\frac{8}{11}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Hai biến cố $A$ và $B$ là hai biến cố độc lập.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì $P(B \\mid A) = \\frac{8}{11} \\neq \\frac{3}{4} = P(B)$ nên $A$ và $B$ không độc lập."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Xác suất để cả hai lần lấy đều được loại trắng là $P(A \\cap B) = \\frac{9}{16}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì lấy không hoàn lại nên $P(A \\cap B) = P(A)\\cdot P(B \\mid A) = \\frac{3}{4}\\cdot \\frac{8}{11} = \\frac{6}{11}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Xác suất có điều kiện $P(B \\mid \\overline{A}) = \\frac{8}{11}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Nếu lần đầu lấy loại xanh thì còn $9$ loại trắng trong $11$ quả cầu, nên $P(B \\mid \\overline{A}) = \\frac{9}{11}$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e014_09",
+        "id": "toan-014-p1-q9",
+        "examId": "toan-014",
+        "kind": "problem",
+        "number": 9,
+        "title": "Công thức xác suất toàn phần và Bayes trong xét nghiệm y tế",
+        "content": "Tại một khu vực, tỉ lệ người dân mắc bệnh G là $2\\%$. Một bộ xét nghiệm nhanh cho kết quả dương tính với $98\\%$ số người thực sự mắc bệnh và cho kết quả dương tính giả với $2\\%$ số người không mắc bệnh. Chọn ngẫu nhiên một người đi xét nghiệm; gọi $A$ là biến cố \"Người đó mắc bệnh G\" và $B$ là biến cố \"Kết quả xét nghiệm dương tính\".",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Xác suất để người được chọn có kết quả dương tính là $P(B) = 0{,}0392$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$P(B) = 0{,}02\\cdot 0{,}98 + 0{,}98\\cdot 0{,}02 = 0{,}0392$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nếu kết quả xét nghiệm dương tính, xác suất người đó thực sự mắc bệnh là $P(A \\mid B) = \\frac{1}{2}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Theo Bayes: $P(A \\mid B) = \\frac{\\frac{49}{2500}}{\\frac{49}{1250}} = \\frac{1}{2} \\approx 50\\%$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Nếu kết quả xét nghiệm dương tính thì khả năng thực sự mắc bệnh vượt quá $50\\%$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ta có $P(A \\mid B) = \\frac{1}{2} \\approx 50\\%$ < $50\\%$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Xác suất $P(B \\mid A) = 0{,}98$ và $P(B \\mid \\overline{A}) = 0{,}02$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Độ nhạy của xét nghiệm là $P(B\\mid A) = 0{,}98$ và tỉ lệ dương tính giả là $P(B\\mid\\overline{A}) = 0{,}02$."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "toan2_e014_01",
+        "id": "toan-014-p2-c1",
+        "examId": "toan-014",
+        "title": "Cụm 1: Khảo sát chuyển động thẳng từ phương trình quãng đường S(t)",
+        "instruction": "Đọc dữ kiện chuyển động dưới đây để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "paragraphs": [
+          "Một vật chuyển động thẳng theo phương trình quãng đường $S(t) = -t^{3} + 6t^{2} + 96t$ (mét), trong đó $t \\ge 0$ tính bằng giây (xét từ thời điểm $t = 0$ cho đến khi vật dừng hẳn)."
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "toan-014-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Vận tốc của vật đạt giá trị lớn nhất tại thời điểm nào?",
+            "options": {
+              "A": "$t = 3\\text{ s}$",
+              "B": "$t = 2\\text{ s}$",
+              "C": "$t = 8\\text{ s}$",
+              "D": "$t = 4\\text{ s}$"
+            },
+            "correctAnswer": "B",
+            "explanationVi": "$v(t) = S'(t) = -3t^{2} + 12t + 96$. $a(t) = v'(t) = -6t + 12 = 0 \\Leftrightarrow t = 2\\text{ s}$ (cực đại do hệ số bậc hai âm)."
+          },
+          {
+            "id": "toan-014-p2-q11",
+            "number": 11,
+            "type": "detail",
+            "question": "Giá trị vận tốc lớn nhất của vật trong quá trình chuyển động là bao nhiêu?",
+            "options": {
+              "A": "$105\\text{ m/s}$",
+              "B": "$108\\text{ m/s}$",
+              "C": "$96\\text{ m/s}$",
+              "D": "$123\\text{ m/s}$"
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Tại $t = 2\\text{ s}$, vận tốc lớn nhất $v_{\\max} = v(2) = 108\\text{ m/s}$."
+          },
+          {
+            "id": "toan-014-p2-q12",
+            "number": 12,
+            "type": "inference",
+            "question": "Tính quãng đường vật đi được kể từ lúc $t = 0$ đến thời điểm vật dừng hẳn.",
+            "options": {
+              "A": "$640\\text{ m}$",
+              "B": "$704\\text{ m}$",
+              "C": "$592\\text{ m}$",
+              "D": "$208\\text{ m}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Vật dừng hẳn khi $v(t) = 0 \\Leftrightarrow -3(t - 8)(t + 4) = 0 \\Rightarrow t = 8\\text{ s}$ (vì $t \\ge 0$). Quãng đường đi được là $S(8) = 640\\text{ m}$."
+          }
+        ]
+      },
+      {
+        "code": "toan2_e014_02",
+        "id": "toan-014-p2-c2",
+        "examId": "toan-014",
+        "title": "Cụm 2: Mẫu số liệu ghép nhóm về số bước chân đi bộ mỗi ngày",
+        "instruction": "Dựa vào bảng tần số ghép nhóm dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
+        "paragraphs": [
+          "Theo dõi số bước chân đi bộ mỗi ngày (đơn vị: nghìn bước) của 56 nhân viên văn phòng trong một tuần, kết quả được tổng hợp ở bảng sau:"
+        ],
+        "tables": [
+          {
+            "title": "Bảng thống kê số bước chân mỗi ngày của 56 nhân viên",
+            "headers": [
+              "Số bước (nghìn bước)",
+              "$[2; 4)$",
+              "$[4; 6)$",
+              "$[6; 8)$",
+              "$[8; 10)$",
+              "$[10; 12)$"
+            ],
+            "rows": [
+              [
+                "Tần số ($n_i$)",
+                "6",
+                "14",
+                "18",
+                "10",
+                "8"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "toan-014-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Nhận định nào sau đây đúng về khoảng biến thiên $R$ và nhóm chứa tứ phân vị thứ nhất $Q_1$ của mẫu số liệu trên?",
+            "options": {
+              "A": "Khoảng biến thiên $R = 10$ và nhóm chứa tứ phân vị thứ nhất $Q_1$ là $[6; 8)$.",
+              "B": "Khoảng biến thiên $R = 8$ và nhóm chứa $Q_1$ là $[4; 6)$.",
+              "C": "Khoảng biến thiên $R = 12$ và nhóm chứa $Q_1$ là $[2; 4)$.",
+              "D": "Khoảng biến thiên $R = 10$ và nhóm chứa tứ phân vị thứ nhất $Q_1$ là $[4; 6)$."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Khoảng biến thiên $R = 12 - 2 = 10$. Vị trí $Q_1$ là $14$; vì $6 < 14 \\le 20$ nên nhóm chứa $Q_1$ là $[4; 6)$."
+          },
+          {
+            "id": "toan-014-p2-q14",
+            "number": 14,
+            "type": "detail",
+            "question": "Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$ của mẫu số liệu ghép nhóm trên bằng bao nhiêu (làm tròn đến $2$ chữ số sau dấu phẩy)?",
+            "options": {
+              "A": "$2{,}96$",
+              "B": "$3{,}66$",
+              "C": "$4{,}46$",
+              "D": "$8{,}8$"
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Ta có $Q_1 = \\frac{36}{7}$ và $Q_3 = \\frac{44}{5}$. Suy ra $\\Delta_Q = Q_3 - Q_1 = \\frac{128}{35} \\approx 3{,}66$."
+          },
+          {
+            "id": "toan-014-p2-q15",
+            "number": 15,
+            "type": "inference",
+            "question": "Tính độ lệch chuẩn $s$ của mẫu số liệu trên và cho biết $s$ thay đổi thế nào nếu mọi giá trị đo đều tăng thêm $2$ nghìn bước?",
+            "options": {
+              "A": "Phương sai $s^2 \\approx 5{,}71$ và tăng gấp $2$ lần khi tịnh tiến dữ liệu thêm $2$ nghìn bước.",
+              "B": "Độ lệch chuẩn $s \\approx 2{,}39$ và tăng thêm đúng $2$ nghìn bước khi cộng thêm $2$ nghìn bước vào mọi số liệu.",
+              "C": "Độ lệch chuẩn $s \\approx 2{,}39$ và không đổi khi cộng thêm $2$ nghìn bước vào mọi số liệu.",
+              "D": "Độ lệch chuẩn $s \\approx 5{,}71$ và giảm đi $2$ nghìn bước khi tịnh tiến dữ liệu."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Số trung bình $\\bar{x} = 7$, phương sai $s^2 = \\frac{40}{7} \\approx 5{,}71$, nên độ lệch chuẩn $s = \\sqrt{s^2} \\approx 2{,}39$. Khi cộng cùng một hằng số $2$ vào mọi giá trị thì độ phân tán (phương sai, độ lệch chuẩn) bất biến."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "toan3_e014_01",
+        "id": "toan-014-p3-q16",
+        "examId": "toan-014",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Cho hàm số $y = f(x) = \\frac{x^{2} + 2x + 1}{x}$ có đồ thị $(C)$ như hình vẽ. Ghép mỗi yếu tố hình học ở Cột I (1–4) với kết quả đúng ở Cột II (A–F).",
+        "image": "/exams/toan/assets/rat-match-toan3_e014_01.svg",
+        "imageCaption": "Đồ thị hàm số $y = \\frac{x^{2} + 2x + 1}{x}$ và các đường tiệm cận.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Phương trình đường tiệm cận đứng của $(C)$",
+            "correctAnswer": "A",
+            "explanationVi": "Mẫu số $x - 0 = 0$ tại $x = 0$ (tử số khác $0$)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Phương trình đường tiệm cận xiên của $(C)$",
+            "correctAnswer": "D",
+            "explanationVi": "Chia đa thức thu được $f(x) = x + 2 + \\frac{1}{x}$, nên TCX là $y = x + 2$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Tọa độ tâm đối xứng $I$ của đồ thị $(C)$",
+            "correctAnswer": "E",
+            "explanationVi": "Tâm đối xứng là giao điểm của $x = 0$ và $y = x + 2$, tức $I(0; 2)$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Điểm cực tiểu của đồ thị hàm số $(C)$",
+            "correctAnswer": "B",
+            "explanationVi": "Giải $f'(x) = 0$ thu được điểm cực tiểu tại $x = 1$, $y = 4$."
+          }
+        ],
+        "options": {
+          "A": "$x = 0$",
+          "B": "$M(1; 4)$",
+          "C": "$M(-1; 0)$",
+          "D": "$y = x + 2$",
+          "E": "$I(0; 2)$",
+          "F": "$y = x + 4$"
+        },
+        "distractors": "C (là điểm cực đại, không phải điểm cực tiểu) và F (nhầm hệ số tự do của tiệm cận xiên) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e014_02",
+        "id": "toan-014-p3-q17",
+        "examId": "toan-014",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Cho hình chóp $S.ABC$ có đáy $ABC$ là tam giác vuông cân tại $B$ với $AB = BC = 2$, cạnh bên $SA \\perp (ABC)$ và $SA = 2\\sqrt{3}$ (như hình vẽ). Ghép mỗi đại lượng ở Cột I (1–4) với giá trị đúng ở Cột II (A–F).",
+        "image": "/exams/toan/assets/pyr-tri-m-toan3_e014_02.svg",
+        "imageCaption": "Hình chóp $S.ABC$ đáy vuông cân tại $B$, $AB = BC = 2$ và $SA = 2\\sqrt{3}$.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Số đo góc nhị diện $[S, BC, A]$",
+            "correctAnswer": "D",
+            "explanationVi": "Vì $BC \\perp (SAB)$ nên $[S, BC, A] = \\widehat{SBA} = 60^\\circ$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Số đo góc giữa hai mặt phẳng $(SAB)$ và $(ABC)$",
+            "correctAnswer": "C",
+            "explanationVi": "Vì $SA \\perp (ABC)$ và $SA \\subset (SAB)$ nên $(SAB) \\perp (ABC)$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Khoảng cách từ $A$ đến mặt phẳng $(SBC)$",
+            "correctAnswer": "F",
+            "explanationVi": "Hạ $AH \\perp SB$ thì $AH \\perp (SBC)$, suy ra $d(A,(SBC)) = \\sqrt{3}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Thể tích khối chóp $S.ABC$",
+            "correctAnswer": "E",
+            "explanationVi": "$V = \\frac{1}{3}\\cdot \\frac{1}{2}a^2 \\cdot SA = \\frac{4\\sqrt{3}}{3}$."
+          }
+        ],
+        "options": {
+          "A": "$4\\sqrt{3}$",
+          "B": "$30^\\circ$",
+          "C": "$90^\\circ$",
+          "D": "$60^\\circ$",
+          "E": "$\\frac{4\\sqrt{3}}{3}$",
+          "F": "$\\sqrt{3}$"
+        },
+        "distractors": "A (quên nhân hệ số $\\frac{1}{3}$ trong thể tích khối chóp) và B (nhầm góc đường–mặt khi tính góc nhị diện) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e014_03",
+        "id": "toan-014-p3-q18",
+        "examId": "toan-014",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Trong không gian $Oxyz$, cho ba điểm $A(3; 0; 0)$, $B(0; 2; 0)$, $C(0; 0; 2)$ và điểm $M(-4; 1; 3)$. Ghép mỗi mặt phẳng ở Cột I (1–4) với phương trình đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Mặt phẳng $(ABC)$ đi qua ba điểm $A, B, C$",
+            "correctAnswer": "F",
+            "explanationVi": "Áp dụng phương trình đoạn chắn $\\frac{x}{3} + \\frac{y}{2} + \\frac{z}{2} = 1$, quy đồng rút gọn được $2x + 3y + 3z - 6 = 0$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Mặt phẳng đi qua $M$ và song song với mặt phẳng $(Oxy)$",
+            "correctAnswer": "C",
+            "explanationVi": "Song song $(Oxy)$ nên có dạng $z = z_M = 3$, tức $z - 3 = 0$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Mặt phẳng đi qua $M$ và vuông góc với trục $Ox$",
+            "correctAnswer": "E",
+            "explanationVi": "Vuông góc $Ox$ nên nhận $\\vec{i} = (1; 0; 0)$ làm VTPT và qua $M$: $x + 4 = 0$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Mặt phẳng đi qua $M$ và chứa trục $Oz$",
+            "correctAnswer": "D",
+            "explanationVi": "Chứa $Oz$ nên có dạng $Ax + By = 0$; thay $M(-4; 1; 3)$ thu được $x + 4y = 0$."
+          }
+        ],
+        "options": {
+          "A": "$3x + 2y + 2z - 1 = 0$",
+          "B": "$y - 1 = 0$",
+          "C": "$z - 3 = 0$",
+          "D": "$x + 4y = 0$",
+          "E": "$x + 4 = 0$",
+          "F": "$2x + 3y + 3z - 6 = 0$"
+        },
+        "distractors": "A (nhầm phương trình đoạn chắn thành $ax + by + cz = 1$) và B (là mặt phẳng qua $M$ song song với $(Oxz)$) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e014_04",
+        "id": "toan-014-p3-q19",
+        "examId": "toan-014",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Trong không gian $Oxyz$, cho điểm $M(-2; 3; -6)$. Ghép mỗi khoảng cách ở Cột I (1–4) với giá trị đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Khoảng cách từ $M$ đến mặt phẳng $(Oxy)$",
+            "correctAnswer": "A",
+            "explanationVi": "$d(M,(Oxy)) = |z_M| = |-6| = 6$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Khoảng cách từ $M$ đến mặt phẳng $(Oxz)$",
+            "correctAnswer": "C",
+            "explanationVi": "$d(M,(Oxz)) = |y_M| = |3| = 3$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Khoảng cách từ $M$ đến trục $Oz$",
+            "correctAnswer": "F",
+            "explanationVi": "$d(M, Oz) = \\sqrt{x_M^2 + y_M^2} = \\sqrt{-2^2 + (3)^2} = \\sqrt{13}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Khoảng cách từ $M$ đến gốc tọa độ $O$",
+            "correctAnswer": "B",
+            "explanationVi": "$OM = \\sqrt{x_M^2 + y_M^2 + z_M^2} = \\sqrt{49} = 7$."
+          }
+        ],
+        "options": {
+          "A": "$6$",
+          "B": "$7$",
+          "C": "$3$",
+          "D": "$2$",
+          "E": "$11$",
+          "F": "$\\sqrt{13}$"
+        },
+        "distractors": "D (nhầm công thức khoảng cách tới mặt phẳng/trục tọa độ khác) và E (cộng nhầm các tọa độ thay vì lấy căn tổng bình phương) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e014_05",
+        "id": "toan-014-p3-q20",
+        "examId": "toan-014",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Cho hàm số $y = f(x)$ có đạo hàm $f'(x) = (x + 1)(x - 2)(x - 5)$ với mọi $x \\in \\mathbb{R}$. Xét hàm số $h(x) = f(|x| - m)$ với $m$ là tham số thực. Ghép mỗi yêu cầu ở Cột I (1–4) với kết quả đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Số điểm cực trị của $h(x)$ khi $m = 2$",
+            "correctAnswer": "E",
+            "explanationVi": "Với $m = 2$, ta xét các điểm cực trị của $f(u)$ thỏa $u > -2$ gồm cả $3$ nghiệm $-1, 2, 5$, nên có $2\\cdot 3 + 1 = 7$ điểm cực trị."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Số điểm cực trị của $h(x)$ khi $m = -1$",
+            "correctAnswer": "D",
+            "explanationVi": "Với $m = -1$, có đúng $2$ nghiệm $u > 1$ ($2, 5$), nên có $2\\cdot 2 + 1 = 5$ điểm cực trị."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Số điểm cực trị của $h(x)$ khi $m = -4$",
+            "correctAnswer": "F",
+            "explanationVi": "Với $m = -4$, chỉ có $1$ nghiệm $u > 4$ ($u = 5$), nên có $2\\cdot 1 + 1 = 3$ điểm cực trị."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Số giá trị nguyên của $m$ để $h(x)$ có đúng $5$ điểm cực trị",
+            "correctAnswer": "A",
+            "explanationVi": "Cần $-1 \\le -m < 2 \\Leftrightarrow -2 < m \\le 1$, có đúng $3$ giá trị nguyên."
+          }
+        ],
+        "options": {
+          "A": "$3$ giá trị nguyên",
+          "B": "$1$ điểm cực trị",
+          "C": "$4$ giá trị nguyên",
+          "D": "$5$ điểm cực trị",
+          "E": "$7$ điểm cực trị",
+          "F": "$3$ điểm cực trị"
+        },
+        "distractors": "B (chỉ xảy ra khi $m \\le -5$) và C (lấy nhầm cả đầu mút $m = -2$ (khi đó chỉ còn $3$ điểm cực trị)) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "toan4_e014_01",
+        "id": "toan-014-p4",
+        "examId": "toan-014",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Người ta vẽ hình vuông thứ nhất có cạnh bằng $12\\text{ cm}$, sau đó nối trung điểm bốn cạnh của hình vuông đó để tạo thành hình vuông thứ hai, rồi tiếp tục quy trình ấy mãi mãi. Tính tổng diện tích của tất cả các hình vuông được tạo thành (đơn vị: $\\text{cm}^2$).",
+            "correctAnswer": "288",
+            "unit": "cm²",
+            "explanationVi": "Diện tích hình vuông thứ nhất $S_1 = 12^2 = 144\\text{ cm}^2$. Các diện tích lập thành cấp số nhân lùi vô hạn với công bội $q = \\frac{1}{2}$, nên $S = \\frac{S_1}{1 - \\frac{1}{2}} = 2S_1 = 288\\text{ cm}^2$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Một cổng vòm hình Parabol có bề rộng chân cổng $W = 10\\text{ m}$ và chiều cao đỉnh $H = 4\\text{ m}$ (như hình vẽ). Người ta muốn thiết kế một khung cửa hình chữ nhật nội tiếp bên trong cổng sao cho diện tích khung cửa lớn nhất. Tính diện tích lớn nhất đó theo đơn vị $\\text{m}^2$ (làm tròn đến hàng phần trăm).",
+            "correctAnswer": "15.4",
+            "acceptedAnswers": [
+              "15.4",
+              "15.40"
+            ],
+            "tolerance": 0.01,
+            "unit": "m²",
+            "image": "/exams/toan/assets/parabola-opt-toan4_e014_22.svg",
+            "imageCaption": "Khung cửa chữ nhật nội tiếp cổng Parabol rộng $10\\text{ m}$, cao $4\\text{ m}$.",
+            "explanationVi": "Đặt hệ trục $Oxy$ tại chân cổng, Parabol có phương trình $y = H\\left(1 - \\frac{x^2}{5^2}\\right)$. Diện tích khung cửa rộng $2x$ là $S(x) = 2xy(x)$ đạt cực đại tại $x = \\frac{W}{2\\sqrt{3}}$ với $S_{\\max} = \\frac{2}{3\\sqrt{3}}WH = \\frac{2}{3\\sqrt{3}}\\cdot 10\\cdot 4 \\approx 15{,}4\\text{ m}^2$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Một cửa hàng kinh doanh đèn bàn chống cận nhận thấy nếu bán với giá $p(x) = 450 - 3x$ (nghìn đồng/chiếc) thì mỗi ngày bán được đúng $x$ chiếc. Biết chi phí nhập và vận hành mỗi ngày cho $x$ chiếc là $C(x) = 90x + 2200$ (nghìn đồng). Tính lợi nhuận tối đa mỗi ngày mà cửa hàng có thể đạt được (đơn vị: nghìn đồng).",
+            "correctAnswer": "8600",
+            "unit": "nghìn đồng",
+            "explanationVi": "Hàm lợi nhuận là $L(x) = x(450 - 3x) - (90x + 2200) = -3x^2 + 360x - 2200$. Đạo hàm $L'(x) = -6x + 360 = 0 \\Leftrightarrow x = 60$. Lợi nhuận tối đa mỗi ngày là $L(60) = 8600$ nghìn đồng."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Một hộp đựng $4$ bi đỏ, $4$ bi xanh và $4$ bi vàng. Lấy ngẫu nhiên đồng thời $3$ viên bi từ hộp. Tính xác suất để $3$ viên bi lấy ra có **đúng $2$ màu** (làm tròn kết quả đến hàng phần trăm).",
+            "correctAnswer": "0.65",
+            "tolerance": 0.01,
+            "explanationVi": "Số phần tử không gian mẫu: $n(\\Omega) = C_{12}^{3} = 220$. Số cách chọn đúng $2$ màu là: $(C_{8}^{3} - C_{4}^{3} - C_{4}^{3}) + (C_{8}^{3} - C_{4}^{3} - C_{4}^{3}) + (C_{8}^{3} - C_{4}^{3} - C_{4}^{3}) = 48 + 48 + 48 = 144$. Xác suất cần tìm: $P = \\frac{144}{220} = \\frac{36}{55} \\approx 0{,}65$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Một bể cá cảnh bằng kính hình lập phương cạnh $60\\text{ cm}$ đặt trong hệ trục tọa độ $Oxyz$ (đơn vị: cm) sao cho đáy bể nằm trong mặt phẳng $(Oxy)$ và ba cạnh xuất phát từ gốc $O$ lần lượt nằm trên các tia $Ox, Oy, Oz$. Khi nghiêng nhẹ bể cá sao cho mặt thoáng nước phẳng cắt các cạnh nằm trên $Ox, Oy, Oz$ lần lượt tại $E(60; 0; 0)$, $F(0; 45; 0)$ và $K(0; 0; 36)$. Tính góc nghiêng $\\alpha$ giữa mặt đáy bể $(Oxy)$ và mặt thoáng nước $(EFK)$ theo đơn vị độ (làm tròn đến hàng phần chục).",
+            "correctAnswer": "45",
+            "unit": "độ",
+            "explanationVi": "Mặt phẳng mặt nước $(EFK)$ có phương trình đoạn chắn $\\frac{x}{60} + \\frac{y}{45} + \\frac{z}{36} = 1$, nhận vectơ pháp tuyến $\\vec{n} = \\left(\\frac{1}{60}; \\frac{1}{45}; \\frac{1}{36}\\right)$. Mặt đáy $(Oxy)$ có VTPT $\\vec{k} = (0; 0; 1)$, suy ra $\\cos\\alpha = \\frac{|\\vec{n}\\cdot\\vec{k}|}{|\\vec{n}|\\cdot|\\vec{k}|} \\approx 0{,}7071 \\Rightarrow \\alpha \\approx 45^\\circ$."
+          }
+        ]
+      }
+    ]
+  }
+}

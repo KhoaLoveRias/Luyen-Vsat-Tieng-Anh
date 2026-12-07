@@ -10,6 +10,7 @@ export function getMockPdfFilename(exam) {
   if (exam?.subjectId === 'literature') return 'VSAT_Ngu_Van_De_Thi_Thu.pdf';
   if (exam?.subjectId === 'english') return 'VSAT_Tieng_Anh_De_Thi_Thu.pdf';
   if (exam?.subjectId === 'physics') return 'VSAT_Vat_Ly_De_Thi_Thu.pdf';
+  if (exam?.subjectId === 'math') return 'VSAT_Toan_Hoc_De_Thi_Thu.pdf';
   return 'VSAT_De_Thi_Thu.pdf';
 }
 

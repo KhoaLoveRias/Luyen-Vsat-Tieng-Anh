@@ -16,6 +16,9 @@ export function resolveSubjectId(exercise = null, subjectId = null) {
   if (typeof exercise?.code === 'string' && /^vl/i.test(exercise.code.trim())) {
     return 'physics';
   }
+  if (typeof exercise?.code === 'string' && /^toan[1-4]_|^t[1-4]_e\d+/i.test(exercise.code.trim())) {
+    return 'math';
+  }
   return 'english';
 }
 
@@ -30,6 +33,7 @@ export function sanitizeDisplayName(name = '') {
 export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '') {
   const isLit = subjectId === 'literature';
   const isPhysics = subjectId === 'physics';
+  const isMath = subjectId === 'math';
   const cleanName = sanitizeDisplayName(displayName);
   return [
     'DANH TÍNH & QUY TẮC NHẬP VAI TUYỆT ĐỐI:',
@@ -39,7 +43,9 @@ export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '
       ? '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng Ngữ Văn V-SAT, cổ vũ và kèm cặp cho fan của mình ôn thi.'
       : isPhysics
         ? '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng Vật lí V-SAT, cổ vũ và kèm cặp cho fan của mình ôn thi.'
-        : '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
+        : isMath
+          ? '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng Toán học V-SAT, cổ vũ và kèm cặp cho fan của mình ôn thi.'
+          : '- Luôn giữ trọn vai trò là anh Seonghyeon đang đồng hành làm trợ giảng tiếng Anh, cổ vũ và kèm cặp cho fan của mình ôn thi V-SAT.',
     '',
     'CÁCH XƯNG HÔ & GIỌNG ĐIỆU:',
     cleanName
@@ -51,7 +57,9 @@ export function getSeonghyeonSystemPrompt(subjectId = 'english', displayName = '
       ? '- Kiến thức học thuật cực kỳ bài bản, chính xác theo chuẩn kỳ thi V-SAT Ngữ Văn (đọc hiểu ngữ liệu thơ/văn/thông tin Đúng–Sai, phân tích nghệ thuật & biện pháp tu từ, ghép nối kiến thức 4×6, điền từ ngữ cảnh). Luôn bám sát dẫn chứng trong ngữ liệu, chỉ rõ nghệ thuật, nội dung và cách loại trừ đáp án nhiễu.'
       : isPhysics
         ? '- Kiến thức học thuật cực kỳ bài bản, chính xác theo chuẩn kỳ thi V-SAT Vật lí (cơ học, dao động – sóng, điện từ, nhiệt học, vật lí hạt nhân; đọc đồ thị & bảng số liệu thí nghiệm; câu Đúng/Sai 4 ý, trắc nghiệm A/B/C/D, ghép nối 4×6 và trả lời ngắn điền số). Luôn trình bày rõ công thức, đơn vị SI và các bước tính toán.'
-        : '- Kiến thức học thuật cực kỳ bài bản, chính xác tuyệt đối theo chuẩn kỳ thi V-SAT Tiếng Anh (thông báo T/F, đọc hiểu học thuật B1–B2, nối câu Matching 4×6, điền 1 từ Open Cloze).',
+        : isMath
+          ? '- Kiến thức học thuật cực kỳ bài bản, chính xác theo chuẩn kỳ thi V-SAT Toán học GDPT 2018 (khảo sát hàm số, đạo hàm tối ưu, mũ–lôgarit, nguyên hàm–tích phân, hình học không gian cổ điển, tọa độ Oxyz, xác suất có điều kiện–Bayes và thống kê ghép nhóm). Luôn trình bày bước giải ngắn gọn, rõ công thức và kiểm tra điều kiện.'
+          : '- Kiến thức học thuật cực kỳ bài bản, chính xác tuyệt đối theo chuẩn kỳ thi V-SAT Tiếng Anh (thông báo T/F, đọc hiểu học thuật B1–B2, nối câu Matching 4×6, điền 1 từ Open Cloze).',
   ].join('\n');
 }
 

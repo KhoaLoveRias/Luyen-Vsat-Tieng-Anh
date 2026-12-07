@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="440" height="300" role="img" aria-label="Xẻ thanh dầm chữ nhật từ khúc gỗ tròn đường kính 60 cm">
+  <rect width="440" height="300" fill="#FFFFFF" rx="8"/>
+  <defs>
+    <marker id="arr-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#0F172A"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <pattern id="hatch-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#DBEAFE" fill-opacity="0.55"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#2563EB" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+    <pattern id="hatch-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#CCFBF1" fill-opacity="0.6"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#0F766E" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+    <pattern id="hatch-red" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#FEE2E2" fill-opacity="0.6"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#DC2626" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+  </defs>
+  <text x="220.0" y="22.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">Xẻ thanh dầm chữ nhật từ khúc gỗ tròn đường kính 60 cm</text>
+  <circle cx="220.0" cy="162.0" r="108.0" fill="#F8FAFC" stroke="#0F172A" stroke-width="2.2"/>
+  <rect x="157.6" y="73.8" width="124.7" height="176.4" fill="url(#hatch-blue)" stroke="#2563EB" stroke-width="2.4"/>
+  <line x1="157.6" y1="250.2" x2="282.4" y2="73.8" stroke="#DC2626" stroke-width="2.0" stroke-dasharray="6,4"/>
+  <circle cx="220.0" cy="162.0" r="3.5" fill="#DC2626"/>
+  <polyline points="270.4,250.2 270.4,238.2 282.4,238.2" fill="none" stroke="#2563EB" stroke-width="1.5"/>
+  <text x="220.0" y="268.2" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#2563EB" text-anchor="middle">x (bề rộng)</text>
+  <text x="294.4" y="166.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#2563EB" text-anchor="start">h (chiều cao)</text>
+  <text x="212.0" y="152.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#DC2626" text-anchor="end">d = 60 cm</text>
+</svg>

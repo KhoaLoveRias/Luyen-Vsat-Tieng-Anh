@@ -200,7 +200,7 @@ export default function ShortAnswerView({
                     value={val}
                     onChange={(e) => handleInputChange(b.id, e.target.value)}
                     onKeyDown={(e) => handleKeyDown(e, idx)}
-                    className={`h-11 w-full rounded-xl border-2 px-3.5 text-base font-extrabold tabular-nums transition focus:outline-none sm:text-sm ${
+                    className={`h-11 w-full rounded-xl border-2 px-3.5 text-base font-extrabold tabular-nums transition focus:outline-none ${
                       examLargeDesktop ? 'lg:h-12 lg:rounded-2xl lg:px-4 lg:text-base' : ''
                     } ${inputCls}`}
                   />

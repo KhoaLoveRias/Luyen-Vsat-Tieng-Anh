@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 320" width="500" height="320" role="img" aria-label="Hai đồ thị y = f(x) và y = g(x) cắt nhau">
+  <rect width="500" height="320" fill="#FFFFFF" rx="8"/>
+  <defs>
+    <marker id="arr-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#0F172A"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1.2 L 10 5 L 0 8.8 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-dim" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#475569"/>
+    </marker>
+    <pattern id="hatch-blue" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#DBEAFE" fill-opacity="0.55"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#2563EB" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+    <pattern id="hatch-teal" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <rect width="8" height="8" fill="#CCFBF1" fill-opacity="0.6"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#0F766E" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+    <pattern id="hatch-red" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#FEE2E2" fill-opacity="0.6"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#DC2626" stroke-width="1.3" stroke-opacity="0.55"/>
+    </pattern>
+    <clipPath id="int-clip"><rect x="48.0" y="42.0" width="418.0" height="238.0"/></clipPath>
+  </defs>
+  <text x="250.0" y="20.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="700" fill="#0F172A" text-anchor="middle">Hai đồ thị y = f(x) và y = g(x) cắt nhau</text>
+  <line x1="98.7" y1="42.0" x2="98.7" y2="280.0" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="288.7" y1="42.0" x2="288.7" y2="280.0" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="415.3" y1="42.0" x2="415.3" y2="280.0" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="48.0" y1="259.1" x2="466.0" y2="259.1" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="48.0" y1="175.6" x2="466.0" y2="175.6" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="48.0" y1="92.1" x2="466.0" y2="92.1" stroke="#E2E8F0" stroke-width="1"/>
+  <line x1="40.0" y1="175.6" x2="478.0" y2="175.6" stroke="#0F172A" stroke-width="1.8" marker-end="url(#arr-axis)"/>
+  <line x1="225.3" y1="288.0" x2="225.3" y2="30.0" stroke="#0F172A" stroke-width="1.8" marker-end="url(#arr-axis)"/>
+  <text x="484.0" y="180.6" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="start" font-style="italic">x</text>
+  <text x="237.3" y="36.0" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="600" fill="#0F172A" text-anchor="start" font-style="italic">y</text>
+  <text x="215.3" y="190.6" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" fill="#0F172A" text-anchor="end" font-style="italic">O</text>
+  <line x1="98.7" y1="172.1" x2="98.7" y2="179.1" stroke="#0F172A" stroke-width="1.4"/>
+  <text x="98.7" y="192.6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">-2</text>
+  <line x1="288.7" y1="172.1" x2="288.7" y2="179.1" stroke="#0F172A" stroke-width="1.4"/>
+  <text x="288.7" y="192.6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">1</text>
+  <line x1="415.3" y1="172.1" x2="415.3" y2="179.1" stroke="#0F172A" stroke-width="1.4"/>
+  <text x="415.3" y="192.6" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">3</text>
+  <line x1="221.8" y1="259.1" x2="228.8" y2="259.1" stroke="#0F172A" stroke-width="1.4"/>
+  <text x="217.3" y="263.1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="end">-2</text>
+  <line x1="221.8" y1="92.1" x2="228.8" y2="92.1" stroke="#0F172A" stroke-width="1.4"/>
+  <text x="217.3" y="96.1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="600" fill="#475569" text-anchor="end">2</text>
+  <polygon points="98.7,179.8 103.4,168.2 108.2,157.4 112.9,147.6 117.7,138.5 122.4,130.3 127.2,122.9 131.9,116.2 136.7,110.3 141.4,105.1 146.2,100.5 150.9,96.6 155.7,93.4 160.4,90.7 165.2,88.7 169.9,87.2 174.7,86.2 179.4,85.7 184.2,85.7 188.9,86.2 193.7,87.1 198.4,88.4 203.2,90.0 207.9,92.1 212.7,94.4 217.4,97.0 222.2,99.9 226.9,103.1 231.7,106.5 236.4,110.0 241.2,113.8 245.9,117.6 250.7,121.6 255.4,125.7 260.2,129.9 264.9,134.1 269.7,138.3 274.4,142.5 279.2,146.6 283.9,150.7 288.7,154.7 288.7,154.7 283.9,155.4 279.2,156.0 274.4,156.6 269.7,157.2 264.9,157.9 260.2,158.5 255.4,159.1 250.7,159.7 245.9,160.4 241.2,161.0 236.4,161.6 231.7,162.3 226.9,162.9 222.2,163.5 217.4,164.1 212.7,164.8 207.9,165.4 203.2,166.0 198.4,166.6 193.7,167.3 188.9,167.9 184.2,168.5 179.4,169.1 174.7,169.8 169.9,170.4 165.2,171.0 160.4,171.6 155.7,172.3 150.9,172.9 146.2,173.5 141.4,174.2 136.7,174.8 131.9,175.4 127.2,176.0 122.4,176.7 117.7,177.3 112.9,177.9 108.2,178.5 103.4,179.2 98.7,179.8" fill="url(#hatch-blue)" stroke="none" clip-path="url(#int-clip)"/>
+  <text x="193.7" y="145.2" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#2563EB" text-anchor="middle">S₁</text>
+  <polygon points="288.7,154.7 291.8,157.3 295.0,159.9 298.2,162.4 301.3,164.8 304.5,167.1 307.7,169.4 310.8,171.5 314.0,173.5 317.2,175.5 320.3,177.3 323.5,179.0 326.7,180.5 329.8,181.9 333.0,183.2 336.2,184.3 339.3,185.2 342.5,186.0 345.7,186.5 348.8,186.9 352.0,187.1 355.2,187.1 358.3,186.9 361.5,186.4 364.7,185.8 367.8,184.9 371.0,183.7 374.2,182.3 377.3,180.7 380.5,178.8 383.7,176.6 386.8,174.1 390.0,171.3 393.2,168.3 396.3,164.9 399.5,161.3 402.7,157.3 405.8,153.0 409.0,148.3 412.2,143.4 415.3,138.0 415.3,138.0 412.2,138.5 409.0,138.9 405.8,139.3 402.7,139.7 399.5,140.1 396.3,140.5 393.2,141.0 390.0,141.4 386.8,141.8 383.7,142.2 380.5,142.6 377.3,143.0 374.2,143.5 371.0,143.9 367.8,144.3 364.7,144.7 361.5,145.1 358.3,145.6 355.2,146.0 352.0,146.4 348.8,146.8 345.7,147.2 342.5,147.6 339.3,148.1 336.2,148.5 333.0,148.9 329.8,149.3 326.7,149.7 323.5,150.1 320.3,150.6 317.2,151.0 314.0,151.4 310.8,151.8 307.7,152.2 304.5,152.6 301.3,153.1 298.2,153.5 295.0,153.9 291.8,154.3 288.7,154.7" fill="url(#hatch-teal)" stroke="none" clip-path="url(#int-clip)"/>
+  <text x="352.0" y="197.1" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="14" font-weight="800" fill="#0F766E" text-anchor="middle">S₂</text>
+  <polyline points="48.0,366.0 53.0,342.2 58.0,319.7 62.9,298.4 67.9,278.4 72.9,259.5 77.9,241.9 82.8,225.3 87.8,209.8 92.8,195.5 97.8,182.1 102.7,169.8 107.7,158.4 112.7,148.0 117.7,138.5 122.6,129.9 127.6,122.2 132.6,115.3 137.6,109.2 142.5,103.9 147.5,99.3 152.5,95.5 157.5,92.3 162.5,89.8 167.4,87.9 172.4,86.6 177.4,85.9 182.4,85.7 187.3,86.0 192.3,86.8 197.3,88.0 202.3,89.7 207.2,91.7 212.2,94.2 217.2,96.9 222.2,99.9 227.1,103.2 232.1,106.8 237.1,110.5 242.1,114.5 247.0,118.6 252.0,122.8 257.0,127.1 262.0,131.5 267.0,135.9 271.9,140.3 276.9,144.7 281.9,149.0 286.9,153.2 291.8,157.3 296.8,161.3 301.8,165.1 306.8,168.7 311.7,172.1 316.7,175.2 321.7,178.0 326.7,180.5 331.6,182.6 336.6,184.4 341.6,185.8 346.6,186.7 351.5,187.1 356.5,187.0 361.5,186.4 366.5,185.3 371.5,183.5 376.4,181.2 381.4,178.2 386.4,174.5 391.4,170.1 396.3,164.9 401.3,159.0 406.3,152.3 411.3,144.8 416.2,136.4 421.2,127.2 426.2,117.0 431.2,105.9 436.1,93.8 441.1,80.7 446.1,66.6 451.1,51.4 456.0,35.1 461.0,17.7 466.0,-0.9" fill="none" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#int-clip)"/>
+  <polyline points="48.0,186.5 53.8,185.7 59.6,184.9 65.4,184.2 71.2,183.4 77.0,182.6 82.8,181.9 88.6,181.1 94.4,180.3 100.2,179.6 106.1,178.8 111.9,178.0 117.7,177.3 123.5,176.5 129.3,175.8 135.1,175.0 140.9,174.2 146.7,173.5 152.5,172.7 158.3,171.9 164.1,171.2 169.9,170.4 175.7,169.6 181.5,168.9 187.3,168.1 193.1,167.3 198.9,166.6 204.7,165.8 210.6,165.0 216.4,164.3 222.2,163.5 228.0,162.7 233.8,162.0 239.6,161.2 245.4,160.4 251.2,159.7 257.0,158.9 262.8,158.1 268.6,157.4 274.4,156.6 280.2,155.9 286.0,155.1 291.8,154.3 297.6,153.6 303.4,152.8 309.2,152.0 315.1,151.3 320.9,150.5 326.7,149.7 332.5,149.0 338.3,148.2 344.1,147.4 349.9,146.7 355.7,145.9 361.5,145.1 367.3,144.4 373.1,143.6 378.9,142.8 384.7,142.1 390.5,141.3 396.3,140.5 402.1,139.8 407.9,139.0 413.8,138.2 419.6,137.5 425.4,136.7 431.2,135.9 437.0,135.2 442.8,134.4 448.6,133.7 454.4,132.9 460.2,132.1 466.0,131.4" fill="none" stroke="#0F766E" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#int-clip)"/>
+  <line x1="98.7" y1="179.8" x2="98.7" y2="175.6" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <circle cx="98.7" cy="179.8" r="3.8" fill="#0F172A"/>
+  <line x1="288.7" y1="154.7" x2="288.7" y2="175.6" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <circle cx="288.7" cy="154.7" r="3.8" fill="#0F172A"/>
+  <line x1="415.3" y1="138.0" x2="415.3" y2="175.6" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <circle cx="415.3" cy="138.0" r="3.8" fill="#0F172A"/>
+  <text x="460.0" y="60.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" fill="#2563EB" text-anchor="end" font-style="italic">y = f(x)</text>
+  <text x="460.0" y="78.0" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="600" fill="#0F766E" text-anchor="end" font-style="italic">y = g(x)</text>
+</svg>

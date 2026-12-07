@@ -54,10 +54,16 @@ export default function MathText({ text, children, className = '' }) {
       );
     }
 
+    const isWideInline = /\\begin\{/.test(seg.content);
+
     return (
       <span
         key={idx}
-        className="math-inline"
+        className={
+          isWideInline
+            ? 'math-inline inline-block max-w-full overflow-x-auto align-middle py-0.5'
+            : 'math-inline'
+        }
         dangerouslySetInnerHTML={{ __html: html }}
       />
     );

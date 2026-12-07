@@ -1,0 +1,907 @@
+{
+  "schemaVersion": "2.0",
+  "id": "toan-025",
+  "subjectId": "math",
+  "subjectSlug": "toan",
+  "examNumber": 25,
+  "code": "Đề 025",
+  "title": "Đề thi luyện tập V-SAT Toán học 025",
+  "duration": "90 phút • 150 điểm",
+  "durationSeconds": 5400,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "toan1_e025_01",
+        "id": "toan-025-p1-q1",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 1,
+        "title": "Khảo sát tính đơn điệu, bị chặn và giới hạn của dãy số phân thức",
+        "content": "Cho dãy số $(u_n)$ với số hạng tổng quát $u_n = \\frac{6n - 1}{2n + 3}$ với mọi $n \\in \\mathbb{N}^*$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Giới hạn của dãy số là $\\lim u_n = 3$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Chia cả tử và mẫu cho $n$: $\\lim u_n = \\frac{6}{2} = 3$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Dãy số $(u_n)$ bị chặn trên bởi $3$ và bị chặn dưới bởi $1$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì $(u_n)$ đơn điệu từ $u_1 = 1$ tiến tới $\\lim u_n = 3$ nên $1 \\le u_n \\le 3$ với mọi $n \\in \\mathbb{N}^*$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Số hạng thứ tư của dãy số là $u_4 = \\frac{23}{11}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Thay $n = 4$: $u_4 = \\frac{23}{11} = \\frac{23}{11}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Giới hạn của dãy số là $\\lim u_n = 4$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Chia cả tử và mẫu cho $n$: $\\lim u_n = \\lim \\frac{6 + \\frac{-1}{n}}{2 + \\frac{3}{n}} = 3$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_02",
+        "id": "toan-025-p1-q2",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 2,
+        "title": "Xét tính đơn điệu và cực trị từ đồ thị đạo hàm f'(x)",
+        "content": "Cho hàm số $y = f(x)$ có đạo hàm liên tục trên $\\mathbb{R}$. Đồ thị của hàm số đạo hàm $y = f'(x)$ cắt trục hoành tại đúng $3$ điểm có hoành độ $x = -3$, $x = -1$ và $x = 1$ như hình vẽ bên dưới.",
+        "image": "/exams/toan/assets/fp-graph-toan1_e025_02.svg",
+        "imageCaption": "Đồ thị hàm số đạo hàm $y = f'(x)$ trên $\\mathbb{R}$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Hàm số $y = f(x)$ có đúng $3$ điểm cực trị.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$f'(x)$ đổi dấu khi đi qua cả $3$ nghiệm đơn $x = -3$, $x = -1$, $x = 1$ nên $f(x)$ có đúng $3$ điểm cực trị."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Điểm $x = -3$ là điểm cực tiểu của hàm số $y = f(x)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Qua $x = -3$, $f'(x)$ đổi dấu từ âm sang dương nên $x = -3$ là điểm cực tiểu."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Hàm số $y = f(x)$ đồng biến trên khoảng $(-1; 1)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Trên $(-1; 1)$, đồ thị $y = f'(x)$ nằm dưới trục $Ox$ nên $f(x)$ nghịch biến."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ta có bất đẳng thức $f(-1) < f(0)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Trên $(-1; 1)$, $f'(x) < 0$ nên $f(x)$ nghịch biến, suy ra $f(-1) > f(0)$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_03",
+        "id": "toan-025-p1-q3",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 3,
+        "title": "Ứng dụng đạo hàm tối ưu hóa lợi nhuận sản xuất",
+        "content": "Một xưởng sản xuất linh kiện ước tính hàm lợi nhuận (tính bằng triệu đồng) khi sản xuất và tiêu thụ hết $x$ trăm sản phẩm mỗi tháng ($0 \\le x \\le 28$) là $P(x) = -x^{3} + 24x^{2} + 108x - 360$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu xưởng không sản xuất sản phẩm nào ($x = 0$) thì chịu mức lỗ cố định $360$ triệu đồng.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tại $x = 0$, $P(0) = -360$ triệu đồng, tương ứng mức lỗ cố định $360$ triệu đồng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Đạo hàm của hàm lợi nhuận là $P'(x) = -3x^{2} + 48x + 108$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Lấy đạo hàm từng hạng tử: $P'(x) = -3x^{2} + 48x + 108$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Lợi nhuận đạt cực đại khi xưởng sản xuất $20$ trăm sản phẩm mỗi tháng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Giải $P'(x) = -3(x - 18)(x + 2) = 0$ ($x \\ge 0$) thu được $x = 18$ trăm sản phẩm."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Khi sản xuất $5$ trăm sản phẩm, lợi nhuận đạt $705$ triệu đồng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Thay $x = 5$: $P(5) = 655$ triệu đồng."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_04",
+        "id": "toan-025-p1-q4",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 4,
+        "title": "Ứng dụng tích phân tính quãng đường chuyển động",
+        "content": "Một chất điểm chuyển động thẳng với vận tốc biến thiên theo thời gian $v(t) = 3t^{2} - 8t + 18$ ($\\text{m/s}$), với $t \\ge 0$ tính bằng giây.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Gia tốc tức thời tại thời điểm $t = 2\\text{ s}$ là $a(2) = 4\\text{ m/s}^2$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$a(t) = v'(t) = 6t - 8$, nên $a(2) = 4\\text{ m/s}^2$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Quãng đường chất điểm đi được trong $4$ giây đầu tiên là $S = 72\\text{ m}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì $v(t) > 0$ mọi $t$ nên $S = \\int_0^{4} v(t)\\,\\mathrm{d}t = \\left.(t^{3} - 4t^{2} + 18t)\\right|_0^{4} = 72\\text{ m}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Quãng đường chất điểm đi được từ $t = 1\\text{ s}$ đến $t = 4\\text{ s}$ là $75\\text{ m}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$S_{[1;4]} = S(4) - S(1) = 72 - 15 = 57\\text{ m}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Vận tốc ban đầu của chất điểm tại $t = 0$ là $v(0) = 18\\text{ m/s}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Thay $t = 0$: $v(0) = 18\\text{ m/s}$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_05",
+        "id": "toan-025-p1-q5",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 5,
+        "title": "Quan hệ vuông góc, góc và khoảng cách trong hình chóp đáy vuông",
+        "content": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông cạnh $a = 4$, cạnh bên $SA \\perp (ABCD)$ và $SA = 4\\sqrt{6}$ (như hình vẽ).",
+        "image": "/exams/toan/assets/pyr-sq-toan1_e025_05.svg",
+        "imageCaption": "Hình chóp $S.ABCD$ đáy hình vuông và $SA \\perp (ABCD)$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Đường thẳng $BC$ vuông góc với mặt phẳng $(SAB)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì $BC \\perp AB$ (đáy là hình vuông) và $BC \\perp SA$ (do $SA \\perp (ABCD)$) nên $BC \\perp (SAB)$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Hai mặt phẳng $(SBD)$ và $(SAC)$ không vuông góc với nhau.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì $BD \\perp AC$ và $BD \\perp SA$ nên $BD \\perp (SAC)$, suy ra $(SBD) \\perp (SAC)$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Góc giữa đường thẳng $SC$ và mặt phẳng đáy $(ABCD)$ bằng $30^\\circ$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Góc giữa $SC$ và $(ABCD)$ là $\\widehat{SCA} = 60^\\circ$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Thể tích khối chóp $S.ABCD$ bằng $V = 64\\sqrt{6}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$V = \\frac{1}{3} S_{ABCD} \\cdot SA = \\frac{1}{3} \\cdot 4^2 \\cdot 4\\sqrt{6} = \\frac{64\\sqrt{6}}{3}$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_06",
+        "id": "toan-025-p1-q6",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 6,
+        "title": "Phương trình mặt phẳng, trọng tâm và đường thẳng trong Oxyz",
+        "content": "Trong không gian $Oxyz$, cho ba điểm $A(1; -2; 3)$, $B(4; 1; 0)$, $C(1; 4; 3)$ và đường thẳng $d$ có phương trình tham số:\n$$d: \\begin{cases} x = 1 + t \\\\ y = -2 \\\\ z = 3 + t \\end{cases}$$",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Vectơ $\\overrightarrow{AB} = (3; 3; -3)$ và trọng tâm tam giác $ABC$ là $G(2; 1; 2)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$\\overrightarrow{AB} = (3; 3; -3)$ và $G = \\frac{A + B + C}{3} = (2; 1; 2)$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trung điểm của đoạn thẳng $AB$ là $M(\\frac{5}{2}; -\\frac{1}{2}; \\frac{3}{2})$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tọa độ trung điểm $M = \\frac{A + B}{2} = (\\frac{5}{2}; -\\frac{1}{2}; \\frac{3}{2})$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phương trình mặt phẳng $(ABC)$ là $x + z - 4 = 0$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "VTPT $\\vec{n} = (1; 0; 1)$ cùng phương $[\\overrightarrow{AB}, \\overrightarrow{AC}]$, đi qua $A(1; -2; 3)$ nên $(ABC): x + z - 4 = 0$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hình chiếu vuông góc của điểm $A$ lên mặt phẳng $(Oxy)$ là điểm $H(0; 0; 3)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Hình chiếu vuông góc của $A(1; -2; 3)$ lên $(Oxy)$ ($z = 0$) là $H(1; -2; 0)$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_07",
+        "id": "toan-025-p1-q7",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 7,
+        "title": "Mặt cầu trong không gian Oxyz và thiết diện cắt bởi mặt phẳng",
+        "content": "Trong không gian $Oxyz$, cho mặt cầu $(S): (x - 4)^2 + (y + 1)^2 + (z - 1)^2 = 100$ và mặt phẳng $(P): 2x + y + 2z + 15 = 0$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Khoảng cách từ tâm $I$ đến mặt phẳng $(P)$ bằng $d(I, (P)) = 8$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$d(I, (P)) = \\frac{24}{3} = 8$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Gốc tọa độ $O(0; 0; 0)$ nằm ngoài mặt cầu $(S)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ta có $OI^2 = 18$ < $R^2 = 100$, nên $O$ nằm trong mặt cầu $(S)$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Mặt phẳng $(P)$ cắt mặt cầu $(S)$ theo giao tuyến là đường tròn có bán kính $r = 7$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì $d = 8 < R = 10$ nên bán kính đường tròn giao tuyến là $r = \\sqrt{10^2 - 8^2} = 6$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Mặt cầu $(S)$ nhận đoạn thẳng $AB$ làm đường kính với $A(-6; -1; 1)$ và $B(14; -1; 1)$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Trung điểm của $AB$ là $I(4; -1; 1)$ và $\\frac{AB}{2} = 10$, khớp hoàn toàn với $(S)$."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_08",
+        "id": "toan-025-p1-q8",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 8,
+        "title": "Xác suất có điều kiện từ bảng thống kê 2×2",
+        "content": "Khảo sát 60 học sinh khối 12 về việc CLB STEM, ta thu được bảng số liệu bên dưới. Chọn ngẫu nhiên $1$ người trong danh sách. Gọi $A$ là biến cố \"Người được chọn là nam\" và $B$ là biến cố \"Người được chọn thuộc nhóm tham gia clb stem\".",
+        "tables": [
+          {
+            "title": "Bảng khảo sát về việc CLB STEM",
+            "headers": [
+              "Giới tính",
+              "Tham gia CLB STEM",
+              "Không tham gia",
+              "Tổng"
+            ],
+            "rows": [
+              [
+                "Nam",
+                "18",
+                "12",
+                "30"
+              ],
+              [
+                "Nữ",
+                "14",
+                "16",
+                "30"
+              ],
+              [
+                "Tổng",
+                "32",
+                "28",
+                "60"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Xác suất của biến cố đối $\\overline{A}$ là $P(\\overline{A}) = \\frac{1}{2}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Số người là nữ là $30$ trên tổng $60$, nên $P(\\overline{A}) = \\frac{30}{60} = \\frac{1}{2}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Xác suất $P(A \\cap B) = \\frac{3}{5}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Xác suất giao là $P(A \\cap B) = \\frac{18}{60} = \\frac{3}{10}$ (khác với $P(B \\mid A) = \\frac{3}{5}$)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Xác suất có điều kiện $P(B \\mid A) = \\frac{3}{5}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Trong $30$ người nam có $18$ người thuộc nhóm tham gia clb stem, nên $P(B \\mid A) = \\frac{18}{30} = \\frac{3}{5}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hai biến cố $A$ và $B$ độc lập với nhau.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ta có $P(B \\mid A) = \\frac{3}{5}$ và $P(B) = \\frac{8}{15}$; khác nhau nên $A, B$ không độc lập."
+          }
+        ]
+      },
+      {
+        "code": "toan1_e025_09",
+        "id": "toan-025-p1-q9",
+        "examId": "toan-025",
+        "kind": "problem",
+        "number": 9,
+        "title": "Công thức xác suất toàn phần và công thức Bayes trong kiểm định sản phẩm",
+        "content": "Một nhà máy sản xuất bo mạch chủ có hai dây chuyền I và II. Dây chuyền I sản xuất $50\\%$ tổng sản lượng với tỉ lệ phế phẩm là $2\\%$; dây chuyền II sản xuất $50\\%$ tổng sản lượng với tỉ lệ phế phẩm là $4\\%$. Chọn ngẫu nhiên $1$ sản phẩm từ kho chung. Gọi $A$ là biến cố \"Sản phẩm do dây chuyền I sản xuất\" và $B$ là biến cố \"Sản phẩm là phế phẩm\".",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Xác suất để sản phẩm được chọn đạt chuẩn (không phải phế phẩm) nhỏ hơn $94\\%$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$P(\\overline{B}) = 1 - P(B) = 97\\% > 94\\%$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Biết sản phẩm được chọn là phế phẩm, xác suất để nó thuộc dây chuyền I bằng $\\frac{1}{3}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Theo công thức Bayes: $P(A \\mid B) = \\frac{\\frac{1}{100}}{\\frac{3}{100}} = \\frac{1}{3}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Xác suất có điều kiện $P(B \\mid \\overline{A}) = 0{,}04$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$\\overline{A}$ là biến cố sản phẩm thuộc dây chuyền II, nên $P(B \\mid \\overline{A}) = 4\\% = 0{,}04$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Biết sản phẩm là phế phẩm, xác suất để nó thuộc dây chuyền II bằng $\\frac{1}{2}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Theo Bayes: $P(\\overline{A} \\mid B) = 1 - P(A \\mid B) = \\frac{2}{3}$."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "toan2_e025_01",
+        "id": "toan-025-p2-c1",
+        "examId": "toan-025",
+        "title": "Cụm 1: Bài toán chuyển động thẳng từ đồ thị vận tốc v(t)",
+        "instruction": "Đọc thông tin và quan sát đồ thị vận tốc bên dưới để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "paragraphs": [
+          "Một xe buýt điện khởi hành từ trạng thái đứng yên và chuyển động thẳng trong $20$ giây với đồ thị vận tốc $v(t)$ ($\\text{m/s}$) theo thời gian $t$ ($\\text{s}$) như hình vẽ. Trong $8$ giây đầu, đồ thị là một cung Parabol có đỉnh tại điểm $(8; 16)$ và đi qua gốc tọa độ $O$; từ giây thứ $8$ đến giây thứ $14$ phương tiện chạy đều với vận tốc $16\\text{ m/s}$; từ giây thứ $14$ đến giây thứ $20$ phương tiện hãm phanh giảm tốc đều đến khi dừng hẳn."
+        ],
+        "image": "/exams/toan/assets/kinematics-vt-toan2_e025_01.svg",
+        "imageCaption": "Đồ thị vận tốc $v(t)$ của xe buýt điện trong $20$ giây chuyển động.",
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "toan-025-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Gia tốc tức thời của xe buýt điện tại thời điểm $t = 4\\text{ s}$ bằng bao nhiêu?",
+            "options": {
+              "A": "$1\\text{ m/s}^2$",
+              "B": "$3\\text{ m/s}^2$",
+              "C": "$4\\text{ m/s}^2$",
+              "D": "$2\\text{ m/s}^2$"
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Trong $[0; 8]$, phương trình parabol đỉnh $(8; 16)$ qua $O(0;0)$ là $v(t) = -\\frac{1}{4}t^{2} + 4t$. Suy ra $a(t) = v'(t) = -\\frac{1}{2}t + 4$, nên $a(4) = 2\\text{ m/s}^2$."
+          },
+          {
+            "id": "toan-025-p2-q11",
+            "number": 11,
+            "type": "detail",
+            "question": "Quãng đường xe buýt điện đi được trong $8$ giây đầu tiên là bao nhiêu?",
+            "options": {
+              "A": "$\\frac{128}{3}\\text{ m}$",
+              "B": "$96\\text{ m}$",
+              "C": "$\\frac{256}{3}\\text{ m}$",
+              "D": "$64\\text{ m}$"
+            },
+            "correctAnswer": "C",
+            "explanationVi": "$S_1 = \\int_0^{8} \\left(-\\frac{1}{4}t^{2} + 4t\\right)\\,\\mathrm{d}t = \\frac{2}{3}\\cdot 8\\cdot 16 = \\frac{256}{3}\\text{ m}$."
+          },
+          {
+            "id": "toan-025-p2-q12",
+            "number": 12,
+            "type": "inference",
+            "question": "Tổng quãng đường xe buýt điện đã di chuyển được trong suốt $20$ giây là bao nhiêu?",
+            "options": {
+              "A": "$\\frac{544}{3}\\text{ m}$",
+              "B": "$\\frac{688}{3}\\text{ m}$",
+              "C": "$208\\text{ m}$",
+              "D": "$\\frac{736}{3}\\text{ m}$"
+            },
+            "correctAnswer": "B",
+            "explanationVi": "$S_2 = 16\\cdot(14 - 8) = 96\\text{ m}$; $S_3 = \\frac{1}{2}\\cdot 16\\cdot(20 - 14) = 48\\text{ m}$. Tổng quãng đường $S = S_1 + S_2 + S_3 = \\frac{256}{3} + 96 + 48 = \\frac{688}{3}\\text{ m}$."
+          }
+        ]
+      },
+      {
+        "code": "toan2_e025_02",
+        "id": "toan-025-p2-c2",
+        "examId": "toan-025",
+        "title": "Cụm 2: Mẫu số liệu ghép nhóm về chiều cao cây giống lâm nghiệp",
+        "instruction": "Dựa vào bảng tần số ghép nhóm dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
+        "paragraphs": [
+          "Đo chiều cao (đơn vị: cm) của 64 cây giống sau 3 tháng ươm tại trạm nghiên cứu nông nghiệp, kết quả được trình bày trong bảng ghép nhóm sau:"
+        ],
+        "tables": [
+          {
+            "title": "Bảng phân bố chiều cao của 64 cây giống sau 3 tháng",
+            "headers": [
+              "Chiều cao (cm)",
+              "$[20; 30)$",
+              "$[30; 40)$",
+              "$[40; 50)$",
+              "$[50; 60)$",
+              "$[60; 70)$"
+            ],
+            "rows": [
+              [
+                "Tần số ($n_i$)",
+                "8",
+                "12",
+                "22",
+                "14",
+                "8"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "toan-025-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Trung vị $M_e$ của mẫu số liệu ghép nhóm trên bằng bao nhiêu (làm tròn đến hàng phần trăm nếu cần)?",
+            "options": {
+              "A": "$41{,}45$",
+              "B": "$45{,}45$",
+              "C": "$49{,}45$",
+              "D": "$36{,}67$"
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Vị trí trung vị là $\\frac{n}{2} = 32$, thuộc nhóm $[40; 50)$. $M_e = 40 + \\frac{32 - 20}{22}\\cdot 10 = \\frac{500}{11} \\approx 45{,}45$."
+          },
+          {
+            "id": "toan-025-p2-q14",
+            "number": 14,
+            "type": "detail",
+            "question": "Khoảng tứ phân vị $\\Delta_Q = Q_3 - Q_1$ của mẫu số liệu ghép nhóm trên bằng bao nhiêu (làm tròn đến $2$ chữ số sau dấu phẩy)?",
+            "options": {
+              "A": "$21{,}62$",
+              "B": "$17{,}62$",
+              "C": "$54{,}29$",
+              "D": "$14{,}12$"
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Ta có $Q_1 = \\frac{110}{3}$ và $Q_3 = \\frac{380}{7}$. Suy ra $\\Delta_Q = Q_3 - Q_1 = \\frac{370}{21} \\approx 17{,}62$."
+          },
+          {
+            "id": "toan-025-p2-q15",
+            "number": 15,
+            "type": "inference",
+            "question": "Phương sai $s^2$ của mẫu số liệu ghép nhóm trên bằng bao nhiêu (làm tròn đến hàng phần trăm)?",
+            "options": {
+              "A": "$11{,}85$",
+              "B": "$165{,}53$",
+              "C": "$140{,}53$",
+              "D": "$120{,}53$"
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Số trung bình $\\bar{x} = \\frac{725}{16} \\approx 45{,}31$. Phương sai $s^2 = \\frac{1}{64}\\sum_{i=1}^5 n_i(c_i - \\bar{x})^2 = \\frac{35975}{256} \\approx 140{,}53$."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "toan3_e025_01",
+        "id": "toan-025-p3-q16",
+        "examId": "toan-025",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Cho hai hàm số $y = f(x)$ và $y = g(x)$ liên tục trên $[0; 3]$ có đồ thị cắt nhau tại ba điểm có hoành độ $x = 0$, $x = 2$ và $x = 3$ như hình vẽ. Biết diện tích hai miền phẳng tô sọc là $S_1 = 7$ và $S_2 = 3$. Ghép mỗi tích phân / diện tích ở Cột I (1–4) với giá trị đúng ở Cột II (A–F).",
+        "image": "/exams/toan/assets/two-curves-toan3_e025_01.svg",
+        "imageCaption": "Tương giao đồ thị $y = f(x)$ và $y = g(x)$ với diện tích $S_1 = 7$, $S_2 = 3$.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "$\\int_{0}^{2} [f(x) - g(x)]\\,\\mathrm{d}x$",
+            "correctAnswer": "D",
+            "explanationVi": "Trên $[0; 2]$, đồ thị $f(x)$ nằm phía trên $g(x)$ nên tích phân bằng $+S_1 = 7$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "$\\int_{2}^{3} [f(x) - g(x)]\\,\\mathrm{d}x$",
+            "correctAnswer": "F",
+            "explanationVi": "Trên $[2; 3]$, đồ thị $f(x)$ nằm phía dưới $g(x)$ nên tích phân bằng $-S_2 = -3$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "$\\int_{0}^{3} [f(x) - g(x)]\\,\\mathrm{d}x$",
+            "correctAnswer": "E",
+            "explanationVi": "Tách cận tại $x = 2$: $S_1 - S_2 = 7 - 3 = 4$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Tổng diện tích phần hình phẳng giới hạn bởi hai đồ thị trên $[0; 3]$",
+            "correctAnswer": "A",
+            "explanationVi": "Tổng diện tích bằng $\\int_{0}^{3} |f(x) - g(x)|\\,\\mathrm{d}x = S_1 + S_2 = 10$."
+          }
+        ],
+        "options": {
+          "A": "$10$",
+          "B": "$-10$",
+          "C": "$-4$",
+          "D": "$7$",
+          "E": "$4$",
+          "F": "$-3$"
+        },
+        "distractors": "B (nhầm giá trị tích phân với diện tích hình học) và C (nhầm dấu giữa $f(x) - g(x)$ và $g(x) - f(x)$) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e025_02",
+        "id": "toan-025-p3-q17",
+        "examId": "toan-025",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Cho hình lập phương $ABCD.A'B'C'D'$ có cạnh bằng $8$ (như hình vẽ). Ghép mỗi đại lượng hình học ở Cột I (1–4) với giá trị đúng ở Cột II (A–F).",
+        "image": "/exams/toan/assets/cube-m-toan3_e025_02.svg",
+        "imageCaption": "Hình lập phương $ABCD.A'B'C'D'$ cạnh bằng $8$.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Góc giữa hai đường thẳng chéo nhau $AB'$ và $CD$",
+            "correctAnswer": "B",
+            "explanationVi": "Vì $CD \\parallel AB$ nên $(AB', CD) = \\widehat{B'AB} = 45^\\circ$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Góc giữa hai đường thẳng chéo nhau $AC$ và $B'D'$",
+            "correctAnswer": "F",
+            "explanationVi": "Vì $B'D' \\parallel BD$ và $AC \\perp BD$ nên $(AC, B'D') = 90^\\circ$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Khoảng cách từ $A$ đến mặt phẳng $(BDD'B')$",
+            "correctAnswer": "C",
+            "explanationVi": "$d(A, (BDD'B')) = AO = \\frac{a\\sqrt{2}}{2} = 4\\sqrt{2}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Thể tích khối tứ diện $A'.ABD$",
+            "correctAnswer": "D",
+            "explanationVi": "$V = \\frac{1}{3}\\cdot \\frac{1}{2}a^2 \\cdot a = \\frac{8^3}{6} = \\frac{256}{3}$."
+          }
+        ],
+        "options": {
+          "A": "$60^\\circ$",
+          "B": "$45^\\circ$",
+          "C": "$4\\sqrt{2}$",
+          "D": "$\\frac{256}{3}$",
+          "E": "$256$",
+          "F": "$90^\\circ$"
+        },
+        "distractors": "A (nhầm với góc giữa hai đường chéo mặt kề nhau $AB'$ và $AD'$) và E (quên nhân hệ số $\\frac{1}{3}$ trong thể tích tứ diện) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e025_03",
+        "id": "toan-025-p3-q18",
+        "examId": "toan-025",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Trong không gian $Oxyz$, cho hai điểm $A(2; 0; -3)$, $B(0; 2; 1)$ và mặt phẳng $(P): 2x + 2y - z + 3 = 0$. Ghép mỗi đối tượng hình học ở Cột I (1–4) với phương trình đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Mặt phẳng đi qua $A$ và song song với $(P)$",
+            "correctAnswer": "A",
+            "explanationVi": "Nhận $\\vec{n}_P = (2; 2; -1)$ làm VTPT và qua $A(2; 0; -3)$, được $2x + 2y - z - 7 = 0$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Mặt phẳng trung trực của đoạn thẳng $AB$",
+            "correctAnswer": "E",
+            "explanationVi": "Qua trung điểm $M(1; 1; -1)$ và nhận $\\overrightarrow{AB} = (-2; 2; 4)$ làm VTPT, rút gọn được $x - y - 2z - 2 = 0$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Mặt phẳng đi qua $A$ và vuông góc với đường thẳng $AB$",
+            "correctAnswer": "F",
+            "explanationVi": "Qua $A(2; 0; -3)$ và nhận $\\overrightarrow{AB} = (-2; 2; 4)$ làm VTPT, rút gọn được $x - y - 2z - 8 = 0$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Đường thẳng đi qua $A$ và vuông góc với mặt phẳng $(P)$",
+            "correctAnswer": "C",
+            "explanationVi": "Qua $A(2; 0; -3)$ và nhận $\\vec{n}_P = (2; 2; -1)$ làm VTCP."
+          }
+        ],
+        "options": {
+          "A": "$2x + 2y - z - 7 = 0$",
+          "B": "$2x + 2y - z + 7 = 0$",
+          "C": "$\\begin{cases} x = 2 + 2t \\\\ y = 2t \\\\ z = -3 - t \\end{cases}$",
+          "D": "$\\begin{cases} x = -2t \\\\ y = 2 + 2t \\\\ z = 1 + 4t \\end{cases}$",
+          "E": "$x - y - 2z - 2 = 0$",
+          "F": "$x - y - 2z - 8 = 0$"
+        },
+        "distractors": "B (nhầm dấu hệ số tự do khi thay tọa độ điểm $A$) và D (là đường thẳng $AB$, không vuông góc với $(P)$) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e025_04",
+        "id": "toan-025-p3-q19",
+        "examId": "toan-025",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Trong không gian $Oxyz$, cho điểm $M(-3; -2; 6)$. Hãy ghép mỗi phép biến hình / hình chiếu ở Cột I (1–4) với tọa độ điểm ảnh đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Hình chiếu vuông góc của $M$ lên mặt phẳng $(Oxy)$",
+            "correctAnswer": "C",
+            "explanationVi": "Chiếu lên $(Oxy)$ giữ nguyên $x, y$ và cho $z = 0$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Điểm đối xứng với $M$ qua mặt phẳng $(Oxz)$",
+            "correctAnswer": "E",
+            "explanationVi": "Đối xứng qua $(Oxz)$ giữ nguyên $x, z$ và đổi dấu $y$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Hình chiếu vuông góc của $M$ lên trục $Oz$",
+            "correctAnswer": "B",
+            "explanationVi": "Chiếu lên trục $Oz$ cho $x = 0, y = 0$ và giữ nguyên $z$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Điểm đối xứng với $M$ qua trục $Ox$",
+            "correctAnswer": "D",
+            "explanationVi": "Đối xứng qua trục $Ox$ giữ nguyên $x$ và đổi dấu $y, z$."
+          }
+        ],
+        "options": {
+          "A": "$(3; -2; 6)$",
+          "B": "$(0; 0; 6)$",
+          "C": "$(-3; -2; 0)$",
+          "D": "$(-3; 2; -6)$",
+          "E": "$(-3; 2; 6)$",
+          "F": "$(3; 2; -6)$"
+        },
+        "distractors": "A (là điểm đối xứng qua mặt phẳng $(Oyz)$) và F (là điểm đối xứng qua gốc tọa độ $O$) là 2 phương án nhiễu."
+      },
+      {
+        "code": "toan3_e025_05",
+        "id": "toan-025-p3-q20",
+        "examId": "toan-025",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Cho hàm số $y = f(x)$ có đạo hàm $f'(x) = (x + 3)(x + 1)^2(x - 3)$ với mọi $x \\in \\mathbb{R}$. Xét hàm hợp $g(x) = f(x^{2} - 4x + m)$ với $m$ là tham số thực. Ghép mỗi yêu cầu ở Cột I (1–4) với kết quả đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Số điểm cực trị của $g(x)$ khi $m = -1$",
+            "correctAnswer": "E",
+            "explanationVi": "Nghiệm bội chẵn $u = -1$ không làm đổi dấu $f'$. Khi $m = -1$, đỉnh parabol $u_{\\min} = -5 < -3 < 3$ nên cả $u = -3$ và $u = 3$ đều cho $2$ nghiệm đơn khác $2$, cộng $x = 2$ được $5$ điểm cực trị."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Số điểm cực trị của $g(x)$ khi $m = 2$",
+            "correctAnswer": "B",
+            "explanationVi": "Khi $m = 2$, $u_{\\min} = -2 \\in [-3; 3)$ nên chỉ $u = 3$ tạo $2$ nghiệm đơn, cộng $x = 2$ được $3$ điểm cực trị."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Số điểm cực trị của $g(x)$ khi $m = 8$",
+            "correctAnswer": "C",
+            "explanationVi": "Khi $m = 8$, $u_{\\min} = 4 > 3$ nên $g'(x)$ chỉ đổi dấu duy nhất tại $x = 2$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Số giá trị nguyên của $m$ để $g(x)$ có đúng $3$ điểm cực trị",
+            "correctAnswer": "F",
+            "explanationVi": "Cần $-3 \\le m - 4 < 3 \\Leftrightarrow 1 \\le m < 7$, có đúng $6$ giá trị nguyên."
+          }
+        ],
+        "options": {
+          "A": "$2$ điểm cực trị",
+          "B": "$3$ điểm cực trị",
+          "C": "$1$ điểm cực trị",
+          "D": "$7$ giá trị nguyên",
+          "E": "$5$ điểm cực trị",
+          "F": "$6$ giá trị nguyên"
+        },
+        "distractors": "A (đồ thị $g(x)$ đối xứng qua $x = 2$ nên số điểm cực trị luôn lẻ) và D (lấy thừa đầu mút $m = 7$ (khi đó chỉ còn $1$ điểm cực trị)) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "toan4_e025_01",
+        "id": "toan-025-p4",
+        "examId": "toan-025",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình vuông cạnh $3$, cạnh bên $SA \\perp (ABCD)$ và $SA = 4$. Tính khoảng cách giữa hai đường thẳng chéo nhau $AB$ và $SD$ (làm tròn đến hàng phần trăm nếu cần).",
+            "correctAnswer": "2.4",
+            "acceptedAnswers": [
+              "2.4",
+              "2.40"
+            ],
+            "tolerance": 0.01,
+            "explanationVi": "Vì $AB \\parallel CD$ nên $AB \\parallel (SCD)$, suy ra $d(AB, SD) = d(A, (SCD))$. Hạ $AH \\perp SD$ thì $AH \\perp (SCD)$, do đó $d(AB, SD) = \\frac{SA\\cdot AD}{\\sqrt{SA^2 + AD^2}} = \\frac{4\\cdot 3}{5} = \\frac{12}{5}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Một cổng chào công viên có dạng hình Parabol đối xứng rộng $W = 10\\text{ m}$ và cao $H = 5\\text{ m}$. Người ta lắp một khung cửa kính hình chữ nhật nội tiếp cổng Parabol có bề rộng $6\\text{ m}$ (như hình vẽ), phần diện tích còn lại xung quanh khung cửa (phần tô sọc) được ốp đá hoa cương trang trí. Tính diện tích phần ốp đá trang trí đó theo đơn vị $\\text{m}^2$ (làm tròn kết quả đến hàng phần trăm).",
+            "correctAnswer": "14.13",
+            "tolerance": 0.01,
+            "unit": "m²",
+            "image": "/exams/toan/assets/parabola-gate-toan4_e025_22.svg",
+            "imageCaption": "Mặt cắt cổng vòm Parabol rộng $10\\text{ m}$, cao $5\\text{ m}$.",
+            "explanationVi": "Chọn hệ trục $Oxy$ tại trung điểm chân cổng, Parabol có phương trình $y = 5 - \\frac{1}{5}x^2$. Tổng diện tích cổng: $S_{\\text{cổng}} = \\frac{2}{3}WH = \\frac{100}{3}\\text{ m}^2$. Khung cửa rộng $6\\text{ m}$ ứng với $x = \\pm 3$ có chiều cao $h = y(3) = \\frac{16}{5}\\text{ m}$, diện tích $S_{\\text{cửa}} = 6\\cdot \\frac{16}{5} = \\frac{96}{5}\\text{ m}^2$. Phần ốp đá có diện tích $S = \\frac{100}{3} - \\frac{96}{5} = \\frac{212}{15} \\approx 14{,}13\\text{ m}^2$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Từ một khúc gỗ tròn có đường kính mặt cắt $d = 60\\text{ cm}$, người thợ mộc muốn xẻ một thanh dầm có mặt cắt hình chữ nhật với bề rộng $x$ (cm) và chiều cao $h$ (cm) nội tiếp đường tròn (như hình vẽ). Biết sức bền chịu uốn của thanh dầm tỉ lệ thuận với tích $x\\cdot h^2$. Tìm bề rộng $x$ (đơn vị: cm) để thanh dầm chịu lực tốt nhất (làm tròn kết quả đến hàng phần chục).",
+            "correctAnswer": "34.6",
+            "tolerance": 0.1,
+            "unit": "cm",
+            "image": "/exams/toan/assets/log-beam-toan4_e025_23.svg",
+            "imageCaption": "Mặt cắt hình chữ nhật $x \\times h$ nội tiếp đường tròn đường kính $60\\text{ cm}$.",
+            "explanationVi": "Ta có $x^2 + h^2 = 60^2 \\Rightarrow h^2 = 3600 - x^2$ ($0 < x < 60$). Xét $f(x) = x(3600 - x^2) = 3600x - x^3$, có $f'(x) = 3600 - 3x^2 = 0 \\Leftrightarrow x = \\frac{60}{\\sqrt{3}} \\approx 34{,}6\\text{ cm}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Gọi $X$ là biến ngẫu nhiên rời rạc biểu thị số lần bốc trúng thẻ thưởng trong $3$ lượt có bảng phân bố xác suất bên dưới (với $m > 0$ là hằng số). Tính kỳ vọng $E(X)$ của biến ngẫu nhiên $X$ (làm tròn kết quả đến hàng phần trăm).",
+            "correctAnswer": "1.2",
+            "acceptedAnswers": [
+              "1.2",
+              "1.20"
+            ],
+            "tolerance": 0.01,
+            "tables": [
+              {
+                "title": "Bảng phân bố xác suất của biến ngẫu nhiên rời rạc X",
+                "headers": [
+                  "$X$",
+                  "$0$",
+                  "$1$",
+                  "$2$",
+                  "$3$"
+                ],
+                "rows": [
+                  [
+                    "$P(X = x_i)$",
+                    "$0{,}2$",
+                    "$0{,}5$",
+                    "$2m$",
+                    "$m$"
+                  ]
+                ]
+              }
+            ],
+            "explanationVi": "Vì tổng các xác suất bằng $1$ nên $0{,}2 + 0{,}5 + 2m + m = 1 \\Leftrightarrow 3m = \\frac{3}{10} \\Leftrightarrow m = \\frac{1}{10}$. Kỳ vọng $E(X) = \\sum x_i p_i = \\frac{6}{5} \\approx 1{,}2$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Trong không gian $Oxyz$, cho mặt phẳng $(P): x + 2y - z - 4 = 0$, điểm cố định $M(3; 0; -1) \\in (P)$ và điểm $A(7; 12; 2)$. Xét đường thẳng $\\Delta$ thay đổi luôn đi qua $M$ và nằm trong mặt phẳng $(P)$. Tính khoảng cách lớn nhất từ điểm $A$ đến đường thẳng $\\Delta$.",
+            "correctAnswer": "13",
+            "explanationVi": "Gọi $K$ là hình chiếu vuông góc của $A$ lên $\\Delta$. Vì $M \\in \\Delta$ nên $d(A, \\Delta) = AK \\le AM$. Dấu bằng xảy ra khi và chỉ khi $K \\equiv M$, tức là $\\Delta \\perp AM$ trong mặt phẳng $(P)$ (luôn tồn tại theo VTCP $\\vec{u}_\\Delta = [\\overrightarrow{MA}, \\vec{n}_P]$). Vậy $d_{\\max}(A, \\Delta) = AM = \\sqrt{4^2 + 12^2 + 3^2} = 13$."
+          }
+        ]
+      }
+    ]
+  }
+}

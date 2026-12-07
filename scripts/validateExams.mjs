@@ -4,6 +4,10 @@ import {
   VALID_SUBJECT_SLUGS,
   VALID_TF_ANSWERS,
 } from './examSchema.mjs';
+import {
+  gradeShortAnswer,
+  parseShortAnswerNumber,
+} from '../src/utils/shortAnswerGrader.js';
 
 const PIPE_ANSWER_LEAK_RE =
   /(?:\|\s*[a-dA-D1-4]\s*[).:\-–]\s*(?:True|False|T|F|Đúng|Sai|Đ|S)\b)|(?:[a-dA-D1-4]\s*[).:\-–]\s*(?:True|False|T|F|Đúng|Sai|Đ|S)\b\s*\|)|(?:\|\s*[1-4]\s*(?:[-–:]|→)\s*[A-F]\b)/i;
@@ -360,6 +364,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
 
   // 2. Validate Part 1 (T/F statements)
   const isNguVan = subjectSlug === 'ngu-van';
+  const isStemScience = subjectSlug === 'vat-ly' || subjectSlug === 'toan';
   (Array.isArray(part1) ? part1 : []).forEach((item, idx) => {
     const qLabel = `Part 1 Câu ${item?.number ?? idx + 1}`;
     trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
@@ -392,11 +397,11 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
     const stmts = Array.isArray(item?.statements) ? item.statements : [];
     if (stmts.length === 0) {
       errors.push({ rule: 'EMPTY_STATEMENTS', location: qLabel, message: 'Không có ý con (statements).' });
-    } else if (isNguVan && stmts.length !== 4) {
+    } else if ((isNguVan || isStemScience) && stmts.length !== 4) {
       errors.push({
         rule: 'INVALID_STATEMENT_COUNT',
         location: qLabel,
-        message: `Part 1 Ngữ văn phải có đúng 4 nhận định (hiện tại: ${stmts.length}).`,
+        message: `Part 1 phải có đúng 4 nhận định (hiện tại: ${stmts.length}).`,
       });
     }
 
@@ -608,11 +613,11 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
     const prompts = Array.isArray(item?.prompts) ? item.prompts : [];
     if (prompts.length === 0) {
       errors.push({ rule: 'EMPTY_MATCHING', location: qLabel, message: 'Không có cặp ghép nối.' });
-    } else if (isNguVan && prompts.length !== 4) {
+    } else if ((isNguVan || isStemScience) && prompts.length !== 4) {
       errors.push({
         rule: 'INVALID_MATCHING_PROMPT_COUNT',
         location: qLabel,
-        message: `Part 3 Ngữ văn phải có đúng 4 mục cột trái (hiện tại: ${prompts.length}).`,
+        message: `Part 3 phải có đúng 4 mục cột trái (hiện tại: ${prompts.length}).`,
       });
     }
 
@@ -646,7 +651,7 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
           location: pLoc,
           message: `Đáp án ghép nối không hợp lệ ("${p?.correctAnswer ?? ''}").`,
         });
-      } else if (isNguVan) {
+      } else if (isNguVan || isStemScience) {
         if (usedMatchAnswers.has(p.correctAnswer)) {
           errors.push({
             rule: 'DUPLICATE_MATCHING_ANSWER',
@@ -921,6 +926,26 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
             location: bLoc,
             message: 'Thiếu đáp án chuẩn (correctAnswer).',
           });
+        } else if (p4?.type === 'short-answer') {
+          const canonStr = String(b.correctAnswer).trim();
+          const parsedNum = parseShortAnswerNumber(canonStr);
+          if (parsedNum === null) {
+            errors.push({
+              rule: 'NON_NUMERIC_SHORT_ANSWER',
+              location: bLoc,
+              message: `Đáp án trả lời ngắn "${canonStr}" không phải số hợp lệ với shortAnswerGrader.`,
+            });
+          } else {
+            const dotCheck = gradeShortAnswer(canonStr, b);
+            const commaCheck = gradeShortAnswer(canonStr.replace('.', ','), b);
+            if (!dotCheck.isCorrect || !commaCheck.isCorrect) {
+              errors.push({
+                rule: 'SHORT_ANSWER_GRADER_MISMATCH',
+                location: bLoc,
+                message: `Đáp án "${canonStr}" không vượt qua kiểm định chéo với shortAnswerGrader.js.`,
+              });
+            }
+          }
         }
         const exp = String(b?.explanationVi || '').trim();
         if (!exp) {
@@ -945,14 +970,14 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
   }
 
   if (
-    subjectSlug === 'vat-ly' &&
+    (subjectSlug === 'vat-ly' || subjectSlug === 'toan') &&
     Array.isArray(part4) &&
     !part4.some((p4) => p4?.type === 'short-answer')
   ) {
     errors.push({
       rule: 'MISSING_SHORT_ANSWER_PART4',
       location: 'Part 4',
-      message: 'Đề Vật lí thiếu phần Trả lời ngắn (type: "short-answer") ở Part 4.',
+      message: `Đề ${subjectSlug === 'toan' ? 'Toán học' : 'Vật lí'} thiếu phần Trả lời ngắn (type: "short-answer") ở Part 4.`,
     });
   }
 
