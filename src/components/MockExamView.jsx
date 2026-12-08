@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
 import {
   AlertCircle,
   AlertTriangle,
   ArrowLeft,
-  ArrowLeftRight,
   Check,
   ChevronDown,
   ClipboardCheck,
   Clock,
   Eye,
-  FileText,
   Lightbulb,
   Loader2,
   LogOut,
@@ -30,14 +27,13 @@ import Part1View from './Part1View';
 import Part2View from './Part2View';
 import Part3View from './Part3View';
 import Part4View from './Part4View';
+import ExamConstantsBanner from './ExamConstantsBanner';
 import { formatTimeMMSS } from './Header';
 import {
   MOCK_DURATION_SECONDS,
-  convertVsatToScale30,
   formatScore,
   getMockQuestionAnswerStatus,
 } from '../utils/mockExam';
-import { exportMockExamToPdf } from '../utils/exportMockPdf';
 import { useCountUp } from '../utils/useCountUp';
 
 const DEFAULT_QUESTION_NUMBERS = Array.from({ length: 25 }, (_, i) => i + 1);
@@ -85,25 +81,16 @@ export default function MockExamView({
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [activeQuestion, setActiveQuestion] = useState(1);
-  const [isExportingPdf, setIsExportingPdf] = useState(false);
-  const [pdfError, setPdfError] = useState('');
-  const [showConvertModal, setShowConvertModal] = useState(false);
-  const [showScale30Inline, setShowScale30Inline] = useState(false);
   const [isMobileBarOpen, setIsMobileBarOpen] = useState(false);
 
   useEffect(() => {
     setConfirmExit(false);
     setConfirmSubmit(false);
     setIsMobileBarOpen(false);
-    if (status !== 'submitted') {
-      setShowConvertModal(false);
-      setShowScale30Inline(false);
-    }
   }, [status, exam?.id, attempt]);
 
   useEffect(() => {
     setActiveQuestion(1);
-    setPdfError('');
   }, [exam?.id, attempt]);
 
   useEffect(() => {
@@ -117,25 +104,12 @@ export default function MockExamView({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isMobileBarOpen]);
 
-  useEffect(() => {
-    if (!showConvertModal) return undefined;
-    const handleKeyDown = (event) => {
-      if (event.key === 'Escape') {
-        setShowConvertModal(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showConvertModal]);
-
   const safeSecondsLeft = Number.isFinite(secondsLeft) ? secondsLeft : totalDurationSeconds;
   const { statuses, answeredQuestions } = getMockQuestionAnswerStatus(exam, answers);
   const isLowTime = status === 'running' && safeSecondsLeft < 300;
   const elapsedSeconds = Math.max(0, totalDurationSeconds - safeSecondsLeft);
 
   const isSubmitted = status === 'submitted';
-  const convertedScore =
-    isSubmitted && result ? convertVsatToScale30(result.totalScore) : null;
   const animatedTotalScore = useCountUp(isSubmitted && result ? result.totalScore : 0, {
     duration: 600,
     decimals: result && !Number.isInteger(result.totalScore) ? 1 : 0,
@@ -155,19 +129,6 @@ export default function MockExamView({
         part3Items.length > 0 ||
         exam.part4Item)
   );
-
-  const handleExportPdf = async () => {
-    if (isExportingPdf || !exam || !result) return;
-    setPdfError('');
-    setIsExportingPdf(true);
-    try {
-      await exportMockExamToPdf({ exam, answers, result, elapsedSeconds });
-    } catch {
-      setPdfError('Không thể tạo file PDF lúc này. Bạn thử lại giúp mình nhé!');
-    } finally {
-      setIsExportingPdf(false);
-    }
-  };
 
   const jumpToQuestion = (qNum) => {
     setActiveQuestion(qNum);
@@ -227,20 +188,20 @@ export default function MockExamView({
   if (!isExamStarted || status === 'idle' || !exam) {
     return (
       <div className="card-3d mx-auto max-w-3xl overflow-hidden rounded-2xl">
-        <div className="border-b-2 border-[#E5E5E5] bg-[#FFF5F5] p-4 sm:p-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-white px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
+        <div className="border-b border-slate-200 bg-blue-50/50 p-4 dark:border-slate-800 dark:bg-blue-950/20 sm:p-5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300">
             <Timer className="h-3.5 w-3.5" />
-            Phòng thi thử chuẩn Ma trận V-SAT {subjectConfig ? `• ${subjectName}` : ''}
+            Tự luyện {subjectName} • Chế độ Tự luyện — không khóa màn hình
           </div>
-          <h2 className="mt-2.5 text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl">
+          <h2 className="mt-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
             {partMeta?.mock?.waitingHeadline ||
-              `Đề Thi Tổng Hợp ${totalQuestions} Câu • ${durationMinutes} Phút • 150 Điểm`}
+              `Tự luyện ${subjectName} — ${totalQuestions} Câu • ${durationMinutes} Phút • 150 Điểm`}
           </h2>
-          <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+          <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
             {partMeta?.mock?.waitingDesc || (
               <>
-                Hệ thống sẽ rút ngẫu nhiên một đề {totalQuestions} câu chuẩn cấu trúc V-SAT và bật đồng hồ đếm ngược{' '}
-                <strong>{durationMinutes}:00</strong>.
+                Chọn đề tự luyện gồm {totalQuestions} câu chuẩn cấu trúc V-SAT với đồng hồ bấm giờ{' '}
+                <strong>{durationMinutes}:00</strong> và chấm điểm trực tiếp trên thang 150 điểm.
               </>
             )}
           </p>
@@ -298,19 +259,19 @@ export default function MockExamView({
             <div className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-slate-700 dark:bg-slate-800/80">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <p className="text-xs font-black text-[#3C3C3C] dark:text-slate-100">
-                    Chọn đề thi thử ({availableExams.length} đề sẵn sàng)
+                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                    Chọn đề tự luyện ({availableExams.length} đề sẵn sàng)
                   </p>
-                  <p className="text-[11px] font-semibold text-[#777777] dark:text-slate-400">
-                    Làm trọn vẹn đề thi gốc hoặc để hệ thống chọn ngẫu nhiên.
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    Làm trọn vẹn đề gốc hoặc để hệ thống chọn ngẫu nhiên.
                   </p>
                 </div>
 
                 <select
                   value={selectedExamId}
                   onChange={(e) => onSelectExamId(e.target.value)}
-                  aria-label={`Chọn đề thi thử ${subjectName}`}
-                  className="h-9 rounded-xl border-2 border-[#CBD5E1] bg-white px-3 text-xs font-extrabold text-[#3C3C3C] focus:border-[#1CB0F6] focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  aria-label={`Chọn đề tự luyện ${subjectName}`}
+                  className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 sm:h-9 sm:text-xs"
                 >
                   <option value="">Ngẫu nhiên trong {availableExams.length} đề</option>
                   {availableExams.map((ex) => (
@@ -323,20 +284,22 @@ export default function MockExamView({
             </div>
           )}
 
-          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-3.5 sm:flex-row sm:items-center">
-            <div className="space-y-1 text-xs font-semibold text-[#555555]">
-              <p className="font-black text-[#3C3C3C]">Chế độ phòng thi tập trung:</p>
-              <p>• Khóa Menu chuyển tab trong suốt {durationMinutes} phút làm bài.</p>
-              <p>• Cảnh báo đỏ dưới 5 phút và tự động thu bài khi hết giờ.</p>
+          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800/60 sm:flex-row sm:items-center">
+            <div className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
+              <p className="font-bold text-slate-900 dark:text-slate-100">
+                Chế độ Tự luyện — không khóa màn hình:
+              </p>
+              <p>• Đồng hồ bấm giờ {durationMinutes} phút, tự động nộp khi hết giờ.</p>
+              <p>• Xem đáp án, lời giải chi tiết và chấm điểm chuẩn thang 150 ngay sau khi nộp.</p>
             </div>
 
             <button
               type="button"
               onClick={onStart}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-5 text-sm cursor-pointer"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 cursor-pointer"
             >
-              <Rocket className="h-4 w-4" strokeWidth={2.5} />
-              <span>Bắt đầu làm bài</span>
+              <Rocket className="h-4 w-4" strokeWidth={2.3} />
+              <span>Bắt đầu tự luyện</span>
             </button>
           </div>
         </div>
@@ -659,110 +622,48 @@ export default function MockExamView({
               </div>
             )}
 
-          <div className="space-y-3 border-b-2 border-[#F0F0F0] pb-4">
+          <div className="space-y-3 border-b border-slate-200 pb-4 dark:border-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#FF9E9E] bg-[#FFDFE0] px-3 py-0.5 text-[11px] font-extrabold text-[#EA2B2B]">
-                <ClipboardCheck className="h-3.5 w-3.5 text-[#EA2B2B]" strokeWidth={2.5} />
-                <span>Kết quả thi thử V-SAT</span>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                <ClipboardCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
+                <span>Kết quả Tự luyện {subjectName}</span>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  data-sound="magic"
-                  onClick={() => setShowConvertModal(true)}
-                  title="Quy đổi điểm V-SAT sang thang 30"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-3 py-1.5 text-xs cursor-pointer"
-                >
-                  <ArrowLeftRight className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-                  <span>Quy đổi thang 30</span>
-                </button>
-
-                <button
-                  type="button"
-                  data-sound="magic"
-                  disabled={isExportingPdf}
-                  onClick={handleExportPdf}
-                  title={`Tải đề thi thử ${totalQuestions} câu và đáp án chi tiết dạng PDF`}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-3 py-1.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
-                >
-                  {isExportingPdf ? (
-                    <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
-                      <span>Đang tạo PDF...</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="h-3.5 w-3.5 text-white" strokeWidth={2.5} />
-                      <span>Xuất PDF</span>
-                    </>
-                  )}
-                </button>
-              </div>
+              {exam?.sourceExamCode && (
+                <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  {exam.sourceExamCode}
+                </span>
+              )}
             </div>
-
-            {pdfError && (
-              <div className="rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-3 py-2 text-xs font-bold text-[#EA2B2B]">
-                {pdfError}
-              </div>
-            )}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-lg font-black text-[#3C3C3C] sm:text-xl">
-                  Hoàn thành xuất sắc, {displayName}!
+                <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
+                  Hoàn thành bài tự luyện, {displayName}!
                 </h2>
-                <p className="text-xs font-bold text-[#777777]">
-                  Bảng Tổng Kết &amp; Đánh Giá • Thời gian làm bài:{' '}
-                  <strong className="text-[#3C3C3C]">
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Bảng Tổng Kết Thang 150 V-SAT • Thời gian làm bài:{' '}
+                  <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                     {formatDurationVietnamese(elapsedSeconds)}
                   </strong>
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/60 px-4 py-2.5 dark:border-blue-800/70 dark:bg-blue-950/30">
                 <div>
-                  <p className="text-[10px] font-extrabold uppercase tracking-wide text-[#CC7700]">
-                    {showScale30Inline ? 'Điểm quy đổi thang 30' : 'Tổng điểm'}
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">
+                    Tổng điểm V-SAT
                   </p>
-                  <p className="text-2xl font-black text-[#3C3C3C]">
-                    {showScale30Inline && convertedScore ? (
-                      <>
-                        {convertedScore.score30}
-                        <span className="text-sm font-extrabold text-[#AFAFAF]"> / 30</span>
-                      </>
-                    ) : (
-                      <>
-                        {formatScore(animatedTotalScore)}
-                        <span className="text-sm font-extrabold text-[#AFAFAF]"> / 150</span>
-                      </>
-                    )}
+                  <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
+                    {formatScore(animatedTotalScore)}
+                    <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                      {' '}/ {result.maxScore || 150} điểm
+                    </span>
                   </p>
-                  {convertedScore && (
-                    <p className="mt-0.5 text-[11px] font-extrabold text-[#B86800]">
-                      {showScale30Inline
-                        ? `Thang 150: ${formatScore(result.totalScore)}/150 • ${convertedScore.rank}`
-                        : `Thang 30: ${convertedScore.score30}/30 • ${convertedScore.rank}`}
-                    </p>
-                  )}
                 </div>
 
-                <div className="flex items-center gap-2">
-                  {convertedScore && (
-                    <button
-                      type="button"
-                      data-sound="magic"
-                      onClick={() => setShowScale30Inline((prev) => !prev)}
-                      title={showScale30Inline ? 'Xem lại thang 150' : 'Chuyển nhanh sang thang 30'}
-                      className="inline-flex h-8 items-center gap-1 rounded-xl btn-3d btn-3d-white px-2.5 text-[11px] text-[#CC7700] cursor-pointer"
-                    >
-                      <ArrowLeftRight className="h-3 w-3 shrink-0" strokeWidth={2.5} />
-                      <span>{showScale30Inline ? 'Thang 150' : 'Thang 30'}</span>
-                    </button>
-                  )}
-                  <div className="rounded-xl border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-1 text-xs font-black text-white">
-                    {result.overallPct}%
-                  </div>
+                <div className="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold tabular-nums text-white">
+                  {result.overallPct}%
                 </div>
               </div>
             </div>
@@ -824,36 +725,35 @@ export default function MockExamView({
             </ul>
           </div>
 
-          <div className="flex items-center gap-2 border-t-2 border-[#F0F0F0] pt-3">
+          <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
             <button
               type="button"
               data-sound="tick"
               onClick={() => jumpToQuestion(1)}
-              title="Xem lại bài làm"
-              aria-label="Xem lại bài làm"
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
             >
-              <Eye className="h-4 w-4" strokeWidth={2.5} />
+              <Eye className="h-4 w-4" strokeWidth={2.2} />
+              <span>Xem lại bài làm</span>
             </button>
 
             <button
               type="button"
               disabled={isRetryingEssay}
               onClick={onRetrySame}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-orange px-2.5 text-xs sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
             >
-              <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
-              <span>Thi lại đề này</span>
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+              <span>Làm lại đề này</span>
             </button>
 
             <button
               type="button"
               disabled={isRetryingEssay}
               onClick={onNewExam}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl btn-3d btn-3d-green px-2.5 text-xs sm:flex-none sm:px-4 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 sm:flex-none sm:px-4 cursor-pointer disabled:cursor-wait disabled:opacity-65"
             >
-              <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
-              <span>Đề thi mới</span>
+              <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+              <span>Làm đề khác</span>
             </button>
 
             {onExit && (
@@ -861,15 +761,20 @@ export default function MockExamView({
                 type="button"
                 disabled={isRetryingEssay}
                 onClick={onExit}
-                title="Thoát bài thi"
-                aria-label="Thoát bài thi"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                title="Quay lại chọn đề"
+                aria-label="Quay lại chọn đề"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer disabled:cursor-wait disabled:opacity-65"
               >
-                <LogOut className="h-4 w-4" strokeWidth={2.5} />
+                <LogOut className="h-4 w-4" strokeWidth={2.2} />
               </button>
             )}
           </div>
         </section>
+      )}
+
+      {/* Chemistry Atomic Mass & Standard Molar Volume Banner */}
+      {subjectConfig?.examConstantsNote && (
+        <ExamConstantsBanner note={subjectConfig.examConstantsNote} />
       )}
 
       {/* PART 1: Questions 1–7 */}
@@ -1253,48 +1158,26 @@ export default function MockExamView({
                 )}
               </div>
             ) : (
-              <div className="space-y-2.5 border-t-2 border-[#F0F0F0] pt-4">
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    data-sound="magic"
-                    onClick={() => setShowConvertModal(true)}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-orange px-2.5 text-xs cursor-pointer"
-                  >
-                    <ArrowLeftRight className="h-3.5 w-3.5" strokeWidth={2.5} />
-                    <span>Xem quy đổi</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-sound="magic"
-                    disabled={isExportingPdf}
-                    onClick={handleExportPdf}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-2.5 text-xs disabled:cursor-wait disabled:opacity-60 cursor-pointer"
-                  >
-                    {isExportingPdf ? (
-                      <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-white" />
-                        <span>Đang xuất...</span>
-                      </>
-                    ) : (
-                      <>
-                        <FileText className="h-3.5 w-3.5" strokeWidth={2.5} />
-                        <span>Xuất PDF</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+              <div className="space-y-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+                <button
+                  type="button"
+                  data-sound="tick"
+                  onClick={() => jumpToQuestion(1)}
+                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                >
+                  <Eye className="h-3.5 w-3.5" strokeWidth={2.2} />
+                  <span>Xem lại bài làm</span>
+                </button>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     disabled={isRetryingEssay}
                     onClick={onNewExam}
-                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-sm font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 cursor-pointer disabled:cursor-wait disabled:opacity-65"
                   >
-                    <Sparkles className="h-4 w-4" strokeWidth={2.5} />
-                    <span>Làm đề mới</span>
+                    <Sparkles className="h-4 w-4" strokeWidth={2.2} />
+                    <span>Làm đề khác</span>
                   </button>
 
                   {onExit && (
@@ -1303,11 +1186,11 @@ export default function MockExamView({
                       data-sound="back"
                       disabled={isRetryingEssay}
                       onClick={onExit}
-                      title="Thoát bài thi"
-                      aria-label="Thoát bài thi"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                      title="Quay lại chọn đề"
+                      aria-label="Quay lại chọn đề"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer disabled:cursor-wait disabled:opacity-65"
                     >
-                      <LogOut className="h-4 w-4" strokeWidth={2.5} />
+                      <LogOut className="h-4 w-4" strokeWidth={2.2} />
                     </button>
                   )}
                 </div>
@@ -1316,70 +1199,6 @@ export default function MockExamView({
           </div>
         </aside>
       </div>
-
-      {showConvertModal &&
-        isSubmitted &&
-        result &&
-        convertedScore &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="animate-drawer-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="vsat-convert-modal-title"
-            onClick={() => setShowConvertModal(false)}
-          >
-            <div
-              className="animate-modal-pop-in relative w-full max-w-sm rounded-3xl border-2 border-[#E5E5E5] border-b-4 bg-white p-6 shadow-xl"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <button
-                type="button"
-                data-sound="back"
-                onClick={() => setShowConvertModal(false)}
-                aria-label="Đóng bảng quy đổi điểm"
-                className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#E5E5E5] border-b-4 bg-white text-sm font-black text-[#777777] hover:bg-[#F7F7F7] hover:text-[#4B4B4B] active:translate-y-[2px] active:border-b-2 transition-all cursor-pointer"
-              >
-                ✕
-              </button>
-
-              <div className="text-center">
-                <h3
-                  id="vsat-convert-modal-title"
-                  className="text-base font-black text-[#4B4B4B]"
-                >
-                  Quy đổi điểm thang 30
-                </h3>
-
-                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                  <span className="rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F7] px-3 py-1 text-xs font-extrabold text-[#4B4B4B]">
-                    Điểm V-SAT: {formatScore(result.totalScore)} / 150
-                  </span>
-                  <span className="rounded-xl border-2 border-[#FFCF80] bg-[#FFF4E0] px-3 py-1 text-xs font-extrabold text-[#CC7700]">
-                    {convertedScore.rank}
-                  </span>
-                </div>
-
-                <div className="mt-5 rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9F0] px-4 py-6">
-                  <div className="flex items-baseline justify-center gap-1.5">
-                    <span className="text-5xl font-black tracking-tight text-[#FF9600]">
-                      {convertedScore.score30}
-                    </span>
-                    <span className="text-lg font-extrabold text-[#AFAFAF]">
-                      / 30
-                    </span>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-center text-xs text-gray-400">
-                  Đây chỉ là điểm tham khảo
-                </p>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
     </div>
   );
 }

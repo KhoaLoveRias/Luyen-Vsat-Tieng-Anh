@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import inspect
 import json
+import random
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
@@ -567,6 +568,7 @@ def generate_all_exams(count: int, seed: int, out_dir: Path) -> Dict[str, Any]:
         removed_svg += 1
 
     master_rng = make_rng(seed)
+    order_rng = random.Random(seed)
 
     # 2. Build anti-duplication Part II cyclic schedule (>= 30 exams separation)
     p2_schedule = _build_part2_schedule(
@@ -602,8 +604,9 @@ def generate_all_exams(count: int, seed: int, out_dir: Path) -> Dict[str, Any]:
         p2_appearances[c12[0]].append(ex_num)
         p2_appearances[c11[0]].append(ex_num)
 
-        # Alternate cluster order across exams (odd: G12 first; even: G11 first)
-        ordered_p2 = [c12, c11] if (ex_num % 2 == 1) else [c11, c12]
+        # Randomly flip cluster order 50/50 (G12 vs G11) before numbering Q10..Q15
+        ordered_p2 = [c12, c11]
+        order_rng.shuffle(ordered_p2)
         part2_items: List[Dict[str, Any]] = []
         for c_idx, (ckey, ch, has_tbl, fn) in enumerate(ordered_p2, start=1):
             start_q = 10 + (c_idx - 1) * 3
@@ -638,14 +641,9 @@ def generate_all_exams(count: int, seed: int, out_dir: Path) -> Dict[str, Any]:
             used_topics_in_exam.add(_topic_of(name))
             usage_p1[name] += 1
 
-        # Interleave G12 & G11 nicely: e.g. G12, G12, G11, G12, G12, G11, G12, G12, G11
-        exam_rng.shuffle(p1_g12)
-        exam_rng.shuffle(p1_g11)
-        p1_ordered = [
-            p1_g12[0], p1_g12[1], p1_g11[0],
-            p1_g12[2], p1_g12[3], p1_g11[1],
-            p1_g12[4], p1_g12[5], p1_g11[2],
-        ]
+        # Shuffle all 9 Part I templates (G12 + G11) before assigning Q1..Q9 & SVG codes
+        p1_ordered = list(p1_g12) + list(p1_g11)
+        order_rng.shuffle(p1_ordered)
         part1_items: List[Dict[str, Any]] = []
         for q_num, (_, tpl_name, fn) in enumerate(p1_ordered, start=1):
             item = fn(
@@ -681,7 +679,9 @@ def generate_all_exams(count: int, seed: int, out_dir: Path) -> Dict[str, Any]:
             used_topics_in_exam.add(_topic_of(name))
             usage_p3[name] += 1
 
-        p3_ordered = [p3_g12[0], p3_g11[0], p3_g12[1], p3_g11[1], p3_g12[2]]
+        # Shuffle all 5 Part III templates (G12 + G11) before assigning Q16..Q20 & SVG codes
+        p3_ordered = list(p3_g12) + list(p3_g11)
+        order_rng.shuffle(p3_ordered)
         part3_items: List[Dict[str, Any]] = []
         for idx3, (_, tpl_name, fn) in enumerate(p3_ordered, start=1):
             q_num = 15 + idx3
@@ -725,9 +725,9 @@ def generate_all_exams(count: int, seed: int, out_dir: Path) -> Dict[str, Any]:
             used_topics_in_exam.add(_topic_of(name))
             usage_p4[name] += 1
 
+        # Shuffle all 5 Part IV templates (G12 + G11) before assigning Q21..Q25 & SVG codes
         p4_combined = list(p4_g12) + list(p4_g11)
-        # Sort strictly by ascending difficulty tier (Q21 easiest -> Q25 hardest)
-        p4_combined.sort(key=lambda e: (PART4_DIFFICULTY.get(e[1], 2), exam_rng.random()))
+        order_rng.shuffle(p4_combined)
 
         blanks: List[Dict[str, Any]] = []
         for idx4, (_, tpl_name, fn) in enumerate(p4_combined, start=1):

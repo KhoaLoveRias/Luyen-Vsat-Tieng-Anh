@@ -12,7 +12,6 @@ import {
   Trophy,
 } from 'lucide-react';
 import {
-  convertVsatToScale10,
   formatStudyTimeDigital,
   getAccuracyPercent,
 } from '../utils/stats';
@@ -72,8 +71,10 @@ export default function StatsView({
     statPill: 'Cụm động từ',
   };
 
-  const avgScale10 =
-    mockCount > 0 && mockAverageScore !== null ? convertVsatToScale10(mockAverageScore) : null;
+  const avgPct =
+    mockCount > 0 && mockAverageScore !== null
+      ? Math.round((Number(mockAverageScore) / 150) * 100)
+      : null;
 
   const allCards = [
     {
@@ -102,7 +103,7 @@ export default function StatsView({
     },
     {
       id: 'mock-count',
-      label: 'Lượt thi thử',
+      label: 'Lượt tự luyện đề',
       value: `${mockCount} lượt`,
       icon: Trophy,
       stripeColor: '#FF9600',
@@ -152,9 +153,9 @@ export default function StatsView({
     },
     {
       id: 'mock-avg',
-      label: 'Điểm thi trung bình',
+      label: 'Điểm trung bình',
       value: mockAverageLabel,
-      subValue: avgScale10 ? `≈ ${avgScale10} / 10 (quy đổi)` : null,
+      subValue: avgPct !== null ? `Độ chính xác trung bình: ${avgPct}%` : null,
       icon: Award,
       stripeColor: '#FFC800',
       iconBg: 'bg-[#FFF6CC] border-[#FFE066]',
@@ -362,74 +363,69 @@ export default function StatsView({
         )}
       </section>
 
-      {/* Mock Exam History with V-SAT 150 -> Scale 10 Conversion */}
+      {/* Exam History on V-SAT 150 Scale */}
       <section className="card-3d rounded-2xl p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#FFCF80] bg-[#FFF4E0] text-[#FF9600]">
-              <Trophy className="h-4 w-4" strokeWidth={2.5} />
+            <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400">
+              <Trophy className="h-4 w-4" strokeWidth={2.3} />
             </span>
             <div>
-              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
-                Lịch sử Thi thử &amp; Quy đổi thang 10
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
+                Lịch sử Tự luyện đề (Thang 150 điểm)
               </h2>
-              <p className="text-[11px] font-bold text-[#777777]">
-                Hiển thị điểm gốc thang 150 kèm mức quy đổi tham khảo sang thang 10
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                Hiển thị điểm chuẩn V-SAT trên thang 150 điểm và tỷ lệ phần trăm chính xác
               </p>
             </div>
           </div>
         </div>
 
         {recentMocks.length === 0 ? (
-          <p className="py-5 text-center text-xs font-bold text-[#999999]">
-            Chưa có lượt thi thử nào cho môn {subjectName}.
+          <p className="py-5 text-center text-xs font-medium text-slate-500">
+            Chưa có lượt tự luyện đề nào cho môn {subjectName}.
           </p>
         ) : (
-          <>
-            <div className="mt-3 space-y-2">
-              {recentMocks.map((entry, idx) => {
-                const max = entry.maxScore || 150;
-                const scale10 = convertVsatToScale10(entry.score, max);
-                return (
-                  <div
-                    key={`${entry.submittedAt}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#F0F0F0] bg-[#FAFAFA] px-3.5 py-2.5"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <span className="inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-lg border border-[#FFCF80] bg-[#FFF4E0] px-2 text-xs font-black text-[#CC7700]">
-                        #{entry.attemptNum}
-                      </span>
-                      <div>
-                        <p className="text-xs font-extrabold text-[#3C3C3C]">
-                          Lần thi thử #{entry.attemptNum}
-                          {entry.autoSubmitted && (
-                            <span className="ml-1.5 rounded bg-[#FFDFE0] px-1.5 py-0.5 text-[10px] font-black text-[#EA2B2B]">
-                              Hết giờ
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-[11px] font-semibold text-[#777777]">
-                          {formatMockDate(entry.submittedAt)}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-black text-[#3C3C3C] tabular-nums">
-                        {entry.score}/{max}
-                      </span>
-                      <span className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-2.5 py-1 text-xs font-black text-[#46A302] tabular-nums">
-                        ≈ {scale10} / 10
-                      </span>
+          <div className="mt-3 space-y-2">
+            {recentMocks.map((entry, idx) => {
+              const max = entry.maxScore || 150;
+              const pct = Math.round(((Number(entry.score) || 0) / max) * 100);
+              return (
+                <div
+                  key={`${entry.submittedAt}-${idx}`}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <span className="inline-flex h-7 min-w-[2.25rem] items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-2 text-xs font-bold tabular-nums text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                      #{entry.attemptNum}
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                        Lần tự luyện #{entry.attemptNum}
+                        {entry.autoSubmitted && (
+                          <span className="ml-1.5 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-600 dark:bg-rose-950/50 dark:text-rose-400">
+                            Hết giờ
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {formatMockDate(entry.submittedAt)}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-            <p className="mt-2.5 text-[11px] font-semibold text-[#999999]">
-              * Quy đổi tham khảo theo tỷ lệ tuyến tính: (Điểm V-SAT / 150) × 10.
-            </p>
-          </>
+
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-bold text-slate-900 tabular-nums dark:text-slate-100">
+                      {entry.score}/{max} điểm
+                    </span>
+                    <span className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-700 tabular-nums dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                      {pct}%
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         )}
       </section>
     </div>

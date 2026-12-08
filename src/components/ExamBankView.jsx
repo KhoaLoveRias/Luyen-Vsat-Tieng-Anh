@@ -31,6 +31,7 @@ import {
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
 import MathText from './MathText';
 import QuestionMedia from './QuestionMedia';
+import ExamConstantsBanner from './ExamConstantsBanner';
 
 const SUBJECT_ICON_MAP = {
   Languages,
@@ -463,6 +464,9 @@ export default function ExamBankView({
             </div>
 
             <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto p-4 sm:p-6">
+              {selectedSubject?.examConstantsNote && (
+                <ExamConstantsBanner note={selectedSubject.examConstantsNote} />
+              )}
               {previewSections.length === 0 ? (
                 <p className="py-8 text-center text-xs font-bold text-[#777777] sm:text-sm">
                   Đề thi này chưa có phần câu hỏi chi tiết.

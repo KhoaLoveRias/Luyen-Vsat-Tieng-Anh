@@ -1,0 +1,819 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hoa-hoc-034",
+  "subjectId": "chemistry",
+  "subjectSlug": "hoa-hoc",
+  "examNumber": 34,
+  "code": "Đề 034",
+  "title": "Đề thi luyện tập V-SAT Hóa học 034",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "hh1_e034_01",
+        "id": "hoa-hoc-034-p1-q1",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 1,
+        "title": "Cấu tạo và hoạt động của pin điện hóa Galvani Zn – Ag",
+        "content": "Xét một pin điện hóa Galvani tạo bởi hai cặp oxi hóa – khử chuẩn $\\ce{Zn2+ / Zn}$ và $\\ce{Ag+ / Ag}$ ở $25^\\circ\\text{C}$ như sơ đồ bên dưới. Cho thế điện cực chuẩn: $E^\\circ_{\\text{Zn2+/Zn}} = -0{,}763\\text{ V}$ và $E^\\circ_{\\text{Ag+/Ag}} = +0{,}799\\text{ V}$. Giả sử trong quá trình pin phóng điện có $0{,}06\\text{ mol}$ electron dịch chuyển qua dây dẫn mạch ngoài.",
+        "image": "/exams/hoa-hoc/assets/galvani-hh1_e034_01.svg",
+        "imageCaption": "Sơ đồ cấu tạo pin điện hóa Zn – Ag ở điều kiện chuẩn.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Sức điện động chuẩn của pin điện hóa trên là $E^\\circ_{\\text{pin}} = 1{,}562\\text{ V}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$E^\\circ_{\\text{pin}} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}} = (+0{,}799) - (-0{,}763) = 1{,}562\\text{ V}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi pin hoạt động, dòng electron ở mạch ngoài dịch chuyển từ cực dương $\\ce{Ag}$ sang cực âm $\\ce{Zn}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Electron sinh ra tại cực âm (anode $\\ce{Zn}$) do quá trình oxi hóa nên dòng electron mạch ngoài luôn đi từ $\\ce{Zn}$ sang $\\ce{Ag}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi có $0{,}06\\text{ mol}$ electron truyền qua mạch ngoài, khối lượng thanh $\\ce{Ag}$ tăng thêm $6{,}48\\text{ g}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tại cathode, số mol $\\ce{Ag}$ bám lên là $\\frac{0{,}06}{1} = 0{,}06\\text{ mol}$, làm khối lượng thanh $\\ce{Ag}$ tăng thêm $6{,}48\\text{ g}$ (còn thanh $\\ce{Zn}$ giảm $1{,}95\\text{ g}$)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Phản ứng hóa học xảy ra trong pin là $\\ce{Zn + 2Ag+ -> Zn^{2+} + 2Ag}$ và cầu muối có vai trò dẫn trực tiếp dòng electron đi giữa hai cốc dung dịch.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Electron chỉ di chuyển qua dây dẫn mạch ngoài; cầu muối (chứa $\\ce{KCl}$ bão hòa) dẫn dòng ion để trung hòa điện tích hai dung dịch."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_02",
+        "id": "hoa-hoc-034-p1-q2",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 2,
+        "title": "Thí nghiệm xà phòng hóa chất béo tristearin trong phòng thí nghiệm",
+        "content": "Thực hiện thí nghiệm điều chế xà phòng như hình vẽ: cho $5\\text{ g}$ chất béo tristearin ($\\ce{(C17H35COO)3C3H5}$, $M = 890$) và $10\\text{ mL}$ dung dịch $\\ce{NaOH}$ $40\\%$ vào bát sứ, đun sôi nhẹ và khuấy đều liên tục, thỉnh thoảng nhỏ thêm vài giọt nước cất. Sau khoảng $10$ phút, để nguội rồi rót thêm dung dịch $\\ce{NaCl}$ bão hòa nóng.",
+        "image": "/exams/hoa-hoc/assets/saponif-hh1_e034_02.svg",
+        "imageCaption": "Bộ dụng cụ thực hành phản ứng xà phòng hóa tristearin bằng dung dịch NaOH.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Ở điều kiện thường, tristearin là chất rắn và không tan trong nước.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Chất béo không tan trong nước, nhẹ hơn nước; ở nhiệt độ thường tristearin ở thể rắn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Thêm dung dịch $\\ce{NaCl}$ bão hòa nóng giúp giảm độ tan của muối sodium stearate ($\\ce{C17H35COONa}$) và tăng khối lượng riêng lớp nước, làm xà phòng tách nổi lên trên.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Hiện tượng tách muối (salting out) nhờ dung dịch $\\ce{NaCl}$ bão hòa giúp dễ dàng tách lớp muối xà phòng rắn nổi trên bề mặt."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Sản phẩm hữu cơ thu được sau xà phòng hóa tristearin gồm muối sodium stearate và ethylene glycol ($\\ce{C2H4(OH)2}$).",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Chất béo là triester của acid béo với glycerol ($\\ce{C3H5(OH)3}$), không phải ethylene glycol."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong suốt quá trình đun sôi, tuyệt đối không được nhỏ thêm nước cất vào bát sứ vì nước sẽ làm dừng phản ứng xà phòng hóa.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Cần thỉnh thoảng bổ sung vài giọt nước cất để bù lượng nước bay hơi, giữ hỗn hợp không bị cạn khô để phản ứng thủy phân diễn ra liên tục."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_03",
+        "id": "hoa-hoc-034-p1-q3",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 3,
+        "title": "Ăn mòn điện hóa học hợp kim thép và bảo vệ trụ cầu cảng bằng thép bằng Zn",
+        "content": "Để chống ăn mòn cho trụ cầu cảng bằng thép (hợp kim của $\\ce{Fe}$ và $\\ce{C}$) trong môi trường nước mặn ven biển, kĩ sư gắn các khối kim loại $\\ce{Zn}$ nặng $18\\text{ kg}$ lên bề mặt kết cấu thép. Cho thế điện cực chuẩn: $E^\\circ_{\\text{Zn2+/Zn}} = -0{,}763\\text{ V}$, $E^\\circ_{\\text{Fe2+/Fe}} = -0{,}44\\text{ V}$ và $E^\\circ_{\\text{Sn2+/Sn}} = -0{,}138\\text{ V}$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Trong hệ bảo vệ $\\ce{Zn - Fe}$, dòng electron dịch chuyển từ trụ cầu cảng bằng thép sang khối $\\ce{Zn}$ qua lớp tiếp xúc kim loại.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Electron luôn đi từ cực âm (kim loại khử mạnh hơn là $\\ce{Zn}$) sang cực dương (trụ cầu cảng bằng thép chứa $\\ce{Fe}$)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Việc gắn khối $\\ce{Zn}$ là phương pháp bảo vệ điện hóa bằng kim loại hi sinh vì $E^\\circ_{\\text{Zn2+/Zn}} < E^\\circ_{\\text{Fe2+/Fe}}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Do $\\ce{Zn}$ có tính khử mạnh hơn $\\ce{Fe}$, $\\ce{Zn}$ trở thành anode bị ăn mòn thay cho thép."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi chưa gắn khối $\\ce{Zn}$, trụ cầu cảng bằng thép tiếp xúc với nước mặn ven biển bị ăn mòn điện hóa học trong đó sắt đóng vai trò cực dương (cathode) nên được bảo vệ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Trong pin điện hóa $\\ce{Fe - C}$, $\\ce{Fe}$ bị oxi hóa ($\\ce{Fe -> Fe^{2+} + 2e}$) nên đóng vai trò anode (cực âm) và bị ăn mòn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nếu thay khối $\\ce{Zn}$ bằng tấm $\\ce{Sn}$ thì trụ cầu cảng bằng thép sẽ được bảo vệ điện hóa tốt hơn nữa.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Vì $E^\\circ_{\\text{Sn2+/Sn}} > E^\\circ_{\\text{Fe2+/Fe}}$, gắn $\\ce{Sn}$ khiến $\\ce{Fe}$ trở thành anode và bị ăn mòn nhanh hơn."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_04",
+        "id": "hoa-hoc-034-p1-q4",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 4,
+        "title": "Phức chất vuông phẳng cisplatin và phức chất bát diện của cobalt",
+        "content": "Phức chất vuông phẳng cisplatin $\\ce{[PtCl2(NH3)2]}$ được dùng phổ biến trong hóa trị ung thư. Trong khi đó, dung dịch muối $\\ce{CoCl2}$ ($Z_{\\text{Co}} = 27$) chứa phức bát diện $\\ce{[Co(H2O)6]^{2+}}$ màu hồng nhạt; khi thêm $\\ce{HCl}$ đặc chuyển sang phức tứ diện $\\ce{[CoCl4]^{2-}}$ màu xanh lam. (Thí nghiệm khảo sát với dung dịch nồng độ $0{,}15\\text{ M}$ ở $300\\text{ K}$).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Cấu hình electron ở trạng thái cơ bản của nguyên tử $\\ce{Co}$ ($Z = 27$) là $[\\text{Ar}]3d^54s^2$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Với $Z = 27$ ($18 + 9$), cấu hình electron chuẩn của $\\ce{Co}$ là $[\\text{Ar}]3d^74s^2$ (còn $[\\text{Ar}]3d^54s^2$ là của $\\ce{Mn}$)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Sự đổi màu khi thêm $\\ce{HCl}$ đặc vào dung dịch $\\ce{CoCl2}$ là kết quả của cân bằng thế phối tử $\\ce{H2O}$ bằng $\\ce{Cl-}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Cân bằng $\\ce{[Co(H2O)6]^{2+} + 4Cl- <=> [CoCl4]^{2-} + 6H2O}$ chuyển dịch sang phải khi tăng $[\\ce{Cl-}]$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phức chất $\\ce{[CoCl4]^{2-}}$ có số phối trí bằng $6$ và là cation phức mang điện tích dương.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$\\ce{[CoCl4]^{2-}}$ có $4$ phối tử $\\ce{Cl-}$ (số phối trí $4$) và mang điện tích $-2$ (anion phức)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong phức chất trung hòa $\\ce{[PtCl2(NH3)2]}$, số oxi hóa của nguyên tử trung tâm $\\ce{Pt}$ là $+2$ và số phối trí bằng $4$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$x + 2(-1) + 2(0) = 0 \\Rightarrow x = +2$; có $4$ phối tử đơn càng gắn trực tiếp với $\\ce{Pt^{2+}}$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_05",
+        "id": "hoa-hoc-034-p1-q5",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 5,
+        "title": "Quy trình Solvay sản xuất sodium hydrogencarbonate và soda trong công nghiệp",
+        "content": "Sơ đồ dưới đây mô tả các công đoạn chính của quy trình Solvay sản xuất $\\ce{NaHCO3}$ và $\\ce{Na2CO3}$ từ muối ăn ($\\ce{NaCl}$), đá vôi ($\\ce{CaCO3}$) và ammonia ($\\ce{NH3}$). Ở công đoạn nung, người ta nhiệt phân $37{,}8\\text{ kg}$ $\\ce{NaHCO3}$ nguyên chất với hiệu suất đạt $80\\%$.",
+        "image": "/exams/hoa-hoc/assets/solvay-hh1_e034_05.svg",
+        "imageCaption": "Sơ đồ tóm tắt quy trình Solvay sản xuất soda công nghiệp.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Trong tháp carbonate hóa, $\\ce{NaHCO3}$ kết tinh tách khỏi dung dịch nhờ độ tan thấp hơn nhiều so với $\\ce{NH4Cl}$ và $\\ce{NaCl}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Phản ứng $\\ce{NaCl + NH3 + CO2 + H2O <=> NaHCO3 v + NH4Cl}$ thuận lợi nhờ $\\ce{NaHCO3}$ ít tan nên tách ra khỏi dung dịch."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong quy trình Solvay, khí $\\ce{NH3}$ không thể tái sinh từ dung dịch $\\ce{NH4Cl}$ nên bị thải bỏ hoàn toàn sau mỗi mẻ sản xuất.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Khí $\\ce{NH3}$ được tái sinh gần như hoàn toàn theo $\\ce{2NH4Cl + Ca(OH)2 -> CaCl2 + 2NH3 ^ + 2H2O}$ rồi đưa tuần hoàn lại tháp."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phản ứng nhiệt phân $\\ce{NaHCO3}$ thành $\\ce{Na2CO3}$ thuộc loại phản ứng oxi hóa – khử vì giải phóng khí $\\ce{CO2}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Số oxi hóa của các nguyên tố ($\\ce{Na}$: $+1$, $\\ce{H}$: $+1$, $\\ce{C}$: $+4$, $\\ce{O}$: $-2$) đều không thay đổi nên không phải phản ứng oxi hóa – khử."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Khối lượng soda ($\\ce{Na2CO3}$) thực tế thu được khi nung $37{,}8\\text{ kg}$ $\\ce{NaHCO3}$ ở hiệu suất $80\\%$ là $38{,}16\\text{ kg}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Theo $\\ce{2NaHCO3 ->[t^\\circ] Na2CO3 + CO2 + H2O}$, $m_{\\text{Na}_2\\text{CO}_3} = \\frac{37{,}8}{84} \\cdot \\frac{1}{2} \\cdot 106 \\cdot 0{,}8 = 19{,}08\\text{ kg}$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_06",
+        "id": "hoa-hoc-034-p1-q6",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 6,
+        "title": "Cấu tạo, hệ số polymer hóa của PMMA và phân loại vật liệu polymer",
+        "content": "Một mẫu vật liệu polymer poly(methyl methacrylate) (PMMA, công thức $\\ce{(-CH2-C(CH3)(COOCH3)-)_n}$) có phân tử khối trung bình là $240\\,000\\text{ amu}$. Trong công nghiệp vật liệu, bên cạnh chất dẻo nhiệt dẻo còn có nhựa nhiệt rắn poly(phenol-formaldehyde) (PPF) và cao su lưu hóa.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nhựa nhiệt rắn PPF (bakelite) có cấu trúc mạch không phân nhánh nên dễ dàng nấu chảy tái chế nhiều lần.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "PPF nhiệt rắn có cấu trúc mạng không gian nên không nóng chảy và không thể tái chế bằng phương pháp nấu chảy."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Vật liệu PMMA có thể được điều chế bằng phản ứng trùng hợp từ monomer methyl methacrylate ($\\ce{CH2=C(CH3)COOCH3}$).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Poly(methyl methacrylate) được tổng hợp theo phương pháp trùng hợp từ monomer tương ứng $\\ce{CH2=C(CH3)COOCH3}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Quá trình lưu hóa cao su tạo các cầu nối disulfide ($\\ce{-S-S-}$) nối các mạch polymer thành mạng lưới không gian (phản ứng tăng mạch).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Cầu nối $-\\text{S}-\\text{S}-$ giúp cao su lưu hóa đàn hồi tốt hơn, bền nhiệt và khó mài mòn hơn cao su thường."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hệ số polymer hóa trung bình $n$ của mẫu PMMA trên bằng $2400$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Phân tử khối một mắt xích là $100\\text{ amu}$, nên $n = \\frac{240000}{100} = 2400$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_07",
+        "id": "hoa-hoc-034-p1-q7",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 7,
+        "title": "Sơ đồ điều chế aniline từ benzene và tính chất của arylamine bậc một",
+        "content": "Trong công nghiệp hóa dược và phẩm nhuộm, aniline ($\\ce{C6H5NH2}$, $M = 93$) được tổng hợp theo sơ đồ: $\\ce{C6H6 ->[HNO3/H2SO4] C6H5NO2 ->[Fe/HCl] C6H5NH3Cl ->[NaOH] C6H5NH2}$. Thực hiện khử $12{,}3\\text{ g}$ nitrobenzene ($\\ce{C6H5NO2}$, $M = 123$) với hiệu suất tổng thể đạt $85\\%$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Aniline là arylamine bậc một vì có một nhóm $\\ce{-NH2}$ gắn trực tiếp vào nguyên tử carbon của vòng benzene.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Công thức $\\ce{C6H5NH2}$ có $1$ nguyên tử H của $\\ce{NH3}$ bị thay thế bởi gốc phenyl nên là amine bậc một."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi cho aniline tác dụng với hỗn hợp $\\ce{NaNO2}$ và $\\ce{HCl}$ ở nhiệt độ thấp ($0 - 5^\\circ\\text{C}$) thu được muối diazonium ($\\ce{[C6H5N2]+Cl-}$).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Arylamine bậc một phản ứng với nitrous acid ($\\ce{HNO2}$) ở $0 - 5^\\circ\\text{C}$ tạo muối diazonium dùng tổng hợp phẩm nhuộm azo."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khối lượng aniline thu được từ $12{,}3\\text{ g}$ nitrobenzene ở hiệu suất $85\\%$ là $9{,}3\\text{ g}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$n_{\\text{C}_6\\text{H}_5\\text{NO}_2} = 0{,}1\\text{ mol} \\Rightarrow m_{\\text{aniline}} = 0{,}1 \\cdot 93 \\cdot 0{,}85 = 7{,}91\\text{ g}$ (giá trị nêu trên chưa nhân hiệu suất)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ở giai đoạn cuối của sơ đồ điều chế, thêm dung dịch $\\ce{NaOH}$ nhằm mục đích hòa tan hoàn toàn aniline thành muối tan.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Dung dịch $\\ce{NaOH}$ dùng để trung hòa muối $\\ce{C6H5NH3Cl}$ và đẩy base yếu hơn là $\\ce{C6H5NH2}$ tách ra khỏi dung dịch."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_08",
+        "id": "hoa-hoc-034-p1-q8",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 8,
+        "title": "Cấu tạo peptide Gly-Ala-Val, phản ứng màu biuret và thủy phân hoàn toàn",
+        "content": "Xét peptide mạch hở X có công thức cấu tạo $\\ce{Gly-Ala-Val}$ (cho $M_{\\text{Gly}} = 75$, $M_{\\text{Ala}} = 89$, $M_{\\text{Val}} = 117$). Thủy phân hoàn toàn $24{,}5\\text{ g}$ X trong dung dịch $\\ce{NaOH}$ vừa đủ, đun nóng, cô cạn cẩn thận thu được hỗn hợp muối khan.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Số mol $\\ce{NaOH}$ đã phản ứng với $24{,}5\\text{ g}$ X là $0{,}2\\text{ mol}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Do mỗi gốc Gly, Ala, Val có đúng $1$ nhóm $\\ce{-NH2}$ và $1$ nhóm $\\ce{-COOH}$ nên $n_{\\text{NaOH}} = 3 n_X = 0{,}3\\text{ mol}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Dung dịch của $\\ce{Gly-Ala-Val}$ tác dụng với $\\ce{Cu(OH)2}$ trong môi trường kiềm tạo phức màu tím đặc trưng (phản ứng màu biuret).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Peptide có từ $2$ liên kết peptide trở lên (từ tripeptide trở lên) đều cho phản ứng màu biuret tạo phức màu tím."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phân tử $\\ce{Gly-Ala-Val}$ chứa $3$ liên kết peptide ($\\ce{-CO-NH-}$), có amino acid đầu N là Val và đầu C là Gly.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Peptide tạo từ $3$ gốc $\\alpha$-amino acid chỉ chứa $2$ liên kết peptide; đầu N ở bên trái (Gly) và đầu C ở bên phải (Val)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Tổng khối lượng muối khan thu được sau thủy phân hoàn toàn $24{,}5\\text{ g}$ X là $34{,}7\\text{ g}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$M_X = 245 \\Rightarrow n_X = 0{,}1\\text{ mol}$. Bảo toàn khối lượng cho $\\ce{X + 3NaOH -> Muối + H2O}$: $m_{\\text{muối}} = 24{,}5 + 3 \\cdot 0{,}1 \\cdot 40 - 0{,}1 \\cdot 18 = 34{,}7\\text{ g}$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e034_09",
+        "id": "hoa-hoc-034-p1-q9",
+        "examId": "hoa-hoc-034",
+        "kind": "problem",
+        "number": 9,
+        "title": "Cân bằng hóa học, hằng số cân bằng Kc và nguyên lí Le Chatelier",
+        "content": "Xét hệ cân bằng hóa học thuận nghịch trong bình kín ở nhiệt độ khoảng $450^\\circ\\text{C}$:\n$$\\ce{C(s) + H2O(g) <=> CO(g) + H2(g)} \\qquad \\Delta_r H^\\circ_{298} = +131{,}3\\text{ kJ}$$",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Thêm chất xúc tác thích hợp vào hệ sẽ làm tăng mạnh giá trị hằng số cân bằng $K_C$ và làm cân bằng chuyển dịch hẳn sang chiều thuận.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Chất xúc tác làm tăng tốc độ phản ứng thuận và nghịch như nhau, không làm thay đổi $K_C$ và không làm chuyển dịch cân bằng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Biểu thức hằng số cân bằng nồng độ của hệ phản ứng trên là $K_C = \\dfrac{[\\ce{CO}][\\ce{H2}]}{[\\ce{H2O}]}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Hằng số $K_C$ bằng tích nồng độ sản phẩm chia tích nồng độ chất đầu (chất rắn nguyên chất không xuất hiện trong biểu thức $K_C$)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi giảm áp suất chung của hệ ở nhiệt độ không đổi, cân bằng luôn chuyển dịch theo chiều nghịch.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tổng số mol khí vế trái là $1$, vế phải là $2$; tăng áp suất (không phải giảm áp suất) mới làm cân bằng chuyển dịch theo chiều nghịch."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Phản ứng thuận là phản ứng thu nhiệt vì $\\Delta_r H^\\circ_{298} > 0$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Phản ứng có $\\Delta_r H^\\circ_{298} = +131{,}3\\text{ kJ}$ nên chiều thuận thu nhiệt."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "hh2_e034_01",
+        "id": "hoa-hoc-034-p2-c1",
+        "examId": "hoa-hoc-034",
+        "title": "Thí nghiệm phản ứng thế và ăn mòn điện hóa học cặp kim loại Zn – Cu",
+        "instruction": "Đọc thông tin thí nghiệm điện hóa học dưới đây để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "paragraphs": [
+          "Trong phòng thí nghiệm, học sinh ngâm một lá kim loại $\\ce{Zn}$ sạch có khối lượng ban đầu $25\\text{ g}$ vào cốc chứa $150\\text{ mL}$ dung dịch $\\ce{CuSO4}$ nồng độ $0{,}2\\text{ M}$ ở $25^\\circ\\text{C}$. Sau một thời gian, một lớp kim loại $\\ce{Cu}$ tách ra bám lên bề mặt lá $\\ce{Zn}$, tạo nên vô số pin điện hóa vi mô ngay trên bề mặt kim loại. Cho biết thế điện cực chuẩn: $E^\\circ_{\\text{Zn2+/Zn}} = -0{,}763\\text{ V}$ và $E^\\circ_{\\text{Cu2+/Cu}} = +0{,}34\\text{ V}$."
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "hoa-hoc-034-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Sau khi lớp kim loại $\\ce{Cu}$ bám trực tiếp lên bề mặt lá $\\ce{Zn}$ trong dung dịch điện li $\\ce{CuSO4}$, kiểu ăn mòn nào xảy ra trên lá kim loại $\\ce{Zn}$?",
+            "options": {
+              "A": "Không xảy ra ăn mòn vì thế điện cực chuẩn $E^\\circ_{\\text{Zn2+/Zn}} > E^\\circ_{\\text{Cu2+/Cu}}$.",
+              "B": "Ăn mòn điện hóa học trong đó $\\ce{Zn}$ đóng vai trò cực âm (anode) bị oxi hóa và $\\ce{Cu}$ đóng vai trò cực dương (cathode).",
+              "C": "Ăn mòn điện hóa học trong đó $\\ce{Cu}$ đóng vai trò cực âm (anode) bị tan ra trước.",
+              "D": "Chỉ xảy ra ăn mòn hóa học đơn thuần vì $\\ce{Zn}$ và $\\ce{Cu}$ không tiếp xúc trực tiếp với nhau."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Hệ thỏa mãn đủ $3$ điều kiện ăn mòn điện hóa: hai điện cực khác bản chất ($\\ce{Zn}$, $\\ce{Cu}$), tiếp xúc trực tiếp và cùng nhúng trong dung dịch điện li. Do $E^\\circ_{\\text{Zn2+/Zn}} < E^\\circ_{\\text{Cu2+/Cu}}$, $\\ce{Zn}$ là anode bị oxi hóa."
+          },
+          {
+            "id": "hoa-hoc-034-p2-q11",
+            "number": 11,
+            "type": "detail",
+            "question": "Nếu ghép cặp điện cực $\\ce{Zn2+ / Zn}$ và $\\ce{Cu2+ / Cu}$ thành một pin Galvani ở điều kiện chuẩn ($25^\\circ\\text{C}$), sức điện động chuẩn $E^\\circ_{\\text{pin}}$ bằng bao nhiêu?",
+            "options": {
+              "A": "$1{,}103\\text{ V}$",
+              "B": "$0{,}423\\text{ V}$",
+              "C": "$1{,}655\\text{ V}$",
+              "D": "$0{,}903\\text{ V}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "$E^\\circ_{\\text{pin}} = E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}} = (+0{,}34) - (-0{,}763) = 1{,}103\\text{ V}$."
+          },
+          {
+            "id": "hoa-hoc-034-p2-q12",
+            "number": 12,
+            "type": "inference",
+            "question": "Giả sử toàn bộ kim loại $\\ce{Cu}$ sinh ra đều bám hết vào lá $\\ce{Zn}$ và hiệu suất chuyển hóa muối $\\ce{CuSO4}$ đạt $75\\%$. Sau thí nghiệm, sấy khô và cân lại lá kim loại thì khối lượng của lá kim loại bằng bao nhiêu?",
+            "options": {
+              "A": "$25{,}02\\text{ g}$",
+              "B": "$24{,}97\\text{ g}$",
+              "C": "$24{,}98\\text{ g}$",
+              "D": "$26{,}44\\text{ g}$"
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Số mol muối phản ứng: $n = 0{,}2 \\cdot 0{,}15 \\cdot 0{,}75 = 0{,}0225\\text{ mol}$. Theo $\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$: $m_{\\text{Cu bám}} = 1{,}44\\text{ g}$, $m_{\\text{Zn tan}} = 1{,}462\\text{ g}$. Vậy khối lượng lá kim loại sau thí nghiệm là $25 + (-0{,}022) \\approx 24{,}98\\text{ g}$."
+          }
+        ]
+      },
+      {
+        "code": "hh2_e034_02",
+        "id": "hoa-hoc-034-p2-c2",
+        "examId": "hoa-hoc-034",
+        "title": "Công nghệ điện phân muối ăn xử lí và khử trùng nước bể bơi",
+        "instruction": "Đọc thông tin và quan sát sơ đồ hệ thống điện phân muối ăn dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
+        "paragraphs": [
+          "Hệ thống điện phân muối ăn xử lí nước cho bể bơi kích thước $25\\text{ m} \\times 12\\text{ m} \\times 2\\text{ m}$ vận hành bằng cách hòa tan $\\ce{NaCl}$ nồng độ thấp ($4\\text{ g/L}$) rồi dẫn nước qua buồng điện phân không màng ngăn. Dung dịch $\\ce{NaClO}$ sinh ra thủy phân tạo $\\ce{HOCl}$ tiêu diệt vi khuẩn, rêu tảo an toàn khi duy trì $\\text{pH} = 7{,}2 - 7{,}6$."
+        ],
+        "image": "/exams/hoa-hoc/assets/pool-elec-hh2_e034_02.svg",
+        "imageCaption": "Sơ đồ chu trình điện phân muối ăn xử lí nước bể bơi.",
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "hoa-hoc-034-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Trong buồng điện phân dung dịch $\\ce{NaCl}$ không có màng ngăn của hệ thống khử trùng nước bể bơi, phương trình hóa học tổng quát tạo chất diệt khuẩn là:",
+            "options": {
+              "A": "$\\ce{2NaCl ->[\\text{đpdd, không màng ngăn}] 2Na + Cl2 ^}$",
+              "B": "$\\ce{2NaCl + 2H2O ->[\\text{đpdd, không màng ngăn}] 2Na + Cl2 ^ + O2 ^}$",
+              "C": "$\\ce{NaCl + H2O ->[\\text{đpdd, không màng ngăn}] NaOH + HCl}$",
+              "D": "$\\ce{NaCl + H2O ->[\\text{đpdd, không màng ngăn}] NaClO + H2 ^}$"
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Điện phân dung dịch $\\ce{NaCl}$ không màng ngăn làm $\\ce{Cl2}$ (ở anode) tác dụng ngay với $\\ce{NaOH}$ (ở cathode) tạo nước Javel chứa $\\ce{NaClO}$."
+          },
+          {
+            "id": "hoa-hoc-034-p2-q14",
+            "number": 14,
+            "type": "inference",
+            "question": "Trong nước bể bơi, ion $\\ce{ClO-}$ tồn tại cân bằng $\\ce{ClO- + H2O <=> HOCl + OH-}$, trong đó phân tử $\\ce{HOCl}$ diệt khuẩn mạnh hơn nhiều so với ion $\\ce{ClO-}$. Nếu $\\text{pH}$ nước bể bơi tăng cao bất thường ($\\text{pH} > 8{,}2$) thì điều gì xảy ra?",
+            "options": {
+              "A": "Cân bằng chuyển dịch theo chiều thuận tạo thêm nhiều $\\ce{HOCl}$ giúp diệt khuẩn nhanh hơn.",
+              "B": "Toàn bộ $\\ce{NaClO}$ bị khử thành kim loại $\\ce{Na}$ nổi lên mặt nước.",
+              "C": "Cân bằng chuyển dịch theo chiều nghịch làm giảm tỉ lệ $\\ce{HOCl}$, khiến hiệu quả khử trùng nước bể bơi giảm mạnh.",
+              "D": "Hiệu quả khử trùng không đổi vì nồng độ $\\ce{OH-}$ không ảnh hưởng đến cân bằng trên."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Khi $\\text{pH}$ tăng, $[\\text{OH}^-]$ tăng làm cân bằng chuyển dịch sang trái (chiều nghịch), giảm nồng độ $\\ce{HOCl}$."
+          },
+          {
+            "id": "hoa-hoc-034-p2-q15",
+            "number": 15,
+            "type": "detail",
+            "question": "Một bể bơi hình hộp chữ nhật có chiều dài $25\\text{ m}$, chiều rộng $12\\text{ m}$ và mực nước sâu trung bình $2\\text{ m}$. Để đạt nồng độ muối ban đầu $4\\text{ g/L}$ cho máy điện phân hoạt động ổn định, khối lượng muối ăn tinh khiết ($\\ce{NaCl}$) tối thiểu cần hòa tan vào bể là bao nhiêu?",
+            "options": {
+              "A": "$2400\\text{ kg}$",
+              "B": "$1200\\text{ kg}$",
+              "C": "$4800\\text{ kg}$",
+              "D": "$2700\\text{ kg}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Thể tích nước trong bể: $V = 25 \\cdot 12 \\cdot 2 = 600\\text{ m}^3$. Nồng độ $4\\text{ g/L} = 4\\text{ kg/m}^3$. Khối lượng $\\ce{NaCl}$ cần hòa tan: $m = 600 \\cdot 4 = 2400\\text{ kg}$."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "hh3_e034_01",
+        "id": "hoa-hoc-034-p3-q16",
+        "examId": "hoa-hoc-034",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Xét chuỗi chuyển hóa: thủy phân $324\\text{ g}$ tinh bột thành glucose (hiệu suất $60\\%$), sau đó lên men toàn bộ lượng glucose đó thành ethanol và khí $\\ce{CO2}$ (hiệu suất lên men $100\\%$, thể tích khí đo ở đkc $24{,}79\\text{ L/mol}$). Ghép mỗi nội dung ở Cột I (1–4) với đáp án đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Enzyme trong nước bọt người xúc tác bước đầu thủy phân tinh bột",
+            "correctAnswer": "B",
+            "explanationVi": "Amylase trong nước bọt cắt liên kết $\\alpha$-1,4-glycoside trong tinh bột."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Khối lượng glucose thu được khi thủy phân $324\\text{ g}$ tinh bột (hiệu suất $60\\%$)",
+            "correctAnswer": "A",
+            "explanationVi": "$n_{\\text{C}_6\\text{H}_{10}\\text{O}_5} = 2\\text{ mol} \\Rightarrow m_{\\text{glucose}} = 2 \\cdot 180 \\cdot 0{,}6 = 216\\text{ g}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Thể tích khí $\\ce{CO2}$ (đkc) thoát ra khi lên men toàn bộ lượng glucose trên",
+            "correctAnswer": "E",
+            "explanationVi": "$n_{\\text{CO}_2} = 2 n_{\\text{glucose}} = 2{,}4\\text{ mol} \\Rightarrow V = 59{,}5\\text{ L}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Thành phần của nhiên liệu sinh học xăng E5",
+            "correctAnswer": "F",
+            "explanationVi": "Xăng E5 giúp tận dụng nguyên liệu tái tạo và giảm phát thải khí thải độc hại."
+          }
+        ],
+        "options": {
+          "A": "$216\\text{ g}$",
+          "B": "Enzyme amylase",
+          "C": "$360\\text{ g}$",
+          "D": "Enzyme lipase chuyên thủy phân chất béo",
+          "E": "$59{,}5\\text{ L}$",
+          "F": "Chứa $5\\%$ thể tích ethanol sinh học và $95\\%$ thể tích xăng khoáng"
+        },
+        "distractors": "C (là khối lượng glucose ở hiệu suất 100%) và D (lipase không thủy phân tinh bột) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e034_02",
+        "id": "hoa-hoc-034-p3-q17",
+        "examId": "hoa-hoc-034",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Phèn chua có công thức $\\ce{KAl(SO4)2.12H2O}$ ($M = 474$) được dùng rộng rãi để làm trong nước đục và cầm màu nhuộm vải. Xét một mẫu tinh thể phèn chua tinh khiết nặng $142{,}2\\text{ g}$. Ghép mỗi nội dung ở Cột I (1–4) với thông tin đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Cơ chế làm trong nước đục của phèn chua",
+            "correctAnswer": "E",
+            "explanationVi": "Phản ứng $\\ce{Al^{3+} + 3H2O <=> Al(OH)3 v + 3H+}$ sinh keo $\\ce{Al(OH)3}$ hấp phụ chất bẩn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Môi trường của dung dịch phèn chua trong nước",
+            "correctAnswer": "D",
+            "explanationVi": "Dung dịch phèn chua có vị chát và làm quỳ tím chuyển màu đỏ nhạt."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Phần trăm khối lượng nước kết tinh trong tinh thể $\\ce{KAl(SO4)2.12H2O}$",
+            "correctAnswer": "F",
+            "explanationVi": "$\\%m_{\\text{H}_2\\text{O}} = \\frac{12 \\cdot 18}{474} \\cdot 100\\% \\approx 45{,}57\\%$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Khối lượng nước kết tinh có trong $142{,}2\\text{ g}$ tinh thể phèn chua",
+            "correctAnswer": "A",
+            "explanationVi": "$n_{\\text{phèn}} = \\frac{142{,}2}{474} = 0{,}3\\text{ mol} \\Rightarrow m_{\\text{H}_2\\text{O}} = 0{,}3 \\cdot 216 = 64{,}8\\text{ g}$."
+          }
+        ],
+        "options": {
+          "A": "$64{,}8\\text{ g}$",
+          "B": "$77{,}4\\text{ g}$",
+          "C": "Môi trường base mạnh ($\\text{pH} > 11$) do ion $\\ce{K+}$ thủy phân",
+          "D": "Môi trường acid ($\\text{pH} < 7$) do ion $\\ce{Al^{3+}}$ thủy phân giải phóng $\\ce{H+}$",
+          "E": "Ion $\\ce{Al^{3+}}$ thủy phân tạo kết tủa keo $\\ce{Al(OH)3}$ kéo theo hạt cặn lơ lửng lắng xuống",
+          "F": "$45{,}57\\%$"
+        },
+        "distractors": "B (là khối lượng muối khan KAl(SO₄)₂, không phải khối lượng nước kết tinh) và C (ion K⁺ không bị thủy phân; ion Al³⁺ thủy phân tạo môi trường acid) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e034_03",
+        "id": "hoa-hoc-034-p3-q18",
+        "examId": "hoa-hoc-034",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Phản ứng nhiệt nhôm giữa bột $\\ce{Al}$ và $\\ce{Fe2O3}$ dùng để hàn đường ray xe lửa. Xét hỗn hợp nhiệt nhôm vừa đủ chứa $224\\text{ g}$ $\\ce{Fe2O3}$ (hiệu suất $100\\%$). Ghép mỗi nội dung ở Cột I (1–4) với đáp án đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Phương trình hóa học của phản ứng nhiệt nhôm hàn đường ray",
+            "correctAnswer": "E",
+            "explanationVi": "Nhôm khử sắt(III) oxide ở nhiệt độ cao tạo sắt nóng chảy và aluminium oxide."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Đặc điểm nhiệt năng của phản ứng nhiệt nhôm",
+            "correctAnswer": "D",
+            "explanationVi": "Nhiệt tỏa ra rất lớn làm sắt sinh ra ở trạng thái lỏng chảy kín khe hàn."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Khối lượng bột nhôm ($\\ce{Al}$) cần dùng vừa đủ với $224\\text{ g}$ $\\ce{Fe2O3}$",
+            "correctAnswer": "F",
+            "explanationVi": "$n_{\\text{Fe}_2\\text{O}_3} = 1{,}4\\text{ mol} \\Rightarrow n_{\\text{Al}} = 2{,}8\\text{ mol} \\Rightarrow m_{\\text{Al}} = 75{,}6\\text{ g}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Khối lượng sắt nóng chảy ($\\ce{Fe}$) tạo thành sau phản ứng",
+            "correctAnswer": "A",
+            "explanationVi": "$n_{\\text{Fe}} = 2 n_{\\text{Fe}_2\\text{O}_3} = 2{,}8\\text{ mol} \\Rightarrow m_{\\text{Fe}} = 156{,}8\\text{ g}$."
+          }
+        ],
+        "options": {
+          "A": "$156{,}8\\text{ g}$",
+          "B": "Thu nhiệt mạnh nên cần cấp điện liên tục trong lúc hàn",
+          "C": "$37{,}8\\text{ g}$",
+          "D": "Tỏa nhiệt rất mạnh, tạo nhiệt độ trên $2500^\\circ\\text{C}$ làm nóng chảy sắt",
+          "E": "$\\ce{2Al + Fe2O3 ->[t^\\circ] Al2O3 + 2Fe}$",
+          "F": "$75{,}6\\text{ g}$"
+        },
+        "distractors": "B (sai vì phản ứng nhiệt nhôm tự tỏa nhiệt rất mạnh) và C (nhầm tỉ lệ mol Al : Fe₂O₃ là 1 : 1) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e034_04",
+        "id": "hoa-hoc-034-p3-q19",
+        "examId": "hoa-hoc-034",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Xét ảnh hưởng của liên kết hydrogen và tương tác van der Waals đến tính chất vật lí các chất (tại nghiên cứu cấu trúc phân tử ở áp suất khí quyển). Ghép mỗi hiện tượng ở Cột I (1–4) với lời giải thích hóa học đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Nước ($\\ce{H2O}$, $M=18$) sôi ở $100^\\circ\\text{C}$, cao hơn nhiều so với $\\ce{H2S}$ ($M=34$, sôi ở $-60^\\circ\\text{C}$)",
+            "correctAnswer": "B",
+            "explanationVi": "Độ âm điện lớn và kích thước nhỏ của nguyên tử O giúp $\\ce{H2O}$ tạo liên kết hydrogen mạnh."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Nhiệt độ sôi các halogen tăng dần: $\\ce{F2} < \\ce{Cl2} < \\ce{Br2} < \\ce{I2}$",
+            "correctAnswer": "A",
+            "explanationVi": "Các đơn chất halogen không phân cực nên nhiệt độ sôi phụ thuộc chủ yếu vào tương tác van der Waals."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Ethanol ($\\ce{C2H5OH}$) tan vô hạn trong nước, còn dimethyl ether ($\\ce{CH3OCH3}$) ít tan",
+            "correctAnswer": "D",
+            "explanationVi": "Đồng phân ethanol có H linh động nên tạo liên kết hydrogen tốt với nước hơn dimethyl ether."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "So sánh nhiệt độ sôi của ethyl acetate ($\\ce{CH3COOC2H5}$, $M=88$) và butanoic acid ($\\ce{C3H7COOH}$, $M=88$)",
+            "correctAnswer": "C",
+            "explanationVi": "Ester không có nguyên tử H gắn trực tiếp với O nên không tạo liên kết hydrogen giữa các phân tử."
+          }
+        ],
+        "options": {
+          "A": "Số electron và khối lượng phân tử tăng làm tương tác van der Waals tăng mạnh",
+          "B": "Các phân tử $\\ce{H2O}$ tạo mạng lưới liên kết hydrogen liên phân tử bền vững",
+          "C": "Butanoic acid sôi cao hơn nhiều ($164^\\circ\\text{C} > 77^\\circ\\text{C}$) vì có liên kết hydrogen liên phân tử còn ester không có",
+          "D": "Ethanol có nhóm $-\\text{OH}$ tạo được liên kết hydrogen bền với các phân tử nước",
+          "E": "Do $\\ce{H2O}$ là hợp chất ion có mạng tinh thể ion rất bền",
+          "F": "Do bán kính nguyên tử halogen giảm dần từ $\\ce{F}$ đến $\\ce{I}$"
+        },
+        "distractors": "E (nước là hợp chất cộng hóa trị phân cực, không phải hợp chất ion) và F (ngược lại, bán kính nguyên tử tăng dần từ F đến I) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e034_05",
+        "id": "hoa-hoc-034-p3-q20",
+        "examId": "hoa-hoc-034",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Xét các vật liệu polymer, tơ sợi và cao su trong công nghiệp (cho biết một mẫu PMMA có phân tử khối trung bình $120\\,000\\text{ amu}$). Ghép mỗi nội dung ở Cột I (1–4) với thông tin tương ứng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Tơ cellulose acetate (và tơ viscose)",
+            "correctAnswer": "D",
+            "explanationVi": "Cellulose thiên nhiên được ester hóa với acetic anhydride tạo tơ cellulose acetate."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Tơ nylon-6,6",
+            "correctAnswer": "A",
+            "explanationVi": "Phản ứng trùng ngưng giữa hai monomer 6 carbon tạo mạch polyamide và tách phân tử nước."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Quá trình lưu hóa cao su thiên nhiên (polyisoprene) bằng lưu huỳnh",
+            "correctAnswer": "B",
+            "explanationVi": "Cao su lưu hóa tăng mạnh độ bền cơ học, chống mài mòn và bền nhiệt hơn cao su thường."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Hệ số polymer hóa trung bình $n$ của mẫu PMMA (mắt xích từ methyl methacrylate, $M = 100$)",
+            "correctAnswer": "C",
+            "explanationVi": "$n = \\frac{120000}{100} = 1200$."
+          }
+        ],
+        "options": {
+          "A": "Tơ polyamide tổng hợp bằng phản ứng đồng trùng ngưng hexamethylenediamine và adipic acid",
+          "B": "Phản ứng tăng mạch tạo cầu nối disulfide ($\\ce{-S-S-}$) thành mạng không gian bền đàn hồi",
+          "C": "$n = 1200$",
+          "D": "Tơ bán tổng hợp (tơ nhân tạo) chế biến hóa học từ cellulose thiên nhiên",
+          "E": "$n = 600$",
+          "F": "Phản ứng trùng ngưng ethylene tạo polyethylene (PE)"
+        },
+        "distractors": "E (chia sai phân tử khối mắt xích) và F (PE được điều chế bằng phản ứng trùng hợp, không phải trùng ngưng) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "hh4_e034_01",
+        "id": "hoa-hoc-034-p4",
+        "examId": "hoa-hoc-034",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Một thùng điện phân nóng chảy $\\ce{Al2O3}$ hoạt động liên tục với cường độ dòng điện không đổi $I = 50\\text{ kA}$ (hiệu suất dòng điện $100\\%$, $F = 96\\,500\\text{ C/mol}$). Cần thời gian bao nhiêu giờ để sản xuất được $135\\text{ kg}$ nhôm nguyên chất tại cathode? (Làm tròn kết quả đến hàng phần chục).",
+            "correctAnswer": "8",
+            "unit": "giờ",
+            "explanationVi": "Số mol $\\ce{Al}$: $n_{\\text{Al}} = \\frac{135000}{27}\\text{ mol} \\Rightarrow n_e = 3 n_{\\text{Al}} = 15000\\text{ mol}$.\nThời gian điện phân: $t = \\frac{n_e \\cdot F}{I \\cdot 3600} = \\frac{15000 \\cdot 96\\,500}{50000 \\cdot 3600} \\approx 8$ giờ."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Một xưởng sản xuất xà phòng hóa $26{,}52\\text{ kg}$ chất béo triolein ($\\ce{(C17H33COO)3C3H5}$, $M = 884$) bằng dung dịch $\\ce{NaOH}$ dư với hiệu suất đạt $80\\%$. Biết mỗi bánh xà phòng nặng $120\\text{ g}$ và chứa $75\\%$ khối lượng là muối sodium oleate ($\\ce{C17H33COONa}$, $M = 304$). Từ lượng chất béo trên đóng gói được tối đa bao nhiêu bánh xà phòng nguyên vẹn?",
+            "correctAnswer": "243",
+            "unit": "bánh",
+            "explanationVi": "Số mol triolein: $n = \\frac{26520}{884} = 30\\text{ mol}$.\nKhối lượng muối $\\ce{C17H33COONa}$ thu được: $m_{\\text{muối}} = 3 \\cdot 30 \\cdot 304 \\cdot 0{,}8 = 21888\\text{ g}$.\nMỗi bánh cần $120 \\cdot 75\\% = 90\\text{ g}$ muối. Số bánh nguyên vẹn tối đa: $\\left\\lfloor \\frac{21888}{90} \\right\\rfloor = 243$ bánh."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Theo thuyết liên kết hóa trị (thuyết VB), trong ion phức $\\ce{[Ni(NH3)6]^{2+}}$, mỗi phối tử $\\ce{NH3}$ tạo $1$ liên kết cho – nhận với nguyên tử trung tâm và bên trong mỗi phân tử $\\ce{NH3}$ chứa $3$ liên kết cộng hóa trị đơn. Tổng số liên kết cộng hóa trị có trong một ion phức $\\ce{[Ni(NH3)6]^{2+}}$ là bao nhiêu?",
+            "correctAnswer": "24",
+            "unit": "liên kết",
+            "explanationVi": "Ion phức $\\ce{[Ni(NH3)6]^{2+}}$ chứa 6 liên kết cho – nhận $\\ce{Ni^{2+} <- NH3}$ và $6 \\cdot 3 = 18$ liên kết $\\ce{N-H}$. Vậy tổng số liên kết cộng hóa trị là $6 + 6 \\cdot 3 = 24$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Biết phản ứng đốt cháy hoàn toàn than chì (graphite) theo phương trình $\\ce{C(s) + O2(g) -> CO2(g)}$ có $\\Delta_r H^\\circ_{298} = -393{,}5\\text{ kJ/mol}$. Cần đốt cháy tối thiểu bao nhiêu gam than chì nguyên chất để đun sôi $2\\text{ kg}$ nước từ $30^\\circ\\text{C}$ lên $100^\\circ\\text{C}$, biết nhiệt dung riêng của nước là $4{,}2\\text{ kJ/(kg}\\cdot\\text{K)}$ và hiệu suất hấp thụ nhiệt đạt $60\\%$? (Làm tròn kết quả đến hàng phần trăm).",
+            "correctAnswer": "29.89",
+            "tolerance": 0.01,
+            "unit": "g",
+            "explanationVi": "Nhiệt lượng nước thu vào: $Q_{\\text{ích}} = 2 \\cdot 4{,}2 \\cdot (100 - 30) = 588\\text{ kJ}$.\nNhiệt lượng cần tỏa ra: $Q_{\\text{tỏa}} = \\frac{588}{0{,}6} = 980\\text{ kJ}$.\nKhối lượng than chì cần đốt: $m_\\text{C} = \\frac{980}{393{,}5} \\cdot 12 \\approx 29{,}89\\text{ g}$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Chia hỗn hợp X gồm $\\ce{Al}$ và $\\ce{Mg}$ thành hai phần bằng nhau:\n- Phần 1 tác dụng hoàn toàn với dung dịch $\\ce{NaOH}$ dư thu được $2{,}9748\\text{ L}$ khí $\\ce{H2}$ (đkc, $24{,}79\\text{ L/mol}$).\n- Phần 2 tác dụng hoàn toàn với dung dịch $\\ce{HCl}$ dư thu được $6{,}6933\\text{ L}$ khí $\\ce{H2}$ (đkc).\nTính tổng khối lượng ban đầu của hỗn hợp X (cả hai phần) theo đơn vị gam (làm tròn đến hàng phần trăm).",
+            "correctAnswer": "11.52",
+            "tolerance": 0.01,
+            "unit": "g",
+            "explanationVi": "Từ hai thí nghiệm tính được trong mỗi phần: $n_{\\text{Al}} = 0{,}08\\text{ mol}$ và $n_{\\text{Mg}} = 0{,}15\\text{ mol}$.\nKhối lượng mỗi phần: $m_1 = 0{,}08 \\cdot 27 + 0{,}15 \\cdot 24 = 5{,}76\\text{ g} \\Rightarrow m_X = 2 m_1 = 11{,}52\\text{ g}$."
+          }
+        ]
+      }
+    ]
+  }
+}

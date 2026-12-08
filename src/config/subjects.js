@@ -63,9 +63,9 @@ function createVietnameseSciencePartMeta({
       waitingRange: 'Part 4 • Câu 21–25',
     },
     mock: {
-      subtitle: `Đề chuẩn ${questionCount} câu • ${durationMinutes} phút • 150đ`,
-      waitingHeadline: `Đề Thi Chuẩn V-SAT ${questionCount} Câu • ${durationMinutes} Phút • 150 Điểm`,
-      waitingDesc: `Hệ thống lấy nguyên bản đề thi gồm ${questionCount} câu (đủ 4 Part) chuẩn cấu trúc V-SAT và chấm điểm tự động trên thang 150 điểm.`,
+      subtitle: `Tự luyện ${questionCount} câu • ${durationMinutes} phút • 150đ`,
+      waitingHeadline: `Tự luyện Đề Chuẩn V-SAT ${questionCount} Câu • ${durationMinutes} Phút • 150 Điểm`,
+      waitingDesc: `Làm trọn vẹn đề tự luyện gồm ${questionCount} câu (đủ 4 phần) chuẩn cấu trúc V-SAT và chấm điểm tự động trên thang 150 điểm.`,
     },
   };
 }
@@ -315,10 +315,10 @@ export const SUBJECTS = [
         waitingRange: 'Part 4 • Câu 21',
       },
       mock: {
-        subtitle: 'Đề chuẩn 21 câu • 90 phút • 150đ',
-        waitingHeadline: 'Đề Thi Chuẩn V-SAT Ngữ văn 21 Câu • 90 Phút • 150 Điểm',
+        subtitle: 'Tự luyện 21 câu • 90 phút • 150đ',
+        waitingHeadline: 'Tự luyện V-SAT Ngữ văn 21 Câu • 90 Phút • 150 Điểm',
         waitingDesc:
-          'Hệ thống lấy nguyên bản đề thi gồm 21 câu chuẩn ma trận V-SAT và chấm điểm tổng hợp cả trắc nghiệm lẫn tự luận Câu 21.',
+          'Làm trọn vẹn đề tự luyện gồm 21 câu chuẩn ma trận V-SAT và chấm điểm tổng hợp cả trắc nghiệm lẫn tự luận Câu 21 trên thang 150 điểm.',
       },
     },
   },
@@ -413,7 +413,9 @@ export const SUBJECTS = [
     mockQuestionCount: 25,
     brandTitle: 'V-SAT Hóa học',
     subtitle: 'Hóa học vô cơ, Hữu cơ & Thực nghiệm',
-    badgeLabel: '4 phần • 150 điểm',
+    badgeLabel: '4 phần • 25 câu • 150đ',
+    examConstantsNote:
+      'Cho biết nguyên tử khối: H = 1; C = 12; N = 14; O = 16; Na = 23; Mg = 24; Al = 27; S = 32; Cl = 35,5; K = 39; Ca = 40; Fe = 56; Cu = 64; Zn = 65; Br = 80; Ag = 108; Ba = 137. Thể tích mol khí ở điều kiện chuẩn (đkc, 25°C, 1 bar) là 24,79 L/mol.',
     iconName: 'FlaskConical',
     storagePrefix: 'vsat_chemistry',
     hasDailyTask: false,

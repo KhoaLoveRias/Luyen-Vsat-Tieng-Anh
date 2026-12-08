@@ -17,42 +17,42 @@
         "examId": "vat-ly-014",
         "kind": "problem",
         "number": 1,
-        "title": "Phân tích đồ thị tuyến tính ln N(t) của định luật phóng xạ",
-        "content": "Trong một thí nghiệm khảo sát quy luật phân rã của một mẫu chất phóng xạ, người ta biểu diễn sự phụ thuộc của $\\ln N$ (với $N$ là số hạt nhân phóng xạ còn lại tại thời điểm $t$) theo thời gian $t$ (tính bằng giờ) và thu được đồ thị là một đoạn thẳng giảm dần như hình vẽ. Lấy $\\ln 2 \\approx 0{,}693$.",
-        "image": "/exams/vat-ly/assets/nuc-lndecay-vl1_e014_01.svg",
-        "imageCaption": "Đồ thị $\\ln N(t)$ theo thời gian $t$ (giờ).",
+        "title": "Phổ đường sức điện, định luật Coulomb và tiếp xúc hai quả cầu",
+        "content": "Hai quả cầu kim loại nhỏ giống hệt nhau đặt trong chân không cách nhau $r = 12\\text{ cm}$, mang điện tích lần lượt là $q_1 = +8\\text{ }\\mu\\text{C}$ và $q_2 = -4\\text{ }\\mu\\text{C}$ (phổ đường sức điện minh họa như hình vẽ). Lấy $k = 9\\times 10^9\\text{ N}\\cdot\\text{m}^2/\\text{C}^2$.",
+        "image": "/exams/vat-ly/assets/ef-lines-vl1_e014_01.svg",
+        "imageCaption": "Phổ đường sức điện của hai điện tích điểm $q_1, q_2$.",
         "statements": [
           {
             "id": 1,
             "index": 1,
             "label": "a",
-            "text": "Chu kì bán rã của chất phóng xạ này xấp xỉ $T = 2{,}77\\text{ giờ}$.",
+            "text": "Nếu cho hai quả cầu tiếp xúc với nhau rồi tách ra, điện tích mới của mỗi quả cầu là $q' = +2\\text{ }\\mu\\text{C}$.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Chu kì bán rã: $T = \\frac{\\ln 2}{\\lambda} = \\frac{0{,}693}{0{,}25} \\approx 2{,}77\\text{ giờ}$."
+            "explanationVi": "Do hai quả cầu kim loại giống hệt nhau nên sau khi tiếp xúc, điện tích chia đều: $q' = \\frac{q_1 + q_2}{2} = \\frac{8 + (-4)}{2} = +2\\text{ }\\mu\\text{C}$."
           },
           {
             "id": 2,
             "index": 2,
             "label": "b",
-            "text": "Hằng số phóng xạ của đồng vị này đọc từ độ dốc đồ thị là $\\lambda = 0{,}5\\text{ giờ}^{-1}$.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Từ đồ thị, sau $\\Delta t = 8\\text{ giờ}$, $\\ln N$ giảm đi $2$, suy ra $\\lambda = \\frac{|\\Delta(\\ln N)|}{\\Delta t} = 0{,}25\\text{ giờ}^{-1}$."
+            "text": "Nơi nào đường sức điện vẽ mau (dày) hơn thì cường độ điện trường tại đó có độ lớn lớn hơn.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Quy ước vẽ đường sức điện: mật độ đường sức tỉ lệ với độ lớn cường độ điện trường."
           },
           {
             "id": 3,
             "index": 3,
             "label": "c",
-            "text": "Khi đun nóng mẫu phóng xạ lên nhiệt độ cao hơn, đường thẳng $\\ln N(t)$ sẽ dốc xuống nhanh hơn.",
+            "text": "Nếu nhúng cả hệ hai quả cầu vào dầu cách điện có hằng số điện môi $\\varepsilon = 2$ (giữ nguyên khoảng cách) thì lực tương tác giữa chúng tăng lên gấp đôi.",
             "correctAnswer": "FALSE",
-            "explanationVi": "Hằng số phóng xạ $\\lambda$ là đặc trưng nội tại của hạt nhân, hoàn toàn không phụ thuộc nhiệt độ hay áp suất bên ngoài."
+            "explanationVi": "Trong điện môi đồng chất có hằng số $\\varepsilon$, lực Coulomb giảm $\\varepsilon$ lần: $F = k\\frac{|q_1 q_2|}{\\varepsilon r^2}$."
           },
           {
             "id": 4,
             "index": 4,
             "label": "d",
-            "text": "Tung độ giao điểm của đường thẳng với trục tung ($t = 0$) bằng $\\ln N_0 = 46$.",
+            "text": "Các đường sức điện luôn xuất phát từ điện tích dương (hoặc vô cùng) và kết thúc ở điện tích âm (hoặc vô cùng), không bao giờ cắt nhau.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Tại $t = 0$, $\\ln N(0) = \\ln N_0 = 46$."
+            "explanationVi": "Đây là tính chất cơ bản của đường sức điện trường tĩnh."
           }
         ]
       },
@@ -132,42 +132,42 @@
         "examId": "vat-ly-014",
         "kind": "problem",
         "number": 3,
-        "title": "Bóng đèn định mức mắc điện trở phụ vào nguồn một chiều",
-        "content": "Một bóng đèn sợi đốt có ghi $6\\text{ V} - 3\\text{ W}$ được mắc nối tiếp với một điện trở phụ $R_x$ vào nguồn điện có hiệu điện thế không đổi $U = 12\\text{ V}$ (như sơ đồ hình vẽ). Coi điện trở của bóng đèn không đổi theo nhiệt độ.",
-        "image": "/exams/vat-ly/assets/dc-lamp-vl1_e014_03.svg",
-        "imageCaption": "Sơ đồ bóng đèn Đ mắc nối tiếp điện trở phụ $R_x$.",
+        "title": "Thí nghiệm cân dòng điện đo cảm ứng từ B",
+        "content": "Một nhóm học sinh dùng bộ thí nghiệm cân dòng điện như hình vẽ để xác định độ lớn cảm ứng từ $\\vec{B}$ trong lòng nam châm chữ U đặt trên đĩa cân điện tử. Đoạn dây dẫn nằm ngang dài $l = 8\\text{ cm}$ đặt vuông góc với đường sức từ, được giữ cố định bởi giá đỡ ngoài. Khi cho dòng điện không đổi $I = 5\\text{ A}$ chạy qua dây, số chỉ của cân điện tử tăng thêm $\\Delta m = 4\\text{ g}$. Lấy $g = 10\\text{ m/s}^2$.",
+        "image": "/exams/vat-ly/assets/mag-balance-vl1_e014_03.svg",
+        "imageCaption": "Sơ đồ thí nghiệm cân dòng điện xác định cảm ứng từ $\\vec{B}$.",
         "statements": [
           {
             "id": 1,
             "index": 1,
             "label": "a",
-            "text": "Điện trở của bóng đèn khi sáng bình thường là $R_\\text{đ} = 6\\text{ }\\Omega$.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Điện trở bóng đèn: $R_\\text{đ} = \\frac{U_{\\text{đm}}^2}{\\mathcal{P}_{\\text{đm}}} = \\frac{6^2}{3} = 12\\text{ }\\Omega$."
+            "text": "Độ lớn cảm ứng từ đo được trong khe từ của nam châm là $B = 100\\text{ mT}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Vì dây vuông góc $\\vec{B}$ ($\\sin 90^\\circ = 1$) nên $B = \\frac{F}{Il} = \\frac{0{,}04}{5 \\cdot 0{,}08} = 0{,}1\\text{ T} = 100\\text{ mT}$."
           },
           {
             "id": 2,
             "index": 2,
             "label": "b",
-            "text": "Để bóng đèn sáng bình thường thì điện trở phụ $R_x$ phải có giá trị bằng $24\\text{ }\\Omega$.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Đèn sáng bình thường khi $I = I_{\\text{đm}} = 0{,}5\\text{ A}$ và $U_x = U - U_{\\text{đm}} = 6\\text{ V}$. Suy ra $R_x = \\frac{U_x}{I_{\\text{đm}}} = 12\\text{ }\\Omega$."
+            "text": "Nếu xoay đoạn dây sao cho dòng điện song song với các đường sức từ thì lực từ tác dụng lên đoạn dây bằng $0$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Khi $\\alpha = 0^\\circ$ hoặc $180^\\circ$ thì $\\sin\\alpha = 0 \\Rightarrow F = BIl\\sin\\alpha = 0$."
           },
           {
             "id": 3,
             "index": 3,
             "label": "c",
-            "text": "Nếu tăng giá trị $R_x$ lớn hơn giá trị định mức ở trên thì đèn sẽ sáng yếu hơn bình thường.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Khi $R_x$ tăng, tổng trở mạch tăng nên dòng điện $I < I_{\\text{đm}}$, công suất tiêu thụ của đèn giảm nên đèn sáng yếu hơn."
+            "text": "Nếu tăng cường độ dòng điện lên gấp đôi thành $10\\text{ A}$ thì độ lớn cảm ứng từ $B$ của nam châm cũng tăng gấp đôi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Cảm ứng từ $B$ là đặc trưng của từ trường nam châm nên không phụ thuộc dòng điện $I$; tăng $I$ gấp đôi chỉ làm lực từ $F$ và $\\Delta m$ tăng gấp đôi."
           },
           {
             "id": 4,
             "index": 4,
             "label": "d",
-            "text": "Khi bóng đèn sáng bình thường, công suất tỏa nhiệt hao phí trên điện trở phụ $R_x$ là $3\\text{ W}$.",
+            "text": "Vì số chỉ của cân điện tử tăng lên nên lực từ do nam châm tác dụng lên đoạn dây dẫn có chiều hướng thẳng đứng lên trên.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Công suất tỏa nhiệt trên $R_x$: $\\mathcal{P}_x = I_{\\text{đm}}^2 R_x = 0{,}5^2 \\cdot 12 = 3\\text{ W}$."
+            "explanationVi": "Nam châm bị đẩy xuống dưới (làm cân tăng số chỉ) nên theo định luật III Newton, lực từ do nam châm tác dụng lên dây hướng thẳng đứng lên trên."
           }
         ]
       },
@@ -177,24 +177,110 @@
         "examId": "vat-ly-014",
         "kind": "problem",
         "number": 4,
-        "title": "Bọt khí nổi từ độ sâu của thợ lặn và định luật Boyle",
-        "content": "Một thợ lặn đang làm việc ở độ sâu $h = 20\\text{ m}$ dưới mặt nước hồ yên lặng. Một bọt khí thoát ra từ thiết bị thở có thể tích ban đầu $V_1 = 2\\text{ cm}^3$ nổi chậm dần lên mặt thoáng. Giả sử nhiệt độ nước hồ là không đổi theo độ sâu, áp suất khí quyển trên mặt thoáng là $p_0 = 10^5\\text{ Pa}$, khối lượng riêng của nước $\\rho = 1000\\text{ kg/m}^3$ và lấy $g = 10\\text{ m/s}^2$.",
+        "title": "Thí nghiệm bình xốp cách nhiệt đo nhiệt dung riêng của kim loại",
+        "content": "Để xác định nhiệt dung riêng của một khối kim loại nhôm nặng $m_1 = 200\\text{ g}$, học sinh đun khối kim loại trong nước nóng đến $t_1 = 96^\\circ\\text{C}$ rồi thả nhanh vào một bình xốp cách nhiệt chứa $m_2 = 250\\text{ g}$ nước ở nhiệt độ $t_2 = 22^\\circ\\text{C}$. Sau khi khuấy nhẹ để đạt cân bằng nhiệt, nhiệt kế chỉ $t = 32{,}6^\\circ\\text{C}$. Cho $c_{\\text{nước}} = 4200\\text{ J/(kg}\\cdot\\text{K)}$ và bỏ qua nhiệt dung của bình xốp.",
         "statements": [
           {
             "id": 1,
             "index": 1,
             "label": "a",
-            "text": "Áp suất tổng cộng tác dụng lên bọt khí ở độ sâu $20\\text{ m}$ là $p_1 = 300\\text{ kPa}$.",
+            "text": "Nhiệt lượng mà nước trong bình xốp thu vào để tăng từ $22^\\circ\\text{C}$ lên $32{,}6^\\circ\\text{C}$ xấp xỉ $Q_{\\text{thu}} = 11\\,154\\text{ J}$.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Ta có $p_1 = p_0 + \\rho g h = 10^5 + 1000 \\cdot 10 \\cdot 20 = 300\\,000\\text{ Pa} = 300\\text{ kPa}$."
+            "explanationVi": "Nhiệt lượng nước thu vào: $Q_{\\text{thu}} = m_2 c_2 (t - t_2) = 0{,}25 \\cdot 4200 \\cdot (32{,}6 - 22) \\approx 11\\,154\\text{ J}$."
           },
           {
             "id": 2,
             "index": 2,
             "label": "b",
-            "text": "Trong quá trình nổi lên đẳng nhiệt, nội năng của khối khí lí tưởng trong bọt khí không thay đổi.",
+            "text": "Trong quá trình trao đổi nhiệt, năng lượng nhiệt tự truyền từ khối kim loại nóng sang nước lạnh cho đến khi nhiệt độ hai vật bằng nhau.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Nội năng khí lí tưởng chỉ phụ thuộc nhiệt độ tuyệt đối $T$; vì $T = \\text{const}$ nên $\\Delta U = 0$."
+            "explanationVi": "Nhiệt tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn cho tới trạng thái cân bằng nhiệt."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Dùng bình xốp có nắp đậy nhằm hạn chế tối đa sự trao đổi nhiệt giữa hệ (nước + kim loại) với không khí bên ngoài.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Xốp là vật liệu cách nhiệt tốt và có nhiệt dung rất nhỏ, giúp phép đo gần với hệ cô lập nhiệt hơn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nhiệt dung riêng của kim loại nhôm xác định từ thí nghiệm xấp xỉ $c_1 = 1320\\text{ J/(kg}\\cdot\\text{K)}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Từ $Q_{\\text{tỏa}} = Q_{\\text{thu}} \\Rightarrow c_1 = \\frac{m_2 c_2 (t - t_2)}{m_1 (t_1 - t)} \\approx 880\\text{ J/(kg}\\cdot\\text{K)}$."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e014_05",
+        "id": "vat-ly-014-p1-q5",
+        "examId": "vat-ly-014",
+        "kind": "problem",
+        "number": 5,
+        "title": "Bóng thám không khí tượng và phương trình trạng thái khí lí tưởng",
+        "content": "Một quả bóng thám không khí tượng được bơm khí Helium ($\\text{He}$, khối lượng mol $M = 4\\text{ g/mol}$) ở mặt đất với thể tích $V_1 = 15\\text{ m}^3$, áp suất $p_1 = 100\\text{ kPa}$ và nhiệt độ $t_1 = 25^\\circ\\text{C}$. Khi bóng bay lên tầng khí quyển trên cao nơi có áp suất $p_2 = 25\\text{ kPa}$ và nhiệt độ $t_2 = -53^\\circ\\text{C}$, coi khí trong bóng không rò rỉ và tuân theo phương trình khí lí tưởng (lấy $R = 8{,}31\\text{ J/(mol}\\cdot\\text{K)}$).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Số mol khí Helium đã bơm vào bóng xấp xỉ $606\\text{ mol}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Theo phương trình Clapeyron: $n = \\frac{p_1 V_1}{RT_1} = \\frac{100\\times 10^3 \\cdot 15}{8{,}31 \\cdot 298} \\approx 606\\text{ mol}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi bóng bay lên cao có nhiệt độ thấp hơn, tốc độ căn quân phương của các phân tử Helium trong bóng tăng lên.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tốc độ căn quân phương $v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$ tỉ lệ với $\\sqrt{T}$. Do $T_2 < T_1$ nên tốc độ trung bình của phân tử giảm."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Nhiệt độ tuyệt đối của khí trong bóng khi ở mặt đất và trên cao lần lượt là $298\\text{ K}$ và $220\\text{ K}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Ta có $T_1 = 25 + 273 = 298\\text{ K}$ và $T_2 = -53 + 273 = 220\\text{ K}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Thể tích của quả bóng ở độ cao trên xấp xỉ $44{,}3\\text{ m}^3$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow V_2 = V_1 \\cdot \\frac{p_1}{p_2} \\cdot \\frac{T_2}{T_1} = 15 \\cdot \\frac{100}{25} \\cdot \\frac{220}{298} \\approx 44{,}3\\text{ m}^3$."
+          }
+        ]
+      },
+      {
+        "code": "vl1_e014_06",
+        "id": "vat-ly-014-p1-q6",
+        "examId": "vat-ly-014",
+        "kind": "problem",
+        "number": 6,
+        "title": "Bọt khí nổi từ độ sâu của thợ lặn và định luật Boyle",
+        "content": "Một thợ lặn đang làm việc ở độ sâu $h = 10\\text{ m}$ dưới mặt nước hồ yên lặng. Một bọt khí thoát ra từ thiết bị thở có thể tích ban đầu $V_1 = 2{,}5\\text{ cm}^3$ nổi chậm dần lên mặt thoáng. Giả sử nhiệt độ nước hồ là không đổi theo độ sâu, áp suất khí quyển trên mặt thoáng là $p_0 = 10^5\\text{ Pa}$, khối lượng riêng của nước $\\rho = 1000\\text{ kg/m}^3$ và lấy $g = 10\\text{ m/s}^2$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Áp suất tổng cộng tác dụng lên bọt khí ở độ sâu $10\\text{ m}$ là $p_1 = 200\\text{ kPa}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Ta có $p_1 = p_0 + \\rho g h = 10^5 + 1000 \\cdot 10 \\cdot 10 = 200\\,000\\text{ Pa} = 200\\text{ kPa}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi bọt khí nổi lên mặt nước, khối lượng riêng của không khí bên trong bọt khí tăng lên.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Khối lượng khí trong bọt không đổi nhưng thể tích tăng lên nên khối lượng riêng $\\rho_{\\text{khí}} = m/V$ giảm đi."
           },
           {
             "id": 3,
@@ -208,97 +294,9 @@
             "id": 4,
             "index": 4,
             "label": "d",
-            "text": "Khi vừa chạm tới mặt thoáng, thể tích của bọt khí là $V_2 = 4\\text{ cm}^3$.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Theo định luật Boyle: $V_2 = V_1 \\frac{p_1}{p_0} = 2 \\cdot \\frac{300}{100} = 6\\text{ cm}^3$."
-          }
-        ]
-      },
-      {
-        "code": "vl1_e014_05",
-        "id": "vat-ly-014-p1-q5",
-        "examId": "vat-ly-014",
-        "kind": "problem",
-        "number": 5,
-        "title": "Thí nghiệm cân dòng điện đo cảm ứng từ B",
-        "content": "Một nhóm học sinh dùng bộ thí nghiệm cân dòng điện như hình vẽ để xác định độ lớn cảm ứng từ $\\vec{B}$ trong lòng nam châm chữ U đặt trên đĩa cân điện tử. Đoạn dây dẫn nằm ngang dài $l = 8\\text{ cm}$ đặt vuông góc với đường sức từ, được giữ cố định bởi giá đỡ ngoài. Khi cho dòng điện không đổi $I = 4\\text{ A}$ chạy qua dây, số chỉ của cân điện tử tăng thêm $\\Delta m = 2{,}56\\text{ g}$. Lấy $g = 10\\text{ m/s}^2$.",
-        "image": "/exams/vat-ly/assets/mag-balance-vl1_e014_05.svg",
-        "imageCaption": "Sơ đồ thí nghiệm cân dòng điện xác định cảm ứng từ $\\vec{B}$.",
-        "statements": [
-          {
-            "id": 1,
-            "index": 1,
-            "label": "a",
-            "text": "Vì số chỉ của cân điện tử tăng lên nên lực từ do nam châm tác dụng lên đoạn dây dẫn có chiều hướng thẳng đứng lên trên.",
+            "text": "Khi vừa chạm tới mặt thoáng, thể tích của bọt khí là $V_2 = 5\\text{ cm}^3$.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Nam châm bị đẩy xuống dưới (làm cân tăng số chỉ) nên theo định luật III Newton, lực từ do nam châm tác dụng lên dây hướng thẳng đứng lên trên."
-          },
-          {
-            "id": 2,
-            "index": 2,
-            "label": "b",
-            "text": "Nếu tăng cường độ dòng điện lên gấp đôi thành $8\\text{ A}$ thì độ lớn cảm ứng từ $B$ của nam châm cũng tăng gấp đôi.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Cảm ứng từ $B$ là đặc trưng của từ trường nam châm nên không phụ thuộc dòng điện $I$; tăng $I$ gấp đôi chỉ làm lực từ $F$ và $\\Delta m$ tăng gấp đôi."
-          },
-          {
-            "id": 3,
-            "index": 3,
-            "label": "c",
-            "text": "Độ lớn lực từ tác dụng lên đoạn dây dẫn mang dòng điện là $F = 0{,}0256\\text{ N}$.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Theo định luật III Newton, phản lực từ tác dụng xuống nam châm làm số chỉ cân tăng thêm $\\Delta m$, nên $F = \\Delta m \\cdot g = 2{,}56\\times 10^{-3} \\cdot 10 = 0{,}0256\\text{ N}$."
-          },
-          {
-            "id": 4,
-            "index": 4,
-            "label": "d",
-            "text": "Độ lớn cảm ứng từ đo được trong khe từ của nam châm là $B = 80\\text{ mT}$.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Vì dây vuông góc $\\vec{B}$ ($\\sin 90^\\circ = 1$) nên $B = \\frac{F}{Il} = \\frac{0{,}0256}{4 \\cdot 0{,}08} = 0{,}08\\text{ T} = 80\\text{ mT}$."
-          }
-        ]
-      },
-      {
-        "code": "vl1_e014_06",
-        "id": "vat-ly-014-p1-q6",
-        "examId": "vat-ly-014",
-        "kind": "problem",
-        "number": 6,
-        "title": "Biến đổi động năng – thế năng và chu kì con lắc đơn",
-        "content": "Một con lắc đơn gồm quả cầu nhỏ khối lượng $m = 100\\text{ g}$ treo vào sợi dây mảnh không dãn dài $\\ell = 0{,}25\\text{ m}$ dao động điều hòa tại nơi có $g = \\pi^2 \\approx 10\\text{ m/s}^2$. Tại vị trí biên, quả cầu ở độ cao $h_{\\max} = 2\\text{ cm}$ so với vị trí cân bằng thấp nhất (chọn mốc thế năng trọng trường tại vị trí cân bằng, bỏ qua ma sát).",
-        "statements": [
-          {
-            "id": 1,
-            "index": 1,
-            "label": "a",
-            "text": "Chu kì dao động nhỏ của con lắc đơn là $T = 1\\text{ s}$.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Chu kì con lắc đơn: $T = 2\\pi\\sqrt{\\frac{\\ell}{g}} = 2\\pi\\sqrt{\\frac{0{,}25}{\\pi^2}} = 1\\text{ s}$."
-          },
-          {
-            "id": 2,
-            "index": 2,
-            "label": "b",
-            "text": "Tốc độ của quả cầu khi đi qua vị trí cân bằng là $v_{\\max} = 0{,}63\\text{ m/s}$.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Bảo toàn cơ năng: $\\frac{1}{2}mv_{\\max}^2 = mgh_{\\max} \\Rightarrow v_{\\max} = \\sqrt{2gh_{\\max}} = \\sqrt{2 \\cdot 10 \\cdot 0{,}02} \\approx 0{,}63\\text{ m/s}$."
-          },
-          {
-            "id": 3,
-            "index": 3,
-            "label": "c",
-            "text": "Cơ năng của con lắc đơn bằng $W = 40\\text{ mJ}$.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Cơ năng bằng thế năng cực đại ở vị trí biên: $W = mgh_{\\max} = 0{,}1 \\cdot 10 \\cdot 0{,}02 = 20\\text{ mJ}$."
-          },
-          {
-            "id": 4,
-            "index": 4,
-            "label": "d",
-            "text": "Nếu tăng khối lượng quả cầu lên gấp đôi (giữ nguyên chiều dài dây và biên độ góc) thì chu kì dao động tăng gấp đôi.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Chu kì con lắc đơn $T = 2\\pi\\sqrt{\\ell/g}$ không phụ thuộc vào khối lượng quả cầu $m$."
+            "explanationVi": "Theo định luật Boyle: $V_2 = V_1 \\frac{p_1}{p_0} = 2{,}5 \\cdot \\frac{200}{100} = 5\\text{ cm}^3$."
           }
         ]
       },
@@ -308,40 +306,40 @@
         "examId": "vat-ly-014",
         "kind": "problem",
         "number": 7,
-        "title": "Thí nghiệm bình xốp cách nhiệt đo nhiệt dung riêng của kim loại",
-        "content": "Để xác định nhiệt dung riêng của một khối kim loại sắt nặng $m_1 = 250\\text{ g}$, học sinh đun khối kim loại trong nước nóng đến $t_1 = 95^\\circ\\text{C}$ rồi thả nhanh vào một bình xốp cách nhiệt chứa $m_2 = 200\\text{ g}$ nước ở nhiệt độ $t_2 = 25^\\circ\\text{C}$. Sau khi khuấy nhẹ để đạt cân bằng nhiệt, nhiệt kế chỉ $t = 33{,}4^\\circ\\text{C}$. Cho $c_{\\text{nước}} = 4200\\text{ J/(kg}\\cdot\\text{K)}$ và bỏ qua nhiệt dung của bình xốp.",
+        "title": "Biến đổi động năng – thế năng và chu kì con lắc đơn",
+        "content": "Một con lắc đơn gồm quả cầu nhỏ khối lượng $m = 250\\text{ g}$ treo vào sợi dây mảnh không dãn dài $\\ell = 1\\text{ m}$ dao động điều hòa tại nơi có $g = \\pi^2 \\approx 10\\text{ m/s}^2$. Tại vị trí biên, quả cầu ở độ cao $h_{\\max} = 5\\text{ cm}$ so với vị trí cân bằng thấp nhất (chọn mốc thế năng trọng trường tại vị trí cân bằng, bỏ qua ma sát).",
         "statements": [
           {
             "id": 1,
             "index": 1,
             "label": "a",
-            "text": "Cần chuyển nhanh khối kim loại từ nước sôi sang bình xốp và lau sơ nước bám trên bề mặt để giảm sai số phép đo.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Chuyển nhanh tránh mất nhiệt ra không khí và thấm bớt nước nóng bám ngoài giúp không mang thêm nhiệt lượng phụ vào bình xốp."
+            "text": "Nếu tăng khối lượng quả cầu lên gấp đôi (giữ nguyên chiều dài dây và biên độ góc) thì chu kì dao động tăng gấp đôi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Chu kì con lắc đơn $T = 2\\pi\\sqrt{\\ell/g}$ không phụ thuộc vào khối lượng quả cầu $m$."
           },
           {
             "id": 2,
             "index": 2,
             "label": "b",
-            "text": "Nhiệt dung riêng của kim loại sắt xác định từ thí nghiệm xấp xỉ $c_1 = 690\\text{ J/(kg}\\cdot\\text{K)}$.",
+            "text": "Cơ năng của con lắc đơn bằng $W = 250\\text{ mJ}$.",
             "correctAnswer": "FALSE",
-            "explanationVi": "Từ $Q_{\\text{tỏa}} = Q_{\\text{thu}} \\Rightarrow c_1 = \\frac{m_2 c_2 (t - t_2)}{m_1 (t_1 - t)} \\approx 460\\text{ J/(kg}\\cdot\\text{K)}$."
+            "explanationVi": "Cơ năng bằng thế năng cực đại ở vị trí biên: $W = mgh_{\\max} = 0{,}25 \\cdot 10 \\cdot 0{,}05 = 125\\text{ mJ}$."
           },
           {
             "id": 3,
             "index": 3,
             "label": "c",
-            "text": "Trong quá trình trao đổi nhiệt, năng lượng nhiệt tự truyền từ khối kim loại nóng sang nước lạnh cho đến khi nhiệt độ hai vật bằng nhau.",
+            "text": "Khi quả cầu đi từ vị trí biên về vị trí cân bằng, thế năng giảm dần còn động năng tăng dần sao cho tổng của chúng không đổi.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Nhiệt tự truyền từ vật có nhiệt độ cao hơn sang vật có nhiệt độ thấp hơn cho tới trạng thái cân bằng nhiệt."
+            "explanationVi": "Khi bỏ qua ma sát, cơ năng bảo toàn; đi từ biên về cân bằng độ cao $h$ giảm nên thế năng chuyển hóa dần thành động năng."
           },
           {
             "id": 4,
             "index": 4,
             "label": "d",
-            "text": "Dùng bình xốp có nắp đậy nhằm hạn chế tối đa sự trao đổi nhiệt giữa hệ (nước + kim loại) với không khí bên ngoài.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Xốp là vật liệu cách nhiệt tốt và có nhiệt dung rất nhỏ, giúp phép đo gần với hệ cô lập nhiệt hơn."
+            "text": "Chu kì dao động nhỏ của con lắc đơn là $T = 4\\text{ s}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Chu kì con lắc đơn: $T = 2\\pi\\sqrt{\\frac{\\ell}{g}} = 2\\pi\\sqrt{\\frac{1}{\\pi^2}} = 2\\text{ s}$."
           }
         ]
       },
@@ -351,40 +349,42 @@
         "examId": "vat-ly-014",
         "kind": "problem",
         "number": 8,
-        "title": "Bóng thám không khí tượng và phương trình trạng thái khí lí tưởng",
-        "content": "Một quả bóng thám không khí tượng được bơm khí Helium ($\\text{He}$, khối lượng mol $M = 4\\text{ g/mol}$) ở mặt đất với thể tích $V_1 = 20\\text{ m}^3$, áp suất $p_1 = 100\\text{ kPa}$ và nhiệt độ $t_1 = 27^\\circ\\text{C}$. Khi bóng bay lên tầng khí quyển trên cao nơi có áp suất $p_2 = 25\\text{ kPa}$ và nhiệt độ $t_2 = -53^\\circ\\text{C}$, coi khí trong bóng không rò rỉ và tuân theo phương trình khí lí tưởng (lấy $R = 8{,}31\\text{ J/(mol}\\cdot\\text{K)}$).",
+        "title": "Phân tích đồ thị tuyến tính ln N(t) của định luật phóng xạ",
+        "content": "Trong một thí nghiệm khảo sát quy luật phân rã của một mẫu chất phóng xạ, người ta biểu diễn sự phụ thuộc của $\\ln N$ (với $N$ là số hạt nhân phóng xạ còn lại tại thời điểm $t$) theo thời gian $t$ (tính bằng giờ) và thu được đồ thị là một đoạn thẳng giảm dần như hình vẽ. Lấy $\\ln 2 \\approx 0{,}693$.",
+        "image": "/exams/vat-ly/assets/nuc-lndecay-vl1_e014_08.svg",
+        "imageCaption": "Đồ thị $\\ln N(t)$ theo thời gian $t$ (giờ).",
         "statements": [
           {
             "id": 1,
             "index": 1,
             "label": "a",
-            "text": "Khối lượng khí Helium bơm vào bóng xấp xỉ $3{,}21\\text{ kg}$.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Khối lượng khí $m = nM \\approx 802 \\cdot 4\\times 10^{-3} \\approx 3{,}21\\text{ kg}$."
+            "text": "Hằng số phóng xạ của đồng vị này đọc từ độ dốc đồ thị là $\\lambda = 0{,}5\\text{ giờ}^{-1}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Từ đồ thị, sau $\\Delta t = 8\\text{ giờ}$, $\\ln N$ giảm đi $2$, suy ra $\\lambda = \\frac{|\\Delta(\\ln N)|}{\\Delta t} = 0{,}25\\text{ giờ}^{-1}$."
           },
           {
             "id": 2,
             "index": 2,
             "label": "b",
-            "text": "Số mol khí Helium đã bơm vào bóng xấp xỉ $802\\text{ mol}$.",
+            "text": "Tung độ giao điểm của đường thẳng với trục tung ($t = 0$) bằng $\\ln N_0 = 48$.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Theo phương trình Clapeyron: $n = \\frac{p_1 V_1}{RT_1} = \\frac{100\\times 10^3 \\cdot 20}{8{,}31 \\cdot 300} \\approx 802\\text{ mol}$."
+            "explanationVi": "Tại $t = 0$, $\\ln N(0) = \\ln N_0 = 48$."
           },
           {
             "id": 3,
             "index": 3,
             "label": "c",
-            "text": "Nhiệt độ tuyệt đối của khí trong bóng khi ở mặt đất và trên cao lần lượt là $300\\text{ K}$ và $220\\text{ K}$.",
-            "correctAnswer": "TRUE",
-            "explanationVi": "Ta có $T_1 = 27 + 273 = 300\\text{ K}$ và $T_2 = -53 + 273 = 220\\text{ K}$."
+            "text": "Chu kì bán rã của chất phóng xạ này xấp xỉ $T = 5{,}55\\text{ giờ}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Chu kì bán rã: $T = \\frac{\\ln 2}{\\lambda} = \\frac{0{,}693}{0{,}25} \\approx 2{,}77\\text{ giờ}$."
           },
           {
             "id": 4,
             "index": 4,
             "label": "d",
-            "text": "Thể tích của quả bóng ở độ cao trên xấp xỉ $80\\text{ m}^3$.",
-            "correctAnswer": "FALSE",
-            "explanationVi": "Áp dụng phương trình trạng thái: $\\frac{p_1 V_1}{T_1} = \\frac{p_2 V_2}{T_2} \\Rightarrow V_2 = V_1 \\cdot \\frac{p_1}{p_2} \\cdot \\frac{T_2}{T_1} = 20 \\cdot \\frac{100}{25} \\cdot \\frac{220}{300} \\approx 58{,}7\\text{ m}^3$."
+            "text": "Độ dốc của đồ thị $\\ln N(t)$ càng lớn (đường thẳng càng dốc xuống) thì chu kì bán rã $T$ của đồng vị càng ngắn.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Độ dốc bằng $\\lambda = \\ln 2 / T$; độ dốc càng lớn nghĩa là $\\lambda$ càng lớn nên chu kì bán rã $T$ càng ngắn."
           }
         ]
       },
@@ -394,42 +394,42 @@
         "examId": "vat-ly-014",
         "kind": "problem",
         "number": 9,
-        "title": "Phổ đường sức điện, định luật Coulomb và tiếp xúc hai quả cầu",
-        "content": "Hai quả cầu kim loại nhỏ giống hệt nhau đặt trong chân không cách nhau $r = 10\\text{ cm}$, mang điện tích lần lượt là $q_1 = +6\\text{ }\\mu\\text{C}$ và $q_2 = -2\\text{ }\\mu\\text{C}$ (phổ đường sức điện minh họa như hình vẽ). Lấy $k = 9\\times 10^9\\text{ N}\\cdot\\text{m}^2/\\text{C}^2$.",
-        "image": "/exams/vat-ly/assets/ef-lines-vl1_e014_09.svg",
-        "imageCaption": "Phổ đường sức điện của hai điện tích điểm $q_1, q_2$.",
+        "title": "Bóng đèn định mức mắc điện trở phụ vào nguồn một chiều",
+        "content": "Một bóng đèn sợi đốt có ghi $110\\text{ V} - 55\\text{ W}$ được mắc nối tiếp với một điện trở phụ $R_x$ vào nguồn điện có hiệu điện thế không đổi $U = 220\\text{ V}$ (như sơ đồ hình vẽ). Coi điện trở của bóng đèn không đổi theo nhiệt độ.",
+        "image": "/exams/vat-ly/assets/dc-lamp-vl1_e014_09.svg",
+        "imageCaption": "Sơ đồ bóng đèn Đ mắc nối tiếp điện trở phụ $R_x$.",
         "statements": [
           {
             "id": 1,
             "index": 1,
             "label": "a",
-            "text": "Các đường sức điện luôn xuất phát từ điện tích dương (hoặc vô cùng) và kết thúc ở điện tích âm (hoặc vô cùng), không bao giờ cắt nhau.",
+            "text": "Khi bóng đèn sáng bình thường, công suất tỏa nhiệt hao phí trên điện trở phụ $R_x$ là $55\\text{ W}$.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Đây là tính chất cơ bản của đường sức điện trường tĩnh."
+            "explanationVi": "Công suất tỏa nhiệt trên $R_x$: $\\mathcal{P}_x = I_{\\text{đm}}^2 R_x = 0{,}5^2 \\cdot 220 = 55\\text{ W}$."
           },
           {
             "id": 2,
             "index": 2,
             "label": "b",
-            "text": "Nơi nào đường sức điện vẽ mau (dày) hơn thì cường độ điện trường tại đó có độ lớn lớn hơn.",
+            "text": "Nếu tăng giá trị $R_x$ lớn hơn giá trị định mức ở trên thì đèn sẽ sáng yếu hơn bình thường.",
             "correctAnswer": "TRUE",
-            "explanationVi": "Quy ước vẽ đường sức điện: mật độ đường sức tỉ lệ với độ lớn cường độ điện trường."
+            "explanationVi": "Khi $R_x$ tăng, tổng trở mạch tăng nên dòng điện $I < I_{\\text{đm}}$, công suất tiêu thụ của đèn giảm nên đèn sáng yếu hơn."
           },
           {
             "id": 3,
             "index": 3,
             "label": "c",
-            "text": "Sau khi tiếp xúc rồi đưa về khoảng cách cũ $r = 10\\text{ cm}$, hai quả cầu đẩy nhau với lực $F_2 = 1{,}8\\text{ N}$.",
+            "text": "Để bóng đèn sáng bình thường thì điện trở phụ $R_x$ phải có giá trị bằng $440\\text{ }\\Omega$.",
             "correctAnswer": "FALSE",
-            "explanationVi": "Hai quả cầu cùng mang điện tích dương $q' = +2\\text{ }\\mu\\text{C}$ nên đẩy nhau với lực $F_2 = k\\frac{q'^2}{r^2} = 3{,}6\\text{ N}$."
+            "explanationVi": "Đèn sáng bình thường khi $I = I_{\\text{đm}} = 0{,}5\\text{ A}$ và $U_x = U - U_{\\text{đm}} = 110\\text{ V}$. Suy ra $R_x = \\frac{U_x}{I_{\\text{đm}}} = 220\\text{ }\\Omega$."
           },
           {
             "id": 4,
             "index": 4,
             "label": "d",
-            "text": "Nếu nhúng cả hệ hai quả cầu vào dầu cách điện có hằng số điện môi $\\varepsilon = 2$ (giữ nguyên khoảng cách) thì lực tương tác giữa chúng tăng lên gấp đôi.",
+            "text": "Nếu tháo bỏ $R_x$ và mắc trực tiếp bóng đèn vào nguồn $U = 220\\text{ V}$ thì đèn vẫn sáng bình thường và tiết kiệm điện hơn.",
             "correctAnswer": "FALSE",
-            "explanationVi": "Trong điện môi đồng chất có hằng số $\\varepsilon$, lực Coulomb giảm $\\varepsilon$ lần: $F = k\\frac{|q_1 q_2|}{\\varepsilon r^2}$."
+            "explanationVi": "Vì $U = 220\\text{ V} > U_{\\text{đm}} = 110\\text{ V}$ nên mắc trực tiếp sẽ làm dòng điện vượt quá định mức khiến bóng đèn bị cháy hỏng."
           }
         ]
       }
@@ -439,8 +439,100 @@
         "code": "vl2_e014_01",
         "id": "vat-ly-014-p2-c1",
         "examId": "vat-ly-014",
+        "title": "Thí nghiệm đo nhiệt dung riêng chất lỏng bằng nhiệt lượng kế điện",
+        "instruction": "Dựa vào mô tả thí nghiệm và bảng số liệu dưới đây để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "paragraphs": [
+          "Một nhóm học sinh tiến hành thí nghiệm đo nhiệt dung riêng của dung dịch muối loãng. Nhóm cho khối lượng $m = 0{,}25\\text{ kg}$ chất lỏng vào bình nhiệt lượng kế điện có công suất tỏa nhiệt ổn định $\\mathcal{P} = 47{,}5\\text{ W}$ và ghi lại nhiệt độ theo thời gian như bảng dưới đây (ban đầu coi như bỏ qua hao phí)."
+        ],
+        "tables": [
+          {
+            "title": "Bảng số liệu đo nhiệt độ dung dịch muối loãng theo thời gian",
+            "headers": [
+              "Thời gian $t$ ($\\text{s}$)",
+              "Nhiệt lượng $Q = \\mathcal{P}t$ ($\\text{J}$)",
+              "Nhiệt độ $T$ ($^\\circ\\text{C}$)"
+            ],
+            "rows": [
+              [
+                "$0$",
+                "$0$",
+                "$24$"
+              ],
+              [
+                "$100$",
+                "$4750$",
+                "$29$"
+              ],
+              [
+                "$200$",
+                "$9500$",
+                "$34$"
+              ],
+              [
+                "$300$",
+                "$14250$",
+                "$39$"
+              ],
+              [
+                "$400$",
+                "$19000$",
+                "$44$"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "vat-ly-014-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Từ bảng số liệu thực nghiệm, độ tăng nhiệt độ của khối chất lỏng sau $300\\text{ s}$ đun nóng là bao nhiêu?",
+            "options": {
+              "A": "$20^\\circ\\text{C}$",
+              "B": "$39^\\circ\\text{C}$",
+              "C": "$15^\\circ\\text{C}$",
+              "D": "$10^\\circ\\text{C}$"
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Tại $t = 0\\text{ s}$, nhiệt độ là $24^\\circ\\text{C}$; tại $t = 300\\text{ s}$, nhiệt độ là $39^\\circ\\text{C}$. Vậy $\\Delta T = 39 - 24 = 15^\\circ\\text{C}$."
+          },
+          {
+            "id": "vat-ly-014-p2-q11",
+            "number": 11,
+            "type": "detail",
+            "question": "Giá trị nhiệt dung riêng $c$ của dung dịch muối loãng xác định từ thí nghiệm là bao nhiêu?",
+            "options": {
+              "A": "$3800\\text{ J/(kg}\\cdot\\text{K)}$",
+              "B": "$3040\\text{ J/(kg}\\cdot\\text{K)}$",
+              "C": "$4750\\text{ J/(kg}\\cdot\\text{K)}$",
+              "D": "$1900\\text{ J/(kg}\\cdot\\text{K)}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Sau $400\\text{ s}$, $Q = 19000\\text{ J}$ và $\\Delta T = 20\\text{ K}$. Do đó $c = \\frac{Q}{m\\Delta T} = \\frac{19000}{0{,}25 \\cdot 20} = 3800\\text{ J/(kg}\\cdot\\text{K)}$."
+          },
+          {
+            "id": "vat-ly-014-p2-q12",
+            "number": 12,
+            "type": "inference",
+            "question": "Trong thực tế luôn có một phần nhiệt lượng tỏa ra môi trường xung quanh. Nếu vẫn tính bằng công thức $c = \\frac{\\mathcal{P}t}{m\\Delta T}$ thì giá trị thu được sẽ như thế nào?",
+            "options": {
+              "A": "Lớn hơn giá trị thực do độ tăng nhiệt độ $\\Delta T$ đo được nhỏ hơn khi không mất nhiệt.",
+              "B": "Không thay đổi vì công suất $\\mathcal{P}$ và khối lượng $m$ được giữ không đổi.",
+              "C": "Bằng đúng một nửa giá trị thực bất kể tỉ lệ hao phí nhiệt ra môi trường.",
+              "D": "Nhỏ hơn giá trị thực do nhiệt lượng $Q = \\mathcal{P}t$ bị tính thiếu."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Khi có thất thoát nhiệt ra môi trường, độ tăng nhiệt độ $\\Delta T$ nhỏ hơn giá trị lí tưởng; do $\\Delta T$ ở mẫu số nên kết quả tính $c$ sẽ lớn hơn giá trị thực."
+          }
+        ]
+      },
+      {
+        "code": "vl2_e014_02",
+        "id": "vat-ly-014-p2-c2",
+        "examId": "vat-ly-014",
         "title": "Chẩn đoán hình ảnh y học hạt nhân SPECT với đồng vị Technetium-99m",
-        "instruction": "Dựa vào thông tin và bảng số liệu dưới đây để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "instruction": "Dựa vào thông tin và bảng số liệu dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
         "paragraphs": [
           "Chụp cắt lớp phát xạ đơn photon (SPECT) là kĩ thuật y học hạt nhân hiện đại dùng đồng vị $^{99\\text{m}}_{43}\\text{Tc}$ tiêm vào cơ thể để theo dõi lưu lượng máu cơ tim, chức năng thận hoặc phát hiện sớm tổn thương xương."
         ],
@@ -457,102 +549,10 @@
             "rows": [
               [
                 "Độ phóng xạ $H$ ($\\text{MBq}$)",
+                "$800$",
                 "$400$",
                 "$200$",
-                "$100$",
-                "$50$"
-              ]
-            ]
-          }
-        ],
-        "tfGroups": [],
-        "mcq": [
-          {
-            "id": "vat-ly-014-p2-q10",
-            "number": 10,
-            "type": "detail",
-            "question": "Sau $12$ giờ kể từ lúc tiêm, độ phóng xạ của lượng $^{99\\text{m}}_{43}\\text{Tc}$ (bỏ qua đào thải sinh học) giảm xuống còn bao nhiêu?",
-            "options": {
-              "A": "$200\\text{ MBq}$",
-              "B": "$100\\text{ MBq}$",
-              "C": "$400\\text{ MBq}$",
-              "D": "$50\\text{ MBq}$"
-            },
-            "correctAnswer": "B",
-            "explanationVi": "Sau $12\\text{ giờ} = 2T$, độ phóng xạ giảm $2^2 = 4$ lần: $H = \\frac{400}{4} = 100\\text{ MBq}$."
-          },
-          {
-            "id": "vat-ly-014-p2-q11",
-            "number": 11,
-            "type": "detail",
-            "question": "Sau bao lâu kể từ lúc tiêm thì độ phóng xạ của mẫu $^{99\\text{m}}_{43}\\text{Tc}$ giảm đi $16$ lần so với ban đầu?",
-            "options": {
-              "A": "$18$ giờ",
-              "B": "$24$ giờ",
-              "C": "$30$ giờ",
-              "D": "$12$ giờ"
-            },
-            "correctAnswer": "B",
-            "explanationVi": "Để $H = H_0 / 16 = H_0 / 2^4$ thì cần thời gian $t = 4T = 4 \\cdot 6 = 24$ giờ."
-          },
-          {
-            "id": "vat-ly-014-p2-q12",
-            "number": 12,
-            "type": "inference",
-            "question": "Ưu điểm nổi bật khiến $^{99\\text{m}}_{43}\\text{Tc}$ là đồng vị được dùng phổ biến nhất trong chẩn đoán hình ảnh y học hạt nhân SPECT là gì?",
-            "options": {
-              "A": "Phát tia $\\alpha$ mạnh để tiêu diệt ngay toàn bộ tế bào tại cơ quan chụp.",
-              "B": "Chỉ phát tia $\\gamma$ đi xuyên ra ngoài cơ thể cho đầu dò ghi hình và có chu kì bán rã ngắn ($6\\text{ giờ}$) giúp giảm thiểu liều bức xạ cho bệnh nhân.",
-              "C": "Không phát ra bất kì bức xạ ion hóa nào trong quá trình chụp.",
-              "D": "Có chu kì bán rã hàng nghìn năm giúp lưu trữ dược chất lâu dài."
-            },
-            "correctAnswer": "B",
-            "explanationVi": "Tia $\\gamma$ có năng lượng phù hợp để thoát khỏi cơ thể đến máy thu (ít gây tổn thương cục bộ như tia $\\alpha, \\beta$) và chu kì bán rã $6\\text{ giờ}$ vừa đủ thời gian chụp rồi nhanh chóng suy giảm an toàn."
-          }
-        ]
-      },
-      {
-        "code": "vl2_e014_02",
-        "id": "vat-ly-014-p2-c2",
-        "examId": "vat-ly-014",
-        "title": "Thí nghiệm đo nhiệt dung riêng chất lỏng bằng nhiệt lượng kế điện",
-        "instruction": "Dựa vào mô tả thí nghiệm và bảng số liệu dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
-        "paragraphs": [
-          "Một nhóm học sinh tiến hành thí nghiệm đo nhiệt dung riêng của glycerin. Nhóm cho khối lượng $m = 0{,}4\\text{ kg}$ chất lỏng vào bình nhiệt lượng kế điện có công suất tỏa nhiệt ổn định $\\mathcal{P} = 48\\text{ W}$ và ghi lại nhiệt độ theo thời gian như bảng dưới đây (ban đầu coi như bỏ qua hao phí)."
-        ],
-        "tables": [
-          {
-            "title": "Bảng số liệu đo nhiệt độ glycerin theo thời gian",
-            "headers": [
-              "Thời gian $t$ ($\\text{s}$)",
-              "Nhiệt lượng $Q = \\mathcal{P}t$ ($\\text{J}$)",
-              "Nhiệt độ $T$ ($^\\circ\\text{C}$)"
-            ],
-            "rows": [
-              [
-                "$0$",
-                "$0$",
-                "$24$"
-              ],
-              [
-                "$100$",
-                "$4800$",
-                "$29$"
-              ],
-              [
-                "$200$",
-                "$9600$",
-                "$34$"
-              ],
-              [
-                "$300$",
-                "$14400$",
-                "$39$"
-              ],
-              [
-                "$400$",
-                "$19200$",
-                "$44$"
+                "$100$"
               ]
             ]
           }
@@ -563,43 +563,43 @@
             "id": "vat-ly-014-p2-q13",
             "number": 13,
             "type": "detail",
-            "question": "Từ bảng số liệu thực nghiệm, độ tăng nhiệt độ của khối chất lỏng sau $300\\text{ s}$ đun nóng là bao nhiêu?",
+            "question": "Sau $12$ giờ kể từ lúc tiêm, độ phóng xạ của lượng $^{99\\text{m}}_{43}\\text{Tc}$ (bỏ qua đào thải sinh học) giảm xuống còn bao nhiêu?",
             "options": {
-              "A": "$10^\\circ\\text{C}$",
-              "B": "$20^\\circ\\text{C}$",
-              "C": "$15^\\circ\\text{C}$",
-              "D": "$39^\\circ\\text{C}$"
+              "A": "$400\\text{ MBq}$",
+              "B": "$100\\text{ MBq}$",
+              "C": "$200\\text{ MBq}$",
+              "D": "$800\\text{ MBq}$"
             },
             "correctAnswer": "C",
-            "explanationVi": "Tại $t = 0\\text{ s}$, nhiệt độ là $24^\\circ\\text{C}$; tại $t = 300\\text{ s}$, nhiệt độ là $39^\\circ\\text{C}$. Vậy $\\Delta T = 39 - 24 = 15^\\circ\\text{C}$."
+            "explanationVi": "Sau $12\\text{ giờ} = 2T$, độ phóng xạ giảm $2^2 = 4$ lần: $H = \\frac{800}{4} = 200\\text{ MBq}$."
           },
           {
             "id": "vat-ly-014-p2-q14",
             "number": 14,
             "type": "detail",
-            "question": "Giá trị nhiệt dung riêng $c$ của glycerin xác định từ thí nghiệm là bao nhiêu?",
+            "question": "Sau bao lâu kể từ lúc tiêm thì độ phóng xạ của mẫu $^{99\\text{m}}_{43}\\text{Tc}$ giảm đi $16$ lần so với ban đầu?",
             "options": {
-              "A": "$1920\\text{ J/(kg}\\cdot\\text{K)}$",
-              "B": "$2400\\text{ J/(kg}\\cdot\\text{K)}$",
-              "C": "$3000\\text{ J/(kg}\\cdot\\text{K)}$",
-              "D": "$1200\\text{ J/(kg}\\cdot\\text{K)}$"
+              "A": "$30$ giờ",
+              "B": "$24$ giờ",
+              "C": "$18$ giờ",
+              "D": "$12$ giờ"
             },
             "correctAnswer": "B",
-            "explanationVi": "Sau $400\\text{ s}$, $Q = 19200\\text{ J}$ và $\\Delta T = 20\\text{ K}$. Do đó $c = \\frac{Q}{m\\Delta T} = \\frac{19200}{0{,}4 \\cdot 20} = 2400\\text{ J/(kg}\\cdot\\text{K)}$."
+            "explanationVi": "Để $H = H_0 / 16 = H_0 / 2^4$ thì cần thời gian $t = 4T = 4 \\cdot 6 = 24$ giờ."
           },
           {
             "id": "vat-ly-014-p2-q15",
             "number": 15,
             "type": "inference",
-            "question": "Trong thực tế luôn có một phần nhiệt lượng tỏa ra môi trường xung quanh. Nếu vẫn tính bằng công thức $c = \\frac{\\mathcal{P}t}{m\\Delta T}$ thì giá trị thu được sẽ như thế nào?",
+            "question": "Ưu điểm nổi bật khiến $^{99\\text{m}}_{43}\\text{Tc}$ là đồng vị được dùng phổ biến nhất trong chẩn đoán hình ảnh y học hạt nhân SPECT là gì?",
             "options": {
-              "A": "Nhỏ hơn giá trị thực do nhiệt lượng $Q = \\mathcal{P}t$ bị tính thiếu.",
-              "B": "Bằng đúng một nửa giá trị thực bất kể tỉ lệ hao phí nhiệt ra môi trường.",
-              "C": "Lớn hơn giá trị thực do độ tăng nhiệt độ $\\Delta T$ đo được nhỏ hơn khi không mất nhiệt.",
-              "D": "Không thay đổi vì công suất $\\mathcal{P}$ và khối lượng $m$ được giữ không đổi."
+              "A": "Phát tia $\\alpha$ mạnh để tiêu diệt ngay toàn bộ tế bào tại cơ quan chụp.",
+              "B": "Không phát ra bất kì bức xạ ion hóa nào trong quá trình chụp.",
+              "C": "Chỉ phát tia $\\gamma$ đi xuyên ra ngoài cơ thể cho đầu dò ghi hình và có chu kì bán rã ngắn ($6\\text{ giờ}$) giúp giảm thiểu liều bức xạ cho bệnh nhân.",
+              "D": "Có chu kì bán rã hàng nghìn năm giúp lưu trữ dược chất lâu dài."
             },
             "correctAnswer": "C",
-            "explanationVi": "Khi có thất thoát nhiệt ra môi trường, độ tăng nhiệt độ $\\Delta T$ nhỏ hơn giá trị lí tưởng; do $\\Delta T$ ở mẫu số nên kết quả tính $c$ sẽ lớn hơn giá trị thực."
+            "explanationVi": "Tia $\\gamma$ có năng lượng phù hợp để thoát khỏi cơ thể đến máy thu (ít gây tổn thương cục bộ như tia $\\alpha, \\beta$) và chu kì bán rã $6\\text{ giờ}$ vừa đủ thời gian chụp rồi nhanh chóng suy giảm an toàn."
           }
         ]
       }
@@ -611,67 +611,35 @@
         "examId": "vat-ly-014",
         "number": 16,
         "category": "reading-match",
-        "instruction": "Ghép mỗi đại lượng Vật lí nhiệt ở Cột I (1–4) với đơn vị đo chuẩn trong hệ SI ở Cột II (A–F).",
-        "prompts": [
-          {
-            "id": 1,
-            "index": 1,
-            "text": "Nhiệt dung riêng ($c$)",
-            "correctAnswer": "B",
-            "explanationVi": "Từ $Q = mc\\Delta T$, đơn vị SI của nhiệt dung riêng là $\\text{J/(kg}\\cdot\\text{K)}$."
-          },
-          {
-            "id": 2,
-            "index": 2,
-            "text": "Nhiệt nóng chảy riêng ($\\lambda$)",
-            "correctAnswer": "D",
-            "explanationVi": "Từ $Q = \\lambda m$, đơn vị SI của nhiệt nóng chảy riêng là $\\text{J/kg}$."
-          },
-          {
-            "id": 3,
-            "index": 3,
-            "text": "Nhiệt độ tuyệt đối ($T$)",
-            "correctAnswer": "C",
-            "explanationVi": "Đơn vị chuẩn của nhiệt độ nhiệt động lực học trong hệ SI là Kelvin ($\\text{K}$)."
-          },
-          {
-            "id": 4,
-            "index": 4,
-            "text": "Nội năng ($U$)",
-            "correctAnswer": "F",
-            "explanationVi": "Nội năng là một dạng năng lượng nên đơn vị chuẩn SI là Jun ($\\text{J}$)."
-          }
-        ],
-        "options": {
-          "A": "Oát ($\\text{W}$)",
-          "B": "$\\text{J/(kg}\\cdot\\text{K)}$",
-          "C": "Kelvin ($\\text{K}$)",
-          "D": "$\\text{J/kg}$",
-          "E": "Pascal ($\\text{Pa}$)",
-          "F": "Jun ($\\text{J}$)"
-        },
-        "distractors": "A (đơn vị của công suất) và E (đơn vị của áp suất) là 2 phương án nhiễu."
-      },
-      {
-        "code": "vl3_e014_02",
-        "id": "vat-ly-014-p3-q17",
-        "examId": "vat-ly-014",
-        "number": 17,
-        "category": "reading-match",
-        "instruction": "Dựa vào thông số cơ năng trong bảng, ghép mỗi vị trí li độ ở cột trái với cặp giá trị thế năng – động năng đúng ở cột phải.",
+        "instruction": "Dựa vào bảng thông số thiết bị điện gia đình dưới đây, ghép mỗi thiết bị ở cột trái với điện năng tiêu thụ trong $30$ ngày ở cột phải.",
         "tables": [
           {
-            "title": "Thông số cơ năng của một con lắc lò xo dao động điều hòa",
+            "title": "Công suất định mức và thời gian sử dụng trung bình mỗi ngày của các thiết bị gia đình",
             "headers": [
-              "Đại lượng",
-              "Cơ năng $W$",
-              "Biên độ $A$"
+              "Thiết bị",
+              "Công suất ($\\text{W}$)",
+              "Thời gian dùng/ngày ($\\text{giờ}$)"
             ],
             "rows": [
               [
-                "Giá trị",
-                "$40\\text{ mJ}$",
-                "$A$"
+                "Bóng đèn LED",
+                "$20$",
+                "$5$"
+              ],
+              [
+                "Quạt điện",
+                "$50$",
+                "$6$"
+              ],
+              [
+                "Nồi cơm điện",
+                "$600$",
+                "$1$"
+              ],
+              [
+                "Máy điều hòa",
+                "$1000$",
+                "$4$"
               ]
             ]
           }
@@ -680,41 +648,88 @@
           {
             "id": 1,
             "index": 1,
-            "text": "Vị trí cân bằng $x = 0$",
-            "correctAnswer": "E",
-            "explanationVi": "Tại $x = 0$, thế năng bằng $0$ và toàn bộ cơ năng là động năng."
+            "text": "Điện năng tiêu thụ của $1$ bóng đèn LED trong $30$ ngày",
+            "correctAnswer": "B",
+            "explanationVi": "$A = 0{,}02 \\cdot 5 \\cdot 30 = 3\\text{ kWh}$."
           },
           {
             "id": 2,
             "index": 2,
-            "text": "Vị trí biên $x = \\pm A$",
-            "correctAnswer": "C",
-            "explanationVi": "Tại hai biên, vận tốc bằng $0$ nên động năng bằng $0$, thế năng bằng cơ năng."
+            "text": "Điện năng tiêu thụ của $1$ quạt điện trong $30$ ngày",
+            "correctAnswer": "D",
+            "explanationVi": "$A = 0{,}05 \\cdot 6 \\cdot 30 = 9\\text{ kWh}$."
           },
           {
             "id": 3,
             "index": 3,
-            "text": "Vị trí $|x| = \\frac{A}{2}$",
-            "correctAnswer": "D",
-            "explanationVi": "Vì $W_t = W(x/A)^2 = W/4$, nên $W_\\text{đ} = 3W/4$."
+            "text": "Điện năng tiêu thụ của nồi cơm điện trong $30$ ngày",
+            "correctAnswer": "C",
+            "explanationVi": "$A = 0{,}6 \\cdot 1 \\cdot 30 = 18\\text{ kWh}$."
           },
           {
             "id": 4,
             "index": 4,
-            "text": "Vị trí $|x| = \\frac{A}{\\sqrt{2}}$",
-            "correctAnswer": "A",
-            "explanationVi": "Tại $|x| = A/\\sqrt{2}$, $W_t = W/2$ nên động năng bằng thế năng."
+            "text": "Điện năng tiêu thụ của máy điều hòa trong $30$ ngày",
+            "correctAnswer": "F",
+            "explanationVi": "$A = 1{,}0 \\cdot 4 \\cdot 30 = 120\\text{ kWh}$."
           }
         ],
         "options": {
-          "A": "$W_t = W_\\text{đ} = 20\\text{ mJ}$",
-          "B": "$W_t = 30\\text{ mJ}$; $W_\\text{đ} = 10\\text{ mJ}$",
-          "C": "$W_t = 40\\text{ mJ}$; $W_\\text{đ} = 0$",
-          "D": "$W_t = 10\\text{ mJ}$; $W_\\text{đ} = 30\\text{ mJ}$",
-          "E": "$W_t = 0$; $W_\\text{đ} = 40\\text{ mJ}$",
-          "F": "$W_t = 40\\text{ mJ}$; $W_\\text{đ} = 40\\text{ mJ}$"
+          "A": "$30\\text{ kWh}$",
+          "B": "$3\\text{ kWh}$",
+          "C": "$18\\text{ kWh}$",
+          "D": "$9\\text{ kWh}$",
+          "E": "$60\\text{ kWh}$",
+          "F": "$120\\text{ kWh}$"
         },
-        "distractors": "B (ứng với $|x| = A\\sqrt{3}/2$, không có trong cột trái) và F (nhiễu sai vì tổng vượt quá cơ năng $W$) là 2 phương án nhiễu."
+        "distractors": "A (nhầm số ngày thành số kWh) và E (nhầm tính cho $15$ ngày thay vì $30$ ngày của điều hòa) là 2 phương án nhiễu."
+      },
+      {
+        "code": "vl3_e014_02",
+        "id": "vat-ly-014-p3-q17",
+        "examId": "vat-ly-014",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi đại lượng trong mô hình động học phân tử khí ở Cột I (1–4) với biểu thức đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Áp suất khí theo mật độ phân tử $\\mu$",
+            "correctAnswer": "E",
+            "explanationVi": "Hệ thức cơ bản của thuyết động học phân tử khí: $p = \\frac{1}{3}\\mu m \\overline{v^2}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Tốc độ căn quân phương $v_{\\text{rms}}$",
+            "correctAnswer": "B",
+            "explanationVi": "Từ $\\frac{1}{2}m\\overline{v^2} = \\frac{3}{2}kT$ suy ra $v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Hằng số Boltzmann $k$",
+            "correctAnswer": "C",
+            "explanationVi": "Liên hệ giữa hằng số khí lí tưởng và hằng số Avogadro: $k = \\frac{R}{N_A} \\approx 1{,}38\\times 10^{-23}\\text{ J/K}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Mật độ phân tử khí $\\mu$",
+            "correctAnswer": "A",
+            "explanationVi": "Mật độ phân tử bằng số phân tử $N$ trong một đơn vị thể tích $V$: $\\mu = \\frac{N}{V}$."
+          }
+        ],
+        "options": {
+          "A": "$\\frac{N}{V}$",
+          "B": "$\\sqrt{\\frac{3RT}{M}}$",
+          "C": "$\\frac{R}{N_A}$",
+          "D": "$\\frac{\\ln 2}{T}$",
+          "E": "$p = \\frac{1}{3}\\mu m \\overline{v^2}$",
+          "F": "$BIl\\sin\\alpha$"
+        },
+        "distractors": "D (hằng số phóng xạ) và F (độ lớn lực từ) là 2 phương án nhiễu."
       },
       {
         "code": "vl3_e014_03",
@@ -722,46 +737,48 @@
         "examId": "vat-ly-014",
         "number": 18,
         "category": "reading-match",
-        "instruction": "Ghép mỗi thiết bị ứng dụng điện từ ở Cột I (1–4) với nguyên lí vật lí chủ đạo ở Cột II (A–F).",
+        "instruction": "Quan sát đồ thị li độ – thời gian $x(t)$ dưới đây và ghép mỗi thời điểm ở cột trái với trạng thái chuyển động đúng ở cột phải.",
+        "image": "/exams/vat-ly/assets/osc-p3-graph-vl3_e014_03.svg",
+        "imageCaption": "Đồ thị $x(t)$ của vật dao động điều hòa biên độ $A = 6\\text{ cm}$, chu kì $T = 0{,}8\\text{ s}$.",
         "prompts": [
           {
             "id": 1,
             "index": 1,
-            "text": "Bếp từ (bếp cảm ứng)",
-            "correctAnswer": "C",
-            "explanationVi": "Bếp từ làm nóng đáy nồi kim loại nhiễm từ bằng tác dụng nhiệt của dòng điện Foucault."
+            "text": "Tại thời điểm $t = 0$",
+            "correctAnswer": "B",
+            "explanationVi": "Đồ thị bắt đầu tại đỉnh $+A$, lúc này vận tốc bằng $0$ và thế năng đạt cực đại."
           },
           {
             "id": 2,
             "index": 2,
-            "text": "Máy biến áp",
-            "correctAnswer": "B",
-            "explanationVi": "Từ thông xoay chiều qua lõi thép cảm ứng suất điện động ở cuộn thứ cấp."
+            "text": "Tại thời điểm $t = 0{,}2\\text{ s}$",
+            "correctAnswer": "D",
+            "explanationVi": "Tại $t = T/4 = 0{,}2\\text{ s}$, đồ thị cắt trục hoành đi xuống nên $x = 0, v < 0$ và $W_\\text{đ} = W$."
           },
           {
             "id": 3,
             "index": 3,
-            "text": "Loa điện động (micro/loa)",
-            "correctAnswer": "E",
-            "explanationVi": "Dòng điện âm tần chạy qua cuộn dây trong từ trường làm màng loa dao động phát âm."
+            "text": "Tại thời điểm $t = 0{,}4\\text{ s}$",
+            "correctAnswer": "A",
+            "explanationVi": "Tại $t = T/2 = 0{,}4\\text{ s}$, $x = -A$ nên $a = -\\omega^2(-A) = +\\omega^2 A > 0$."
           },
           {
             "id": 4,
             "index": 4,
-            "text": "Máy phát điện xoay chiều",
-            "correctAnswer": "F",
-            "explanationVi": "Cơ năng chuyển hóa thành điện năng nhờ hiện tượng cảm ứng điện từ."
+            "text": "Tại thời điểm $t = 0{,}6\\text{ s}$",
+            "correctAnswer": "E",
+            "explanationVi": "Tại $t = 3T/4 = 0{,}6\\text{ s}$, đồ thị cắt trục hoành đi lên nên $x = 0, a = 0, v = +v_{\\max}$."
           }
         ],
         "options": {
-          "A": "Dựa trên phản ứng phân hạch dây chuyền của hạt nhân $^{235}\\text{U}$.",
-          "B": "Dựa trên hiện tượng cảm ứng điện từ để biến đổi điện áp xoay chiều mà không đổi tần số.",
-          "C": "Dùng từ trường biến thiên sinh ra dòng điện Foucault làm nóng trực tiếp đáy nồi sắt từ.",
-          "D": "Dựa trên định luật Boyle về nén đẳng nhiệt chất khí.",
-          "E": "Dựa trên tác dụng của lực từ lên cuộn dây mang dòng điện đặt trong từ trường nam châm.",
-          "F": "Quay khung dây (hoặc nam châm) làm từ thông biến thiên điều hòa tạo suất điện động xoay chiều."
+          "A": "Vật ở biên âm ($x = -6\\text{ cm}$), gia tốc đạt giá trị cực đại dương",
+          "B": "Vật ở biên dương ($x = +6\\text{ cm}$), vận tốc $v = 0$, thế năng cực đại",
+          "C": "Vật đứng yên vĩnh viễn tại vị trí cân bằng",
+          "D": "Vật qua vị trí cân bằng theo chiều âm, động năng đạt cực đại",
+          "E": "Vật qua vị trí cân bằng theo chiều dương, gia tốc $a = 0$",
+          "F": "Động năng và thế năng cùng đồng thời bằng $0$"
         },
-        "distractors": "A (nguyên lí nhà máy điện hạt nhân) và D (nguyên lí khí lí tưởng) là 2 phương án nhiễu."
+        "distractors": "C (nhiễu sai bản chất dao động điều hòa) và F (nhiễu vi phạm định luật bảo toàn cơ năng) là 2 phương án nhiễu."
       },
       {
         "code": "vl3_e014_04",
@@ -769,48 +786,46 @@
         "examId": "vat-ly-014",
         "number": 19,
         "category": "reading-match",
-        "instruction": "Quan sát tam giác vuông $ABC$ đặt trong điện trường đều $\\vec{E}$ dưới đây và ghép mỗi đại lượng ở cột trái với giá trị đúng ở cột phải.",
-        "image": "/exams/vat-ly/assets/ef-p3-tri-vl3_e014_04.svg",
-        "imageCaption": "Tam giác vuông $ABC$ ($AB = 6\\text{ cm}, BC = 8\\text{ cm}$) trong điện trường đều $E = 3000\\text{ V/m}$.",
+        "instruction": "Ghép mỗi quá trình trao đổi năng lượng của hệ khí trong $\\Delta U = A + Q$ ở Cột I (1–4) với quy ước dấu đúng ở Cột II (A–F).",
         "prompts": [
           {
             "id": 1,
             "index": 1,
-            "text": "Hiệu điện thế $U_{AB}$ giữa hai đỉnh $A$ và $B$",
-            "correctAnswer": "D",
-            "explanationVi": "Cạnh $AB \\perp \\vec{E}$ nên $d_{AB} = 0 \\Rightarrow U_{AB} = 0$."
+            "text": "Khối khí nhận nhiệt và bị nén từ bên ngoài",
+            "correctAnswer": "B",
+            "explanationVi": "Hệ nhận nhiệt ($Q > 0$) và nhận công ($A > 0$) nên nội năng chắc chắn tăng."
           },
           {
             "id": 2,
             "index": 2,
-            "text": "Hiệu điện thế $U_{BC}$ giữa hai đỉnh $B$ và $C$",
+            "text": "Khối khí nhận nhiệt đồng thời giãn nở đẩy pít-tông",
             "correctAnswer": "A",
-            "explanationVi": "$U_{BC} = E \\cdot BC = 3000 \\cdot 0{,}08 = +240\\text{ V}$."
+            "explanationVi": "Hệ nhận nhiệt ($Q > 0$) và thực hiện công ra ngoài ($A < 0$)."
           },
           {
             "id": 3,
             "index": 3,
-            "text": "Hiệu điện thế $U_{CA}$ giữa hai đỉnh $C$ và $A$",
+            "text": "Khối khí truyền nhiệt ra môi trường và bị nén",
             "correctAnswer": "C",
-            "explanationVi": "Vì $V_A = V_B > V_C$ nên $U_{CA} = -U_{BC} = -240\\text{ V}$."
+            "explanationVi": "Hệ tỏa nhiệt ($Q < 0$) và nhận công từ bên ngoài ($A > 0$)."
           },
           {
             "id": 4,
             "index": 4,
-            "text": "Công lực điện đưa $q = +2\\text{ }\\mu\\text{C}$ đi thẳng từ $A$ đến $C$",
-            "correctAnswer": "F",
-            "explanationVi": "$A_{AC} = q U_{AC} = 2\\times 10^{-6} \\cdot 240 = +0{,}48\\text{ mJ}$."
+            "text": "Khối khí truyền nhiệt ra ngoài trong bình kín cứng",
+            "correctAnswer": "E",
+            "explanationVi": "Bình cứng có thể tích không đổi nên $A = 0$; hệ tỏa nhiệt nên $Q < 0$."
           }
         ],
         "options": {
-          "A": "$+240\\text{ V}$",
-          "B": "$-0{,}48\\text{ mJ}$",
-          "C": "$-240\\text{ V}$",
-          "D": "$0\\text{ V}$",
-          "E": "$+300\\text{ V}$",
-          "F": "$+0{,}48\\text{ mJ}$"
+          "A": "$Q > 0$ và $A < 0$",
+          "B": "$Q > 0$ và $A > 0$",
+          "C": "$Q < 0$ và $A > 0$",
+          "D": "$Q = 0$ và $A = 0$ nhưng $\\Delta U > 0$",
+          "E": "$Q < 0$ và $A = 0$",
+          "F": "$Q > 0$ và $A > 0$ nên $\\Delta U < 0$"
         },
-        "distractors": "B (nhầm dấu công của lực điện khi $q > 0$ đi cùng chiều đường sức) và E (nhầm dùng độ dài cạnh huyền $AC = 10\\text{ cm}$ thay vì hình chiếu $BC = 8\\text{ cm}$) là 2 phương án nhiễu."
+        "distractors": "D (trái với định luật I nhiệt động lực học) và F (sai vì tổng hai số dương phải dương) là 2 phương án nhiễu."
       },
       {
         "code": "vl3_e014_05",
@@ -818,46 +833,46 @@
         "examId": "vat-ly-014",
         "number": 20,
         "category": "reading-match",
-        "instruction": "Ghép mỗi đồng vị hạt nhân ở Cột I (1–4) với ứng dụng thực tiễn điển hình ở Cột II (A–F).",
+        "instruction": "Ghép mỗi thao tác thí nghiệm ở Cột I (1–4) với hệ quả vật lí đúng theo định luật Faraday – Lenz ở Cột II (A–F).",
         "prompts": [
           {
             "id": 1,
             "index": 1,
-            "text": "Carbon-14 ($^{14}_{6}\\text{C}$)",
+            "text": "Đưa cực Bắc nam châm lại gần miệng ống dây kín",
             "correctAnswer": "E",
-            "explanationVi": "Dựa vào chu kì bán rã $5730$ năm của $^{14}\\text{C}$ trong gỗ, xương cổ."
+            "explanationVi": "Mặt ống dây gần nam châm trở thành cực Bắc để đẩy cực Bắc của nam châm."
           },
           {
             "id": 2,
             "index": 2,
-            "text": "Iodine-131 ($^{131}_{53}\\text{I}$)",
+            "text": "Kéo cực Bắc nam châm ra xa miệng ống dây kín",
             "correctAnswer": "A",
-            "explanationVi": "Tuyến giáp hấp thụ mạnh Iodine nên $^{131}\\text{I}$ tiêu diệt tế bào bệnh bằng tia $\\beta^-$."
+            "explanationVi": "Mặt ống dây gần nam châm trở thành cực Nam để hút cực Bắc của nam châm."
           },
           {
             "id": 3,
             "index": 3,
-            "text": "Fluorine-18 ($^{18}_{9}\\text{F}$)",
+            "text": "Giữ thanh nam châm đứng yên bên trong lòng ống dây",
             "correctAnswer": "C",
-            "explanationVi": "$^{18}\\text{F}$ phát positron ($\\beta^+$) với $T = 110$ phút, tối ưu cho chụp PET."
+            "explanationVi": "Điều kiện xuất hiện dòng cảm ứng là từ thông phải biến thiên ($\\Delta\\Phi \\neq 0$)."
           },
           {
             "id": 4,
             "index": 4,
-            "text": "Uranium-235 ($^{235}_{92}\\text{U}$)",
+            "text": "Quay đều khung dây kín quanh trục vuông góc với đường sức từ",
             "correctAnswer": "D",
-            "explanationVi": "$^{235}\\text{U}$ dễ bị phân hạch khi hấp thụ neutron chậm, duy trì phản ứng dây chuyền."
+            "explanationVi": "Góc $\\alpha = \\omega t$ biến đổi liên tục tạo từ thông $\\Phi = NBS\\cos(\\omega t)$."
           }
         ],
         "options": {
-          "A": "Chẩn đoán và điều trị bệnh tuyến giáp bằng y học hạt nhân.",
-          "B": "Làm chất khí bơm vào bóng thám không khí tượng.",
-          "C": "Đánh dấu dược chất trong kĩ thuật chụp cắt lớp PET.",
-          "D": "Nhiên liệu cho phản ứng phân hạch trong lò phản ứng điện hạt nhân.",
-          "E": "Xác định niên đại cổ vật hữu cơ trong khảo cổ học.",
-          "F": "Làm dây tóc bóng đèn sợi đốt thông thường."
+          "A": "Từ thông giảm, ống dây sinh lực hút giữ nam châm lại.",
+          "B": "Khung dây tự nóng chảy ngay cả khi từ trường bằng $0$.",
+          "C": "Từ thông không đổi theo thời gian nên không có dòng điện cảm ứng.",
+          "D": "Từ thông biến thiên điều hòa, sinh ra dòng điện cảm ứng xoay chiều.",
+          "E": "Từ thông tăng, ống dây sinh lực đẩy chống lại nam châm tiến lại gần.",
+          "F": "Xuất hiện dòng điện một chiều không đổi có cường độ tăng vô hạn."
         },
-        "distractors": "B (ứng dụng của khí Helium ($^4_2\\text{He}$) bền) và F (ứng dụng của kim loại Tungsten (W), không phải đồng vị phóng xạ) là 2 phương án nhiễu."
+        "distractors": "B (không có cơ sở vật lí) và F (sai về bản chất cảm ứng điện từ) là 2 phương án nhiễu."
       }
     ],
     "part4": [
@@ -873,51 +888,49 @@
             "id": 1,
             "index": 1,
             "number": 21,
-            "prompt": "Một con lắc thực hiện được $25$ dao động toàn phần trong khoảng thời gian $25\\text{ s}$. Tính tần số dao động của con lắc theo đơn vị $\\text{Hz}$.",
-            "correctAnswer": "1",
-            "unit": "Hz",
-            "explanationVi": "Tần số dao động là số dao động toàn phần trong $1\\text{ s}$: $f = \\frac{N}{\\Delta t} = \\frac{25}{25} = 1\\text{ Hz}$."
+            "prompt": "Một vật dao động điều hòa dọc theo trục $Ox$. Khi li độ $x_1 = 3\\text{ cm}$ thì tốc độ $v_1 = 40\\text{ cm/s}$; khi li độ $x_2 = 4\\text{ cm}$ thì tốc độ $v_2 = 30\\text{ cm/s}$. Tính biên độ dao động $A$ của vật theo đơn vị $\\text{cm}$.",
+            "correctAnswer": "5",
+            "unit": "cm",
+            "explanationVi": "Từ $x_1^2 + \\frac{v_1^2}{\\omega^2} = x_2^2 + \\frac{v_2^2}{\\omega^2}$, suy ra $\\omega = \\sqrt{\\frac{v_1^2 - v_2^2}{x_2^2 - x_1^2}} = 10\\text{ rad/s}$.\nBiên độ dao động: $A = \\sqrt{x_1^2 + (v_1/\\omega)^2} = \\sqrt{3^2 + 4^2} = 5\\text{ cm}$."
           },
           {
             "id": 2,
             "index": 2,
             "number": 22,
-            "prompt": "Một khung dây dẫn phẳng gồm $N = 200$ vòng, diện tích mỗi vòng $S = 50\\text{ cm}^2$, quay đều với tần số $f = 25\\text{ Hz}$ quanh trục vuông góc với các đường sức của từ trường đều có cảm ứng từ $B = 0{,}2\\text{ T}$. Lấy $\\pi \\approx 3{,}1416$. Tính suất điện động cực đại $E_0$ trong khung dây theo đơn vị Vôn ($\\text{V}$, làm tròn đến $1$ chữ số sau dấu phẩy).",
-            "correctAnswer": "31.4",
-            "tolerance": 0.1,
-            "unit": "V",
-            "explanationVi": "Tần số góc $\\omega = 2\\pi f = 50\\pi\\text{ rad/s}$, $S = 50\\times 10^{-4}\\text{ m}^2$.\n$$E_0 = \\omega NBS = 2\\pi \\cdot 25 \\cdot 200 \\cdot 0{,}2 \\cdot 50\\times 10^{-4} \\approx 31{,}4\\text{ V}$$"
+            "prompt": "Khi xảy ra va chạm, túi khí an toàn trên ô tô bung ra trong vài chục mili giây và chứa đầy khí Nitrogen ($\\text{N}_2$) với thể tích $V = 70\\text{ L}$, áp suất $p = 120\\text{ kPa}$ và nhiệt độ $t = 37^\\circ\\text{C}$. Lấy $R = 8{,}31\\text{ J/(mol}\\cdot\\text{K)}$. Tính số mol khí $\\text{N}_2$ được sinh ra trong túi khí (làm tròn đến $2$ chữ số sau dấu phẩy).",
+            "correctAnswer": "3.26",
+            "tolerance": 0.01,
+            "unit": "mol",
+            "explanationVi": "Đổi $V = 70\\times 10^{-3}\\text{ m}^3$, $p = 120\\times 10^3\\text{ Pa}$, $T = 37 + 273 = 310\\text{ K}$.\n$$n = \\frac{pV}{RT} = \\frac{120\\times 10^3 \\cdot 70\\times 10^{-3}}{8{,}31 \\cdot 310} \\approx 3{,}26\\text{ mol}$$"
           },
           {
             "id": 3,
             "index": 3,
             "number": 23,
-            "prompt": "Tính tổng nhiệt lượng tối thiểu (theo đơn vị $\\text{kJ}$, làm tròn đến $1$ chữ số sau dấu phẩy) cần cung cấp để làm một cục nước đá khối lượng $m = 0{,}8\\text{ kg}$ đang ở $-10^\\circ\\text{C}$ nóng chảy hoàn toàn và tăng nhiệt độ lên $25^\\circ\\text{C}$. Cho nhiệt dung riêng của nước đá $c_1 = 2100\\text{ J/(kg}\\cdot\\text{K)}$, của nước $c_2 = 4200\\text{ J/(kg}\\cdot\\text{K)}$ và nhiệt nóng chảy riêng của nước đá $\\lambda = 3{,}34\\times 10^5\\text{ J/kg}$.",
-            "correctAnswer": "368",
-            "unit": "kJ",
-            "explanationVi": "Tổng nhiệt lượng gồm 3 giai đoạn:\n$$Q = m\\big[c_1(0 - (-10)) + \\lambda + c_2(25 - 0)\\big] = 0{,}8 \\cdot \\big[21000 + 334\\,000 + 105000\\big] = 368\\text{ kJ}$$"
+            "prompt": "Đổ $m_2 = 0{,}5\\text{ kg}$ nước ở nhiệt độ $20^\\circ\\text{C}$ vào một chiếc nồi nhôm khối lượng $m_1 = 0{,}8\\text{ kg}$ đang nóng ở nhiệt độ $120^\\circ\\text{C}$. Cho $c_{\\text{nhôm}} = 880\\text{ J/(kg}\\cdot\\text{K)}$, $c_{\\text{nước}} = 4200\\text{ J/(kg}\\cdot\\text{K)}$. Bỏ qua tỏa nhiệt ra không khí, tính nhiệt độ cân bằng của hệ theo $^\\circ\\text{C}$ (làm tròn đến $1$ chữ số sau dấu phẩy).",
+            "correctAnswer": "45.1",
+            "tolerance": 0.1,
+            "unit": "°C",
+            "explanationVi": "Phương trình cân bằng nhiệt: $m_1 c_1 (t_1 - t) = m_2 c_2 (t - t_2)$.\n$$t = \\frac{0{,}8 \\cdot 880 \\cdot 120 + 0{,}5 \\cdot 4200 \\cdot 20}{0{,}8 \\cdot 880 + 0{,}5 \\cdot 4200} \\approx 45{,}1^\\circ\\text{C}$$"
           },
           {
             "id": 4,
             "index": 4,
             "number": 24,
-            "prompt": "Tính tốc độ căn quân phương $v_{\\text{rms}}$ (theo đơn vị $\\text{m/s}$, làm tròn đến hàng đơn vị) của các phân tử khí Hydrogen ($\\text{H}_2$) (khối lượng mol $M = 2\\text{ g/mol}$) ở nhiệt độ $t = 77^\\circ\\text{C}$. Lấy $R = 8{,}31\\text{ J/(mol}\\cdot\\text{K)}$.",
-            "correctAnswer": "2089",
-            "tolerance": 1.0,
-            "unit": "m/s",
-            "explanationVi": "Đổi $T = 77 + 273 = 350\\text{ K}$ và $M = 2\\times 10^{-3}\\text{ kg/mol}$.\n$$v_{\\text{rms}} = \\sqrt{\\frac{3RT}{M}} = \\sqrt{\\frac{3 \\cdot 8{,}31 \\cdot 350}{2\\times 10^{-3}}} \\approx 2089\\text{ m/s}$$"
+            "prompt": "Một sóng cơ có tần số $f = 40\\text{ Hz}$ lan truyền trong một môi trường với tốc độ $v = 8\\text{ m/s}$. Tính bước sóng của sóng này theo đơn vị $\\text{cm}$.",
+            "correctAnswer": "20",
+            "unit": "cm",
+            "explanationVi": "Bước sóng: $\\lambda = \\frac{v}{f} = \\frac{8}{40} = 0{,}2\\text{ m} = 20\\text{ cm}$."
           },
           {
             "id": 5,
             "index": 5,
             "number": 25,
-            "prompt": "Cho bộ tụ điện mắc như sơ đồ hình vẽ với $C_1 = 4\\text{ }\\mu\\text{F}$, $C_2 = 8\\text{ }\\mu\\text{F}$, $C_3 = 6\\text{ }\\mu\\text{F}$ được mắc vào nguồn điện có hiệu điện thế không đổi $U = 25\\text{ V}$. Tính tổng năng lượng điện trường dự trữ trong bộ tụ theo đơn vị $\\text{mJ}$.",
-            "correctAnswer": "1.25",
+            "prompt": "Xét phản ứng hạt nhân $\\ce{^2_1H + ^2_1H -> ^3_2He + ^1_0n}$. Biết khối lượng các hạt nhân là $m_D = 2{,}01355\\text{ u}$, $m_{^3\\text{He}} = 3{,}01493\\text{ u}$, $m_n = 1{,}00866\\text{ u}$ và $1\\text{ u}c^2 = 931{,}5\\text{ MeV}$. Tính năng lượng tỏa ra của mỗi phản ứng theo đơn vị $\\text{MeV}$ (làm tròn đến $2$ chữ số sau dấu phẩy).",
+            "correctAnswer": "3.27",
             "tolerance": 0.01,
-            "unit": "mJ",
-            "image": "/exams/vat-ly/assets/e014-ef-p4-cap-25-909.svg",
-            "imageCaption": "Sơ đồ mạch bộ tụ $C_3\\text{ nt }(C_1 // C_2)$.",
-            "explanationVi": "Điện dung nhánh song song $C_{12} = C_1 + C_2 = 12\\text{ }\\mu\\text{F}$.\nĐiện dung tương đương bộ tụ: $C_b = \\frac{C_3 C_{12}}{C_3 + C_{12}} = 4\\text{ }\\mu\\text{F}$.\nNăng lượng bộ tụ: $W = \\frac{1}{2} C_b U^2 = \\frac{1}{2} \\cdot 4\\times 10^{-6} \\cdot 25^2 = 1{,}25\\text{ mJ}$."
+            "unit": "MeV",
+            "explanationVi": "Độ giảm khối lượng: $\\Delta m = m_{\\text{trước}} - m_{\\text{sau}} = 0{,}00351\\text{ u}$.\nNăng lượng tỏa ra: $$\\Delta E = \\Delta m c^2 = 0{,}00351 \\cdot 931{,}5 \\approx 3{,}27\\text{ MeV}$$"
           }
         ]
       }

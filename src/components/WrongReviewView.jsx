@@ -194,7 +194,7 @@ export default function WrongReviewView({
           Tuyệt vời! Bạn chưa có câu sai nào cần ôn
         </h2>
         <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
-          Khi làm bài ở Part 1–4 hoặc Thi thử có câu trả lời chưa đúng, hệ thống sẽ tự động lưu vào
+          Khi làm bài ở Part 1–4 hoặc Tự luyện đề có câu trả lời chưa đúng, hệ thống sẽ tự động lưu vào
           đây để bạn luyện lại đến khi thành thạo.
         </p>
         <button

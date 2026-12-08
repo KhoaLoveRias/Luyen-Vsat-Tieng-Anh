@@ -1,0 +1,885 @@
+{
+  "schemaVersion": "2.0",
+  "id": "hoa-hoc-007",
+  "subjectId": "chemistry",
+  "subjectSlug": "hoa-hoc",
+  "examNumber": 7,
+  "code": "Đề 007",
+  "title": "Đề thi luyện tập V-SAT Hóa học 007",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "hh1_e007_01",
+        "id": "hoa-hoc-007-p1-q1",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 1,
+        "title": "Cấu tạo peptide Gly-Gly-Ala, phản ứng màu biuret và thủy phân hoàn toàn",
+        "content": "Xét peptide mạch hở X có công thức cấu tạo $\\ce{Gly-Gly-Ala}$ (cho $M_{\\text{Gly}} = 75$, $M_{\\text{Ala}} = 89$, $M_{\\text{Val}} = 117$). Thủy phân hoàn toàn $60{,}9\\text{ g}$ X trong dung dịch $\\ce{HCl}$ dư, đun nóng, cô cạn cẩn thận thu được hỗn hợp muối khan.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Tổng khối lượng muối khan thu được sau thủy phân hoàn toàn $60{,}9\\text{ g}$ X là $104{,}55\\text{ g}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$M_X = 203 \\Rightarrow n_X = 0{,}3\\text{ mol}$. Bảo toàn khối lượng cho $\\ce{X + 2H2O + 3HCl -> Muối}$: $m_{\\text{muối}} = 60{,}9 + 2 \\cdot 0{,}3 \\cdot 18 + 3 \\cdot 0{,}3 \\cdot 36{,}5 = 104{,}55\\text{ g}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Dung dịch của $\\ce{Gly-Gly-Ala}$ tác dụng với $\\ce{Cu(OH)2}$ trong môi trường kiềm tạo phức màu tím đặc trưng (phản ứng màu biuret).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Peptide có từ $2$ liên kết peptide trở lên (từ tripeptide trở lên) đều cho phản ứng màu biuret tạo phức màu tím."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Số mol $\\ce{HCl}$ đã phản ứng với $60{,}9\\text{ g}$ X là $0{,}9\\text{ mol}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Do mỗi gốc Gly, Ala, Val có đúng $1$ nhóm $\\ce{-NH2}$ và $1$ nhóm $\\ce{-COOH}$ nên $n_{\\text{HCl}} = 3 n_X = 0{,}9\\text{ mol}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Phân tử $\\ce{Gly-Gly-Ala}$ chứa $3$ liên kết peptide ($\\ce{-CO-NH-}$), có amino acid đầu N là Ala và đầu C là Gly.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Peptide tạo từ $3$ gốc $\\alpha$-amino acid chỉ chứa $2$ liên kết peptide; đầu N ở bên trái (Gly) và đầu C ở bên phải (Ala)."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_02",
+        "id": "hoa-hoc-007-p1-q2",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 2,
+        "title": "Biến thiên enthalpy chuẩn của phản ứng đốt cháy propane",
+        "content": "Xét phản ứng đốt cháy hoàn toàn nhiên liệu propane ($\\ce{C3H8(g)}$, $M = 44$) ở điều kiện chuẩn:\n$$\\ce{C3H8(g) + 5O2(g) -> 3CO2(g) + 4H2O(l)}$$\nDữ kiện nhiệt tạo thành chuẩn của các chất được cho trong bảng dưới đây.",
+        "tables": [
+          {
+            "title": "Nhiệt tạo thành chuẩn ($\\Delta_f H^\\circ_{298}$) của các chất ở $25^\\circ\\text{C}$, $1\\text{ bar}$",
+            "headers": [
+              "Chất",
+              "$\\ce{C3H8(g)}$",
+              "$\\ce{O2(g)}$",
+              "$\\ce{CO2(g)}$",
+              "$\\ce{H2O(l)}$"
+            ],
+            "rows": [
+              [
+                "$\\Delta_f H^\\circ_{298}\\ (\\text{kJ/mol})$",
+                "$-104{,}7$",
+                "$0$",
+                "$-393{,}5$",
+                "$-285{,}8$"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Vì $\\Delta_r H^\\circ_{298} < 0$, phản ứng đốt cháy propane là phản ứng thu nhiệt mạnh từ môi trường xung quanh.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Phản ứng có $\\Delta_r H^\\circ_{298} < 0$ là phản ứng tỏa nhiệt (giải phóng nhiệt lượng ra môi trường)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nhiệt tạo thành chuẩn của đơn chất bền $\\ce{O2(g)}$ ở điều kiện chuẩn luôn bằng $+393{,}5\\text{ kJ/mol}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Theo quy ước nhiệt động học, mọi đơn chất ở trạng thái bền nhất tại điều kiện chuẩn đều có $\\Delta_f H^\\circ_{298} = 0$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi đốt cháy hoàn toàn $88\\text{ g}$ $\\ce{C3H8(g)}$ ở điều kiện chuẩn, nhiệt lượng tỏa ra là $2219\\text{ kJ}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$n = \\frac{88}{44} = 2\\text{ mol} \\Rightarrow Q_{\\text{tỏa}} = 2 \\cdot 2219 = 4438\\text{ kJ}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Biến thiên enthalpy chuẩn khi đốt cháy hoàn toàn $1\\text{ mol}$ $\\ce{C3H8(g)}$ là $\\Delta_r H^\\circ_{298} = -2219\\text{ kJ}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$\\Delta_r H^\\circ_{298} = 3(-393{,}5) + 4(-285{,}8) - (-104{,}7) = -2219\\text{ kJ}$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_03",
+        "id": "hoa-hoc-007-p1-q3",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 3,
+        "title": "Phân loại tơ sợi, tổng hợp cao su buna-S và vấn đề rác thải nhựa",
+        "content": "Xét các vật liệu polymer phổ biến trong đời sống: tơ viscose, tơ cellulose acetate, cao su buna-S, tơ nylon-6,6 và chất dẻo PVC ($\\ce{(-CH2-CHCl-)_n}$). Việc phân loại nguồn gốc, cơ chế tổng hợp và xử lí rác thải nhựa đúng cách có ý nghĩa lớn đối với bảo vệ môi trường.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Quá trình sản xuất cao su buna-S từ buta-1,3-diene và styrene thuộc loại phản ứng trùng ngưng có giải phóng phân tử nước.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Monomer buta-1,3-diene và styrene đều chứa liên kết đôi $\\text{C=C}$ nên tham gia phản ứng trùng hợp / đồng trùng hợp (không giải phóng phân tử nhỏ)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Cả tơ viscose và tơ cellulose acetate đều thuộc nhóm tơ bán tổng hợp (tơ nhân tạo).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Theo nguồn gốc tổng hợp, tơ viscose và tơ cellulose acetate cùng được xếp vào nhóm tơ bán tổng hợp (tơ nhân tạo)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tơ nylon-6,6 thuộc loại tơ polyester, được tổng hợp bằng phản ứng trùng hợp ethylene glycol.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Tơ nylon-6,6 thuộc loại tơ polyamide, tổng hợp bằng phản ứng đồng trùng ngưng hexamethylenediamine và adipic acid."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Đốt rác thải nhựa PVC ở nhiệt độ thấp ngoài trời sinh ra khí độc $\\ce{HCl}$ và dioxin gây ô nhiễm môi trường nghiêm trọng.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "PVC chứa hàm lượng chlorine lớn (~56,8%) nên đốt không kiểm soát phát thải khí độc $\\ce{HCl}$ và dioxin."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_04",
+        "id": "hoa-hoc-007-p1-q4",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 4,
+        "title": "Phân loại và phương pháp làm mềm mẫu nước cứng (500 L)",
+        "content": "Phân tích $500\\text{ L}$ một mẫu nước sinh hoạt cho thấy chứa các ion: $\\ce{Ca^{2+}, Mg^{2+}, HCO3-}$, trong đó nồng độ ion $\\ce{Ca^{2+}}$ là $0{,}004\\text{ M}$ và nồng độ ion $\\ce{Mg^{2+}}$ là $0{,}003\\text{ M}$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Chỉ cần đun sôi kĩ mẫu nước trên là loại bỏ được hoàn toàn cả ion $\\ce{Ca^{2+}}$ và $\\ce{Mg^{2+}}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đun sôi chỉ phân hủy được muối hydrogencarbonate (tính cứng tạm thời), không loại được muối chloride/sulfate (tính cứng vĩnh cửu)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Để kết tủa hoàn toàn ion $\\ce{Ca^{2+}}$ và $\\ce{Mg^{2+}}$ trong $500\\text{ L}$ nước trên bằng $\\ce{Na2CO3}$ tinh khiết, khối lượng $\\ce{Na2CO3}$ tối thiểu cần dùng là $371\\text{ g}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Tổng số mol $\\ce{Ca^{2+}}$ và $\\ce{Mg^{2+}}$: $n = (0{,}004 + 0{,}003) \\cdot 500 = 3{,}5\\text{ mol} = n_{\\text{Na}_2\\text{CO}_3} \\Rightarrow m = 371\\text{ g}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Có thể dùng dung dịch $\\ce{HCl}$ loãng để kết tủa ion $\\ce{Ca^{2+}}$ và $\\ce{Mg^{2+}}$ nhằm làm mềm nước cứng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$\\ce{HCl}$ không kết tủa được $\\ce{Ca^{2+}}$, $\\ce{Mg^{2+}}$; các hóa chất thường dùng để làm mềm nước cứng toàn phần là $\\ce{Na2CO3}$ hoặc $\\ce{Na3PO4}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Mẫu nước trên thuộc loại nước có tính cứng tạm thời.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Căn cứ thành phần anion đi kèm $\\ce{Ca^{2+}}$, $\\ce{Mg^{2+}}$, mẫu nước trên là nước có tính cứng tạm thời."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_05",
+        "id": "hoa-hoc-007-p1-q5",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 5,
+        "title": "Điện phân dung dịch NaCl bão hòa có màng ngăn xốp trong công nghiệp chlorine – kiềm",
+        "content": "Trong công nghiệp hóa chất, quá trình điện phân dung dịch $\\ce{NaCl}$ bão hòa có màng ngăn xốp giữa hai điện cực trơ sản xuất đồng thời $\\ce{NaOH}$, $\\ce{Cl2}$ và $\\ce{H2}$. Xét một thí nghiệm mô phỏng chạy dòng điện $I = 9{,}65\\text{ A}$ trong $t = 2000\\text{ s}$ (hiệu suất $100\\%$, $\\ce{NaCl}$ còn dư, $F = 96\\,500\\text{ C/mol}$).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Thể tích khí $\\ce{Cl2}$ thu được ở đkc ($24{,}79\\text{ L/mol}$) là $4{,}958\\text{ L}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$n_e = \\frac{9{,}65 \\cdot 2000}{96\\,500} = 0{,}2\\text{ mol} \\Rightarrow n_{\\text{Cl}_2} = \\frac{n_e}{2} \\Rightarrow V = 2{,}479\\text{ L}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tại cathode (cực âm) thu được khí $\\ce{H2}$ và dung dịch $\\ce{NaOH}$, còn tại anode (cực dương) thu được khí $\\ce{Cl2}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Cathode: $\\ce{2H2O + 2e -> H2 ^ + 2OH-}$; Anode: $\\ce{2Cl- -> Cl2 ^ + 2e}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Màng ngăn xốp có vai trò ngăn không cho khí $\\ce{Cl2}$ tiếp xúc với dung dịch $\\ce{NaOH}$ tạo thành nước Javel ($\\ce{NaClO}$).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Nếu bỏ màng ngăn, $\\ce{Cl2 + 2NaOH -> NaCl + NaClO + H2O}$ sẽ làm mất sản phẩm $\\ce{NaOH}$ và $\\ce{Cl2}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Khối lượng $\\ce{NaOH}$ tạo thành trong dung dịch sau điện phân là $4\\text{ g}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$n_{\\text{NaOH}} = n_e = 0{,}2\\text{ mol} \\Rightarrow m_{\\text{NaOH}} = 0{,}2 \\cdot 40 = 8\\text{ g}$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_06",
+        "id": "hoa-hoc-007-p1-q6",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 6,
+        "title": "Cấu trúc polysaccharide của tinh bột, cellulose và phản ứng ester hóa cellulose",
+        "content": "Tinh bột và cellulose đều là polysaccharide có công thức chung $\\ce{(C6H10O5)_n}$. Trong công nghiệp sản xuất thuốc súng không khói, người ta cho $48{,}6\\text{ kg}$ cellulose (từ bông tinh khiết) phản ứng với $\\ce{HNO3}$ đặc (xúc tác $\\ce{H2SO4}$ đặc) tạo cellulose trinitrate ($\\ce{[C6H7O2(ONO2)3]_n}$, $M_{\\text{mắt xích}} = 297$) với hiệu suất $90\\%$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Khối lượng cellulose trinitrate thu được từ $48{,}6\\text{ kg}$ cellulose ở hiệu suất $90\\%$ là $40{,}09\\text{ kg}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$n_{\\text{mắt xích}} = \\frac{48{,}6}{162}\\text{ kmol} \\Rightarrow m_{\\text{sản phẩm}} = \\frac{48{,}6}{162} \\cdot 297 \\cdot 0{,}9 = 80{,}19\\text{ kg}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Hồ tinh bột phản ứng với dung dịch iodine ($\\ce{I2}$) tạo màu xanh tím đặc trưng; màu mất khi đun nóng và xuất hiện lại khi để nguội.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Mạch xoắn amylose hấp phụ phân tử $\\ce{I2}$ tạo hợp chất màu xanh tím."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tinh bột và cellulose là hai đồng phân cấu tạo của nhau vì có cùng công thức viết gọn $(C_6H_{10}O_5)_n$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Hệ số $n$ của tinh bột và cellulose rất khác nhau nên chúng không cùng công thức phân tử và không phải đồng phân của nhau."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Amylose trong tinh bột gồm các đơn vị $\\alpha$-glucose liên kết $\\alpha$-1,4-glycoside tạo mạch không phân nhánh xoắn lò xo; cellulose gồm các đơn vị $\\beta$-glucose liên kết $\\beta$-1,4-glycoside.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Sự khác biệt về đồng phân $\\alpha$/$\\beta$-glucose quyết định cấu hình xoắn của tinh bột và mạch duỗi thẳng bền chắc của cellulose."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_07",
+        "id": "hoa-hoc-007-p1-q7",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 7,
+        "title": "Phức chất sinh học heme trong hemoglobin và cấu hình electron của sắt",
+        "content": "Sắt ($\\ce{Fe}$, $Z = 26$) là kim loại chuyển tiếp dãy thứ nhất. Trong cơ thể người, nhóm heme của phân tử hemoglobin là phức chất metalloporphyrin chứa nguyên tử trung tâm $\\ce{Fe^{2+}}$ liên kết với vòng porphyrin $4$ nguyên tử nitrogen và có khả năng gắn thuận nghịch phân tử $\\ce{O2}$ để vận chuyển khí từ phổi tới mô. (Thí nghiệm khảo sát với dung dịch nồng độ $0{,}20\\text{ M}$ ở $298\\text{ K}$).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Cấu hình electron của nguyên tử $\\ce{Fe}$ là $[\\text{Ar}]3d^64s^2$, còn của ion $\\ce{Fe^{2+}}$ là $[\\text{Ar}]3d^6$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Khi tạo ion $\\ce{Fe^{2+}}$, nguyên tử $\\ce{Fe}$ nhường $2$ electron ở phân lớp ngoài cùng $4s^2$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Các kim loại chuyển tiếp dãy thứ nhất như $\\ce{Fe}$, $\\ce{Cr}$, $\\ce{Mn}$ chỉ tạo được duy nhất một trạng thái oxi hóa dương trong hợp chất.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Do có cả electron phân lớp $3d$ và $4s$, các kim loại chuyển tiếp dãy thứ nhất có nhiều trạng thái oxi hóa khác nhau."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phân tử $\\ce{CO}$ rất độc đối với cơ thể người vì có ái lực liên kết với ion $\\ce{Fe^{2+}}$ trong heme yếu hơn nhiều so với $\\ce{O2}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$\\ce{CO}$ tạo phức bền với $\\ce{Fe^{2+}}$ mạnh gấp hơn $200$ lần so với $\\ce{O2}$, làm mất khả năng vận chuyển oxygen của máu."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong phức chất heme, các nguyên tử nitrogen của vòng porphyrin liên kết với ion trung tâm $\\ce{Fe^{2+}}$ bằng liên kết cho – nhận.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Mỗi nguyên tử N của vòng porphyrin đóng góp cặp electron tự do tạo liên kết cho – nhận với ion trung tâm."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_08",
+        "id": "hoa-hoc-007-p1-q8",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 8,
+        "title": "Độ tan và quá trình kết tinh muối KNO3 khi làm lạnh dung dịch bão hòa",
+        "content": "Độ tan trong nước của muối potassium nitrate ($\\ce{KNO3}$) ở $80^\\circ\\text{C}$ là $S_2 = 169\\text{ g}/100\\text{ g }\\ce{H2O}$ và ở $20^\\circ\\text{C}$ là $S_1 = 32\\text{ g}/100\\text{ g }\\ce{H2O}$. Lấy $134{,}5\\text{ g}$ dung dịch $\\ce{KNO3}$ bão hòa ở $80^\\circ\\text{C}$ làm lạnh từ từ xuống $20^\\circ\\text{C}$ (giả sử không có nước bay hơi và muối kết tinh ở dạng khan).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Khối lượng muối khan $\\ce{KNO3}$ tách ra kết tinh khi hạ nhiệt độ xuống $20^\\circ\\text{C}$ là $78{,}5\\text{ g}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ở $20^\\circ\\text{C}$, $50\\text{ g}$ nước hòa tan tối đa $16\\text{ g}$ muối. Khối lượng muối kết tinh: $84{,}5 - 16 = 68{,}5\\text{ g}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nồng độ phần trăm của dung dịch $\\ce{KNO3}$ bão hòa ở $80^\\circ\\text{C}$ xấp xỉ $62{,}83\\%$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "$C\\% = \\frac{S_2}{100 + S_2} \\cdot 100\\% = \\frac{169}{269} \\cdot 100\\% \\approx 62{,}83\\%$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Quá trình kết tinh muối $\\ce{KNO3}$ bằng cách làm lạnh dung dịch bão hòa chứng tỏ độ tan của $\\ce{KNO3}$ tăng khi giảm nhiệt độ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Muối tách ra khi làm lạnh chứng tỏ độ tan của $\\ce{KNO3}$ giảm khi nhiệt độ giảm ($S_1 < S_2$)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Khối lượng nước nguyên chất có trong $134{,}5\\text{ g}$ dung dịch bão hòa ban đầu là $50\\text{ g}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Cứ $269\\text{ g}$ dung dịch bão hòa ở $80^\\circ\\text{C}$ chứa $100\\text{ g}$ nước, nên $m_{\\text{H}_2\\text{O}} = 50\\text{ g}$."
+          }
+        ]
+      },
+      {
+        "code": "hh1_e007_09",
+        "id": "hoa-hoc-007-p1-q9",
+        "examId": "hoa-hoc-007",
+        "kind": "problem",
+        "number": 9,
+        "title": "Xác định công thức ester đơn chức từ phân tích nguyên tố và phổ khối lượng MS",
+        "content": "Phân tích nguyên tố ester no, đơn chức, mạch hở X cho thấy: $\\%\\text{C} = 58{,}82\\%$, $\\%\\text{H} = 9{,}8\\%$, còn lại là oxygen. Phổ khối lượng (MS) của X cho trong hình dưới đây. Biết khi thủy phân X trong dung dịch $\\ce{NaOH}$ đun nóng thu được muối sodium acetate ($\\ce{CH3COONa}$) và một alcohol mạch không phân nhánh.",
+        "image": "/exams/hoa-hoc/assets/ester-ms-hh1_e007_09.svg",
+        "imageCaption": "Phổ khối lượng (MS) của ester đơn chức X với peak ion phân tử [M⁺].",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Peak ion phân tử $[M^+]$ trên phổ MS cho biết phân tử khối của ester X bằng $102\\text{ amu}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Peak có giá trị $m/z$ lớn nhất đặc trưng cho ion phân tử $[M^+]$ nằm tại $m/z = 102$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Để thủy phân hoàn toàn $10{,}2\\text{ g}$ X cần tối thiểu $200\\text{ mL}$ dung dịch $\\ce{NaOH}$ $1\\text{ M}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "$n_X = \\frac{10{,}2}{102} = 0{,}1\\text{ mol}$. Vì X đơn chức nên $n_{\\text{NaOH}} = n_X \\Rightarrow V = 100\\text{ mL}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Công thức phân tử của X là $\\ce{C5H10O2}$ và công thức cấu tạo là $\\ce{CH3COOCH2CH2CH3}$ (propyl acetate).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Từ $M = 102$ và $\\%\\text{C}$, $\\%\\text{H}$ suy ra $\\ce{C5H10O2}$; thủy phân tạo $\\ce{CH3COONa}$ và alcohol không nhánh nên X là propyl acetate ($\\ce{CH3COOCH2CH2CH3}$)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ester X có nhiệt độ sôi cao hơn hẳn carboxylic acid có cùng số nguyên tử carbon vì X tạo được liên kết hydrogen liên phân tử bền hơn.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Ester không có nguyên tử H linh động gắn với O nên không tạo liên kết hydrogen giữa các phân tử, dẫn đến nhiệt độ sôi thấp hơn carboxylic acid tương ứng."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "hh2_e007_01",
+        "id": "hoa-hoc-007-p2-c1",
+        "examId": "hoa-hoc-007",
+        "title": "Phân bón hóa học NPK 16-8-16, độ dinh dưỡng và tính toán bón phân nông nghiệp",
+        "instruction": "Đọc thông tin nông hóa học và bảng số liệu dưới đây để trả lời các câu hỏi từ Câu 10 đến Câu 12.",
+        "paragraphs": [
+          "Phân bón khoáng hỗn hợp NPK cung cấp đồng thời ba nguyên tố đa lượng thiết yếu là nitrogen (N), phosphorus (P) và potassium (K) cho cây trồng. Xét kế hoạch bón phân cho một nông trại rộng $6\\text{ ha}$ sử dụng phân NPK 16-8-16 với định mức $350\\text{ kg/ha}$ dựa trên bảng thông số dinh dưỡng chuẩn dưới đây."
+        ],
+        "tables": [
+          {
+            "title": "Thông số độ dinh dưỡng của phân hỗn hợp NPK 16-8-16 và một số phân đơn phổ biến",
+            "headers": [
+              "Loại phân bón",
+              "Công thức thành phần chính",
+              "Độ dinh dưỡng quy ước"
+            ],
+            "rows": [
+              [
+                "Phân NPK 16-8-16",
+                "$\\ce{(NH4)2HPO4}$, $\\ce{NH4NO3}$, $\\ce{KCl}$...",
+                "$16\\%\\ \\text{N} - 8\\%\\ \\ce{P2O5} - 16\\%\\ \\ce{K2O}$"
+              ],
+              [
+                "Phân đạm urea",
+                "$\\ce{(NH2)2CO}$ ($M = 60$)",
+                "$46\\%\\ \\text{N}$"
+              ],
+              [
+                "Phân potassium (MOP)",
+                "$\\ce{KCl}$ ($M = 74{,}5$)",
+                "$60\\%\\ \\ce{K2O}$"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "hoa-hoc-007-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Kí hiệu độ dinh dưỡng trên bao phân bón NPK 16-8-16 biểu thị phần trăm khối lượng của các thành phần nào theo đúng thứ tự?",
+            "options": {
+              "A": "$16\\%$ $\\ce{NH3}$, $8\\%$ $\\ce{H3PO4}$ và $16\\%$ $\\ce{KOH}$.",
+              "B": "$16\\%$ nguyên tố $\\text{N}$, $8\\%$ $\\ce{P2O5}$ và $16\\%$ $\\ce{K2O}$.",
+              "C": "$16\\%$ nguyên tố $\\text{N}$, $8\\%$ nguyên tố $\\text{P}$ và $16\\%$ nguyên tố $\\text{K}$.",
+              "D": "$16\\%$ $\\ce{NO3-}$, $8\\%$ $\\ce{PO4^{3-}}$ và $16\\%$ $\\ce{K+}$."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Theo quy ước nông hóa học quốc tế và GDPT 2018: đạm tính theo $\\%\\text{N}$, lân tính theo $\\%\\ce{P2O5}$, potassium tính theo $\\%\\ce{K2O}$."
+          },
+          {
+            "id": "hoa-hoc-007-p2-q11",
+            "number": 11,
+            "type": "inference",
+            "question": "Vì sao nông dân không nên bón chung phân đạm chứa ion ammonium (như $\\ce{NH4NO3}$, $\\ce{(NH4)2SO4}$) cùng lúc với vôi tôi ($\\ce{Ca(OH)2}$) hoặc tro bếp giàu $\\ce{K2CO3}$?",
+            "options": {
+              "A": "Hỗn hợp này đóng rắn ngay thành thạch cao làm chai cứng đất trồng.",
+              "B": "Vôi tôi phản ứng với $\\ce{NH4+}$ tạo kết tủa không tan làm cây không hút được nước.",
+              "C": "Tro bếp phản ứng với phân đạm tạo khí độc $\\ce{Cl2}$ làm cháy lá cây trồng.",
+              "D": "Môi trường kiềm của vôi/tro bếp tác dụng với ion $\\ce{NH4+}$ giải phóng khí $\\ce{NH3}$ bay hơi làm mất đạm."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Phản ứng $\\ce{NH4+ + OH- -> NH3 ^ + H2O}$ làm thất thoát nguồn nitrogen dinh dưỡng ra không khí."
+          },
+          {
+            "id": "hoa-hoc-007-p2-q12",
+            "number": 12,
+            "type": "detail",
+            "question": "Một nông trại bón định mức $350\\text{ kg}$ phân NPK 16-8-16 cho mỗi hecta trên tổng diện tích $6\\text{ ha}$ cây trồng. Nếu muốn cung cấp đúng lượng nguyên tố nitrogen ($\\text{N}$) tương đương bằng phân đạm urea ($46\\%\\ \\text{N}$) thì cần tối thiểu bao nhiêu kg phân urea (làm tròn đến hàng đơn vị)?",
+            "options": {
+              "A": "$730\\text{ kg}$",
+              "B": "$365\\text{ kg}$",
+              "C": "$336\\text{ kg}$",
+              "D": "$1096\\text{ kg}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Tổng khối lượng NPK bón cho $6\\text{ ha}$: $6 \\cdot 350 = 2100\\text{ kg}$. Khối lượng nguyên tố N cung cấp: $m_\\text{N} = 2100 \\cdot 16\\% = 336\\text{ kg}$. Khối lượng phân urea ($46\\%$ N) tương đương: $m_{\\text{urea}} = \\frac{336}{0{,}46} \\approx 730\\text{ kg}$."
+          }
+        ]
+      },
+      {
+        "code": "hh2_e007_02",
+        "id": "hoa-hoc-007-p2-c2",
+        "examId": "hoa-hoc-007",
+        "title": "Thực hành phản ứng xà phòng hóa chất béo tristearin và ứng dụng tách xà phòng",
+        "instruction": "Đọc quy trình thí nghiệm và quan sát hình vẽ dưới đây để trả lời các câu hỏi từ Câu 13 đến Câu 15.",
+        "paragraphs": [
+          "Xà phòng được điều chế bằng phản ứng xà phòng hóa chất béo (triglyceride) trong dung dịch kiềm mạnh ($\\ce{NaOH}$ hoặc $\\ce{KOH}$). Trong bài thực hành, nhóm học sinh sử dụng $53{,}4\\text{ g}$ chất béo tristearin ($\\ce{(C17H35COO)3C3H5}$, $M = 890$) đun sôi nhẹ với lượng dư dung dịch $\\ce{NaOH}$ $40\\%$ trong bát sứ, khuấy đều liên tục và thỉnh thoảng bổ sung nước cất để hỗn hợp không cạn khô. Cuối cùng làm nguội và rót thêm dung dịch $\\ce{NaCl}$ bão hòa nóng để tách sản phẩm xà phòng."
+        ],
+        "image": "/exams/hoa-hoc/assets/saponif-hh2_e007_02.svg",
+        "imageCaption": "Bộ dụng cụ thực hành phản ứng xà phòng hóa tristearin.",
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "hoa-hoc-007-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Sau khi đun sôi hỗn hợp tristearin với dung dịch $\\ce{NaOH}$ dư và để nguội, người ta rót thêm dung dịch $\\ce{NaCl}$ bão hòa nóng vào bát sứ nhằm mục đích chính nào sau đây?",
+            "options": {
+              "A": "Trung hòa hoàn toàn lượng dung dịch $\\ce{NaOH}$ còn dư sau phản ứng xà phòng hóa.",
+              "B": "Làm giảm độ tan của muối sodium stearate ($\\ce{C17H35COONa}$) và tăng khối lượng riêng lớp nước để xà phòng tách thành lớp rắn nổi lên trên.",
+              "C": "Phản ứng hóa học trực tiếp với glycerol ($\\ce{C3H5(OH)3}$) tạo kết tủa trắng dễ lọc.",
+              "D": "Cung cấp thêm ion $\\ce{Cl-}$ làm chất xúc tác đẩy nhanh phản ứng thủy phân chất béo."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Dung dịch $\\ce{NaCl}$ bão hòa gây hiệu ứng tách muối (salting out), làm muối $\\ce{C17H35COONa}$ ít tan hơn và nổi lên trên lớp nước muối nặng hơn."
+          },
+          {
+            "id": "hoa-hoc-007-p2-q14",
+            "number": 14,
+            "type": "detail",
+            "question": "Nhận định nào sau đây là ĐÚNG về cấu tạo và tính chất của chất béo tristearin ($\\ce{(C17H35COO)3C3H5}$)?",
+            "options": {
+              "A": "Là chất lỏng tan vô hạn trong nước nhờ tạo được nhiều liên kết hydrogen với phân tử $\\ce{H2O}$.",
+              "B": "Phản ứng thủy phân tristearin trong dung dịch $\\ce{NaOH}$ là phản ứng thuận nghịch, cần xúc tác $\\ce{H2SO4}$ đặc.",
+              "C": "Sản phẩm phụ tách ra ngoài muối xà phòng là ethylene glycol ($\\ce{HO-CH2-CH2-OH}$).",
+              "D": "Là triester của glycerol với acid béo no, ở nhiệt độ thường tồn tại ở thể rắn, không tan trong nước và nhẹ hơn nước."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Tristearin là triester của glycerol ($\\ce{C3H5(OH)3}$) với acid béo no, không tan trong nước và ở thể rắn ở điều kiện thường."
+          },
+          {
+            "id": "hoa-hoc-007-p2-q15",
+            "number": 15,
+            "type": "inference",
+            "question": "Nếu đem xà phòng hóa $53{,}4\\text{ g}$ chất béo tristearin nguyên chất bằng lượng dư dung dịch $\\ce{NaOH}$ với hiệu suất phản ứng đạt $95\\%$ thì khối lượng muối sodium stearate ($\\ce{C17H35COONa}$) thu được bằng bao nhiêu?",
+            "options": {
+              "A": "$52{,}33\\text{ g}$",
+              "B": "$69{,}77\\text{ g}$",
+              "C": "$5{,}24\\text{ g}$",
+              "D": "$17{,}44\\text{ g}$"
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Số mol tristearin: $n = \\frac{53{,}4}{890} = 0{,}06\\text{ mol}$. Theo tỉ lệ $1:3$, khối lượng muối $\\ce{C17H35COONa}$ thu được ở hiệu suất $95\\%$: $m = 3 \\cdot 0{,}06 \\cdot 306 \\cdot 0{,}95 = 52{,}33\\text{ g}$ (đồng thời tạo $5{,}24\\text{ g}$ glycerol)."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "hh3_e007_01",
+        "id": "hoa-hoc-007-p3-q16",
+        "examId": "hoa-hoc-007",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Xét tính chất vật lí nổi bật và ứng dụng của các kim loại tiêu biểu (cho khối lượng riêng của nhôm $D_{\\text{Al}} = 2{,}7\\text{ g/cm}^3$, xét một khối nhôm đặc thể tích $45\\text{ cm}^3$). Ghép mỗi nội dung ở Cột I (1–4) với đáp án đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Tungsten ($\\ce{W}$) – kim loại có nhiệt độ nóng chảy cao nhất ($3410^\\circ\\text{C}$)",
+            "correctAnswer": "F",
+            "explanationVi": "Nhiệt độ nóng chảy cực cao giúp dây tóc W bền nhiệt không bị đứt khi nóng sáng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Chromium ($\\ce{Cr}$) – kim loại cứng nhất trong bảng tuần hoàn",
+            "correctAnswer": "A",
+            "explanationVi": "Chromium siêu cứng và thụ động hóa tốt trong không khí ẩm."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Mercury ($\\ce{Hg}$) – kim loại duy nhất ở thể lỏng tại nhiệt độ thường",
+            "correctAnswer": "C",
+            "explanationVi": "Thủy ngân giãn nở nhiệt đều và không làm ướt thành ống thủy tinh."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Khối lượng của khối nhôm đặc ($\\ce{Al}$) thể tích $45\\text{ cm}^3$",
+            "correctAnswer": "B",
+            "explanationVi": "$m = D \\cdot V = 2{,}7 \\cdot 45 = 121{,}5\\text{ g}$."
+          }
+        ],
+        "options": {
+          "A": "Dùng mạ bảo vệ chống gỉ, chế tạo thép không gỉ và có thể rạch được thủy tinh",
+          "B": "$121{,}5\\text{ g}$",
+          "C": "Dùng trong nhiệt kế thủy ngân truyền thống ($t_{\\text{nc}} = -39^\\circ\\text{C}$)",
+          "D": "$243\\text{ g}$",
+          "E": "Kim loại nhẹ nhất ($D = 0{,}53\\text{ g/cm}^3$), nổi trên dầu hỏa",
+          "F": "Dùng làm dây tóc bóng đèn sợi đốt chịu nhiệt độ phát sáng rất cao"
+        },
+        "distractors": "D (nhầm khối lượng riêng của nhôm) và E (mô tả lithium (Li), không nằm trong cột trái) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e007_02",
+        "id": "hoa-hoc-007-p3-q17",
+        "examId": "hoa-hoc-007",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Xét các phương pháp tách biệt – tinh chế hợp chất hữu cơ và quy tắc nhiệt độ van 't Hoff về tốc độ phản ứng (biết một phản ứng hóa học có hệ số nhiệt độ $\\gamma = 2$ khi tăng nhiệt độ từ $30^\\circ\\text{C}$ lên $40^\\circ\\text{C}$). Ghép mỗi nội dung ở Cột I (1–4) với đáp án đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Tách các sắc tố thực vật (carotenoid, chlorophyll) có khả năng hấp phụ khác nhau trên silica gel",
+            "correctAnswer": "F",
+            "explanationVi": "Chất hấp phụ yếu hơn trên pha tĩnh di chuyển nhanh hơn theo pha động và ra khỏi cột trước."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Tách tinh dầu sả (không tan và nhẹ hơn nước) khỏi hỗn hợp tinh dầu – nước sau chưng cất",
+            "correctAnswer": "C",
+            "explanationVi": "Hai chất lỏng không trộn lẫn tách thành hai lớp rõ rệt nên mở khóa phễu chiết xả lớp nước phía dưới."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Tách ethanol ($t_s = 78{,}3^\\circ\\text{C}$) khỏi hỗn hợp ethanol – nước sau quá trình lên men",
+            "correctAnswer": "D",
+            "explanationVi": "Chất có nhiệt độ sôi thấp hơn (ethanol) bay hơi trước và được ngưng tụ thu ở bình hứng."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Hệ số tăng tốc độ phản ứng khi tăng nhiệt độ từ $30^\\circ\\text{C}$ lên $40^\\circ\\text{C}$ (biết $\\gamma = 2$)",
+            "correctAnswer": "B",
+            "explanationVi": "Theo quy tắc van 't Hoff: $\\frac{v_2}{v_1} = \\gamma^{\\frac{t_2 - t_1}{10}} = 2^{\\frac{10}{10}} = 2$ lần."
+          }
+        ],
+        "options": {
+          "A": "Tăng gấp $4$ lần",
+          "B": "Tăng gấp $2$ lần",
+          "C": "Phương pháp chiết lỏng – lỏng bằng phễu chiết",
+          "D": "Phương pháp chưng cất phân đoạn dựa vào sự khác nhau về nhiệt độ sôi",
+          "E": "Phương pháp lọc thường qua giấy lọc để tách ethanol khỏi nước",
+          "F": "Phương pháp sắc kí cột (dựa vào sự phân bố khác nhau giữa pha động và pha tĩnh)"
+        },
+        "distractors": "A (tính nhầm lũy thừa thành phép nhân tuyến tính) và E (ethanol tan vô hạn trong nước nên không thể lọc thường) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e007_03",
+        "id": "hoa-hoc-007-p3-q18",
+        "examId": "hoa-hoc-007",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Một mẫu nước cứng thể tích $40\\text{ L}$ chứa $0{,}08\\text{ mol}$ $\\ce{Ca(HCO3)2}$ và $0{,}08\\text{ mol}$ $\\ce{MgCl2}$. Ghép mỗi nội dung ở Cột I (1–4) với đáp án đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Phân loại tính cứng của mẫu nước trên",
+            "correctAnswer": "E",
+            "explanationVi": "Mẫu nước chứa đồng thời muối gây cứng tạm thời ($\\ce{Ca(HCO3)2}$) và muối gây cứng vĩnh cửu ($\\ce{MgCl2}$)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Phương trình phản ứng tạo lớp cặn trắng khi đun sôi mẫu nước",
+            "correctAnswer": "F",
+            "explanationVi": "Khi đun nóng, muối hydrogencarbonate bị nhiệt phân tạo kết tủa $\\ce{CaCO3}$ bám thành ấm."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Khối lượng kết tủa $\\ce{CaCO3}$ thu được khi đun sôi hoàn toàn $40\\text{ L}$ nước trên",
+            "correctAnswer": "C",
+            "explanationVi": "$n_{\\text{CaCO}_3} = n_{\\text{Ca(HCO}_3)_2} = 0{,}08\\text{ mol} \\Rightarrow m = 8\\text{ g}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Khối lượng soda khan ($\\ce{Na2CO3}$, $M = 106$) tối thiểu để làm mềm hoàn toàn $40\\text{ L}$ nước trên",
+            "correctAnswer": "A",
+            "explanationVi": "$n_{\\text{Na}_2\\text{CO}_3} = n_{\\text{Ca}^{2+}} + n_{\\text{Mg}^{2+}} = 0{,}16\\text{ mol} \\Rightarrow m = 16{,}96\\text{ g}$."
+          }
+        ],
+        "options": {
+          "A": "$16{,}96\\text{ g}$",
+          "B": "Nước mềm vì tổng nồng độ muối rất nhỏ",
+          "C": "$8\\text{ g}$",
+          "D": "$8{,}48\\text{ g}$",
+          "E": "Nước có tính cứng toàn phần (chứa cả $\\ce{HCO3-}$ và $\\ce{Cl-}$)",
+          "F": "$\\ce{Ca(HCO3)2 ->[t^\\circ] CaCO3 v + CO2 ^ + H2O}$"
+        },
+        "distractors": "B (nước chứa ion Ca²⁺ và Mg²⁺ nồng độ đáng kể nên là nước cứng toàn phần) và D (chỉ tính cho MgCl₂ mà bỏ sót Ca(HCO₃)₂) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e007_04",
+        "id": "hoa-hoc-007-p3-q19",
+        "examId": "hoa-hoc-007",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Xét phản ứng xà phòng hóa hoàn toàn $53{,}04\\text{ g}$ chất béo triolein ($\\ce{(C17H33COO)3C3H5}$, $M = 884$) bằng lượng vừa đủ dung dịch $\\ce{NaOH}$ đun nóng. Ghép mỗi nội dung ở Cột I (1–4) với kết quả hoặc đặc điểm đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Trạng thái của triolein ở điều kiện thường và nguyên nhân",
+            "correctAnswer": "E",
+            "explanationVi": "Trạng thái vật lí chất béo phụ thuộc vào độ no của gốc acid béo; triolein là chất lỏng (chứa gốc acid béo không no dạng *cis*)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Đặc điểm tính chất gốc hydrocarbon của phân tử triolein",
+            "correctAnswer": "A",
+            "explanationVi": "Phân tử triolein có tính chất đặc trưng đúng với cấu tạo gốc hydrocarbon của nó."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Khối lượng muối sodium oleate ($\\ce{C17H33COONa}$, $M = 304$) thu được",
+            "correctAnswer": "F",
+            "explanationVi": "$n_{\\text{triolein}} = 0{,}06\\text{ mol} \\Rightarrow n_{\\text{muối}} = 0{,}18\\text{ mol} \\Rightarrow m = 54{,}72\\text{ g}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Khối lượng glycerol ($\\ce{C3H5(OH)3}$, $M = 92$) tạo thành",
+            "correctAnswer": "B",
+            "explanationVi": "$n_{\\text{glycerol}} = n_{\\text{triolein}} = 0{,}06\\text{ mol} \\Rightarrow m = 0{,}06 \\cdot 92 = 5{,}52\\text{ g}$."
+          }
+        ],
+        "options": {
+          "A": "Cộng $3\\text{ mol}$ $\\ce{H2}$ (xúc tác $\\ce{Ni}$, $t^\\circ$) chuyển thành tristearin rắn",
+          "B": "$5{,}52\\text{ g}$",
+          "C": "Chất dễ tan trong nước lạnh tạo dung dịch có $\\text{pH} < 4$",
+          "D": "$18{,}24\\text{ g}$",
+          "E": "Chất lỏng (chứa gốc acid béo không no dạng *cis*)",
+          "F": "$54{,}72\\text{ g}$"
+        },
+        "distractors": "C (chất béo không tan trong nước và có môi trường trung tính) và D (nhầm tỉ lệ mol $1:1$ thay vì $1:3$) là 2 phương án nhiễu."
+      },
+      {
+        "code": "hh3_e007_05",
+        "id": "hoa-hoc-007-p3-q20",
+        "examId": "hoa-hoc-007",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Xét chuỗi chuyển hóa: thủy phân $243\\text{ g}$ tinh bột thành glucose (hiệu suất $80\\%$), sau đó lên men toàn bộ lượng glucose đó thành ethanol và khí $\\ce{CO2}$ (hiệu suất lên men $100\\%$, thể tích khí đo ở đkc $24{,}79\\text{ L/mol}$). Ghép mỗi nội dung ở Cột I (1–4) với đáp án đúng ở Cột II (A–F).",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Enzyme trong nước bọt người xúc tác bước đầu thủy phân tinh bột",
+            "correctAnswer": "A",
+            "explanationVi": "Amylase trong nước bọt cắt liên kết $\\alpha$-1,4-glycoside trong tinh bột."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Khối lượng glucose thu được khi thủy phân $243\\text{ g}$ tinh bột (hiệu suất $80\\%$)",
+            "correctAnswer": "B",
+            "explanationVi": "$n_{\\text{C}_6\\text{H}_{10}\\text{O}_5} = 1{,}5\\text{ mol} \\Rightarrow m_{\\text{glucose}} = 1{,}5 \\cdot 180 \\cdot 0{,}8 = 216\\text{ g}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Thể tích khí $\\ce{CO2}$ (đkc) thoát ra khi lên men toàn bộ lượng glucose trên",
+            "correctAnswer": "D",
+            "explanationVi": "$n_{\\text{CO}_2} = 2 n_{\\text{glucose}} = 2{,}4\\text{ mol} \\Rightarrow V = 59{,}5\\text{ L}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Thành phần của nhiên liệu sinh học xăng E5",
+            "correctAnswer": "F",
+            "explanationVi": "Xăng E5 giúp tận dụng nguyên liệu tái tạo và giảm phát thải khí thải độc hại."
+          }
+        ],
+        "options": {
+          "A": "Enzyme amylase",
+          "B": "$216\\text{ g}$",
+          "C": "Enzyme lipase chuyên thủy phân chất béo",
+          "D": "$59{,}5\\text{ L}$",
+          "E": "$270\\text{ g}$",
+          "F": "Chứa $5\\%$ thể tích ethanol sinh học và $95\\%$ thể tích xăng khoáng"
+        },
+        "distractors": "C (lipase không thủy phân tinh bột) và E (là khối lượng glucose ở hiệu suất 100%) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "hh4_e007_01",
+        "id": "hoa-hoc-007-p4",
+        "examId": "hoa-hoc-007",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Nước muối sinh lí $0{,}9\\%$ ($\\ce{NaCl}$) dùng trong y tế có khối lượng riêng $D = 1{,}005\\text{ g/mL}$. Để pha chế được $2500\\text{ mL}$ nước muối sinh lí $0{,}9\\%$ bằng cách pha loãng dung dịch $\\ce{NaCl}$ gốc nồng độ $18\\%$ với nước cất, cần lấy bao nhiêu gam dung dịch $\\ce{NaCl}$ $18\\%$? (Làm tròn kết quả đến hàng phần chục).",
+            "correctAnswer": "125.6",
+            "tolerance": 0.1,
+            "unit": "g",
+            "explanationVi": "Khối lượng dung dịch nước muối sinh lí cần pha: $m_{\\text{dd}} = V \\cdot D = 2500 \\cdot 1{,}005 = 2512{,}5\\text{ g}$.\nKhối lượng $\\ce{NaCl}$ nguyên chất: $m_{\\text{NaCl}} = 2512{,}5 \\cdot 0{,}9\\% = 22{,}613\\text{ g}$.\nKhối lượng dung dịch gốc $18\\%$ cần lấy: $m_{\\text{gốc}} = \\frac{22{,}613}{0{,}18} \\approx 125{,}6\\text{ g}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Cho dãy gồm $6$ chất hữu cơ sau: glycerol, glucose, cellulose, maltose, acetaldehyde ($\\ce{CH3CHO}$), methyl formate ($\\ce{HCOOCH3}$). Có bao nhiêu chất trong dãy tham gia trực tiếp phản ứng tráng bạc khi đun nóng với thuốc thử Tollens ($\\ce{[Ag(NH3)2]OH}$)?",
+            "correctAnswer": "4",
+            "unit": "chất",
+            "explanationVi": "Các chất tham gia trực tiếp phản ứng tráng bạc gồm $4$ chất: glucose, maltose, acetaldehyde ($\\ce{CH3CHO}$), methyl formate ($\\ce{HCOOCH3}$)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Cho hỗn hợp khí gồm $\\ce{H2}$ nồng độ ban đầu $1{,}5\\text{ M}$ và hơi $\\ce{I2}$ nồng độ ban đầu $1{,}2\\text{ M}$ vào bình kín dung tích không đổi, đun nóng để thiết lập cân bằng: $\\ce{H2(g) + I2(g) <=> 2HI(g)}$. Khi hệ đạt trạng thái cân bằng, nồng độ $\\ce{HI}$ đo được là $0{,}8\\text{ M}$. Tính giá trị hằng số cân bằng $K_C$ ở nhiệt độ trên (làm tròn đến hàng phần trăm).",
+            "correctAnswer": "0.73",
+            "tolerance": 0.01,
+            "explanationVi": "Tại cân bằng: $[\\ce{HI}] = 0{,}8\\text{ M} \\Rightarrow$ lượng $\\ce{H2}$, $\\ce{I2}$ phản ứng là $0{,}4\\text{ M}$.\nSuy ra $[\\ce{H2}] = 1{,}1\\text{ M}$, $[\\ce{I2}] = 0{,}8\\text{ M}$.\n$K_C = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} = \\frac{(0{,}8)^2}{(1{,}1)(0{,}8)} \\approx 0{,}73$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Để xác định độ tinh khiết của một mẫu muối sắt(II) sulfate ngậm nước ($\\ce{FeSO4.7H2O}$, $M = 278$), người ta cân chính xác $2{,}06\\text{ g}$ mẫu hòa tan vào nước cất có thêm $\\ce{H2SO4}$ loãng rồi định mức thành $100{,}0\\text{ mL}$ dung dịch X. Lấy mỗi lần $10{,}0\\text{ mL}$ dung dịch X chuẩn độ bằng dung dịch chuẩn $\\ce{KMnO4}$ $0{,}01\\text{ M}$ đến khi xuất hiện màu hồng nhạt bền trong $20$ giây, thu được bảng số liệu sau. Tính độ tinh khiết (phần trăm khối lượng muối nguyên chất trong mẫu) theo đơn vị $\\%$ (làm tròn đến hàng phần chục).",
+            "correctAnswer": "97.8",
+            "tolerance": 0.1,
+            "unit": "%",
+            "image": "/exams/hoa-hoc/assets/titration-kmno4-hh4_e007_24.svg",
+            "imageCaption": "Sơ đồ chuẩn độ dung dịch muối Fe²⁺ bằng dung dịch KMnO₄ chuẩn.",
+            "tables": [
+              {
+                "title": "Kết quả $3$ lần chuẩn độ $10{,}0\\text{ mL}$ dung dịch muối sắt(II) sulfate ngậm nước bằng $\\ce{KMnO4}$ $0{,}01\\text{ M}$",
+                "headers": [
+                  "Lần chuẩn độ",
+                  "Lần 1",
+                  "Lần 2",
+                  "Lần 3"
+                ],
+                "rows": [
+                  [
+                    "Thể tích dd $\\ce{KMnO4}$ tiêu thụ ($\\text{mL}$)",
+                    "$14{,}3$",
+                    "$14{,}5$",
+                    "$14{,}7$"
+                  ]
+                ]
+              }
+            ],
+            "explanationVi": "Thể tích trung bình $\\ce{KMnO4}$: $\\overline{V} = \\frac{14{,}3 + 14{,}5 + 14{,}7}{3} = 14{,}5\\text{ mL}$.\nTheo $\\ce{5Fe^{2+} + MnO4- + 8H+ -> 5Fe^{3+} + Mn^{2+} + 4H2O}$, tổng số mol $\\ce{Fe^{2+}}$ trong $100\\text{ mL}$ là:\n$n_{\\text{Fe}^{2+}} = 10 \\cdot 5 \\cdot 0{,}01 \\cdot \\frac{14{,}5}{1000} = 0{,}0073\\text{ mol} \\Rightarrow m_{\\text{nguyên chất}} = 2{,}015\\text{ g}$.\nĐộ tinh khiết: $\\frac{2{,}015}{2{,}06} \\cdot 100\\% \\approx 97{,}8\\%$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Biết phản ứng đốt cháy hoàn toàn than chì (graphite) theo phương trình $\\ce{C(s) + O2(g) -> CO2(g)}$ có $\\Delta_r H^\\circ_{298} = -393{,}5\\text{ kJ/mol}$. Cần đốt cháy tối thiểu bao nhiêu gam than chì nguyên chất để đun sôi $2\\text{ kg}$ nước từ $25^\\circ\\text{C}$ lên $100^\\circ\\text{C}$, biết nhiệt dung riêng của nước là $4{,}2\\text{ kJ/(kg}\\cdot\\text{K)}$ và hiệu suất hấp thụ nhiệt đạt $75\\%$? (Làm tròn kết quả đến hàng phần trăm).",
+            "correctAnswer": "25.62",
+            "tolerance": 0.01,
+            "unit": "g",
+            "explanationVi": "Nhiệt lượng nước thu vào: $Q_{\\text{ích}} = 2 \\cdot 4{,}2 \\cdot (100 - 25) = 630\\text{ kJ}$.\nNhiệt lượng cần tỏa ra: $Q_{\\text{tỏa}} = \\frac{630}{0{,}75} = 840\\text{ kJ}$.\nKhối lượng than chì cần đốt: $m_\\text{C} = \\frac{840}{393{,}5} \\cdot 12 \\approx 25{,}62\\text{ g}$."
+          }
+        ]
+      }
+    ]
+  }
+}

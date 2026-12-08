@@ -538,9 +538,3 @@ export function recordMultiPartAccuracy(
   if (!changed) return current;
   return savePartAccuracy(next, subjectId);
 }
-
-export function convertVsatToScale10(score, maxScore = 150) {
-  const safeMax = Number(maxScore) > 0 ? Number(maxScore) : 150;
-  const safeScore = Math.max(0, Number(score) || 0);
-  return ((safeScore / safeMax) * 10).toFixed(2);
-}

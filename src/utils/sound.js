@@ -245,7 +245,7 @@ export function playSwitchSnapSound(isOn = true, { enabled, force = false } = {}
 }
 
 /**
- * 6. Nút Lưu câu hỏi (Bookmark) / Xem giải thích / Mở trợ lý Seonghyeon / Quy đổi thang 30
+ * 6. Nút Lưu câu hỏi (Bookmark) / Xem giải thích / Mở trợ lý Seonghyeon
  *    Soft Magic Ping: thanh thoát, dịu tai.
  */
 export function playMagicPingSound({ enabled, force = false } = {}) {

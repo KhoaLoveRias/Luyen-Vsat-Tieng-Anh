@@ -36,10 +36,13 @@ import Part1View from './components/Part1View';
 import Part2View from './components/Part2View';
 import Part3View from './components/Part3View';
 import Part4View from './components/Part4View';
+import ExamConstantsBanner from './components/ExamConstantsBanner';
 import SavedView from './components/SavedView';
 import DailyTaskView from './components/DailyTaskView';
 import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
+import MockExamSetupModal from './components/MockExamSetupModal';
+import ProctoredMockRunner from './components/ProctoredMockRunner';
 import WrongReviewView from './components/WrongReviewView';
 import SettingsView from './components/SettingsView';
 import IosInstallGuideModal from './components/IosInstallGuideModal';
@@ -234,6 +237,8 @@ export default function App() {
   const [licenseClock, setLicenseClock] = useState(() => Date.now());
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
+  const [proctoredModalOpen, setProctoredModalOpen] = useState(false);
+  const [proctoredSession, setProctoredSession] = useState(null); // { id, subjectIds }
   const [isSubjectHubOpen, setIsSubjectHubOpen] = useState(false);
   const [activePart, setActivePart] = useState(null);
   const [showVsatInfo, setShowVsatInfo] = useState(false);
@@ -1060,10 +1065,10 @@ export default function App() {
         const meta = pm.mock;
         return {
           ...p,
-          label: `Thi thử (${mockMinutes}p)`,
+          label: `Tự luyện (${mockMinutes}p)`,
           subtitle:
             meta?.subtitle ||
-            `Đề tổng hợp ${activeSubject.mockQuestionCount || 25} câu • ${mockMinutes} phút • 150đ`,
+            `Tự luyện ${activeSubject.mockQuestionCount || 25} câu • ${mockMinutes} phút • 150đ`,
         };
       }
       const meta = pm[p.key];
@@ -1455,7 +1460,7 @@ export default function App() {
     (nextSubjectId, { openSubjectHub = true } = {}) => {
       if (isExamLocked) {
         playLockThudSound();
-        showToast('error', 'Không thể đổi môn khi đang trong giờ làm bài thi!');
+        showToast('error', 'Không thể đổi môn khi đang trong giờ tự luyện đề!');
         return;
       }
 
@@ -2195,7 +2200,47 @@ export default function App() {
     setMockResult(null);
     setShowOnboarding(false);
     setIsActivatingTransition(false);
+    setProctoredModalOpen(false);
+    setProctoredSession(null);
   }, [isExamLocked, reloadSubjectStateFromStorage, showToast]);
+
+  const handleStartProctoredSession = useCallback((subjectIds) => {
+    if (!Array.isArray(subjectIds) || subjectIds.length === 0) return;
+    // Trigger Fullscreen synchronously inside user click gesture (safe fallback on iOS Safari)
+    try {
+      const el = document.documentElement;
+      if (typeof el?.requestFullscreen === 'function') {
+        el.requestFullscreen().catch(() => {});
+      } else if (typeof el?.webkitRequestFullscreen === 'function') {
+        el.webkitRequestFullscreen();
+      }
+    } catch {
+      // Fallback cleanly on unsupported browsers
+    }
+    setProctoredModalOpen(false);
+    setChatOpen(false);
+    setDailyPopoverOpen(false);
+    setProctoredSession({ id: Date.now(), subjectIds });
+  }, []);
+
+  const handleProctoredSessionCompleted = useCallback((completedList) => {
+    if (!Array.isArray(completedList) || completedList.length === 0) return;
+    for (const item of completedList) {
+      const subjId = item?.subjectConfig?.id;
+      const score = item?.result?.totalScore;
+      const maxScore = item?.result?.maxScore || 150;
+      if (!subjId || !Number.isFinite(Number(score))) continue;
+      const existing = loadMockHistory(subjId);
+      const next = recordMockAttempt(score, existing, {
+        maxScore,
+        autoSubmitted: Boolean(item.autoSubmitted),
+        subjectId: subjId,
+      });
+      if (subjId === activeSubjectRef.current) {
+        setMockHistory(next);
+      }
+    }
+  }, []);
 
   const handleExitMock = useCallback(() => {
     mockEndAtRef.current = null;
@@ -2486,6 +2531,32 @@ export default function App() {
     );
   }
 
+  if (proctoredSession) {
+    return (
+      <ProctoredMockRunner
+        key={proctoredSession.id}
+        subjectIds={proctoredSession.subjectIds}
+        examDataBySubject={examDataBySubject}
+        displayName={userProfile.displayName}
+        soundEnabled={soundEnabled}
+        onSessionCompleted={handleProctoredSessionCompleted}
+        onGoToSelfStudy={(subjId) => {
+          setProctoredSession(null);
+          handleSelectSubject(subjId, { openSubjectHub: true });
+        }}
+        onStartNewSession={() => {
+          setProctoredSession(null);
+          setActiveSubjectId(null);
+          setProctoredModalOpen(true);
+        }}
+        onCloseSession={() => {
+          setProctoredSession(null);
+          setActiveSubjectId(null);
+        }}
+      />
+    );
+  }
+
   return (
     <div className={`min-h-screen flex flex-col overflow-x-clip ${canvasClass}`}>
       {isAdmin && maintenanceConfig.isMaintenance && (
@@ -2588,8 +2659,10 @@ export default function App() {
           ) : (
             <MainHubView
               subjects={SUBJECTS}
+              examDataBySubject={examDataBySubject}
               vsatRounds={vsatRounds}
               onSelectSubject={(id) => handleSelectSubject(id, { openSubjectHub: true })}
+              onOpenProctoredMock={() => setProctoredModalOpen(true)}
               onOpenVsatInfo={() => {
                 setHubSettingsView(null);
                 setShowVsatInfo(true);
@@ -2777,6 +2850,9 @@ export default function App() {
                 </div>
               ) : (
                 <div key={`${activePart}-${currentItem?.code || 'empty'}`} className="animate-question-slide p-3 sm:p-4">
+                  {activeSubject?.examConstantsNote && (
+                    <ExamConstantsBanner note={activeSubject.examConstantsNote} className="mb-3" />
+                  )}
                   {activePart === 'part1' && (
                     <Part1View
                       embedded
@@ -2862,7 +2938,7 @@ export default function App() {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Xác nhận thoát bài thi thử"
+          aria-label="Xác nhận thoát bài tự luyện"
           className="fixed inset-0 z-50 flex items-center justify-center p-4"
         >
           <div
@@ -2875,9 +2951,9 @@ export default function App() {
                 <LogOut className="h-5 w-5" strokeWidth={2.5} />
               </span>
               <div>
-                <h2 className="text-base font-black text-[#3C3C3C]">Thoát bài thi thử?</h2>
+                <h2 className="text-base font-black text-[#3C3C3C]">Thoát bài tự luyện?</h2>
                 <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777]">
-                  Đồng hồ đang tính giờ. Nếu quay về Menu mục lúc này, bài thi đang làm dở sẽ bị hủy.
+                  Đồng hồ đang tính giờ. Nếu quay về Menu mục lúc này, bài tự luyện đang làm dở sẽ bị hủy.
                 </p>
               </div>
             </div>
@@ -2949,6 +3025,14 @@ export default function App() {
         isSubjectHubView={isSubjectHubView}
         onSelectPart={handleSelectPart}
         onOpenHub={handleOpenHub}
+      />
+
+      <MockExamSetupModal
+        isOpen={proctoredModalOpen}
+        subjects={SUBJECTS}
+        examDataBySubject={examDataBySubject}
+        onClose={() => setProctoredModalOpen(false)}
+        onStartSession={handleStartProctoredSession}
       />
 
       <IosInstallGuideModal

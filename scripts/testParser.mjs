@@ -13,7 +13,10 @@ import {
 import { normalizeAiGrade } from '../api/grade-essay.js';
 import { gradeShortAnswer } from '../src/utils/shortAnswerGrader.js';
 import { parseMathSegments } from '../src/utils/mathParser.js';
-import { gradeMockExam, pickFullMockExam } from '../src/utils/mockExam.js';
+import { createEmptyMockAnswers, gradeMockExam, pickFullMockExam } from '../src/utils/mockExam.js';
+import { assembleUniqueMockExam } from '../src/utils/mockExamAssembler.js';
+import { analyzeSubjectMockPerformance } from '../src/utils/examAnalyzer.js';
+import { SUBJECT_MAP } from '../src/config/subjects.js';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 
@@ -502,15 +505,18 @@ function testRealRepoDataIntegrity() {
   const litDir = path.join(process.cwd(), 'public', 'exams', 'ngu-van');
   const phyDir = path.join(process.cwd(), 'public', 'exams', 'vat-ly');
   const mathDir = path.join(process.cwd(), 'public', 'exams', 'toan');
+  const chemDir = path.join(process.cwd(), 'public', 'exams', 'hoa-hoc');
 
   const engFiles = fs.readdirSync(engDir).filter((f) => f.endsWith('.json')).sort();
   const litFiles = fs.readdirSync(litDir).filter((f) => f.endsWith('.json')).sort();
   const phyFiles = fs.readdirSync(phyDir).filter((f) => f.endsWith('.json')).sort();
   const mathFiles = fs.readdirSync(mathDir).filter((f) => f.endsWith('.json')).sort();
+  const chemFiles = fs.readdirSync(chemDir).filter((f) => f.endsWith('.json')).sort();
   assert.equal(engFiles.length, 50, `Expected 50 English JSONs, got ${engFiles.length}`);
   assert.equal(litFiles.length, 20, `Expected 20 Literature JSONs, got ${litFiles.length}`);
   assert.equal(phyFiles.length, 50, `Expected 50 Physics JSONs, got ${phyFiles.length}`);
   assert.equal(mathFiles.length, 50, `Expected 50 Math JSONs, got ${mathFiles.length}`);
+  assert.equal(chemFiles.length, 50, `Expected 50 Chemistry JSONs, got ${chemFiles.length}`);
 
   const assertNoFalseMath = (value, ctx) => {
     if (typeof value === 'string' && value.includes('$')) {
@@ -721,6 +727,87 @@ function testRealRepoDataIntegrity() {
   const orphanMathSvgs = mathAssetDiskFiles.filter((x) => !referencedMathSvgs.has(x));
   assert.equal(orphanMathSvgs.length, 0, `Orphan Math SVG files found: ${orphanMathSvgs.join(', ')}`);
 
+  // Verify Chemistry exam(s) + SVG assets + 60-min / 150-point matrix + strict KaTeX + mhchem render
+  const referencedChemSvgs = new Set();
+  let totalChemPart4Blanks = 0;
+
+  for (const f of chemFiles) {
+    const raw = JSON.parse(fs.readFileSync(path.join(chemDir, f), 'utf8'));
+    const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: chemDir });
+    const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'hoa-hoc' });
+    assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
+    assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+    assert.equal(norm.durationSeconds, 3600, `${f} durationSeconds should be 3600 (60 min)`);
+    assert.equal(norm.totalQuestions, 25, `${f} totalQuestions should be 25`);
+    assert.equal(norm.parts.part1.length, 9, `${f} Part 1 should have 9 T/F questions`);
+    assert.equal(norm.parts.part2.length, 2, `${f} Part 2 should have 2 clusters`);
+    assert.equal(
+      norm.parts.part2.reduce((sum, c) => sum + (c.mcq?.length || 0), 0),
+      6,
+      `${f} Part 2 should have 6 MCQs`
+    );
+    assert.equal(norm.parts.part3.length, 5, `${f} Part 3 should have 5 matching questions`);
+    assert.equal(norm.parts.part4[0]?.type, 'short-answer');
+    assert.equal(norm.parts.part4[0]?.blanks?.length, 5, `${f} Part 4 should have 5 short-answer questions`);
+
+    const checkChemImagesExist = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.image === 'string' && obj.image.startsWith('/')) {
+        const diskPath = path.join(process.cwd(), 'public', obj.image.replace(/^\/+/, ''));
+        assert.ok(fs.existsSync(diskPath), `Missing Chemistry SVG asset referenced by ${f}: ${obj.image}`);
+        referencedChemSvgs.add(path.basename(diskPath));
+      }
+      if (Array.isArray(obj.images)) {
+        obj.images.forEach((im) => {
+          if (typeof im?.url === 'string' && im.url.startsWith('/')) {
+            const diskPath = path.join(process.cwd(), 'public', im.url.replace(/^\/+/, ''));
+            assert.ok(fs.existsSync(diskPath), `Missing Chemistry SVG asset referenced by ${f}: ${im.url}`);
+            referencedChemSvgs.add(path.basename(diskPath));
+          }
+        });
+      }
+    };
+    norm.parts.part1.forEach(checkChemImagesExist);
+    norm.parts.part2.forEach((c) => {
+      checkChemImagesExist(c);
+      (c.mcq || []).forEach(checkChemImagesExist);
+    });
+    norm.parts.part3.forEach(checkChemImagesExist);
+    norm.parts.part4.forEach((p4) => {
+      checkChemImagesExist(p4);
+      (p4.blanks || []).forEach((b) => {
+        checkChemImagesExist(b);
+        const dotRes = gradeShortAnswer(String(b.correctAnswer), b);
+        const commaRes = gradeShortAnswer(String(b.correctAnswer).replace('.', ','), b);
+        assert.equal(dotRes.isCorrect, true, `${f} Q${b.number} dot grade failed for ${b.correctAnswer}`);
+        assert.equal(commaRes.isCorrect, true, `${f} Q${b.number} comma grade failed for ${b.correctAnswer}`);
+        if (Array.isArray(b.acceptedAnswers)) {
+          for (const acc of b.acceptedAnswers) {
+            assert.equal(
+              gradeShortAnswer(String(acc).replace('.', ','), b).isCorrect,
+              true,
+              `${f} Q${b.number} acceptedAnswer failed: ${acc}`
+            );
+          }
+        }
+        totalChemPart4Blanks += 1;
+      });
+    });
+
+    assertAllKatexValid(norm, f);
+  }
+  assert.equal(
+    totalChemPart4Blanks,
+    250,
+    `Expected 250 Chemistry Part 4 blanks graded, got ${totalChemPart4Blanks}`
+  );
+  const chemAssetsDir = path.join(chemDir, 'assets');
+  if (fs.existsSync(chemAssetsDir)) {
+    const chemAssetDiskFiles = fs.readdirSync(chemAssetsDir).filter((x) => x.endsWith('.svg'));
+    const orphanChemSvgs = chemAssetDiskFiles.filter((x) => !referencedChemSvgs.has(x));
+    assert.equal(orphanChemSvgs.length, 0, `Orphan Chemistry SVG files found: ${orphanChemSvgs.join(', ')}`);
+  }
+
   const lit001 = JSON.parse(fs.readFileSync(path.join(litDir, 'DE_VSAT_NGU_VAN_001.json'), 'utf8'));
   const q1 = lit001.parts.part1[0];
   assert.ok(String(q1.content || '').trim().length > 50);
@@ -728,7 +815,7 @@ function testRealRepoDataIntegrity() {
   assert.equal(lit001.parts.part1[3].statements.length, 4);
 
   console.log(
-    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON with strict KaTeX & ${totalMathPart4Blanks}/250 Part IV shortAnswerGrader)`
+    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON + ${chemFiles.length} Chemistry JSON with strict KaTeX/mhchem & ${totalChemPart4Blanks}/${chemFiles.length * 5} Part IV shortAnswerGrader)`
   );
 }
 
@@ -890,7 +977,46 @@ function testShortAnswerGraderAndPhysicsScoring() {
   assert.equal(mathGraded.partBreakdown[2].maxScore, 30);
   assert.equal(mathGraded.partBreakdown[3].maxScore, 30);
 
-  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics/Math scoring');
+  // End-to-end 60-min / 150-point Chemistry mock exam grading on DE_VSAT_HOA_HOC_001.json
+  const chem001 = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), 'public', 'exams', 'hoa-hoc', 'DE_VSAT_HOA_HOC_001.json'), 'utf8')
+  );
+  const chemMock = pickFullMockExam([chem001], chem001.id);
+  assert.equal(chemMock.durationSeconds, 3600, 'Chemistry mock exam must be 60 minutes (3600s)');
+  const chemPerfectAnswers = {
+    part1: Object.fromEntries(
+      chemMock.part1Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.statements.map((st) => [st.id, st.correctAnswer === 'TRUE' ? 'T' : 'F'])),
+      ])
+    ),
+    part2Clusters: chemMock.part2Clusters.map((c) => ({
+      tf: {},
+      mcq: Object.fromEntries(c.mcq.map((q) => [q.id, q.correctAnswer])),
+    })),
+    part3: Object.fromEntries(
+      chemMock.part3Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.prompts.map((p) => [p.id, p.correctAnswer])),
+      ])
+    ),
+    part4: Object.fromEntries(
+      (chemMock.part4Item?.blanks || chem001.parts.part4[0].blanks).map((b, idx) => {
+        const raw = String(b.correctAnswer);
+        const formatted = idx % 2 === 0 ? ` ${raw.replace('.', ',')} ` : raw;
+        return [b.id, formatted];
+      })
+    ),
+  };
+  const chemGraded = gradeMockExam(chemMock, chemPerfectAnswers);
+  assert.equal(chemGraded.maxScore, 150);
+  assert.equal(chemGraded.totalScore, 150);
+  assert.equal(chemGraded.partBreakdown[0].maxScore, 54);
+  assert.equal(chemGraded.partBreakdown[1].maxScore, 36);
+  assert.equal(chemGraded.partBreakdown[2].maxScore, 30);
+  assert.equal(chemGraded.partBreakdown[3].maxScore, 30);
+
+  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics/Math/Chemistry scoring');
 }
 
 function testMathParserCurrencySafetyAndLatex() {
@@ -927,11 +1053,26 @@ function testMathParserCurrencySafetyAndLatex() {
   assert.equal(mixedSegs.find((s) => s.type === 'inline').content, 'x = 4\\cos(2\\pi t)');
   assert.ok(mixedSegs[0].content.includes('$6'));
 
-  // Verify mhchem renders cleanly
-  const chemHtml = katex.renderToString('\\ce{^{210}_{84}Po -> ^{4}_{2}He + ^{206}_{82}Pb}', {
-    throwOnError: true,
-  });
-  assert.ok(chemHtml.includes('katex'));
+  // Verify mhchem & V-SAT Chemistry notation renders cleanly
+  const chemNotationSamples = [
+    '$\\ce{^{210}_{84}Po -> ^{4}_{2}He + ^{206}_{82}Pb}$',
+    '$\\ce{CH3COOH + C2H5OH <=>[H2SO4\ đặc,\ t^\circ] CH3COOC2H5 + H2O}$',
+    '$\\ce{2Al2O3 ->[đpnc,\ cryolite] 4Al + 3O2 ^}$',
+    'Ion $\\ce{Fe^{2+}}$, phức chất $\\ce{[Cu(NH3)4](OH)2}$, $\\Delta_r H^\\circ_{298} = -890{,}4\\text{ kJ}$, $\\Delta_f H^\\circ_{298}$, $E^\\circ_{\\text{Zn}^{2+}/\\text{Zn}} = -0{,}763\\text{ V}$.',
+  ];
+  for (const sample of chemNotationSamples) {
+    const segs = parseMathSegments(sample);
+    const mathSegs = segs.filter((s) => s.type !== 'text');
+    assert.ok(mathSegs.length >= 1, `Expected chemistry math segments in "${sample}"`);
+    for (const seg of mathSegs) {
+      const rendered = katex.renderToString(seg.content, {
+        displayMode: seg.type === 'display',
+        throwOnError: true,
+        strict: 'ignore',
+      });
+      assert.ok(rendered.includes('katex'));
+    }
+  }
 
   // Verify V-SAT Math notation renders cleanly in KaTeX without breaking currency filtering
   const mathNotationSamples = [
@@ -956,6 +1097,147 @@ function testMathParserCurrencySafetyAndLatex() {
   console.log('PASS Test 9: MathText parser (currency safety for $50/$100 + inline/display Math LaTeX + mhchem)');
 }
 
+function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
+  const subjectsToTest = [
+    { id: 'english', expectedQuestions: 25, expectedDuration: 3600 },
+    { id: 'literature', expectedQuestions: 21, expectedDuration: 5400 },
+    { id: 'math', expectedQuestions: 25, expectedDuration: 5400 },
+    { id: 'physics', expectedQuestions: 25, expectedDuration: 3600 },
+    { id: 'chemistry', expectedQuestions: 25, expectedDuration: 3600 },
+  ];
+
+  // Deterministic LCG RNG for reproducible testing
+  let seed = 20270515;
+  const rng = () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  };
+
+  for (const spec of subjectsToTest) {
+    const genPath = path.join(process.cwd(), 'public', 'generated', 'exams', `${spec.id}.json`);
+    const payload = JSON.parse(fs.readFileSync(genPath, 'utf8'));
+    const subjectConfig = SUBJECT_MAP[spec.id];
+    assert.ok(payload.exams.length >= 20, `${spec.id} should have >= 20 exams`);
+
+    const assembled = assembleUniqueMockExam(payload.exams, subjectConfig, { rng });
+    assert.ok(assembled, `assembleUniqueMockExam returned null for ${spec.id}`);
+    assert.equal(assembled.isAssembledMock, true);
+    assert.equal(assembled.totalQuestions, spec.expectedQuestions, `${spec.id} totalQuestions mismatch`);
+    assert.equal(assembled.durationSeconds, spec.expectedDuration, `${spec.id} durationSeconds mismatch`);
+    assert.ok(
+      assembled.distinctSourceCount >= 4,
+      `${spec.id} should combine at least 4 distinct source exams, got ${assembled.distinctSourceCount}`
+    );
+
+    // Check unique question IDs and sequential numbering 1..N
+    const seenIds = new Set();
+    const seenNumbers = [];
+    const checkUniqueId = (id, ctx) => {
+      assert.ok(id, `Missing id at ${spec.id} ${ctx}`);
+      assert.equal(seenIds.has(id), false, `Duplicate id ${id} in ${spec.id} ${ctx}`);
+      seenIds.add(id);
+    };
+    const checkSvgAssetExists = (obj, ctx) => {
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.image === 'string' && obj.image.startsWith('/')) {
+        const diskPath = path.join(process.cwd(), 'public', obj.image.replace(/^\/+/, ''));
+        assert.ok(fs.existsSync(diskPath), `Missing SVG in assembled ${spec.id} (${ctx}): ${obj.image}`);
+      }
+      if (Array.isArray(obj.images)) {
+        for (const im of obj.images) {
+          if (typeof im?.url === 'string' && im.url.startsWith('/')) {
+            const diskPath = path.join(process.cwd(), 'public', im.url.replace(/^\/+/, ''));
+            assert.ok(fs.existsSync(diskPath), `Missing SVG in assembled ${spec.id} (${ctx}): ${im.url}`);
+          }
+        }
+      }
+    };
+
+    for (const q of assembled.part1Items) {
+      checkUniqueId(q.id, `p1-q${q.number}`);
+      checkSvgAssetExists(q, `p1-q${q.number}`);
+      seenNumbers.push(q.number);
+    }
+    const p2List =
+      assembled.part2Clusters && assembled.part2Clusters.length > 0
+        ? assembled.part2Clusters
+        : assembled.part2Item
+          ? [assembled.part2Item]
+          : [];
+    for (const c of p2List) {
+      checkUniqueId(c.id, 'p2-cluster');
+      checkSvgAssetExists(c, 'p2-cluster');
+      for (const g of c.tfGroups || []) {
+        checkUniqueId(g.id, `p2-tf-${g.number}`);
+        seenNumbers.push(g.number);
+      }
+      for (const m of c.mcq || []) {
+        checkUniqueId(m.id, `p2-mcq-${m.number}`);
+        checkSvgAssetExists(m, `p2-mcq-${m.number}`);
+        seenNumbers.push(m.number);
+      }
+    }
+    for (const q of assembled.part3Items) {
+      checkUniqueId(q.id, `p3-q${q.number}`);
+      checkSvgAssetExists(q, `p3-q${q.number}`);
+      seenNumbers.push(q.number);
+    }
+    assert.ok(assembled.part4Item, `${spec.id} missing part4Item`);
+    checkUniqueId(assembled.part4Item.id, 'p4');
+    checkSvgAssetExists(assembled.part4Item, 'p4');
+    if (assembled.part4Item.type === 'essay') {
+      seenNumbers.push(assembled.part4Item.number);
+      assert.ok(assembled.part4Item.rubric, 'Literature assembled exam must preserve rubric');
+    } else {
+      for (const b of assembled.part4Item.blanks || []) {
+        checkSvgAssetExists(b, `p4-q${b.number}`);
+        seenNumbers.push(b.number);
+      }
+    }
+
+    const expectedSeq = Array.from({ length: spec.expectedQuestions }, (_, i) => i + 1);
+    assert.deepEqual(seenNumbers, expectedSeq, `${spec.id} question numbers must be sequential 1..${spec.expectedQuestions}`);
+
+    // Simulate realistic mixed student answers (including 3/4 T/F traps in Part 1)
+    const answers = createEmptyMockAnswers(spec.id, assembled);
+    assembled.part1Items.forEach((item, idx) => {
+      answers.part1[idx] = {};
+      (item.statements || []).forEach((st, sIdx) => {
+        const correct = String(st.correctAnswer || st.answer).toUpperCase().startsWith('T') ? 'T' : 'F';
+        // Make first 3 items 4/4, next 2 items 3/4 (trap!), rest wrong
+        if (idx < 3 || (idx < 5 && sIdx < 3)) {
+          answers.part1[idx][st.id] = correct;
+        } else {
+          answers.part1[idx][st.id] = correct === 'T' ? 'F' : 'T';
+        }
+      });
+    });
+
+    const graded = gradeMockExam(assembled, answers);
+    assert.equal(graded.maxScore, 150, `${spec.id} maxScore must be 150`);
+    assert.ok(graded.totalScore >= 0 && graded.totalScore <= 150);
+
+    const analysis = analyzeSubjectMockPerformance({
+      exam: assembled,
+      answers,
+      result: graded,
+      subjectConfig,
+      elapsedSeconds: Math.round(spec.expectedDuration * 0.72),
+      durationSeconds: spec.expectedDuration,
+    });
+
+    assert.equal(analysis.maxScore, 150);
+    assert.equal(analysis.part1Distribution.full4, 3, `${spec.id} should detect 3 full 4/4 Part 1 items`);
+    assert.equal(analysis.part1Distribution.threeOf4, 2, `${spec.id} should detect 2 three-of-4 Part 1 items`);
+    assert.ok(analysis.topicStats.length >= 2, `${spec.id} should classify >= 2 distinct topics`);
+    assert.ok(analysis.strengths.length >= 2, `${spec.id} should produce >= 2 specific strengths`);
+    assert.ok(analysis.weaknesses.length >= 2, `${spec.id} should produce >= 2 specific weaknesses`);
+    assert.ok(analysis.recommendations.length >= 3, `${spec.id} should produce >= 3 actionable recommendations`);
+  }
+
+  console.log('PASS Test 10: MockExamAssembler (unique 4-part assembly) & ExamAnalyzer verified across all 5 subjects');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -966,6 +1248,7 @@ async function main() {
   testWordCountAndAiGradeHardCaps();
   testShortAnswerGraderAndPhysicsScoring();
   testMathParserCurrencySafetyAndLatex();
+  testMockExamAssemblerAndAnalyzerAcrossAll5Subjects();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

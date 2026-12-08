@@ -141,7 +141,7 @@ export default function MobileBottomNav({
             </button>
           </div>
 
-          {/* 4. Thi thử + dynamic badge */}
+          {/* 4. Tự luyện + dynamic badge */}
           <button
             type="button"
             data-sound="nav"
@@ -166,7 +166,7 @@ export default function MobileBottomNav({
               </span>
             </span>
             <span className="text-[10px] font-semibold leading-none tracking-tight">
-              Thi thử
+              Tự luyện
             </span>
           </button>
 

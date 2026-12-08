@@ -83,14 +83,14 @@ export const PARTS = [
     key: 'stats',
     shortTitle: 'Thông Số',
     label: 'Thông Số',
-    subtitle: 'Theo dõi thời gian học, từ vựng & điểm thi thử',
+    subtitle: 'Theo dõi thời gian học, từ vựng & điểm tự luyện',
     icon: BarChart3,
   },
   {
     key: 'mock',
-    shortTitle: 'Thi thử',
-    label: 'Thi thử',
-    subtitle: 'Đề tổng hợp chuẩn V-SAT • Thang 150 điểm',
+    shortTitle: 'Tự luyện',
+    label: 'Tự luyện',
+    subtitle: 'Tự luyện đề tổng hợp chuẩn V-SAT • Thang 150 điểm',
     icon: Timer,
   },
 ];
@@ -241,7 +241,7 @@ export default function Header({
         aria-pressed={chatOpen && !isExamLocked}
         title={
           isExamLocked
-            ? 'Trợ giảng đã khóa trong giờ thi thử'
+            ? 'Trợ giảng tạm khóa trong giờ tự luyện'
             : chatOpen
               ? 'Đóng chatbox anh Seonghyeon'
               : 'Hỏi anh Seonghyeon'
@@ -277,7 +277,7 @@ export default function Header({
           aria-label="Mở hoặc đóng danh sách Daily Task"
           aria-expanded={dailyPopoverOpen && !isExamLocked}
           title={
-            isExamLocked ? 'Daily Task tạm khóa trong giờ thi thử' : 'Daily Task hôm nay'
+            isExamLocked ? 'Daily Task tạm khóa trong giờ tự luyện' : 'Daily Task hôm nay'
           }
           className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-b-4 transition-all sm:h-9 sm:w-9 ${
             isExamLocked
@@ -477,7 +477,7 @@ export default function Header({
             data-sound="nav"
             disabled={isExamLocked}
             onClick={() => !isExamLocked && onOpenHub?.()}
-            title={isExamLocked ? 'Tạm khóa trong giờ thi thử' : 'Về màn hình Chọn môn'}
+            title={isExamLocked ? 'Tạm khóa trong giờ tự luyện' : 'Về màn hình Chọn môn'}
             className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-xl btn-3d px-2.5 text-xs font-extrabold ${
               isExamLocked
                 ? 'border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-50 cursor-not-allowed'
@@ -492,7 +492,7 @@ export default function Header({
             <>
               {isExamLocked && (
                 <span
-                  title="Đang khóa trong giờ thi thử"
+                  title="Đang khóa trong giờ tự luyện"
                   className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]"
                 >
                   <Lock className="h-3.5 w-3.5" />
@@ -650,7 +650,7 @@ export default function Header({
               }`}
             >
               <Timer className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
-              <span>Thi thử</span>
+              <span>Tự luyện</span>
               <span className="rounded-full bg-white/25 px-1.5 py-0.5 text-[10px] font-black leading-none">
                 {mockMinutes}p
               </span>
@@ -664,7 +664,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => onSelectPart('mock')}
-              title="Đồng hồ đếm ngược bài thi thử"
+              title="Đồng hồ đếm ngược bài tự luyện"
               className={`inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-2 px-3 text-xs font-extrabold transition ${
                 isExamLocked ? 'cursor-default' : 'cursor-pointer'
               } ${
@@ -691,7 +691,7 @@ export default function Header({
             disabled={isExamLocked}
             onClick={() => !isExamLocked && onSelectPart?.('settings')}
             aria-label="Cài đặt"
-            title={isExamLocked ? 'Tạm khóa trong giờ thi thử' : 'Cài đặt'}
+            title={isExamLocked ? 'Tạm khóa trong giờ tự luyện' : 'Cài đặt'}
             className={`inline-flex h-9 items-center gap-1.5 rounded-xl btn-3d px-2.5 text-xs font-extrabold ${
               isExamLocked
                 ? 'border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-50 cursor-not-allowed'
@@ -711,7 +711,7 @@ export default function Header({
             onClick={() =>
               !isExamLocked && (onOpenAccountView || (() => onSelectPart?.('settings')))()
             }
-            title={isExamLocked ? 'Tạm khóa trong giờ thi thử' : `${displayName} • Tài khoản`}
+            title={isExamLocked ? 'Tạm khóa trong giờ tự luyện' : `${displayName} • Tài khoản`}
             aria-label="Tài khoản"
             className={`rounded-full transition-transform ${
               isExamLocked
@@ -756,7 +756,7 @@ export default function Header({
           ) : isExamLocked ? (
             <>
               <span
-                title="Menu đã khóa trong giờ thi thử"
+                title="Menu tạm khóa trong giờ tự luyện"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B] sm:h-9 sm:w-9"
               >
                 <Lock className="h-3.5 w-3.5" />
@@ -862,7 +862,7 @@ export default function Header({
             <button
               type="button"
               onClick={() => onSelectPart('mock')}
-              title="Đồng hồ đếm ngược bài thi thử"
+              title="Đồng hồ đếm ngược bài tự luyện"
               className={`inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full border-2 px-2.5 text-[11px] font-extrabold transition sm:px-3 sm:text-xs ${
                 isExamLocked ? 'cursor-default' : 'cursor-pointer'
               } ${
@@ -886,7 +886,7 @@ export default function Header({
               disabled={isExamLocked}
               onClick={() => !isExamLocked && onOpenHub?.()}
               aria-label="Menu tổng"
-              title={isExamLocked ? 'Menu tổng tạm khóa trong giờ thi thử' : 'Về màn hình Chọn môn'}
+              title={isExamLocked ? 'Menu tổng tạm khóa trong giờ tự luyện' : 'Về màn hình Chọn môn'}
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d sm:h-9 sm:w-9 ${
                 isExamLocked
                   ? 'border-2 border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'

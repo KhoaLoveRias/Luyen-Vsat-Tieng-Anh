@@ -54,7 +54,12 @@ export default function MathText({ text, children, className = '' }) {
       );
     }
 
-    const isWideInline = /\\begin\{/.test(seg.content);
+    const isWideInline =
+      /\\begin\{/.test(seg.content) ||
+      (/\\ce\{/.test(seg.content) &&
+        (seg.content.includes('->') ||
+          seg.content.includes('<=>') ||
+          seg.content.length > 35));
 
     return (
       <span

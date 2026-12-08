@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 320" width="560" height="320" role="img" aria-label="Đồ thị biến thiên Wt theo thời gian với cơ năng cực đại 80 mJ">
+  <rect width="560" height="320" fill="#ffffff" rx="8"/>
+  <defs>
+    <marker id="arr-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arr-curve" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+    <marker id="arr-accent" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <text x="280.0" y="22" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#475569">Đồ thị biến thiên thế năng Wt theo thời gian t</text>
+  <g stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4 4">
+    <line x1="178.5" y1="44.0" x2="178.5" y2="266.0"/>
+    <line x1="278.9" y1="44.0" x2="278.9" y2="266.0"/>
+    <line x1="379.4" y1="44.0" x2="379.4" y2="266.0"/>
+    <line x1="479.9" y1="44.0" x2="479.9" y2="266.0"/>
+    <line x1="78.0" y1="219.0" x2="479.9" y2="219.0"/>
+    <line x1="78.0" y1="171.9" x2="479.9" y2="171.9"/>
+    <line x1="78.0" y1="124.9" x2="479.9" y2="124.9"/>
+    <line x1="78.0" y1="77.9" x2="479.9" y2="77.9"/>
+  </g>
+  <line x1="78.0" y1="274.0" x2="78.0" y2="30.0" stroke="#1e293b" stroke-width="2" marker-end="url(#arr-axis)"/>
+  <line x1="70.0" y1="266.0" x2="532.0" y2="266.0" stroke="#1e293b" stroke-width="2" marker-end="url(#arr-axis)"/>
+  <text x="86.0" y="40.0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#0f172a">Wt (mJ)</text>
+  <text x="530.0" y="290.0" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="13" font-weight="700" fill="#0f172a">t (s)</text>
+  <text x="68.0" y="282.0" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" font-weight="700" fill="#475569">0</text>
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="11.5" font-weight="700" fill="#0f172a">
+    <line x1="178.5" y1="262.0" x2="178.5" y2="270.0" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="178.5" y="286.0" text-anchor="middle">0,1</text>
+    <line x1="278.9" y1="262.0" x2="278.9" y2="270.0" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="278.9" y="286.0" text-anchor="middle">0,2</text>
+    <line x1="379.4" y1="262.0" x2="379.4" y2="270.0" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="379.4" y="286.0" text-anchor="middle">0,3</text>
+    <line x1="479.9" y1="262.0" x2="479.9" y2="270.0" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="479.9" y="286.0" text-anchor="middle">0,4</text>
+    <line x1="74.0" y1="171.9" x2="82.0" y2="171.9" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="68.0" y="175.9" text-anchor="end">40</text>
+    <line x1="74.0" y1="77.9" x2="82.0" y2="77.9" stroke="#1e293b" stroke-width="1.5"/>
+    <text x="68.0" y="81.9" text-anchor="end">80</text>
+  </g>
+  <path d="M 78.0 77.9 L 83.6 79.3 L 89.2 83.5 L 94.7 90.5 L 100.3 99.9 L 105.9 111.5 L 111.5 124.9 L 117.1 139.8 L 122.7 155.6 L 128.2 171.9 L 133.8 188.3 L 139.4 204.1 L 145.0 219.0 L 150.6 232.4 L 156.1 244.0 L 161.7 253.4 L 167.3 260.3 L 172.9 264.6 L 178.5 266.0 L 184.0 264.6 L 189.6 260.3 L 195.2 253.4 L 200.8 244.0 L 206.4 232.4 L 212.0 219.0 L 217.5 204.1 L 223.1 188.3 L 228.7 171.9 L 234.3 155.6 L 239.9 139.8 L 245.4 124.9 L 251.0 111.5 L 256.6 99.9 L 262.2 90.5 L 267.8 83.5 L 273.3 79.3 L 278.9 77.9 L 284.5 79.3 L 290.1 83.5 L 295.7 90.5 L 301.3 99.9 L 306.8 111.5 L 312.4 124.9 L 318.0 139.8 L 323.6 155.6 L 329.2 171.9 L 334.7 188.3 L 340.3 204.1 L 345.9 219.0 L 351.5 232.4 L 357.1 244.0 L 362.6 253.4 L 368.2 260.3 L 373.8 264.6 L 379.4 266.0 L 385.0 264.6 L 390.6 260.3 L 396.1 253.4 L 401.7 244.0 L 407.3 232.4 L 412.9 219.0 L 418.5 204.1 L 424.0 188.3 L 429.6 171.9 L 435.2 155.6 L 440.8 139.8 L 446.4 124.9 L 451.9 111.5 L 457.5 99.9 L 463.1 90.5 L 468.7 83.5 L 474.3 79.3 L 479.9 77.9" fill="none" stroke="#0284c7" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="78.0" cy="77.9" r="4.2" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+  <circle cx="178.5" cy="266.0" r="4.2" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+  <circle cx="278.9" cy="77.9" r="4.2" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+  <circle cx="379.4" cy="266.0" r="4.2" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+  <circle cx="479.9" cy="77.9" r="4.2" fill="#0284c7" stroke="#ffffff" stroke-width="1.8"/>
+</svg>

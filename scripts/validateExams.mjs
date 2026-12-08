@@ -364,7 +364,8 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
 
   // 2. Validate Part 1 (T/F statements)
   const isNguVan = subjectSlug === 'ngu-van';
-  const isStemScience = subjectSlug === 'vat-ly' || subjectSlug === 'toan';
+  const isStemScience =
+    subjectSlug === 'vat-ly' || subjectSlug === 'toan' || subjectSlug === 'hoa-hoc';
   (Array.isArray(part1) ? part1 : []).forEach((item, idx) => {
     const qLabel = `Part 1 Câu ${item?.number ?? idx + 1}`;
     trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
@@ -970,14 +971,16 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
   }
 
   if (
-    (subjectSlug === 'vat-ly' || subjectSlug === 'toan') &&
+    (subjectSlug === 'vat-ly' || subjectSlug === 'toan' || subjectSlug === 'hoa-hoc') &&
     Array.isArray(part4) &&
     !part4.some((p4) => p4?.type === 'short-answer')
   ) {
+    const subjLabel =
+      subjectSlug === 'toan' ? 'Toán học' : subjectSlug === 'hoa-hoc' ? 'Hóa học' : 'Vật lí';
     errors.push({
       rule: 'MISSING_SHORT_ANSWER_PART4',
       location: 'Part 4',
-      message: `Đề ${subjectSlug === 'toan' ? 'Toán học' : 'Vật lí'} thiếu phần Trả lời ngắn (type: "short-answer") ở Part 4.`,
+      message: `Đề ${subjLabel} thiếu phần Trả lời ngắn (type: "short-answer") ở Part 4.`,
     });
   }
 

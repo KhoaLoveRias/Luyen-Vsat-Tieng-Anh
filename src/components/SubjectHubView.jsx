@@ -174,7 +174,7 @@ export default function SubjectHubView({
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-700 dark:bg-slate-800/70">
             <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400">
               <Trophy className="h-3.5 w-3.5 shrink-0 text-amber-600" strokeWidth={2.2} />
-              <span className="truncate">Điểm thi thử</span>
+              <span className="truncate">Điểm tự luyện</span>
             </div>
             <p className="mt-1 truncate text-base font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-lg">
               {bestScore !== null ? `${bestScore}/150` : 'Chưa thi'}
@@ -369,7 +369,7 @@ export default function SubjectHubView({
                   Thông số chi tiết
                 </h3>
                 <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
-                  Thống kê từng Part, thời gian học &amp; lịch sử điểm thi thử
+                  Thống kê từng Part, thời gian học &amp; lịch sử điểm tự luyện
                 </p>
               </div>
 
