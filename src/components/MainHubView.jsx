@@ -23,6 +23,7 @@ import {
   getUpcomingVsatSchedule,
 } from '../utils/vsatSchedule';
 import MobileRadialSubjectPicker from './MobileRadialSubjectPicker';
+import StreakDiamondBadge from './StreakDiamondBadge';
 import UserAvatar from './UserAvatar';
 
 const SUBJECT_ICON_MAP = {
@@ -97,6 +98,7 @@ export default function MainHubView({
   onOpenVsatInfo,
   displayName = 'Bạn',
   avatarId = 'cat',
+  streakData = null,
   onLogout,
 }) {
   const [now, setNow] = useState(() => new Date());
@@ -152,14 +154,17 @@ export default function MainHubView({
       {/* Primary Focus: Asymmetric 2-column header (Greeting + V-SAT Exam Schedule & University Lookup) */}
       <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-[1.35fr_1fr] lg:gap-4">
         <section className="card-3d flex flex-col justify-between rounded-2xl px-4 py-4 sm:px-5 sm:py-5">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3.5">
-              <UserAvatar avatarId={avatarId} size="lg" />
-              <div className="min-w-0">
-                <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
+          <div className="flex items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3.5">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+                <UserAvatar avatarId={avatarId} size="lg" />
+                <StreakDiamondBadge streakData={streakData} now={now} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h1 className="truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
                   Xin chào, <span className="text-blue-600 dark:text-blue-400">{displayName}</span>
                 </h1>
-                <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
+                <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:mt-1 sm:text-sm">
                   Ôn thi V-SAT chuẩn cấu trúc — chọn Tự luyện theo môn hoặc Thi thử V-SAT thực chiến.
                 </p>
               </div>

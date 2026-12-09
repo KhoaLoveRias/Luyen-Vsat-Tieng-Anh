@@ -1531,3 +1531,51 @@ html.dark .science-figure-frame {
   background-color: #ffffff !important;
   border-color: #475569 !important;
 }
+
+/* Subtle academic shimmer for Tier 5 Prismatic Sovereign Diamond */
+@keyframes streak-prismatic-shimmer {
+  0%,
+  58% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  68% {
+    opacity: 0.45;
+  }
+  88% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(220%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.streak-prismatic-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.streak-prismatic-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.52),
+    rgba(191, 219, 254, 0.35),
+    transparent
+  );
+  pointer-events: none;
+  animation: streak-prismatic-shimmer 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-prismatic-sheen::after {
+    animation: none !important;
+    display: none !important;
+  }
+}

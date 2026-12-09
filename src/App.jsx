@@ -158,6 +158,11 @@ import {
   normalizeVsatRounds,
 } from './utils/vsatSchedule';
 import { getLicenseStatus, redeemLicenseKey } from './utils/license';
+import {
+  createEmptyStreak,
+  loadStreak,
+  recordAndSaveStreakActivity,
+} from './utils/streak';
 
 const ONBOARDING_UNLICENSED_SESSION_PREFIX = 'vsat_onboarding_unlicensed_seen_';
 const MOBILE_ONBOARDING_MEDIA_QUERY = '(max-width: 767px)';
@@ -252,6 +257,7 @@ export default function App() {
   const [proctoredSession, setProctoredSession] = useState(null); // { id, subjectIds }
   const [showHistoryView, setShowHistoryView] = useState(false);
   const [proctoredHistory, setProctoredHistory] = useState(() => loadProctoredHistory());
+  const [studyStreak, setStudyStreak] = useState(() => loadStreak());
   const [historyRevision, setHistoryRevision] = useState(0);
   const [historyReviewState, setHistoryReviewState] = useState(null);
   const [reviewRetryingEssay, setReviewRetryingEssay] = useState(false);
@@ -701,6 +707,7 @@ export default function App() {
     setLifetimePvCount(loadLifetimePvCount(nextDailyStats.phrasalLearned, subj.id));
     setMockHistory(loadMockHistory(subj.id));
     setProctoredHistory(loadProctoredHistory());
+    setStudyStreak(loadStreak());
     setHistoryRevision((r) => r + 1);
     setSubjectAccuracy(loadSubjectAccuracy(subj.id));
     setPartAccuracy(loadPartAccuracy(subj.id));
@@ -757,6 +764,7 @@ export default function App() {
         setShowHistoryView(false);
         setHistoryReviewState(null);
         setProctoredHistory([]);
+        setStudyStreak(createEmptyStreak());
         setHistoryRevision((r) => r + 1);
         setHubSettingsView(null);
         setSubjectSettingsSubView('main');
@@ -918,6 +926,7 @@ export default function App() {
     dailyStats,
     mockHistory,
     proctoredHistory,
+    studyStreak,
     subjectAccuracy,
     partAccuracy,
     lifetimeExercisesCount,
@@ -1206,6 +1215,19 @@ export default function App() {
     [isSoloPart, activePart, currentItem, currentState?.answers]
   );
 
+  const handleRecordStreakActivity = useCallback(() => {
+    const res = recordAndSaveStreakActivity(new Date());
+    setStudyStreak(res.streak);
+    if (res.justUnlocked) {
+      showToast('success', 'Đã mở khóa Kim cương Streak — Chuỗi 3 ngày liên tiếp!');
+    } else if (res.tierUpgraded && res.nextTier) {
+      showToast(
+        'success',
+        `Thăng hạng Kim cương Streak: ${res.nextTier.name} (${res.streak.currentStreak} ngày)!`
+      );
+    }
+  }, [showToast]);
+
   const handleSubmitMock = useCallback(
     async (isAuto = false) => {
       if (!mockExam || isSubmittingMockRef.current) return;
@@ -1265,6 +1287,7 @@ export default function App() {
               essayGradeResult: mockExam.subjectId === 'literature' ? graded.part4Grade : null,
             })
           );
+          handleRecordStreakActivity();
           setHistoryRevision((r) => r + 1);
           let mockCorrect = 0;
           let mockTotal = 0;
@@ -1931,6 +1954,7 @@ export default function App() {
         };
         setDb((prevDb) => markCodeCompleted(reqCode, prevDb, reqSubjectId));
         setLifetimeExercisesCount((prev) => prev + 1);
+        handleRecordStreakActivity();
         setSubjectAccuracy((prev) =>
           recordSubjectAccuracy(result.correct, result.total, prev, reqSubjectId)
         );
@@ -1967,6 +1991,7 @@ export default function App() {
 
     setDb((prevDb) => markCodeCompleted(currentItem.code, prevDb, effectiveSubjectId));
     setLifetimeExercisesCount((prev) => prev + 1);
+    handleRecordStreakActivity();
     if (result && result.total > 0) {
       setSubjectAccuracy((prev) =>
         recordSubjectAccuracy(result.correct, result.total, prev, effectiveSubjectId)
@@ -2062,6 +2087,7 @@ export default function App() {
       if (!entry || !result) return;
       setDb((prevDb) => markCodeCompleted(entry.code, prevDb, effectiveSubjectId));
       setLifetimeExercisesCount((prev) => prev + 1);
+      handleRecordStreakActivity();
       if (result.total > 0) {
         setSubjectAccuracy((prev) =>
           recordSubjectAccuracy(result.correct, result.total, prev, effectiveSubjectId)
@@ -2297,6 +2323,7 @@ export default function App() {
     setShowHistoryView(false);
     setHistoryReviewState(null);
     setProctoredHistory([]);
+    setStudyStreak(createEmptyStreak());
     setHistoryRevision((r) => r + 1);
     setHubSettingsView(null);
     setActivePart(null);
@@ -2376,7 +2403,8 @@ export default function App() {
         prev
       )
     );
-  }, []);
+    handleRecordStreakActivity();
+  }, [handleRecordStreakActivity]);
 
   const handleProctoredSessionDisqualified = useCallback((payload = {}) => {
     const subjectIds = Array.isArray(payload.subjectIds) ? payload.subjectIds : [];
@@ -2397,7 +2425,8 @@ export default function App() {
         prev
       )
     );
-  }, []);
+    handleRecordStreakActivity();
+  }, [handleRecordStreakActivity]);
 
   const handleProctoredSessionEssayUpdated = useCallback((sessionId, subjectIndex, patch) => {
     setProctoredHistory((prev) =>
@@ -3106,6 +3135,7 @@ export default function App() {
               }}
               displayName={userProfile.displayName}
               avatarId={userProfile.avatar}
+              streakData={studyStreak}
               onLogout={handleLogout}
             />
           )

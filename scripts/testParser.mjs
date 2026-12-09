@@ -32,6 +32,26 @@ import {
   resolveAssistantEnabled,
   saveAssistantEnabled,
 } from '../src/utils/settings.js';
+import {
+  STREAK_TIERS,
+  createEmptyStreak,
+  deriveStreakFromHistory,
+  getEffectiveStreakStatus,
+  getNextStreakTier,
+  getStreakTier,
+  getVietnamDateKey,
+  mergeStreakData,
+  recordStreakActivity,
+} from '../src/utils/streak.js';
+import {
+  CUTOFF_YEARS,
+  VSAT_UNIVERSITY_CUTOFFS,
+  filterAndSortUniversityMajors,
+  getMajorTrend,
+  getUniversityCombinations,
+  getUniversityCutoffByCode,
+  stripVietnameseAccents,
+} from '../src/data/vsatUniversityCutoffs.js';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 
@@ -1497,6 +1517,221 @@ function testAssistantPreferenceLazyMigration() {
   console.log('PASS Test 13: assistantEnabled preference fallback & localStorage lazy migration verified');
 }
 
+function testStudyStreakSystem() {
+  // 1. UTC+7 boundary check: 16:59:59Z -> same day VN, 17:00:00Z -> next day VN
+  assert.equal(getVietnamDateKey('2026-12-09T16:59:59.000Z'), '2026-12-09');
+  assert.equal(getVietnamDateKey('2026-12-09T17:00:00.000Z'), '2026-12-10');
+
+  // 2. Day 1 -> Day 2 -> Day 3 (unlock at 3 days) + same-day deduplication
+  let state = createEmptyStreak();
+  const day1Morning = new Date('2026-12-01T08:00:00+07:00');
+  const day1Evening = new Date('2026-12-01T22:30:00+07:00');
+  const day2 = new Date('2026-12-02T19:00:00+07:00');
+  const day3 = new Date('2026-12-03T10:00:00+07:00');
+
+  let r1 = recordStreakActivity(state, day1Morning);
+  state = r1.streak;
+  assert.equal(state.currentStreak, 1);
+  assert.equal(r1.justUnlocked, false);
+  let status1 = getEffectiveStreakStatus(state, day1Morning);
+  assert.equal(status1.isUnlocked, false);
+  assert.equal(status1.daysToUnlock, 2);
+
+  // Another submission on Day 1 must keep streak at 1
+  const r1Again = recordStreakActivity(state, day1Evening);
+  state = r1Again.streak;
+  assert.equal(r1Again.changed, false);
+  assert.equal(state.currentStreak, 1);
+
+  // Day 2 -> 2 (still locked)
+  const r2 = recordStreakActivity(state, day2);
+  state = r2.streak;
+  assert.equal(r2.changed, true);
+  assert.equal(state.currentStreak, 2);
+  assert.equal(getEffectiveStreakStatus(state, day2).isUnlocked, false);
+  assert.equal(getEffectiveStreakStatus(state, day2).daysToUnlock, 1);
+
+  // Day 3 -> 3 (unlocked Tier 1 Ice Crystal!)
+  const r3 = recordStreakActivity(state, day3);
+  state = r3.streak;
+  assert.equal(state.currentStreak, 3);
+  assert.equal(r3.justUnlocked, true);
+  assert.equal(r3.nextTier?.id, 'ice');
+  const status3 = getEffectiveStreakStatus(state, day3);
+  assert.equal(status3.isUnlocked, true);
+  assert.equal(status3.tier?.id, 'ice');
+  assert.equal(status3.nextTier?.id, 'cobalt');
+
+  // 3. Tier thresholds (3, 7, 14, 30, 60)
+  assert.equal(STREAK_TIERS.length, 5);
+  assert.equal(getStreakTier(2), null);
+  assert.equal(getStreakTier(3)?.id, 'ice');
+  assert.equal(getStreakTier(6)?.id, 'ice');
+  assert.equal(getStreakTier(7)?.id, 'cobalt');
+  assert.equal(getStreakTier(13)?.id, 'cobalt');
+  assert.equal(getStreakTier(14)?.id, 'emerald');
+  assert.equal(getStreakTier(29)?.id, 'emerald');
+  assert.equal(getStreakTier(30)?.id, 'gold');
+  assert.equal(getStreakTier(59)?.id, 'gold');
+  assert.equal(getStreakTier(60)?.id, 'prismatic');
+  assert.equal(getStreakTier(120)?.id, 'prismatic');
+  assert.equal(getNextStreakTier(60), null);
+
+  // 4. Missed 1 full day (Day 4 missed, opened on Day 5) -> effectiveStreak resets to 0, bestStreak kept
+  const day5 = new Date('2026-12-05T09:00:00+07:00');
+  const brokenStatus = getEffectiveStreakStatus(state, day5);
+  assert.equal(brokenStatus.effectiveStreak, 0);
+  assert.equal(brokenStatus.isUnlocked, false);
+  assert.equal(brokenStatus.bestStreak, 3);
+
+  const resetRes = recordStreakActivity(state, day5);
+  assert.equal(resetRes.streak.currentStreak, 1);
+  assert.equal(resetRes.streak.bestStreak, 3);
+
+  // 5. History derivation + disqualified proctored session exclusion
+  const refNow = new Date('2026-12-09T18:00:00+07:00');
+  const derived = deriveStreakFromHistory(
+    {
+      subjects: {
+        english: {
+          mock_history: [
+            { submittedAt: '2026-12-06T20:00:00+07:00', score: 120 },
+            { submittedAt: '2026-12-07T21:00:00+07:00', score: 130 },
+          ],
+        },
+        math: {
+          mock_history: [{ submittedAt: '2026-12-08T10:00:00+07:00', score: 110 }],
+        },
+      },
+      proctoredHistory: [
+        // Completed on Dec 9 -> extends streak to 4
+        { status: 'completed', completedAt: '2026-12-09T11:00:00+07:00' },
+        // Disqualified on Dec 10 (or Dec 5) must NOT count
+        { status: 'disqualified', completedAt: '2026-12-05T11:00:00+07:00' },
+      ],
+    },
+    refNow
+  );
+  assert.equal(derived.currentStreak, 4);
+  assert.equal(derived.bestStreak, 4);
+  assert.equal(derived.lastActiveDate, '2026-12-09');
+
+  // Disqualified only -> streak remains 0
+  const dqOnly = deriveStreakFromHistory(
+    {
+      subjects: {},
+      proctoredHistory: [{ status: 'disqualified', completedAt: '2026-12-09T11:00:00+07:00' }],
+    },
+    refNow
+  );
+  assert.equal(dqOnly.currentStreak, 0);
+  assert.equal(dqOnly.bestStreak, 0);
+
+  // 6. Merge preserves bestStreak & fresher active streak
+  const merged = mergeStreakData(
+    { currentStreak: 2, bestStreak: 10, lastActiveDate: '2026-12-08' },
+    { currentStreak: 4, bestStreak: 6, lastActiveDate: '2026-12-09' },
+    refNow
+  );
+  assert.equal(merged.currentStreak, 4);
+  assert.equal(merged.bestStreak, 10);
+  assert.equal(merged.lastActiveDate, '2026-12-09');
+
+  console.log('PASS Test 14: UTC+7 Streak system, 5 diamond tiers, reset & disqualified-mock exclusion verified');
+}
+
+function testUniversityCutoffsDataAndFiltering() {
+  const expectedCodes = [
+    'HUB',
+    'CTU',
+    'UFM',
+    'UEH',
+    'SGU',
+    'OU',
+    'HCMUTE',
+    'UEF',
+    'VLU',
+    'HUIT',
+    'TVU',
+    'DThU',
+    'HVNH',
+    'TNU',
+    'DTU',
+    'UED',
+  ];
+  assert.equal(Object.keys(VSAT_UNIVERSITY_CUTOFFS).length, 16);
+
+  for (const code of expectedCodes) {
+    const entry = getUniversityCutoffByCode(code);
+    assert.ok(entry, `Missing university cutoff entry for ${code}`);
+    assert.deepEqual(entry.years, CUTOFF_YEARS);
+    assert.ok(typeof entry.scaleNote === 'string' && entry.scaleNote.length > 10, `${code} missing scaleNote`);
+    assert.ok(Array.isArray(entry.majors) && entry.majors.length >= 8, `${code} should have >= 8 majors`);
+    for (const major of entry.majors) {
+      assert.ok(/^\d{7}$/.test(major.code), `${code} invalid major code ${major.code}`);
+      assert.ok(typeof major.name === 'string' && major.name.trim().length > 0);
+      assert.ok(Array.isArray(major.combinations) && major.combinations.length >= 1);
+      for (const y of CUTOFF_YEARS) {
+        const score = major.scores?.[y];
+        assert.ok(
+          score === null || (typeof score === 'number' && Number.isFinite(score) && score > 0),
+          `${code} ${major.code} invalid score for ${y}: ${score}`
+        );
+      }
+    }
+  }
+
+  // Verify accent-insensitive search on CTU & HUB
+  assert.equal(stripVietnameseAccents('Công nghệ thông tin — ĐH Cần Thơ'), 'cong nghe thong tin — dh can tho');
+  const ctuMajors = getUniversityCutoffByCode('CTU').majors;
+  const itMatches = filterAndSortUniversityMajors(ctuMajors, { query: 'cong nghe thong tin' });
+  assert.ok(itMatches.some((m) => m.code === '7480201'));
+
+  const codeMatches = filterAndSortUniversityMajors(ctuMajors, { query: '7480103' });
+  assert.equal(codeMatches.length, 1);
+  assert.equal(codeMatches[0].code, '7480103');
+
+  // Verify combination filter + sort order with null values pushed last
+  const combos = getUniversityCombinations(ctuMajors);
+  assert.ok(combos.includes('Toán - Lý - Anh'));
+  const sortedDesc = filterAndSortUniversityMajors(ctuMajors, {
+    combination: 'Toán - Lý - Anh',
+    sortBy: 'score-desc',
+  });
+  assert.ok(sortedDesc.length >= 2);
+  for (let i = 1; i < sortedDesc.length; i += 1) {
+    assert.ok(sortedDesc[i - 1].scores[2026] >= sortedDesc[i].scores[2026]);
+  }
+
+  const withNullSort = filterAndSortUniversityMajors(
+    [
+      { code: '1', name: 'A', combinations: ['X'], scores: { 2024: null, 2025: null, 2026: null } },
+      { code: '2', name: 'B', combinations: ['X'], scores: { 2024: 300, 2025: 310, 2026: 320 } },
+      { code: '3', name: 'C', combinations: ['X'], scores: { 2024: 330, 2025: 340, 2026: 350 } },
+    ],
+    { sortBy: 'score-asc' }
+  );
+  assert.deepEqual(
+    withNullSort.map((m) => m.code),
+    ['2', '3', '1']
+  );
+
+  // Verify trend computation
+  assert.deepEqual(getMajorTrend({ 2024: 340, 2025: 348, 2026: 354 }), {
+    latestYear: 2026,
+    latestScore: 354,
+    prevYear: 2025,
+    prevScore: 348,
+    delta: 6,
+    direction: 'up',
+  });
+  assert.equal(getMajorTrend({ 2024: 300, 2025: 295, 2026: 290 }).direction, 'down');
+  assert.equal(getMajorTrend({ 2024: 300, 2025: 300, 2026: 300 }).direction, 'same');
+  assert.equal(getMajorTrend({ 2024: null, 2025: null, 2026: 310 }).direction, 'none');
+
+  console.log('PASS Test 15: 16/16 V-SAT university cutoffs (2024–2026), accent-insensitive search, sort & trend verified');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -1511,6 +1746,8 @@ async function main() {
   testChatMarkdownRendererAndKatexMhchem();
   testMultiSubjectTutorPrompts();
   testAssistantPreferenceLazyMigration();
+  testStudyStreakSystem();
+  testUniversityCutoffsDataAndFiltering();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  BarChart3,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -14,9 +15,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import {
+  getUniversityCutoffByCode,
+  stripVietnameseAccents,
+} from '../data/vsatUniversityCutoffs';
+import {
   DEFAULT_VSAT_ROUNDS,
   getUpcomingVsatSchedule,
 } from '../utils/vsatSchedule';
+import UniversityCutoffModal from './UniversityCutoffModal';
 
 const REGISTRATION_STEPS = [
   {
@@ -292,6 +298,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
   const [navDirection, setNavDirection] = useState('forward'); // 'forward' | 'back'
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState('Tất cả');
+  const [selectedUniversity, setSelectedUniversity] = useState(null);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -306,16 +313,12 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
   );
 
   const filteredUniversities = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = stripVietnameseAccents(searchQuery);
     return VSAT_UNIVERSITIES.filter((u) => {
       const matchesRegion = regionFilter === 'Tất cả' || u.region === regionFilter;
       if (!matchesRegion) return false;
       if (!q) return true;
-      return (
-        u.name.toLowerCase().includes(q) ||
-        u.code.toLowerCase().includes(q) ||
-        u.note.toLowerCase().includes(q)
-      );
+      return stripVietnameseAccents(`${u.name} ${u.code} ${u.note}`).includes(q);
     });
   }, [searchQuery, regionFilter]);
 
@@ -426,7 +429,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm nhanh theo tên trường hoặc mã trường (VD: HUB, CTU, UEH)..."
-                    className="h-11 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3.5 text-xs font-bold text-[#3C3C3C] outline-none transition focus:border-[#1CB0F6] focus:bg-white sm:text-sm"
+                    className="h-11 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3.5 text-base font-bold text-[#3C3C3C] outline-none transition focus:border-[#1CB0F6] focus:bg-white sm:text-sm"
                   />
                 </div>
 
@@ -465,32 +468,60 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:gap-4">
-                {filteredUniversities.map((uni) => (
-                  <article
-                    key={uni.code}
-                    className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5"
-                  >
-                    <div className="flex items-start gap-2.5">
-                      <span className="icon-3d inline-flex h-10 min-w-[52px] items-center justify-center rounded-xl border-[#CE82FF] bg-[#F0DEFF] px-2 text-xs font-black text-[#7D43C7]">
-                        {uni.code}
-                      </span>
+                {filteredUniversities.map((uni) => {
+                  const cutoff = getUniversityCutoffByCode(uni.code);
+                  const majorCount = cutoff?.majors?.length || 0;
+
+                  return (
+                    <article
+                      key={uni.code}
+                      className="card-3d flex flex-col justify-between rounded-2xl p-4 sm:rounded-3xl sm:p-5"
+                    >
                       <div>
-                        <h2 className="text-sm font-black leading-snug text-[#3C3C3C] sm:text-[15px]">
-                          {uni.name}
-                        </h2>
-                        <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1899D6]">
-                          <Building2 className="h-3 w-3" strokeWidth={2.5} />
-                          <span>{uni.region}</span>
-                        </span>
+                        <div className="flex items-start gap-2.5">
+                          <span className="icon-3d inline-flex h-10 min-w-[52px] items-center justify-center rounded-xl border-[#CE82FF] bg-[#F0DEFF] px-2 text-xs font-black text-[#7D43C7]">
+                            {uni.code}
+                          </span>
+                          <div>
+                            <h2 className="text-sm font-black leading-snug text-[#3C3C3C] sm:text-[15px]">
+                              {uni.name}
+                            </h2>
+                            <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1899D6]">
+                              <Building2 className="h-3 w-3" strokeWidth={2.5} />
+                              <span>{uni.region}</span>
+                            </span>
+                          </div>
+                        </div>
+                        <p className="mt-2.5 text-xs font-semibold leading-relaxed text-[#555555] sm:text-[13px]">
+                          {uni.note}
+                        </p>
                       </div>
-                    </div>
-                    <p className="mt-2.5 text-xs font-semibold leading-relaxed text-[#555555] sm:text-[13px]">
-                      {uni.note}
-                    </p>
-                  </article>
-                ))}
+
+                      <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                        <span className="text-[11px] font-semibold tabular-nums text-slate-500 dark:text-slate-400">
+                          {majorCount} ngành · 2024–2026
+                        </span>
+                        <button
+                          type="button"
+                          data-sound="nav"
+                          onClick={() => setSelectedUniversity(uni)}
+                          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 cursor-pointer"
+                        >
+                          <BarChart3 className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+                          <span>Chi tiết điểm chuẩn</span>
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
             )}
+
+            <UniversityCutoffModal
+              university={selectedUniversity}
+              cutoffData={selectedUniversity ? getUniversityCutoffByCode(selectedUniversity.code) : null}
+              onClose={() => setSelectedUniversity(null)}
+            />
           </section>
         )}
 

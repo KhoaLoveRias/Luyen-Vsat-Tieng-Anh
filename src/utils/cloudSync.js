@@ -40,6 +40,14 @@ import {
   saveProctoredHistory,
   saveTotalStudySeconds,
 } from './stats';
+import {
+  deriveStreakFromHistory,
+  isStreakEmpty,
+  loadStreak,
+  mergeStreakData,
+  normalizeStreakData,
+  saveStreak,
+} from './streak';
 import { loadWrongIds, saveWrongIds } from './wrongQueue';
 
 export const CLOUD_OWNER_KEY = 'vsat_cloud_owner_uid';
@@ -152,10 +160,14 @@ export function collectAllSubjectsFromLocalStorage() {
     },
     subjects,
     proctored_mock_history: loadProctoredHistory(),
+    streak: loadStreak(),
   };
 }
 
 export function hasAnyLearningData(snapshot) {
+  if (snapshot?.streak && !isStreakEmpty(snapshot.streak)) {
+    return true;
+  }
   if (Array.isArray(snapshot?.proctored_mock_history) && snapshot.proctored_mock_history.length > 0) {
     return true;
   }
@@ -397,9 +409,20 @@ export function hydrateLocalStorageFromCloud(uid, cloudData = {}) {
     saveDailyTask(s.daily_task || null, sid);
   }
 
-  saveProctoredHistory(
-    Array.isArray(cloudData?.proctored_mock_history) ? cloudData.proctored_mock_history : []
-  );
+  const resolvedProctoredHistory = Array.isArray(cloudData?.proctored_mock_history)
+    ? cloudData.proctored_mock_history
+    : [];
+  saveProctoredHistory(resolvedProctoredHistory);
+
+  const cloudStreak = cloudData?.streak ? normalizeStreakData(cloudData.streak) : null;
+  const resolvedStreak =
+    cloudStreak && !isStreakEmpty(cloudStreak)
+      ? cloudStreak
+      : deriveStreakFromHistory({
+          subjects,
+          proctoredHistory: resolvedProctoredHistory,
+        });
+  saveStreak(resolvedStreak);
 
   if (typeof window !== 'undefined' && window.localStorage && uid) {
     try {
@@ -496,6 +519,14 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
     const initialSubjects = unownedLocal
       ? unownedLocal.subjects
       : mergeSnapshots({}, {});
+    const initialProctored = unownedLocal?.proctored_mock_history || [];
+    const initialStreak =
+      unownedLocal?.streak && !isStreakEmpty(unownedLocal.streak)
+        ? normalizeStreakData(unownedLocal.streak)
+        : deriveStreakFromHistory({
+            subjects: initialSubjects,
+            proctoredHistory: initialProctored,
+          });
     const initialDoc = {
       profile,
       email: firebaseUser?.email || '',
@@ -508,7 +539,8 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
         darkMode: false,
       },
       subjects: initialSubjects,
-      proctored_mock_history: unownedLocal?.proctored_mock_history || [],
+      proctored_mock_history: initialProctored,
+      streak: initialStreak,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -525,6 +557,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   let finalProctoredHistory = Array.isArray(cloudData.proctored_mock_history)
     ? cloudData.proctored_mock_history
     : [];
+  let finalStreak = cloudData.streak ? normalizeStreakData(cloudData.streak) : null;
   let migrated = false;
 
   const hasLegacyPassword = Boolean(
@@ -563,6 +596,13 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
       finalProctoredHistory,
       unownedLocal.proctored_mock_history || []
     );
+    finalStreak = mergeStreakData(finalStreak, unownedLocal.streak);
+    if (isStreakEmpty(finalStreak)) {
+      finalStreak = deriveStreakFromHistory({
+        subjects: finalSubjects,
+        proctoredHistory: finalProctoredHistory,
+      });
+    }
     migrated = true;
     await setDoc(
       userDocRef,
@@ -582,35 +622,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
         ...presencePatch,
         subjects: finalSubjects,
         proctored_mock_history: finalProctoredHistory,
-        updatedAt: new Date().toISOString(),
-      },
-      { merge: true }
-    );
-    lastOnlinePresenceWriteByUid.set(uid, nowMs);
-    if (hasLegacyAssistantPref) {
-      pendingLegacyAssistantCleanupUids.delete(uid);
-    }
-  } else if (needsProfileWrite || hasLegacyAssistantPref) {
-    await setDoc(
-      userDocRef,
-      {
-        ...(needsProfileWrite
-          ? {
-              profile: {
-                ...profile,
-                ...(hasLegacyPassword ? { password: deleteField() } : {}),
-              },
-            }
-          : {}),
-        ...(hasLegacyAssistantPref
-          ? {
-              preferences: {
-                assistantEnabled: resolvedAssistantEnabled,
-                seonghyeonEnabled: deleteField(),
-              },
-            }
-          : {}),
-        ...presencePatch,
+        streak: finalStreak,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
@@ -620,8 +632,49 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
       pendingLegacyAssistantCleanupUids.delete(uid);
     }
   } else {
-    await setDoc(userDocRef, presencePatch, { merge: true });
-    lastOnlinePresenceWriteByUid.set(uid, nowMs);
+    const needsStreakBackfill = !finalStreak || isStreakEmpty(finalStreak);
+    if (needsStreakBackfill) {
+      finalStreak = deriveStreakFromHistory({
+        subjects: finalSubjects,
+        proctoredHistory: finalProctoredHistory,
+      });
+    }
+    const shouldWriteDerivedStreak = needsStreakBackfill && !isStreakEmpty(finalStreak);
+
+    if (needsProfileWrite || hasLegacyAssistantPref || shouldWriteDerivedStreak) {
+      await setDoc(
+        userDocRef,
+        {
+          ...(needsProfileWrite
+            ? {
+                profile: {
+                  ...profile,
+                  ...(hasLegacyPassword ? { password: deleteField() } : {}),
+                },
+              }
+            : {}),
+          ...(hasLegacyAssistantPref
+            ? {
+                preferences: {
+                  assistantEnabled: resolvedAssistantEnabled,
+                  seonghyeonEnabled: deleteField(),
+                },
+              }
+            : {}),
+          ...(shouldWriteDerivedStreak ? { streak: finalStreak } : {}),
+          ...presencePatch,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+      lastOnlinePresenceWriteByUid.set(uid, nowMs);
+      if (hasLegacyAssistantPref) {
+        pendingLegacyAssistantCleanupUids.delete(uid);
+      }
+    } else {
+      await setDoc(userDocRef, presencePatch, { merge: true });
+      lastOnlinePresenceWriteByUid.set(uid, nowMs);
+    }
   }
 
   const finalDoc = {
@@ -629,6 +682,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
     preferences: normalizedPreferences,
     subjects: finalSubjects,
     proctored_mock_history: finalProctoredHistory,
+    streak: finalStreak,
   };
   hydrateLocalStorageFromCloud(uid, finalDoc);
 
@@ -657,6 +711,7 @@ export async function saveUserCloudData(uid, profile) {
         },
         subjects: snapshot.subjects,
         proctored_mock_history: snapshot.proctored_mock_history,
+        streak: snapshot.streak,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
