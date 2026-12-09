@@ -90,7 +90,7 @@ function attachChatMiddleware(middlewares, env) {
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(
         JSON.stringify({
-          error: 'Có lỗi nội bộ khi xử lý yêu cầu /api/chat. Em thử lại giúp anh nhé.',
+          error: 'Có lỗi nội bộ khi xử lý yêu cầu /api/chat. Bạn thử lại sau vài giây nhé.',
         })
       );
     }

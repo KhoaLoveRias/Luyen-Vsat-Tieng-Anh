@@ -245,7 +245,7 @@ export function playSwitchSnapSound(isOn = true, { enabled, force = false } = {}
 }
 
 /**
- * 6. Nút Lưu câu hỏi (Bookmark) / Xem giải thích / Mở trợ lý Seonghyeon
+ * 6. Nút Lưu câu hỏi (Bookmark) / Xem giải thích / Mở Trợ lý ảo
  *    Soft Magic Ping: thanh thoát, dịu tai.
  */
 export function playMagicPingSound({ enabled, force = false } = {}) {

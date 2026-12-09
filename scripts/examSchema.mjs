@@ -69,13 +69,19 @@ export function normalizeExamJsonRecord(
     normalized.totalQuestions = subject.mockQuestionCount;
   }
 
-  // Attach paired PDF download link if a matching .pdf exists in the same folder
-  if (!normalized.pdfUrl && fileName && subjectDir && slug) {
+  // Attach paired PDF download link (prioritizing pdf/<stem>.pdf over legacy root pdfUrl)
+  if (fileName && subjectDir && slug) {
     const basePdfName = fileName.replace(/\.json$/i, '.pdf');
-    const candidatePdfPath = path.join(subjectDir, basePdfName);
-    if (basePdfName !== fileName && fs.existsSync(candidatePdfPath)) {
-      normalized.fileName = normalized.fileName || basePdfName;
-      normalized.pdfUrl = `/exams/${encodeURIComponent(slug)}/${encodeURIComponent(basePdfName)}`;
+    if (basePdfName !== fileName) {
+      const nestedPdfPath = path.join(subjectDir, 'pdf', basePdfName);
+      const rootPdfPath = path.join(subjectDir, basePdfName);
+      if (fs.existsSync(nestedPdfPath)) {
+        normalized.fileName = basePdfName;
+        normalized.pdfUrl = `/exams/${encodeURIComponent(slug)}/pdf/${encodeURIComponent(basePdfName)}`;
+      } else if (!normalized.pdfUrl && fs.existsSync(rootPdfPath)) {
+        normalized.fileName = normalized.fileName || basePdfName;
+        normalized.pdfUrl = `/exams/${encodeURIComponent(slug)}/${encodeURIComponent(basePdfName)}`;
+      }
     }
   }
 

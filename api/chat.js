@@ -1,9 +1,10 @@
 import dns from 'node:dns';
 import {
+  buildDefaultExplainUserMessage,
   buildSystemInstruction,
   callGroqFallback,
   resolveSubjectId,
-} from '../src/utils/seonghyeonPrompt.js';
+} from '../src/utils/tutorPrompt.js';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -149,14 +150,12 @@ function buildGeminiContents(messages, exercise, subjectId = null) {
   }
 
   if (contents.length === 0 && exercise?.code) {
-    const isLit = resolveSubjectId(exercise, subjectId) === 'literature';
+    const resolvedSubject = resolveSubjectId(exercise, subjectId);
     contents.push({
       role: 'user',
       parts: [
         {
-          text: isLit
-            ? `Anh ơi phân tích và giải thật chi tiết bài Ngữ Văn mã ${exercise.code} giúp em với nhé!`
-            : `Anh ơi dịch và giải thật chi tiết bài mã ${exercise.code} giúp em với nhé!`,
+          text: buildDefaultExplainUserMessage(resolvedSubject, exercise.code),
         },
       ],
     });
@@ -177,7 +176,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     return {
       status: 500,
       data: {
-        error: 'Hệ thống trợ giảng AI chưa được cấu hình khóa truy cập trên máy chủ.',
+        error: 'Hệ thống Trợ lý ảo chưa được cấu hình khóa truy cập trên máy chủ.',
       },
     };
   }
@@ -216,7 +215,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
   const deadline = Date.now() + OVERALL_DEADLINE_MS;
   const geminiDeadline = cleanGroqKey ? deadline - GROQ_RESERVE_MS : deadline;
   let lastStatus = 502;
-  let lastErrorMsg = 'Không thể kết nối tới máy chủ trợ giảng AI. Bạn kiểm tra lại mạng và thử lại nhé.';
+  let lastErrorMsg = 'Không thể kết nối tới máy chủ Trợ lý ảo. Bạn kiểm tra lại mạng và thử lại nhé.';
 
   if (cleanGeminiKey && Date.now() + 1500 < geminiDeadline) {
     const systemInstruction = buildSystemInstruction(exercise, mode, {
@@ -271,7 +270,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
 
           lastStatus = 502;
           lastErrorMsg =
-            'Anh Seonghyeon chưa nhận được nội dung phản hồi phù hợp. Em thử diễn đạt lại câu hỏi giúp anh nhé.';
+            'Trợ lý ảo chưa nhận được nội dung phản hồi phù hợp. Bạn thử diễn đạt lại câu hỏi giúp mình nhé.';
           continue;
         }
 
@@ -284,7 +283,7 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
 
         if (response.status === 401 || response.status === 403) {
           lastStatus = response.status;
-          lastErrorMsg = 'Hệ thống trợ giảng AI đang gặp lỗi xác thực cấu hình máy chủ.';
+          lastErrorMsg = 'Hệ thống Trợ lý ảo đang gặp lỗi xác thực cấu hình máy chủ.';
           break;
         }
 
@@ -299,31 +298,31 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
           lastStatus = response.status;
           if (response.status === 429) {
             lastErrorMsg =
-              'Hiện có hơi nhiều bạn nhắn hỏi cùng lúc (429). Em đợi vài giây rồi gửi lại cho anh nhé!';
+              'Hiện có hơi nhiều bạn nhắn hỏi cùng lúc (429). Bạn đợi vài giây rồi gửi lại nhé!';
           } else if (response.status === 503) {
             lastErrorMsg =
-              'Đường truyền đang hơi quá tải tạm thời (503). Em thử gửi lại cho anh sau vài giây nha!';
+              'Đường truyền đang hơi quá tải tạm thời (503). Bạn thử gửi lại sau vài giây nhé!';
           } else {
             lastErrorMsg =
-              'Hệ thống tạm thời gián đoạn một chút, em thử gửi lại giúp anh nhé.';
+              'Hệ thống tạm thời gián đoạn một chút, bạn thử gửi lại giúp mình nhé.';
           }
           continue;
         }
 
         lastStatus = response.status;
         lastErrorMsg =
-          'Tin nhắn gửi lên chưa hợp lệ rồi. Em thử diễn đạt lại câu hỏi giúp anh nhé.';
+          'Tin nhắn gửi lên chưa hợp lệ rồi. Bạn thử diễn đạt lại câu hỏi giúp mình nhé.';
         break;
       } catch (err) {
         if (err?.name === 'TimeoutError' || err?.name === 'AbortError') {
           lastStatus = 504;
           lastErrorMsg =
-            'Kết nối phản hồi chậm (hết thời gian chờ). Em thử gửi lại cho anh nhé!';
+            'Kết nối phản hồi chậm (hết thời gian chờ). Bạn thử gửi lại giúp mình nhé!';
           continue;
         }
         lastStatus = 502;
         lastErrorMsg =
-          'Anh chưa kết nối được với máy chủ rồi. Em kiểm tra lại mạng và thử lại giúp anh nhé.';
+          'Mình chưa kết nối được với máy chủ rồi. Bạn kiểm tra lại mạng và thử lại nhé.';
       }
     }
   }
@@ -351,9 +350,9 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
 
     lastStatus = groqResult.status || lastStatus;
     if (groqResult.status === 429) {
-      lastErrorMsg = 'Hiện có hơi nhiều bạn nhắn hỏi cùng lúc (429). Em đợi vài giây rồi gửi lại cho anh nhé!';
+      lastErrorMsg = 'Hiện có hơi nhiều bạn nhắn hỏi cùng lúc (429). Bạn đợi vài giây rồi gửi lại nhé!';
     } else if (groqResult.status === 504) {
-      lastErrorMsg = 'Kết nối phản hồi chậm (hết thời gian chờ). Em thử gửi lại cho anh nhé!';
+      lastErrorMsg = 'Kết nối phản hồi chậm (hết thời gian chờ). Bạn thử gửi lại giúp mình nhé!';
     }
   }
 
@@ -394,7 +393,7 @@ export default async function handler(req, res) {
     res.status(result.status).json(result.data);
   } catch {
     res.status(500).json({
-      error: 'Có lỗi nội bộ khi xử lý yêu cầu /api/chat. Em thử lại giúp anh nhé.',
+      error: 'Có lỗi nội bộ khi xử lý yêu cầu /api/chat. Bạn thử lại sau vài giây nhé.',
     });
   }
 }

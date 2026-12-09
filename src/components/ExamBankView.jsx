@@ -102,6 +102,8 @@ function ExamRow({ exam, index, subject, onPreview }) {
             <a
               href={exam.pdfUrl}
               download={exam.fileName || `${exam.id || 'de-thi'}.pdf`}
+              aria-label={`Tải PDF ${exam.title || orderLabel}`}
+              title="Tải đề PDF bản in A4"
               data-sound="magic"
               className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs sm:flex-none cursor-pointer"
             >
@@ -217,7 +219,7 @@ export default function ExamBankView({
                   Kho đề
                 </h1>
                 <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
-                  Chọn môn học bên dưới để xem đề thi và tải về file PDF gốc
+                  Chọn môn học bên dưới để xem đề thi và tải về file PDF chuẩn A4
                 </p>
               </div>
             </div>
@@ -321,7 +323,7 @@ export default function ExamBankView({
                 Kho đề môn {selectedSubject.name}
               </h1>
               <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
-                Xem chi tiết nội dung đề thi và tải về file PDF gốc
+                Xem chi tiết nội dung đề thi và tải về file PDF chuẩn A4
               </p>
             </div>
           </div>
@@ -680,6 +682,8 @@ export default function ExamBankView({
                   <a
                     href={previewExam.pdfUrl}
                     download={previewExam.fileName || `${previewExam.id || 'de-thi'}.pdf`}
+                    aria-label={`Tải PDF ${previewExam.title || previewExam.code || 'đề thi'}`}
+                    title="Tải đề PDF bản in A4"
                     data-sound="magic"
                     className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs cursor-pointer"
                   >

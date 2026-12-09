@@ -26,7 +26,7 @@ import { getSubjectMockDurationMinutes } from '../config/subjects';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
 import { playBackSound, playMagicPingSound } from '../utils/sound';
-import { SeonghyeonAvatar } from './SeonghyeonChatbox';
+import { AssistantAvatar } from './AssistantChatbox';
 import UserAvatar from './UserAvatar';
 
 export const PARTS = [
@@ -125,7 +125,7 @@ export default function Header({
   onToggleDailyPopover,
   onCloseDailyPopover,
   onToggleDailyItem,
-  seonghyeonEnabled = true,
+  assistantEnabled = true,
   displayName = 'Bạn',
   avatarId = 'cat',
   isVsatInfoOpen = false,
@@ -165,8 +165,8 @@ export default function Header({
     }
   }, [isExamLocked, partDropdownOpen, dailyPopoverOpen, onCloseDailyPopover]);
 
-  const showSeonghyeonButton =
-    seonghyeonEnabled && !isHubView && (isSubjectHubView || activePart !== 'settings');
+  const showAssistantButton =
+    assistantEnabled && !isHubView && (isSubjectHubView || activePart !== 'settings');
 
   // Daily Task outside click + Escape
   useEffect(() => {
@@ -222,8 +222,8 @@ export default function Header({
     };
   }, [partDropdownOpen]);
 
-  const renderSeonghyeonBtn = () => {
-    if (!showSeonghyeonButton) return null;
+  const renderAssistantBtn = () => {
+    if (!showAssistantButton) return null;
     return (
       <button
         type="button"
@@ -238,28 +238,28 @@ export default function Header({
           }
           onToggleChat?.();
         }}
-        aria-label="Mở hoặc đóng chat cùng anh Seonghyeon"
+        aria-label="Mở hoặc đóng Trợ lý ảo"
         aria-pressed={chatOpen && !isExamLocked}
         title={
           isExamLocked
-            ? 'Trợ giảng tạm khóa trong giờ tự luyện'
+            ? 'Trợ lý ảo tạm khóa trong giờ tự luyện'
             : chatOpen
-              ? 'Đóng chatbox anh Seonghyeon'
-              : 'Hỏi anh Seonghyeon'
+              ? 'Đóng Trợ lý ảo'
+              : 'Hỏi Trợ lý ảo'
         }
         className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 p-[1px] transition-transform duration-150 sm:h-9 sm:w-9 ${
           isExamLocked
-            ? 'border-[#E5E5E5] bg-[#F7F7F7] opacity-40 grayscale cursor-not-allowed'
+            ? 'border-slate-200 bg-slate-100 opacity-40 grayscale cursor-not-allowed'
             : chatOpen
-              ? 'border-[#1CB0F6] bg-white ring-2 ring-[#84D8FF] scale-105 active:scale-95 cursor-pointer'
-              : 'border-[#84D8FF] bg-white hover:border-[#1CB0F6] hover:scale-110 active:scale-95 cursor-pointer'
+              ? 'border-blue-600 bg-white ring-2 ring-blue-200 scale-105 active:scale-95 cursor-pointer'
+              : 'border-blue-300 bg-white hover:border-blue-600 hover:scale-110 active:scale-95 cursor-pointer'
         }`}
       >
-        <SeonghyeonAvatar sizeClass="h-full w-full" textClass="text-[10px]" />
+        <AssistantAvatar sizeClass="h-full w-full" iconClass="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
         {!isExamLocked && (
           <span
             aria-hidden="true"
-            className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#58CC02]"
+            className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-emerald-500"
           />
         )}
       </button>
@@ -659,7 +659,7 @@ export default function Header({
           </nav>
         )}
 
-        {/* Right: Timer + Seonghyeon + Daily Task + Settings + Avatar */}
+        {/* Right: Timer + Assistant + Daily Task + Settings + Avatar */}
         <div className="flex shrink-0 items-center gap-2">
           {mockStatus === 'running' && (
             <button
@@ -683,7 +683,7 @@ export default function Header({
             </button>
           )}
 
-          {renderSeonghyeonBtn()}
+          {renderAssistantBtn()}
           {renderDailyPopoverBtn(desktopDailyRef)}
 
           <button
@@ -850,7 +850,7 @@ export default function Header({
             </button>
           )}
 
-          {renderSeonghyeonBtn()}
+          {renderAssistantBtn()}
           {renderDailyPopoverBtn(mobileDailyRef)}
 
           {!isHubView && mockStatus === 'running' && (

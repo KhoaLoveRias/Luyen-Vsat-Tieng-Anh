@@ -137,12 +137,15 @@ export async function syncAllExams({
       }
     }
 
+    const pdfCount = exams.filter((e) => Boolean(e.pdfUrl)).length;
+
     const subjectPayload = {
       subjectId: subject.id,
       subjectSlug: slug,
       folder: slug,
       generatedAt: indexSummary.generatedAt,
       examCount: exams.length,
+      pdfCount,
       exams,
     };
 
@@ -156,6 +159,7 @@ export async function syncAllExams({
       slug,
       folder: slug,
       examCount: exams.length,
+      pdfCount,
       practiceCounts: {
         part1: part1Count,
         part2: part2Count,
@@ -166,7 +170,7 @@ export async function syncAllExams({
 
     if (!quiet) {
       console.log(
-        `[sync-exams] ${subject.id} (${slug}): ${exams.length} JSON(s) -> P1:${part1Count} P2:${part2Count} P3:${part3Count} P4:${part4Count}`
+        `[sync-exams] ${subject.id} (${slug}): ${exams.length} JSON(s) | ${pdfCount} PDF(s) -> P1:${part1Count} P2:${part2Count} P3:${part3Count} P4:${part4Count}`
       );
     }
   }

@@ -13,9 +13,10 @@ import { loadDatabase, saveDatabase } from './database';
 import { loadSoundEnabled, saveSoundEnabled } from './sound';
 import {
   loadDarkMode,
-  loadSeonghyeonEnabled,
+  loadAssistantEnabled,
+  resolveAssistantEnabled,
   saveDarkMode,
-  saveSeonghyeonEnabled,
+  saveAssistantEnabled,
 } from './settings';
 import {
   createEmptyPartAccuracy,
@@ -42,6 +43,12 @@ import {
 import { loadWrongIds, saveWrongIds } from './wrongQueue';
 
 export const CLOUD_OWNER_KEY = 'vsat_cloud_owner_uid';
+
+const pendingLegacyAssistantCleanupUids = new Set();
+
+function hasLegacyAssistantPreference(preferences) {
+  return Boolean(preferences && preferences.seonghyeonEnabled !== undefined);
+}
 
 export function clearAllVsatLocalStorage() {
   if (typeof window === 'undefined' || !window.localStorage) return;
@@ -99,7 +106,7 @@ export function collectAllSubjectsFromLocalStorage() {
   return {
     preferences: {
       soundEnabled: loadSoundEnabled(),
-      seonghyeonEnabled: loadSeonghyeonEnabled(),
+      assistantEnabled: loadAssistantEnabled(),
       darkMode: loadDarkMode(),
     },
     subjects,
@@ -295,8 +302,8 @@ export function hydrateLocalStorageFromCloud(uid, cloudData = {}) {
 
   const soundEnabled = cloudData?.preferences?.soundEnabled !== false;
   saveSoundEnabled(soundEnabled);
-  const seonghyeonEnabled = cloudData?.preferences?.seonghyeonEnabled !== false;
-  saveSeonghyeonEnabled(seonghyeonEnabled);
+  const assistantEnabled = resolveAssistantEnabled(cloudData?.preferences);
+  saveAssistantEnabled(assistantEnabled);
   const darkMode = cloudData?.preferences?.darkMode === true;
   saveDarkMode(darkMode);
 
@@ -451,7 +458,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
       profile,
       preferences: unownedLocal?.preferences || {
         soundEnabled: true,
-        seonghyeonEnabled: true,
+        assistantEnabled: true,
         darkMode: false,
       },
       subjects: initialSubjects,
@@ -476,6 +483,23 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   const hasLegacyPassword = Boolean(
     cloudData.profile && Object.prototype.hasOwnProperty.call(cloudData.profile, 'password')
   );
+  const hasLegacyAssistantPref = hasLegacyAssistantPreference(cloudData.preferences);
+  const resolvedAssistantEnabled = resolveAssistantEnabled(cloudData.preferences);
+  const normalizedPreferences = {
+    soundEnabled: cloudData.preferences?.soundEnabled !== false,
+    assistantEnabled: resolvedAssistantEnabled,
+    darkMode: cloudData.preferences?.darkMode === true,
+  };
+  if (hasLegacyAssistantPref) {
+    pendingLegacyAssistantCleanupUids.add(uid);
+  } else {
+    pendingLegacyAssistantCleanupUids.delete(uid);
+  }
+
+  const needsProfileWrite =
+    !cloudData.profile?.displayName ||
+    !cloudData.profile?.avatar ||
+    hasLegacyPassword;
 
   if (unownedLocal) {
     finalSubjects = mergeSnapshots(cloudData.subjects || {}, unownedLocal.subjects || {});
@@ -491,37 +515,55 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
           ...profile,
           ...(hasLegacyPassword ? { password: deleteField() } : {}),
         },
+        ...(hasLegacyAssistantPref
+          ? {
+              preferences: {
+                assistantEnabled: resolvedAssistantEnabled,
+                seonghyeonEnabled: deleteField(),
+              },
+            }
+          : {}),
         subjects: finalSubjects,
         proctored_mock_history: finalProctoredHistory,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
     );
-  } else if (
-    !cloudData.profile?.displayName ||
-    !cloudData.profile?.avatar ||
-    hasLegacyPassword
-  ) {
+    if (hasLegacyAssistantPref) {
+      pendingLegacyAssistantCleanupUids.delete(uid);
+    }
+  } else if (needsProfileWrite || hasLegacyAssistantPref) {
     await setDoc(
       userDocRef,
       {
-        profile: {
-          ...profile,
-          ...(hasLegacyPassword ? { password: deleteField() } : {}),
-        },
+        ...(needsProfileWrite
+          ? {
+              profile: {
+                ...profile,
+                ...(hasLegacyPassword ? { password: deleteField() } : {}),
+              },
+            }
+          : {}),
+        ...(hasLegacyAssistantPref
+          ? {
+              preferences: {
+                assistantEnabled: resolvedAssistantEnabled,
+                seonghyeonEnabled: deleteField(),
+              },
+            }
+          : {}),
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
     );
+    if (hasLegacyAssistantPref) {
+      pendingLegacyAssistantCleanupUids.delete(uid);
+    }
   }
 
   const finalDoc = {
     profile,
-    preferences: cloudData.preferences || {
-      soundEnabled: true,
-      seonghyeonEnabled: true,
-      darkMode: false,
-    },
+    preferences: normalizedPreferences,
     subjects: finalSubjects,
     proctored_mock_history: finalProctoredHistory,
   };
@@ -535,6 +577,7 @@ export async function saveUserCloudData(uid, profile) {
   try {
     const snapshot = collectAllSubjectsFromLocalStorage();
     const userDocRef = doc(firestoreDb, 'users', uid);
+    const shouldCleanupLegacyAssistant = pendingLegacyAssistantCleanupUids.has(uid);
     await setDoc(
       userDocRef,
       {
@@ -545,13 +588,19 @@ export async function saveUserCloudData(uid, profile) {
           password: deleteField(),
           ...(profile?.isAdmin === true ? { isAdmin: true } : {}),
         },
-        preferences: snapshot.preferences,
+        preferences: {
+          ...snapshot.preferences,
+          ...(shouldCleanupLegacyAssistant ? { seonghyeonEnabled: deleteField() } : {}),
+        },
         subjects: snapshot.subjects,
         proctored_mock_history: snapshot.proctored_mock_history,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
     );
+    if (shouldCleanupLegacyAssistant) {
+      pendingLegacyAssistantCleanupUids.delete(uid);
+    }
     return true;
   } catch (err) {
     console.debug('[CloudSync] Failed to sync user data to Firestore:', err?.message);

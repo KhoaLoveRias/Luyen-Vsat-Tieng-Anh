@@ -6,6 +6,7 @@
   "scripts": {
     "sync-exams": "node scripts/syncExams.mjs",
     "sync:exams": "node scripts/syncExams.mjs",
+    "generate-pdfs": "node scripts/generate-exam-pdfs.mjs",
     "gen-lit": "node scripts/generate-literature-exams.mjs",
     "test:parser": "node scripts/testParser.mjs",
     "predev": "node scripts/syncExams.mjs",
@@ -28,6 +29,7 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.0.0",
     "@vitejs/plugin-react": "^4.3.4",
+    "puppeteer-core": "^26.0.0",
     "tailwindcss": "^4.0.0",
     "vite": "^6.0.5"
   }

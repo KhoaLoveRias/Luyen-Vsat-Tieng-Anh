@@ -58,8 +58,8 @@ function Toggle3D({ checked, onToggle, label }) {
 export default function SettingsView({
   soundEnabled = true,
   onToggleSound,
-  seonghyeonEnabled = true,
-  onToggleSeonghyeon,
+  assistantEnabled = true,
+  onToggleAssistant,
   darkMode = false,
   onSetDarkMode,
   subjectConfig = null,
@@ -500,14 +500,14 @@ export default function SettingsView({
         </div>
       </section>
 
-      {/* 2. Trợ lý ảo Seonghyeon */}
+      {/* 2. Trợ lý ảo */}
       <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
             <div
               className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                seonghyeonEnabled
-                  ? 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
+                assistantEnabled
+                  ? 'border-blue-300 bg-blue-50 text-blue-600 dark:border-blue-500/50 dark:bg-blue-950/60 dark:text-blue-300'
                   : 'border-[#E5E5E5] bg-[#F7F7F7] text-[#777777]'
               }`}
             >
@@ -515,7 +515,7 @@ export default function SettingsView({
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
-                Trợ lý ảo Seonghyeon
+                Trợ lý ảo
               </h2>
               <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
                 Hiển thị trợ lý AI giải bài tập trên thanh điều hướng và khung luyện tập.
@@ -524,9 +524,9 @@ export default function SettingsView({
           </div>
 
           <Toggle3D
-            checked={seonghyeonEnabled}
-            onToggle={onToggleSeonghyeon}
-            label="Bật hoặc tắt trợ lý ảo Seonghyeon"
+            checked={assistantEnabled}
+            onToggle={onToggleAssistant}
+            label="Bật hoặc tắt Trợ lý ảo"
           />
         </div>
       </section>

@@ -6,7 +6,7 @@ import {
   Copy,
   Check,
   Hash,
-  MessageCircle,
+  Bot,
 } from 'lucide-react';
 import { PART_THEMES } from '../utils/theme';
 
@@ -46,8 +46,8 @@ export default function ExerciseToolbar({
   isSaved,
   onToggleSave,
   onRollNew,
-  onAskSeonghyeon,
-  seonghyeonEnabled = true,
+  onAskAssistant,
+  assistantEnabled = true,
 }) {
   const [copiedCode, setCopiedCode] = useState(null);
   const copyTimerRef = useRef(null);
@@ -115,16 +115,16 @@ export default function ExerciseToolbar({
 
         {/* Right: Tactile 3D Action Buttons */}
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {seonghyeonEnabled && exerciseCode && (
+          {assistantEnabled && exerciseCode && (
             <button
               type="button"
               data-sound="magic"
-              onClick={() => onAskSeonghyeon?.(exerciseCode)}
-              title={`Hỏi Seonghyeon giải chi tiết mã ${exerciseCode}`}
+              onClick={() => onAskAssistant?.(exerciseCode)}
+              title={`Hỏi Trợ lý ảo giải chi tiết mã ${exerciseCode}`}
               className="inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-xl btn-3d btn-3d-blue px-2.5 text-xs cursor-pointer"
             >
-              <MessageCircle className="h-3.5 w-3.5 shrink-0" />
-              <span>Hỏi Seonghyeon</span>
+              <Bot className="h-3.5 w-3.5 shrink-0" />
+              <span>Hỏi Trợ lý ảo</span>
             </button>
           )}
 

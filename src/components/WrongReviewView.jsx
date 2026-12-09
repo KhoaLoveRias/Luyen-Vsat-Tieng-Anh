@@ -36,11 +36,11 @@ export default function WrongReviewView({
   db,
   activeBank = null,
   onToggleSave,
-  onAskSeonghyeon,
+  onAskAssistant,
   onRevealWrong,
   onSelectPart,
   shortcutsBlocked = false,
-  seonghyeonEnabled = true,
+  assistantEnabled = true,
 }) {
   const subjectId = subject?.id || 'english';
   const [activeEntry, setActiveEntry] = useState(() =>
@@ -243,8 +243,8 @@ export default function WrongReviewView({
           isSaved={isSavedCurrent}
           onToggleSave={onToggleSave}
           onRollNew={handleRollNew}
-          onAskSeonghyeon={onAskSeonghyeon}
-          seonghyeonEnabled={seonghyeonEnabled}
+          onAskAssistant={onAskAssistant}
+          assistantEnabled={assistantEnabled}
         />
 
         <div key={activeEntry.code} className="animate-view-enter p-3 sm:p-4">

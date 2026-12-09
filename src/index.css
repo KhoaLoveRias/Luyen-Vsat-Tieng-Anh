@@ -1503,6 +1503,25 @@ html.dark .focus\:bg-white:focus {
   padding-bottom: 2px;
 }
 
+.chat-prose .katex {
+  font-size: 1.03em;
+  line-height: 1.4;
+}
+
+.chat-prose .katex-display,
+.chat-math-display {
+  margin: 0.25em 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chat-math-display .katex-display {
+  margin: 0;
+}
+
 html.dark .katex {
   color: inherit;
 }

@@ -17,6 +17,21 @@ import { createEmptyMockAnswers, gradeMockExam, pickFullMockExam } from '../src/
 import { assembleUniqueMockExam, buildMockExamFromRecipe } from '../src/utils/mockExamAssembler.js';
 import { analyzeSubjectMockPerformance } from '../src/utils/examAnalyzer.js';
 import { SUBJECT_MAP } from '../src/config/subjects.js';
+import {
+  normalizeChatMarkdown,
+  parseChatBlocks,
+  parseInlineTokens,
+  renderChatMarkdownToHtml,
+} from '../src/utils/chatMarkdown.js';
+import {
+  buildDefaultExplainUserMessage,
+  buildTutorSystemPrompt,
+} from '../src/utils/tutorPrompt.js';
+import {
+  loadAssistantEnabled,
+  resolveAssistantEnabled,
+  saveAssistantEnabled,
+} from '../src/utils/settings.js';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 
@@ -494,7 +509,18 @@ async function testJsonFirstWorkspaceSync() {
     assert.equal(outEng.exams[0].pdfUrl, '/exams/tieng-anh/DE_VSAT_TIENG_ANH_001.pdf');
     assert.equal(outEng.exams[0].examNumber, 1);
 
-    console.log('PASS Test 5: JSON-first sync (empty 8 subjects, paired PDF link, ignores orphan PDF)');
+    // 3. Nested pdf/<stem>.pdf overrides legacy root pdfUrl
+    const engPdfDir = path.join(engDir, 'pdf');
+    fs.mkdirSync(engPdfDir, { recursive: true });
+    fs.writeFileSync(path.join(engPdfDir, 'DE_VSAT_TIENG_ANH_001.pdf'), '%PDF-nested', 'utf8');
+    const syncedNested = await syncAllExams({ rootDir: tmpDir, quiet: true, strict: true });
+    assert.equal(syncedNested.subjects.english.pdfCount, 1);
+    const outEngNested = JSON.parse(
+      fs.readFileSync(path.join(tmpDir, 'public', 'generated', 'exams', 'english.json'), 'utf8')
+    );
+    assert.equal(outEngNested.exams[0].pdfUrl, '/exams/tieng-anh/pdf/DE_VSAT_TIENG_ANH_001.pdf');
+
+    console.log('PASS Test 5: JSON-first sync (empty 8 subjects, paired PDF link, nested pdf/ priority, ignores orphan PDF)');
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
@@ -814,8 +840,31 @@ function testRealRepoDataIntegrity() {
   assert.equal(q1.statements.length, 4);
   assert.equal(lit001.parts.part1[3].statements.length, 4);
 
+  // Verify all 220 exams across the 5 active subjects have paired vector PDFs in pdf/
+  const pdfChecks = [
+    { slug: 'tieng-anh', dir: engDir, files: engFiles },
+    { slug: 'ngu-van', dir: litDir, files: litFiles },
+    { slug: 'toan', dir: mathDir, files: mathFiles },
+    { slug: 'vat-ly', dir: phyDir, files: phyFiles },
+    { slug: 'hoa-hoc', dir: chemDir, files: chemFiles },
+  ];
+  let totalPdfCount = 0;
+  for (const { slug, dir, files } of pdfChecks) {
+    for (const f of files) {
+      const pdfName = f.replace(/\.json$/i, '.pdf');
+      const pdfDiskPath = path.join(dir, 'pdf', pdfName);
+      assert.ok(fs.existsSync(pdfDiskPath), `Missing vector PDF: ${pdfDiskPath}`);
+      assert.ok(fs.statSync(pdfDiskPath).size > 500, `Empty vector PDF: ${pdfDiskPath}`);
+      const raw = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: dir, subject: { slug } });
+      assert.equal(norm.pdfUrl, `/exams/${slug}/pdf/${pdfName}`);
+      totalPdfCount += 1;
+    }
+  }
+  assert.equal(totalPdfCount, 220, `Expected 220 paired PDFs, got ${totalPdfCount}`);
+
   console.log(
-    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON + ${chemFiles.length} Chemistry JSON with strict KaTeX/mhchem & ${totalChemPart4Blanks}/${chemFiles.length * 5} Part IV shortAnswerGrader)`
+    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON + ${chemFiles.length} Chemistry JSON with strict KaTeX/mhchem & ${totalChemPart4Blanks}/${chemFiles.length * 5} Part IV shortAnswerGrader + 220/220 vector PDFs)`
   );
 }
 
@@ -1244,6 +1293,210 @@ function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
   console.log('PASS Test 10: MockExamAssembler (unique 4-part assembly) & ExamAnalyzer verified across all 5 subjects');
 }
 
+function testChatMarkdownRendererAndKatexMhchem() {
+  const stressInput = [
+    '### Giải bài Pin điện hóa',
+    '',
+    'Tính suất điện động chuẩn: \\(E^{\\circ}_{\\text{pin}} = 1,593\\ \\text{V}\\) và **Đáp án $E^{\\circ}_{\\text{pin}} = 1,593\\ \\text{V}$:** hoàn toàn chính xác.',
+    '',
+    '\\[\\ce{Zn^{2+} + 2e- -> Zn(s)}\\]',
+    '',
+    'Số mol electron trao đổi:<br>Theo đề bài $\\frac{0,04}{2} = 0,02$ mol và biểu thức trần \\frac{0,04}{2} cũng được chuẩn hóa.',
+    '',
+    '> Lưu ý: $E^{\\circ}_{\\text{pin}} > 0$ nên phản ứng tự xảy ra.',
+    '',
+    '| Cực | Bán phản ứng |',
+    '| --- | --- |',
+    '| Cathode | \\(\\ce{Ag+ + e- -> Ag}\\)<br>Quá trình khử |',
+    '| Anode | $\\ce{Zn -> Zn^{2+} + 2e-}$<br>Quá trình oxi hóa |',
+    '',
+    'Học phí ưu đãi từ $25 đến $100 (khoảng $50-$100 mỗi khóa).',
+  ].join('\n');
+
+  const html = renderChatMarkdownToHtml(stressInput);
+  assert.ok(html.includes('class="katex"'), 'Rendered HTML must contain KaTeX elements');
+  assert.ok(html.includes('class="katex-display"'), 'Rendered HTML must contain KaTeX display equation');
+  assert.ok(html.includes('<blockquote>'), 'Rendered HTML must include blockquote');
+  assert.ok(html.includes('<table>'), 'Rendered HTML must include table');
+  assert.ok(html.includes('<br />'), 'Table cells & line breaks should render as clean <br /> tags');
+
+  // Verify zero raw LaTeX delimiters or raw <br> text leaks in visible HTML (excluding KaTeX's internal <annotation>)
+  const visibleHtml = html.replace(/<annotation\b[^>]*>[\s\S]*?<\/annotation>/g, '');
+  for (const forbidden of ['\\(', '\\)', '\\[', '\\]', '\\ce{', '\\frac{', '&lt;br']) {
+    assert.equal(
+      visibleHtml.includes(forbidden),
+      false,
+      `Rendered visible HTML leaked raw token "${forbidden}": ${visibleHtml}`
+    );
+  }
+
+  // Verify currency safety ($25, $100, $50-$100 remain plain text, not math)
+  const currencyTokens = parseInlineTokens('Học phí từ $25 đến $100 (từ $50-$100).');
+  assert.equal(
+    currencyTokens.every((tok) => tok.type === 'text'),
+    true,
+    `Currency tokens falsely parsed as math: ${JSON.stringify(currencyTokens)}`
+  );
+  assert.ok(html.includes('$25') && html.includes('$100') && html.includes('$50-$100'));
+
+  // Verify multi-line normalization & block structure
+  const blocks = parseChatBlocks(stressInput);
+  assert.ok(blocks.some((b) => b.type === 'math-block'), 'Expected math-block from \\[...\\]');
+  assert.ok(blocks.some((b) => b.type === 'blockquote'), 'Expected blockquote block');
+  assert.ok(blocks.some((b) => b.type === 'table'), 'Expected table block');
+  assert.equal(normalizeChatMarkdown('A<br/>B').includes('<br'), false);
+
+  console.log('PASS Test 11: ChatMessageRenderer (KaTeX + mhchem, \\[...\\], \\(...\\), \\frac, <br>, blockquote, table & currency safety)');
+}
+
+function testMultiSubjectTutorPrompts() {
+  const allSubjects = [
+    'tieng-anh',
+    'toan',
+    'vat-ly',
+    'hoa-hoc',
+    'ngu-van',
+    'sinh-hoc',
+    'lich-su',
+    'dia-li',
+    'english',
+    'math',
+    'physics',
+    'chemistry',
+    'literature',
+  ];
+
+  for (const subj of allSubjects) {
+    const prompt = buildTutorSystemPrompt(subj, {
+      mode: 'explain',
+      displayName: 'Minh Anh',
+      exercise: { code: 'demo_01', item: { text: 'Sample' } },
+    });
+
+    const isEnglish = subj === 'tieng-anh' || subj === 'english';
+    assert.equal(
+      prompt.includes('Dịch sát nghĩa'),
+      isEnglish,
+      `Subject "${subj}" translation rule mismatch (expected isEnglish=${isEnglish})`
+    );
+
+    assert.ok(prompt.includes('Trợ lý ảo'), `Subject "${subj}" missing Trợ lý ảo identity`);
+    assert.ok(prompt.includes('"mình"') && prompt.includes('"bạn"'), `Subject "${subj}" missing mình–bạn voice`);
+    assert.ok(prompt.includes('$ ... $') && prompt.includes('$$ ... $$'), `Subject "${subj}" missing math formatting rules`);
+    assert.ok(prompt.includes('<br>') && prompt.includes('bảng Markdown'), `Subject "${subj}" missing HTML/table rules`);
+
+    for (const banned of ['Seonghyeon', 'CORTIS', 'anh Seonghyeon', 'trợ giảng']) {
+      assert.equal(
+        prompt.toLowerCase().includes(banned.toLowerCase()),
+        false,
+        `Subject "${subj}" prompt still contains banned term "${banned}"`
+      );
+    }
+  }
+
+  const chemPrompt = buildTutorSystemPrompt('hoa-hoc', { mode: 'explain', exercise: { code: 'hh1_e001_01', item: { text: 'Pin' } } });
+  assert.ok(chemPrompt.includes('24,79 L/mol') && chemPrompt.includes('IUPAC') && chemPrompt.includes('\\ce{'));
+
+  const mathPrompt = buildTutorSystemPrompt('toan', { mode: 'explain', exercise: { code: 'toan1_e001_01', item: { text: 'Hàm số' } } });
+  assert.ok(mathPrompt.includes('phương pháp giải') && mathPrompt.includes('điều kiện'));
+
+  const physPrompt = buildTutorSystemPrompt('vat-ly', { mode: 'explain', exercise: { code: 'vl1_e001_01', item: { text: 'Dao động' } } });
+  assert.ok(physPrompt.includes('SI') && physPrompt.includes('đơn vị'));
+
+  const litPrompt = buildTutorSystemPrompt('ngu-van', { mode: 'explain', exercise: { code: 'vtf_e001_01', item: { text: 'Thơ' } } });
+  assert.ok(litPrompt.includes('NLXH 200 chữ') && litPrompt.includes('ngữ liệu'));
+
+  const bioPrompt = buildTutorSystemPrompt('sinh-hoc', { mode: 'explain', exercise: { code: 'sh1_e001_01', item: { text: 'Di truyền' } } });
+  assert.ok(
+    bioPrompt.includes('quy ước gene') &&
+      bioPrompt.includes('kiểu gene') &&
+      bioPrompt.includes('tần số allele') &&
+      !bioPrompt.includes('Dịch sát nghĩa')
+  );
+
+  const histPrompt = buildTutorSystemPrompt('lich-su', { mode: 'explain', exercise: { code: 'ls1_e001_01', item: { text: 'Lịch sử' } } });
+  assert.ok(
+    histPrompt.includes('bối cảnh lịch sử') &&
+      histPrompt.includes('SGK GDPT 2018') &&
+      histPrompt.includes('từ khóa trọng tâm') &&
+      !histPrompt.includes('Dịch sát nghĩa')
+  );
+
+  const geoPrompt = buildTutorSystemPrompt('dia-li', { mode: 'explain', exercise: { code: 'dl1_e001_01', item: { text: 'Địa lí' } } });
+  assert.ok(
+    geoPrompt.includes('vùng địa lí') &&
+      geoPrompt.includes('mật độ dân số') &&
+      geoPrompt.includes('cách đọc biểu đồ') &&
+      !geoPrompt.includes('Dịch sát nghĩa')
+  );
+
+  // Default explain user messages must only ask to translate for English
+  assert.ok(buildDefaultExplainUserMessage('tieng-anh', 'tf_e001_01').includes('dịch sát nghĩa'));
+  for (const nonEng of ['hoa-hoc', 'toan', 'vat-ly', 'ngu-van', 'sinh-hoc', 'lich-su', 'dia-li']) {
+    const msg = buildDefaultExplainUserMessage(nonEng, 'test_01');
+    assert.equal(msg.toLowerCase().includes('dịch'), false, `${nonEng} default user message must not ask to translate`);
+  }
+
+  console.log('PASS Test 12: Multi-subject buildTutorSystemPrompt & mình–bạn identity verified across all 8 subjects');
+}
+
+function testAssistantPreferenceLazyMigration() {
+  // 1. resolveAssistantEnabled priority: assistantEnabled ?? seonghyeonEnabled ?? true
+  assert.equal(resolveAssistantEnabled({ assistantEnabled: false, seonghyeonEnabled: true }), false);
+  assert.equal(resolveAssistantEnabled({ assistantEnabled: true, seonghyeonEnabled: false }), true);
+  assert.equal(resolveAssistantEnabled({ seonghyeonEnabled: false }), false);
+  assert.equal(resolveAssistantEnabled({ seonghyeonEnabled: true }), true);
+  assert.equal(resolveAssistantEnabled({}), true);
+  assert.equal(resolveAssistantEnabled(undefined), true);
+
+  // 2. localStorage lazy migration & cleanup
+  const store = new Map([
+    ['vsat_seonghyeon_enabled', 'false'],
+    ['vsat_other_seonghyeon_cache', 'true'],
+  ]);
+  const mockStorage = {
+    get length() {
+      return store.size;
+    },
+    key(index) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    getItem(key) {
+      return store.has(key) ? store.get(key) : null;
+    },
+    setItem(key, value) {
+      store.set(key, String(value));
+    },
+    removeItem(key) {
+      store.delete(key);
+    },
+  };
+
+  const prevWindow = globalThis.window;
+  globalThis.window = { localStorage: mockStorage };
+  try {
+    const loaded = loadAssistantEnabled();
+    assert.equal(loaded, false, 'loadAssistantEnabled must preserve legacy disabled state');
+    assert.equal(store.get('vsat_assistant_enabled'), 'false');
+    assert.equal(store.has('vsat_seonghyeon_enabled'), false);
+    assert.equal(store.has('vsat_other_seonghyeon_cache'), false);
+
+    store.set('vsat_seonghyeon_enabled', 'false');
+    saveAssistantEnabled(true);
+    assert.equal(store.get('vsat_assistant_enabled'), 'true');
+    assert.equal(store.has('vsat_seonghyeon_enabled'), false);
+    assert.equal(loadAssistantEnabled(), true);
+  } finally {
+    if (prevWindow === undefined) {
+      delete globalThis.window;
+    } else {
+      globalThis.window = prevWindow;
+    }
+  }
+
+  console.log('PASS Test 13: assistantEnabled preference fallback & localStorage lazy migration verified');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -1255,6 +1508,9 @@ async function main() {
   testShortAnswerGraderAndPhysicsScoring();
   testMathParserCurrencySafetyAndLatex();
   testMockExamAssemblerAndAnalyzerAcrossAll5Subjects();
+  testChatMarkdownRendererAndKatexMhchem();
+  testMultiSubjectTutorPrompts();
+  testAssistantPreferenceLazyMigration();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

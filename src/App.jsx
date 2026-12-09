@@ -52,7 +52,7 @@ import IosInstallGuideModal from './components/IosInstallGuideModal';
 import LicenseGateView from './components/LicenseGateView';
 import MaintenanceOverlay from './components/MaintenanceOverlay';
 import OnboardingTour from './components/OnboardingTour';
-import SeonghyeonChatbox from './components/SeonghyeonChatbox';
+import AssistantChatbox from './components/AssistantChatbox';
 import { usePwaInstall } from './utils/usePwaInstall';
 import {
   findExerciseByCode,
@@ -124,9 +124,9 @@ import {
 import {
   applyDarkModeClass,
   loadDarkMode,
-  loadSeonghyeonEnabled,
+  loadAssistantEnabled,
   saveDarkMode,
-  saveSeonghyeonEnabled,
+  saveAssistantEnabled,
 } from './utils/settings';
 import { launchConfetti } from './utils/confetti';
 import { applyPracticeAnswerShortcut, isTypingElement } from './utils/keyboardPractice';
@@ -344,7 +344,7 @@ export default function App() {
 
   // Sound feedback, Settings & Wrong answers queue
   const [soundEnabled, setSoundEnabled] = useState(() => loadSoundEnabled());
-  const [seonghyeonEnabled, setSeonghyeonEnabled] = useState(() => loadSeonghyeonEnabled());
+  const [assistantEnabled, setAssistantEnabled] = useState(() => loadAssistantEnabled());
   const [darkMode, setDarkMode] = useState(() => loadDarkMode());
   const [wrongIds, setWrongIds] = useState(() => loadWrongIds(DEFAULT_SUBJECT_ID));
 
@@ -648,7 +648,7 @@ export default function App() {
     setSubjectAccuracy(loadSubjectAccuracy(subj.id));
     setPartAccuracy(loadPartAccuracy(subj.id));
     setSoundEnabled(loadSoundEnabled());
-    setSeonghyeonEnabled(loadSeonghyeonEnabled());
+    setAssistantEnabled(loadAssistantEnabled());
     setDarkMode(loadDarkMode());
   }, []);
 
@@ -867,7 +867,7 @@ export default function App() {
     lifetimeVocabCount,
     lifetimePvCount,
     soundEnabled,
-    seonghyeonEnabled,
+    assistantEnabled,
     darkMode,
     scheduleCloudSync,
   ]);
@@ -920,10 +920,10 @@ export default function App() {
     });
   }, []);
 
-  const handleToggleSeonghyeon = useCallback(() => {
-    setSeonghyeonEnabled((prev) => {
+  const handleToggleAssistant = useCallback(() => {
+    setAssistantEnabled((prev) => {
       const next = !prev;
-      saveSeonghyeonEnabled(next);
+      saveAssistantEnabled(next);
       playSwitchSnapSound(next);
       if (!next) {
         setChatOpen(false);
@@ -2736,7 +2736,7 @@ export default function App() {
     : activeSubject?.accent?.canvasClass || 'bg-study-canvas';
   const viewKey = isMainHubView ? currentView : `${activeSubjectId}-${currentView}`;
 
-  const canShowSeonghyeon = seonghyeonEnabled && isInSubject && !isSettingsTab;
+  const canShowAssistant = assistantEnabled && isInSubject && !isSettingsTab;
 
   if (
     authLoading ||
@@ -2962,7 +2962,7 @@ export default function App() {
         }}
         onCloseDailyPopover={() => setDailyPopoverOpen(false)}
         onToggleDailyItem={handleToggleDailyItem}
-        seonghyeonEnabled={seonghyeonEnabled}
+        assistantEnabled={assistantEnabled}
         displayName={userProfile.displayName}
         avatarId={userProfile.avatar}
         isVsatInfoOpen={isMainHubView && showVsatInfo}
@@ -2992,8 +2992,8 @@ export default function App() {
             <SettingsView
               soundEnabled={soundEnabled}
               onToggleSound={handleToggleSound}
-              seonghyeonEnabled={seonghyeonEnabled}
-              onToggleSeonghyeon={handleToggleSeonghyeon}
+              assistantEnabled={assistantEnabled}
+              onToggleAssistant={handleToggleAssistant}
               darkMode={darkMode}
               onSetDarkMode={handleSetDarkMode}
               subjectConfig={activeSubject}
@@ -3117,21 +3117,21 @@ export default function App() {
             db={db}
             activeBank={activeBank}
             onToggleSave={handleToggleSave}
-            onAskSeonghyeon={(code) => {
+            onAskAssistant={(code) => {
               setChatRequest({ code, nonce: Date.now() });
               setChatOpen(true);
             }}
             onRevealWrong={handleRevealWrong}
             onSelectPart={handleSelectPart}
             shortcutsBlocked={chatOpen || dailyPopoverOpen}
-            seonghyeonEnabled={seonghyeonEnabled}
+            assistantEnabled={assistantEnabled}
           />
         ) : isSettingsTab ? (
           <SettingsView
             soundEnabled={soundEnabled}
             onToggleSound={handleToggleSound}
-            seonghyeonEnabled={seonghyeonEnabled}
-            onToggleSeonghyeon={handleToggleSeonghyeon}
+            assistantEnabled={assistantEnabled}
+            onToggleAssistant={handleToggleAssistant}
             darkMode={darkMode}
             onSetDarkMode={handleSetDarkMode}
             subjectConfig={activeSubject}
@@ -3197,11 +3197,11 @@ export default function App() {
                 isSaved={isSavedCurrent}
                 onToggleSave={handleToggleSave}
                 onRollNew={handleRollNew}
-                onAskSeonghyeon={(code) => {
+                onAskAssistant={(code) => {
                   setChatRequest({ code, nonce: Date.now() });
                   setChatOpen(true);
                 }}
-                seonghyeonEnabled={seonghyeonEnabled}
+                assistantEnabled={assistantEnabled}
               />
 
               {!currentItem ? (
@@ -3376,14 +3376,10 @@ export default function App() {
         </div>
       )}
 
-      {canShowSeonghyeon && (
-        <SeonghyeonChatbox
+      {canShowAssistant && (
+        <AssistantChatbox
           key={user.uid}
           isOpen={chatOpen}
-          onOpen={() => {
-            setDailyPopoverOpen(false);
-            setChatOpen(true);
-          }}
           onClose={() => setChatOpen(false)}
           isExamLocked={isExamLocked}
           requestedExercise={chatRequest}
