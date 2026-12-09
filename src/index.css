@@ -777,6 +777,97 @@
   transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
+/* Mobile Radial Circular Subject Picker (< 768px) — GPU transform & opacity only */
+@keyframes radial-backdrop-in {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes radial-backdrop-out {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes radial-wheel-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes radial-wheel-out {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@keyframes radial-item-bloom {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--radial-from-x, 0px), var(--radial-from-y, 0px)) scale(0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes radial-item-pick {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(0.92);
+  }
+  100% {
+    transform: scale(1.06);
+  }
+}
+
+.animate-radial-backdrop-in {
+  animation: radial-backdrop-in 200ms ease-out both;
+}
+
+.animate-radial-backdrop-out {
+  animation: radial-backdrop-out 180ms ease-in forwards;
+}
+
+.animate-radial-wheel-in {
+  animation: radial-wheel-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-radial-wheel-out {
+  animation: radial-wheel-out 180ms ease-in forwards;
+  will-change: transform, opacity;
+}
+
+.animate-radial-item-bloom {
+  animation: radial-item-bloom 340ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  will-change: transform, opacity;
+}
+
+.animate-radial-item-pick {
+  animation: radial-item-pick 120ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-view-enter,
   .animate-answer-pop,
@@ -807,6 +898,12 @@
   .animate-toast-in,
   .animate-page-forward,
   .animate-page-back,
+  .animate-radial-backdrop-in,
+  .animate-radial-backdrop-out,
+  .animate-radial-wheel-in,
+  .animate-radial-wheel-out,
+  .animate-radial-item-bloom,
+  .animate-radial-item-pick,
   .daily-progress-flow {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

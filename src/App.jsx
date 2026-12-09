@@ -20,6 +20,7 @@ import {
 import {
   DEFAULT_SUBJECT_ID,
   SUBJECTS,
+  SYNCABLE_SUBJECTS,
   getSubjectById,
   getSubjectMockDurationMinutes,
 } from './config/subjects';
@@ -41,8 +42,10 @@ import SavedView from './components/SavedView';
 import DailyTaskView from './components/DailyTaskView';
 import StatsView from './components/StatsView';
 import MockExamView from './components/MockExamView';
+import MockExamReport from './components/MockExamReport';
 import MockExamSetupModal from './components/MockExamSetupModal';
 import ProctoredMockRunner from './components/ProctoredMockRunner';
+import ExamHistoryView from './components/ExamHistoryView';
 import WrongReviewView from './components/WrongReviewView';
 import SettingsView from './components/SettingsView';
 import IosInstallGuideModal from './components/IosInstallGuideModal';
@@ -77,16 +80,21 @@ import {
 import {
   getLocalDateKey,
   getMockStats,
+  loadAllSelfStudyHistory,
   loadDailyStudy,
   loadLifetimeExercisesCount,
   loadLifetimePvCount,
   loadLifetimeVocabCount,
   loadMockHistory,
   loadPartAccuracy,
+  loadProctoredHistory,
   loadSubjectAccuracy,
   loadTotalStudySeconds,
   recordMockAttempt,
+  recordProctoredSession,
   updateLatestMockAttemptScore,
+  updateProctoredSessionSubject,
+  updateSelfStudyAttemptById,
   recordMultiPartAccuracy,
   recordPartAccuracy,
   recordSubjectAccuracy,
@@ -136,6 +144,7 @@ import {
   gradeMockExam,
   pickFullMockExam,
 } from './utils/mockExam';
+import { buildMockExamFromRecipe } from './utils/mockExamAssembler';
 import { countVietnameseWords, formatRubricToText, gradeEssay } from './utils/essayGrader';
 import {
   EMPTY_PRACTICE_BANK,
@@ -239,6 +248,12 @@ export default function App() {
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
   const [proctoredModalOpen, setProctoredModalOpen] = useState(false);
   const [proctoredSession, setProctoredSession] = useState(null); // { id, subjectIds }
+  const [showHistoryView, setShowHistoryView] = useState(false);
+  const [proctoredHistory, setProctoredHistory] = useState(() => loadProctoredHistory());
+  const [historyRevision, setHistoryRevision] = useState(0);
+  const [historyReviewState, setHistoryReviewState] = useState(null);
+  const [reviewRetryingEssay, setReviewRetryingEssay] = useState(false);
+  const [reviewEssayStatus, setReviewEssayStatus] = useState('');
   const [isSubjectHubOpen, setIsSubjectHubOpen] = useState(false);
   const [activePart, setActivePart] = useState(null);
   const [showVsatInfo, setShowVsatInfo] = useState(false);
@@ -254,6 +269,7 @@ export default function App() {
     if (activeSubjectId === null) {
       if (hubSettingsView) return 'hub-settings';
       if (showVsatInfo) return 'vsat-info';
+      if (showHistoryView) return 'exam-history';
       return 'main-hub';
     }
     if (isSubjectHubOpen) return 'subject-hub';
@@ -270,6 +286,7 @@ export default function App() {
     activeSubjectId,
     hubSettingsView,
     showVsatInfo,
+    showHistoryView,
     isSubjectHubOpen,
     activePart,
     activeSubject.hasDailyTask,
@@ -626,6 +643,8 @@ export default function App() {
     setLifetimeVocabCount(loadLifetimeVocabCount(nextDailyStats.vocabLearned, subj.id));
     setLifetimePvCount(loadLifetimePvCount(nextDailyStats.phrasalLearned, subj.id));
     setMockHistory(loadMockHistory(subj.id));
+    setProctoredHistory(loadProctoredHistory());
+    setHistoryRevision((r) => r + 1);
     setSubjectAccuracy(loadSubjectAccuracy(subj.id));
     setPartAccuracy(loadPartAccuracy(subj.id));
     setSoundEnabled(loadSoundEnabled());
@@ -678,6 +697,10 @@ export default function App() {
         });
         setSelectedMockExamId('');
         setShowVsatInfo(false);
+        setShowHistoryView(false);
+        setHistoryReviewState(null);
+        setProctoredHistory([]);
+        setHistoryRevision((r) => r + 1);
         setHubSettingsView(null);
         setSubjectSettingsSubView('main');
         setChatRequest(null);
@@ -837,6 +860,7 @@ export default function App() {
     dailyTask,
     dailyStats,
     mockHistory,
+    proctoredHistory,
     subjectAccuracy,
     partAccuracy,
     lifetimeExercisesCount,
@@ -1163,13 +1187,28 @@ export default function App() {
         setMockStatus('submitted');
         if (recordedMockAttemptRef.current !== mockAttempt) {
           recordedMockAttemptRef.current = mockAttempt;
+          const totalDur =
+            mockExam.durationSeconds ||
+            activeSubject?.mockDurationSeconds ||
+            (mockExam.subjectId === 'literature'
+              ? LITERATURE_MOCK_DURATION_SECONDS
+              : MOCK_DURATION_SECONDS);
+          const timeSpent = Math.max(1, totalDur - Math.max(0, mockSecondsLeftRef.current));
           setMockHistory((prev) =>
             recordMockAttempt(graded.totalScore, prev, {
               maxScore: graded.maxScore || 150,
               autoSubmitted: Boolean(isAuto),
               subjectId: effectiveSubjectId,
+              examId: mockExam.sourceExamId || '',
+              examCode: mockExam.sourceExamCode || '',
+              examTitle: mockExam.sourceExamTitle || '',
+              timeSpent,
+              durationSeconds: totalDur,
+              userAnswers: mockAnswers,
+              essayGradeResult: mockExam.subjectId === 'literature' ? graded.part4Grade : null,
             })
           );
+          setHistoryRevision((r) => r + 1);
           let mockCorrect = 0;
           let mockTotal = 0;
           let p1Correct = 0;
@@ -1319,8 +1358,11 @@ export default function App() {
       setMockResult(updatedGraded);
       if (recordedMockAttemptRef.current === mockAttempt) {
         setMockHistory((prev) =>
-          updateLatestMockAttemptScore(updatedGraded.totalScore, prev, effectiveSubjectId)
+          updateLatestMockAttemptScore(updatedGraded.totalScore, prev, effectiveSubjectId, {
+            essayGradeResult: updatedGraded.part4Grade,
+          })
         );
+        setHistoryRevision((r) => r + 1);
       }
 
       if (essayGradeResult?.gradingSource === 'ai') {
@@ -1528,6 +1570,8 @@ export default function App() {
       setActiveSubjectId(nextSubject.id);
       setIsSubjectHubOpen(Boolean(openSubjectHub));
       setShowVsatInfo(false);
+      setShowHistoryView(false);
+      setHistoryReviewState(null);
       setHubSettingsView(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
@@ -1560,6 +1604,8 @@ export default function App() {
     setActivePart(null);
     setActiveSubjectId(null);
     setShowVsatInfo(false);
+    setShowHistoryView(false);
+    setHistoryReviewState(null);
     setHubSettingsView(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [isExamLocked, mockStatus, showToast]);
@@ -1591,6 +1637,8 @@ export default function App() {
       setActivePart(null);
       setActiveSubjectId(null);
       setShowVsatInfo(false);
+      setShowHistoryView(false);
+      setHistoryReviewState(null);
       setHubSettingsView(subView);
       setHubSettingsNonce((n) => n + 1);
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -2186,6 +2234,10 @@ export default function App() {
     setActiveSubjectId(null);
     setIsSubjectHubOpen(false);
     setShowVsatInfo(false);
+    setShowHistoryView(false);
+    setHistoryReviewState(null);
+    setProctoredHistory([]);
+    setHistoryRevision((r) => r + 1);
     setHubSettingsView(null);
     setActivePart(null);
     setSubjectSettingsSubView('main');
@@ -2218,29 +2270,255 @@ export default function App() {
       // Fallback cleanly on unsupported browsers
     }
     setProctoredModalOpen(false);
+    setHistoryReviewState(null);
     setChatOpen(false);
     setDailyPopoverOpen(false);
-    setProctoredSession({ id: Date.now(), subjectIds });
+    setProctoredSession({
+      id: `proctored-${Date.now()}-${Math.floor(Math.random() * 1e5).toString(36)}`,
+      subjectIds,
+    });
   }, []);
 
-  const handleProctoredSessionCompleted = useCallback((completedList) => {
+  const handleProctoredSessionCompleted = useCallback((completedList, meta = {}) => {
     if (!Array.isArray(completedList) || completedList.length === 0) return;
-    for (const item of completedList) {
-      const subjId = item?.subjectConfig?.id;
-      const score = item?.result?.totalScore;
-      const maxScore = item?.result?.maxScore || 150;
-      if (!subjId || !Number.isFinite(Number(score))) continue;
-      const existing = loadMockHistory(subjId);
-      const next = recordMockAttempt(score, existing, {
-        maxScore,
-        autoSubmitted: Boolean(item.autoSubmitted),
-        subjectId: subjId,
-      });
-      if (subjId === activeSubjectRef.current) {
-        setMockHistory(next);
-      }
-    }
+    const subjectsPayload = completedList.map((item) => ({
+      subjectId: item?.subjectConfig?.id || item?.exam?.subjectId || 'english',
+      assembledCode: item?.exam?.assembledCode || item?.exam?.sourceExamCode || '',
+      assemblyRecipe: item?.exam?.assemblyRecipe || null,
+      score: Number(item?.result?.totalScore) || 0,
+      maxScore: Number(item?.result?.maxScore) || 150,
+      timeSpent: Math.max(0, Math.round(Number(item?.elapsedSeconds) || 0)),
+      durationSeconds: Number(item?.exam?.durationSeconds) || 3600,
+      autoSubmitted: Boolean(item?.autoSubmitted),
+      submittedAt: item?.submittedAt || new Date().toISOString(),
+      userAnswers: item?.answers || {},
+      essayGradeResult:
+        item?.subjectConfig?.id === 'literature' ? item?.result?.part4Grade || null : null,
+    }));
+
+    const totalScore =
+      Math.round(subjectsPayload.reduce((sum, s) => sum + s.score, 0) * 10) / 10;
+    const maxScore = subjectsPayload.reduce((sum, s) => sum + s.maxScore, 0);
+    const totalTimeSpent = subjectsPayload.reduce((sum, s) => sum + s.timeSpent, 0);
+
+    setProctoredHistory((prev) =>
+      recordProctoredSession(
+        {
+          id: meta?.sessionId || `proctored-${Date.now()}`,
+          status: 'completed',
+          completedAt: new Date().toISOString(),
+          subjectIds: subjectsPayload.map((s) => s.subjectId),
+          totalScore,
+          maxScore,
+          totalTimeSpent,
+          subjects: subjectsPayload,
+        },
+        prev
+      )
+    );
   }, []);
+
+  const handleProctoredSessionDisqualified = useCallback((payload = {}) => {
+    const subjectIds = Array.isArray(payload.subjectIds) ? payload.subjectIds : [];
+    if (subjectIds.length === 0) return;
+    setProctoredHistory((prev) =>
+      recordProctoredSession(
+        {
+          id: payload.id || `proctored-${Date.now()}`,
+          status: 'disqualified',
+          completedAt: new Date().toISOString(),
+          subjectIds,
+          totalScore: 0,
+          maxScore: subjectIds.length * 150,
+          totalTimeSpent: Math.max(0, Math.round(Number(payload.totalTimeSpent) || 0)),
+          violations: Array.isArray(payload.violations) ? payload.violations : [],
+          subjects: [],
+        },
+        prev
+      )
+    );
+  }, []);
+
+  const handleProctoredSessionEssayUpdated = useCallback((sessionId, subjectIndex, patch) => {
+    setProctoredHistory((prev) =>
+      updateProctoredSessionSubject(sessionId, subjectIndex, patch, prev)
+    );
+  }, []);
+
+  const allSelfStudyHistory = useMemo(
+    () => loadAllSelfStudyHistory(SYNCABLE_SUBJECTS.map((s) => s.id)),
+    [mockHistory, historyRevision, user?.uid]
+  );
+
+  const handleOpenHistory = useCallback(() => {
+    setActiveSubjectId(null);
+    setIsSubjectHubOpen(false);
+    setActivePart(null);
+    setHubSettingsView(null);
+    setShowVsatInfo(false);
+    setHistoryReviewState(null);
+    setShowHistoryView(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleReviewSelfStudyEntry = useCallback(
+    (entry) => {
+      if (!entry?.examId || !entry?.userAnswers) {
+        showToast('error', 'Bản ghi cũ chỉ lưu điểm số, chưa có chi tiết đáp án.');
+        return;
+      }
+      const subjectConfig = getSubjectById(entry.subjectId || effectiveSubjectId);
+      const bankExams = examDataBySubject?.[subjectConfig.id]?.exams || [];
+      const matched = bankExams.find((e) => e.id === entry.examId);
+      if (!matched) {
+        showToast('error', 'Không tìm thấy đề gốc trong kho đề để mở lại bài làm này.');
+        return;
+      }
+      const rebuiltExam = pickFullMockExam([matched], matched.id, null, subjectConfig);
+      if (!rebuiltExam) {
+        showToast('error', 'Không thể tái dựng đề tự luyện để xem lại.');
+        return;
+      }
+      const graded = gradeMockExam(rebuiltExam, entry.userAnswers, {
+        essayGradeResult: entry.essayGradeResult || null,
+      });
+      if (activeSubjectId === null) {
+        setHistoryInitialTab('self-study');
+      }
+      setHistoryReviewState({
+        type: 'self-study',
+        entry,
+        subjectConfig,
+        exam: rebuiltExam,
+        answers: entry.userAnswers,
+        result: graded,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeSubjectId, effectiveSubjectId, examDataBySubject, showToast]
+  );
+
+  const handleReviewProctoredSession = useCallback(
+    (session) => {
+      if (!session || session.status !== 'completed' || !Array.isArray(session.subjects) || session.subjects.length === 0) {
+        showToast('error', 'Phiên thi này không có dữ liệu chi tiết để xem lại.');
+        return;
+      }
+      const rebuiltSubjects = [];
+      for (const subjEntry of session.subjects) {
+        const subjectConfig = getSubjectById(subjEntry.subjectId);
+        const bankExams = examDataBySubject?.[subjectConfig.id]?.exams || [];
+        const rebuiltExam = buildMockExamFromRecipe(
+          bankExams,
+          subjectConfig,
+          subjEntry.assemblyRecipe
+        );
+        if (!rebuiltExam) {
+          showToast(
+            'error',
+            `Không thể tái dựng đề môn ${subjectConfig.name} từ kho đề hiện tại.`
+          );
+          return;
+        }
+        const graded = gradeMockExam(rebuiltExam, subjEntry.userAnswers || {}, {
+          essayGradeResult: subjEntry.essayGradeResult || null,
+        });
+        rebuiltSubjects.push({
+          subjectConfig,
+          exam: rebuiltExam,
+          answers: subjEntry.userAnswers || {},
+          result: graded,
+          elapsedSeconds: subjEntry.timeSpent || 0,
+          autoSubmitted: Boolean(subjEntry.autoSubmitted),
+          submittedAt: subjEntry.submittedAt || session.completedAt,
+        });
+      }
+
+      setHistoryInitialTab('proctored');
+      setHistoryReviewState({
+        type: 'proctored',
+        session,
+        completedSubjects: rebuiltSubjects,
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [examDataBySubject, showToast]
+  );
+
+  const handleRetryReviewAiEssay = useCallback(
+    async (subjectIndex = 0) => {
+      if (!historyReviewState || reviewRetryingEssay) return;
+      setReviewRetryingEssay(true);
+      setReviewEssayStatus('grading');
+      try {
+        if (historyReviewState.type === 'self-study') {
+          const { exam, answers, entry, subjectConfig } = historyReviewState;
+          if (!exam?.part4Item || subjectConfig?.id !== 'literature') return;
+          const essayGradeResult = await gradeEssay({
+            prompt: exam.part4Item.prompt || '',
+            rubric: exam.part4Item.rubric,
+            keywords: exam.part4Item.keywords || [],
+            outlineHint: exam.part4Item.outlineHint || '',
+            essayText: answers?.part4?.text || '',
+            onStatusChange: setReviewEssayStatus,
+          });
+          const updatedResult = gradeMockExam(exam, answers, { essayGradeResult });
+          setHistoryReviewState((prev) =>
+            prev && prev.type === 'self-study' ? { ...prev, result: updatedResult } : prev
+          );
+          const updatedList = updateSelfStudyAttemptById(
+            entry.id,
+            { score: updatedResult.totalScore, essayGradeResult: updatedResult.part4Grade },
+            subjectConfig.id
+          );
+          if (subjectConfig.id === activeSubjectRef.current) {
+            setMockHistory(updatedList);
+          }
+          setHistoryRevision((r) => r + 1);
+          showToast('success', 'Đã chấm lại Câu 21 bằng AI và cập nhật lịch sử!');
+        } else if (historyReviewState.type === 'proctored') {
+          const target = historyReviewState.completedSubjects?.[subjectIndex];
+          if (!target || target.subjectConfig?.id !== 'literature' || !target.exam?.part4Item) {
+            return;
+          }
+          const essayGradeResult = await gradeEssay({
+            prompt: target.exam.part4Item.prompt || '',
+            rubric: target.exam.part4Item.rubric,
+            keywords: target.exam.part4Item.keywords || [],
+            outlineHint: target.exam.part4Item.outlineHint || '',
+            essayText: target.answers?.part4?.text || '',
+            onStatusChange: setReviewEssayStatus,
+          });
+          const updatedResult = gradeMockExam(target.exam, target.answers, { essayGradeResult });
+          setHistoryReviewState((prev) => {
+            if (!prev || prev.type !== 'proctored') return prev;
+            return {
+              ...prev,
+              completedSubjects: prev.completedSubjects.map((item, idx) =>
+                idx === subjectIndex ? { ...item, result: updatedResult } : item
+              ),
+            };
+          });
+          setProctoredHistory((prev) =>
+            updateProctoredSessionSubject(
+              historyReviewState.session.id,
+              subjectIndex,
+              {
+                score: updatedResult.totalScore,
+                essayGradeResult: updatedResult.part4Grade,
+              },
+              prev
+            )
+          );
+          showToast('success', 'Đã chấm lại Câu 21 bằng AI và cập nhật lịch sử thi thử!');
+        }
+      } finally {
+        setReviewRetryingEssay(false);
+        setReviewEssayStatus('');
+      }
+    },
+    [historyReviewState, reviewRetryingEssay, showToast]
+  );
 
   const handleExitMock = useCallback(() => {
     mockEndAtRef.current = null;
@@ -2535,11 +2813,14 @@ export default function App() {
     return (
       <ProctoredMockRunner
         key={proctoredSession.id}
+        sessionId={proctoredSession.id}
         subjectIds={proctoredSession.subjectIds}
         examDataBySubject={examDataBySubject}
         displayName={userProfile.displayName}
         soundEnabled={soundEnabled}
         onSessionCompleted={handleProctoredSessionCompleted}
+        onSessionDisqualified={handleProctoredSessionDisqualified}
+        onSessionEssayUpdated={handleProctoredSessionEssayUpdated}
         onGoToSelfStudy={(subjId) => {
           setProctoredSession(null);
           handleSelectSubject(subjId, { openSubjectHub: true });
@@ -2554,6 +2835,86 @@ export default function App() {
           setActiveSubjectId(null);
         }}
       />
+    );
+  }
+
+  if (historyReviewState?.type === 'proctored') {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950">
+        <MockExamReport
+          completedSubjects={historyReviewState.completedSubjects}
+          displayName={userProfile.displayName}
+          isHistoryReview
+          completedAt={historyReviewState.session?.completedAt || ''}
+          retryingSubjectId={
+            reviewRetryingEssay
+              ? historyReviewState.completedSubjects?.find(
+                  (c) => c.subjectConfig?.id === 'literature'
+                )?.subjectConfig?.id || null
+              : null
+          }
+          essayGradingStatus={reviewEssayStatus}
+          onRetryAiEssay={handleRetryReviewAiEssay}
+          onBackToHistory={() => {
+            setHistoryReviewState(null);
+            setActiveSubjectId(null);
+            setIsSubjectHubOpen(false);
+            setActivePart(null);
+            setHistoryInitialTab('proctored');
+            setShowHistoryView(true);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          onGoToSelfStudy={(subjId) => {
+            setHistoryReviewState(null);
+            handleSelectSubject(subjId, { openSubjectHub: true });
+          }}
+          onStartNewSession={() => {
+            setHistoryReviewState(null);
+            setActiveSubjectId(null);
+            setShowHistoryView(false);
+            setProctoredModalOpen(true);
+          }}
+          onGoHome={() => {
+            setHistoryReviewState(null);
+            handleOpenHub();
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (historyReviewState?.type === 'self-study') {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950">
+        <div className="mx-auto w-full max-w-none px-2.5 py-4 sm:px-4 md:px-6 lg:px-6 xl:px-10 lg:py-6">
+          <MockExamView
+            isHistoryReview
+            isExamStarted
+            status="submitted"
+            exam={historyReviewState.exam}
+            attempt={0}
+            answers={historyReviewState.answers}
+            secondsLeft={0}
+            result={historyReviewState.result}
+            autoSubmitted={Boolean(historyReviewState.entry?.autoSubmitted)}
+            isRetryingEssay={reviewRetryingEssay}
+            essayGradingStatus={reviewEssayStatus}
+            onRetryAiEssay={() => handleRetryReviewAiEssay(0)}
+            historyElapsedSeconds={historyReviewState.entry?.timeSpent ?? null}
+            historyCompletedAt={
+              historyReviewState.entry?.completedAt ||
+              historyReviewState.entry?.submittedAt ||
+              ''
+            }
+            onBackToHistory={() => {
+              setHistoryReviewState(null);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            subjectConfig={historyReviewState.subjectConfig}
+            displayName={userProfile.displayName}
+          />
+        </div>
+      </div>
     );
   }
 
@@ -2605,6 +2966,7 @@ export default function App() {
         displayName={userProfile.displayName}
         avatarId={userProfile.avatar}
         isVsatInfoOpen={isMainHubView && showVsatInfo}
+        isHistoryOpen={isMainHubView && showHistoryView}
         hubSettingsView={isMainHubView ? hubSettingsView : null}
         onOpenHubSettings={handleOpenHubSettings}
         onOpenAccountView={handleOpenAccountView}
@@ -2656,15 +3018,29 @@ export default function App() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
             />
+          ) : showHistoryView ? (
+            <ExamHistoryView
+              proctoredHistory={proctoredHistory}
+              onBack={() => {
+                setShowHistoryView(false);
+                setActiveSubjectId(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onReviewProctored={handleReviewProctoredSession}
+            />
           ) : (
             <MainHubView
               subjects={SUBJECTS}
               examDataBySubject={examDataBySubject}
               vsatRounds={vsatRounds}
+              proctoredHistoryCount={proctoredHistory.length}
               onSelectSubject={(id) => handleSelectSubject(id, { openSubjectHub: true })}
               onOpenProctoredMock={() => setProctoredModalOpen(true)}
+              onOpenHistory={handleOpenHistory}
+              onLockedSubjectAttempt={() => showToast('error', 'Môn này sắp mở khóa')}
               onOpenVsatInfo={() => {
                 setHubSettingsView(null);
+                setShowHistoryView(false);
                 setShowVsatInfo(true);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
@@ -2791,6 +3167,7 @@ export default function App() {
             subjectConfig={activeSubject}
             partAccuracy={partAccuracy}
             mockHistory={mockHistory}
+            onReviewSelfStudy={handleReviewSelfStudyEntry}
             onSelectPart={handleSelectPart}
             displayName={userProfile.displayName}
             avatarId={userProfile.avatar}

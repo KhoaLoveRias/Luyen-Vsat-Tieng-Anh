@@ -105,11 +105,14 @@ function formatViolationTime(date) {
 }
 
 export default function ProctoredMockRunner({
+  sessionId = '',
   subjectIds = [],
   examDataBySubject = {},
   displayName = 'Bạn',
   soundEnabled = true,
   onSessionCompleted,
+  onSessionDisqualified,
+  onSessionEssayUpdated,
   onGoToSelfStudy,
   onStartNewSession,
   onCloseSession,
@@ -154,6 +157,7 @@ export default function ProctoredMockRunner({
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
   const violationsCountRef = useRef(0);
+  const violationsListRef = useRef([]);
   const warningModalOpenRef = useRef(false);
   warningModalOpenRef.current = warningModalOpen;
   const lastViolationAtRef = useRef(0);
@@ -167,6 +171,10 @@ export default function ProctoredMockRunner({
   const autoSubmittedIndexRef = useRef(-1);
   const scrollContainerRef = useRef(null);
   const sessionCompletedReportedRef = useRef(false);
+  const sessionStartedAtRef = useRef(Date.now());
+  const sessionRecordIdRef = useRef(
+    sessionId || `proctored-${Date.now()}-${Math.floor(Math.random() * 1e5).toString(36)}`
+  );
 
   const currentSubject = orderedSubjects[currentIndex] || null;
   const nextSubject = orderedSubjects[currentIndex + 1] || null;
@@ -267,12 +275,18 @@ export default function ProctoredMockRunner({
         subjectName: currentSubject?.name || '',
         time: formatViolationTime(new Date(now)),
       };
-      setViolations((prev) => [...prev, entry]);
+      const nextViolations = [...violationsListRef.current, entry];
+      violationsListRef.current = nextViolations;
+      setViolations(nextViolations);
       setLatestViolationReason(reason);
       playLockThudSound();
 
       if (nextCount >= 2) {
         // Strike 2/2: immediately disqualify and discard ALL results
+        const totalElapsed = Math.max(
+          1,
+          Math.round((Date.now() - sessionStartedAtRef.current) / 1000)
+        );
         examEndAtRef.current = null;
         warningModalOpenRef.current = false;
         setWarningModalOpen(false);
@@ -282,13 +296,22 @@ export default function ProctoredMockRunner({
         phaseRef.current = 'disqualified';
         setPhase('disqualified');
         exitExamFullscreen();
+        if (!sessionCompletedReportedRef.current) {
+          sessionCompletedReportedRef.current = true;
+          onSessionDisqualified?.({
+            id: sessionRecordIdRef.current,
+            subjectIds: orderedSubjects.map((s) => s.id),
+            totalTimeSpent: totalElapsed,
+            violations: nextViolations,
+          });
+        }
       } else {
         // Strike 1/2: show warning modal while timer continues running
         warningModalOpenRef.current = true;
         setWarningModalOpen(true);
       }
     },
-    [currentSubject?.name]
+    [currentSubject?.name, onSessionDisqualified, orderedSubjects]
   );
 
   // Proctoring listeners: visibilitychange, window.blur, fullscreenchange (active ONLY during 'exam')
@@ -438,7 +461,7 @@ export default function ProctoredMockRunner({
           setPhase('report');
           if (!sessionCompletedReportedRef.current) {
             sessionCompletedReportedRef.current = true;
-            onSessionCompleted?.(nextCompleted);
+            onSessionCompleted?.(nextCompleted, { sessionId: sessionRecordIdRef.current });
           }
           const avgPct =
             nextCompleted.reduce((s, r) => s + (r.result?.overallPct || 0), 0) /
@@ -540,6 +563,10 @@ export default function ProctoredMockRunner({
       setCompletedSubjects((prev) =>
         prev.map((item, idx) => (idx === entryIndex ? { ...item, result: updatedResult } : item))
       );
+      onSessionEssayUpdated?.(sessionRecordIdRef.current, entryIndex, {
+        score: updatedResult.totalScore,
+        essayGradeResult: updatedResult.part4Grade,
+      });
     } finally {
       setRetryingSubjectId(null);
       setEssayGradingStatus('');
@@ -585,7 +612,7 @@ export default function ProctoredMockRunner({
               Kỳ thi thử đã bị hủy do vi phạm quy chế 2 lần
             </h1>
             <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
-              Toàn bộ kết quả của phiên thi thử này đã bị hủy bỏ (không chấm điểm và không lưu vào lịch sử).
+              Toàn bộ kết quả của phiên thi thử này đã bị hủy bỏ (không chấm điểm và ghi nhận trạng thái Đã hủy do vi phạm trong lịch sử).
             </p>
           </div>
 

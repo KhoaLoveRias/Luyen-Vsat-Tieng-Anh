@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeft,
   ArrowRight,
   Award,
   BookOpen,
@@ -20,6 +21,7 @@ import {
 import { analyzeSubjectMockPerformance } from '../utils/examAnalyzer';
 import { sanitizeEssayFeedbackText } from '../utils/essayGrader';
 import { formatScore } from '../utils/mockExam';
+import CircularScoreGauge from './CircularScoreGauge';
 import ExamConstantsBanner from './ExamConstantsBanner';
 import Part1View from './Part1View';
 import Part2View from './Part2View';
@@ -33,6 +35,23 @@ function formatDurationVi(seconds) {
   return `${mins} phút ${String(secs).padStart(2, '0')} giây`;
 }
 
+function formatDateTimeVi(iso) {
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    return d.toLocaleString('vi-VN', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '';
+  }
+}
+
 export default function MockExamReport({
   completedSubjects = [],
   displayName = 'Bạn',
@@ -42,9 +61,16 @@ export default function MockExamReport({
   onGoToSelfStudy,
   onStartNewSession,
   onGoHome,
+  isHistoryReview = false,
+  completedAt = '',
+  onBackToHistory = null,
 }) {
   const [activeIdx, setActiveIdx] = useState(0);
-  const [reviewOpenBySubject, setReviewOpenBySubject] = useState({});
+  const [reviewOpenBySubject, setReviewOpenBySubject] = useState(() =>
+    isHistoryReview && completedSubjects[0]?.subjectConfig?.id
+      ? { [completedSubjects[0].subjectConfig.id]: true }
+      : {}
+  );
 
   const safeIdx = Math.min(activeIdx, Math.max(0, completedSubjects.length - 1));
   const activeEntry = completedSubjects[safeIdx] || null;
@@ -81,7 +107,6 @@ export default function MockExamReport({
       completedSubjects.reduce((sum, item) => sum + (Number(item?.result?.maxScore) || 150), 0),
     [completedSubjects]
   );
-  const overallComboPct = totalMax > 0 ? Math.round((totalEarned / totalMax) * 100) : 0;
   const totalElapsedSeconds = useMemo(
     () => completedSubjects.reduce((sum, item) => sum + (Number(item?.elapsedSeconds) || 0), 0),
     [completedSubjects]
@@ -127,18 +152,45 @@ export default function MockExamReport({
   return (
     <div className="min-h-screen bg-[#F8FAFC] px-3 py-5 dark:bg-slate-950 sm:px-6 sm:py-8">
       <div className="mx-auto w-full max-w-5xl space-y-5">
+        {/* Top History Review Back Bar */}
+        {isHistoryReview && onBackToHistory && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <button
+              type="button"
+              data-sound="back"
+              onClick={onBackToHistory}
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
+              <span>Quay lại lịch sử</span>
+            </button>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                Chế độ xem lại
+              </span>
+              {completedAt && <span className="tabular-nums">{formatDateTimeVi(completedAt)}</span>}
+            </div>
+          </div>
+        )}
+
         {/* 1. Overall Session Summary Header */}
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-6">
-          <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 dark:border-slate-800 md:flex-row md:items-center md:justify-between">
-            <div>
+          <div className="flex flex-col items-center gap-5 border-b border-slate-200 pb-5 text-center dark:border-slate-800">
+            <div className="space-y-1.5">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-0.5 text-xs font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
                 <Award className="h-3.5 w-3.5" strokeWidth={2.3} />
-                <span>Báo cáo kết quả Thi thử V-SAT</span>
+                <span>
+                  {isHistoryReview
+                    ? 'Xem lại kết quả Thi thử V-SAT'
+                    : 'Báo cáo kết quả Thi thử V-SAT'}
+                </span>
               </div>
-              <h1 className="mt-2 text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
-                Chúc mừng {displayName} đã hoàn thành phiên thi!
+              <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+                {isHistoryReview
+                  ? `Báo cáo phiên thi của ${displayName}`
+                  : `Chúc mừng ${displayName} đã hoàn thành phiên thi!`}
               </h1>
-              <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
+              <p className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
                 Đã hoàn thành <strong className="font-semibold text-slate-900 dark:text-slate-100">{completedSubjects.length} môn</strong> · Thời gian thực tế:{' '}
                 <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
                   {formatDurationVi(totalElapsedSeconds)}
@@ -147,22 +199,11 @@ export default function MockExamReport({
               </p>
             </div>
 
-            <div className="flex shrink-0 items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-blue-50/50 px-4 py-3 dark:border-blue-800/70 dark:bg-blue-950/30 md:min-w-[230px]">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
-                  {completedSubjects.length > 1 ? 'Tổng điểm tổ hợp' : 'Tổng điểm V-SAT'}
-                </p>
-                <p className="mt-0.5 text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
-                  {formatScore(totalEarned)}
-                  <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                    {' '}/ {totalMax} điểm
-                  </span>
-                </p>
-              </div>
-              <span className="rounded-xl bg-blue-600 px-3 py-1.5 text-sm font-bold tabular-nums text-white">
-                {overallComboPct}%
-              </span>
-            </div>
+            <CircularScoreGauge
+              score={totalEarned}
+              maxScore={totalMax}
+              label={completedSubjects.length > 1 ? 'Tổng điểm tổ hợp' : 'Tổng điểm'}
+            />
           </div>
 
           {/* Per-subject summary grid (acts as clickable selector tabs) */}
@@ -395,36 +436,6 @@ export default function MockExamReport({
                 </div>
               </div>
             </div>
-
-            {/* Topic Breakdown Chips */}
-            {analysis.topicStats.length > 0 && (
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
-                <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  Hiệu suất theo chuyên đề / dạng bài thực tế
-                </p>
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {analysis.topicStats.map((t) => {
-                    const chipCls =
-                      t.pct >= 75
-                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                        : t.pct >= 60
-                          ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-300'
-                          : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/50 dark:text-rose-300';
-                    return (
-                      <span
-                        key={t.topic}
-                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold ${chipCls}`}
-                      >
-                        <span>{t.topic}</span>
-                        <span className="font-bold tabular-nums">
-                          {formatScore(t.earned)}/{t.max}đ ({t.pct}%)
-                        </span>
-                      </span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* 2B. Strengths & Weaknesses Side-by-Side */}
@@ -630,25 +641,39 @@ export default function MockExamReport({
 
         {/* 3. Bottom Navigation Actions */}
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
-          <button
-            type="button"
-            data-sound="back"
-            onClick={onGoHome}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
-          >
-            <Home className="h-4 w-4" strokeWidth={2.2} />
-            <span>Về trang chủ</span>
-          </button>
+          {isHistoryReview && onBackToHistory ? (
+            <button
+              type="button"
+              data-sound="back"
+              onClick={onBackToHistory}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
+              <span>Quay lại lịch sử</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              data-sound="back"
+              onClick={onGoHome}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
+            >
+              <Home className="h-4 w-4" strokeWidth={2.2} />
+              <span>Về trang chủ</span>
+            </button>
+          )}
 
-          <button
-            type="button"
-            data-sound="magic"
-            onClick={onStartNewSession}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 sm:text-sm cursor-pointer"
-          >
-            <RotateCcw className="h-4 w-4" strokeWidth={2.2} />
-            <span>Thi thử đợt mới</span>
-          </button>
+          {onStartNewSession && (
+            <button
+              type="button"
+              data-sound="magic"
+              onClick={onStartNewSession}
+              className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 sm:text-sm cursor-pointer"
+            >
+              <RotateCcw className="h-4 w-4" strokeWidth={2.2} />
+              <span>Thi thử đợt mới</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

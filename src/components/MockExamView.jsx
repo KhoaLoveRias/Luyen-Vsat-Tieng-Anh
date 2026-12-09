@@ -28,13 +28,13 @@ import Part2View from './Part2View';
 import Part3View from './Part3View';
 import Part4View from './Part4View';
 import ExamConstantsBanner from './ExamConstantsBanner';
+import CircularScoreGauge from './CircularScoreGauge';
 import { formatTimeMMSS } from './Header';
 import {
   MOCK_DURATION_SECONDS,
   formatScore,
   getMockQuestionAnswerStatus,
 } from '../utils/mockExam';
-import { useCountUp } from '../utils/useCountUp';
 
 const DEFAULT_QUESTION_NUMBERS = Array.from({ length: 25 }, (_, i) => i + 1);
 
@@ -70,6 +70,10 @@ export default function MockExamView({
   onRetryAiEssay = null,
   subjectConfig = null,
   displayName = 'Bạn',
+  isHistoryReview = false,
+  historyElapsedSeconds = null,
+  historyCompletedAt = '',
+  onBackToHistory = null,
 }) {
   const partMeta = subjectConfig?.partMeta;
   const subjectName = subjectConfig?.name || 'V-SAT';
@@ -107,16 +111,14 @@ export default function MockExamView({
   const safeSecondsLeft = Number.isFinite(secondsLeft) ? secondsLeft : totalDurationSeconds;
   const { statuses, answeredQuestions } = getMockQuestionAnswerStatus(exam, answers);
   const isLowTime = status === 'running' && safeSecondsLeft < 300;
-  const elapsedSeconds = Math.max(0, totalDurationSeconds - safeSecondsLeft);
+  const elapsedSeconds =
+    isHistoryReview && Number.isFinite(Number(historyElapsedSeconds))
+      ? Math.max(0, Number(historyElapsedSeconds))
+      : Math.max(0, totalDurationSeconds - safeSecondsLeft);
 
-  const isSubmitted = status === 'submitted';
-  const animatedTotalScore = useCountUp(isSubmitted && result ? result.totalScore : 0, {
-    duration: 600,
-    decimals: result && !Number.isInteger(result.totalScore) ? 1 : 0,
-    enabled: Boolean(isSubmitted && result),
-  });
+  const isSubmitted = status === 'submitted' || isHistoryReview;
 
-  const hasBankData = Array.isArray(availableExams) && availableExams.length > 0;
+  const hasBankData = isHistoryReview || (Array.isArray(availableExams) && availableExams.length > 0);
 
   const part1Items = exam?.part1Items || [];
   const part2Clusters = exam?.part2Clusters || [];
@@ -185,7 +187,7 @@ export default function MockExamView({
   }
 
   // Waiting Screen before starting exam
-  if (!isExamStarted || status === 'idle' || !exam) {
+  if (!isHistoryReview && (!isExamStarted || status === 'idle' || !exam)) {
     return (
       <div className="card-3d mx-auto max-w-3xl overflow-hidden rounded-2xl">
         <div className="border-b border-slate-200 bg-blue-50/50 p-4 dark:border-slate-800 dark:bg-blue-950/20 sm:p-5">
@@ -502,12 +504,22 @@ export default function MockExamView({
         <div
           aria-hidden="true"
           onClick={() => setIsMobileBarOpen(false)}
-          className="fixed inset-0 top-[calc(61px+env(safe-area-inset-top))] sm:top-[calc(69px+env(safe-area-inset-top))] z-20 bg-slate-900/25 backdrop-blur-[1.5px] md:hidden"
+          className={`fixed inset-0 z-20 bg-slate-900/25 backdrop-blur-[1.5px] md:hidden ${
+            isHistoryReview
+              ? 'top-[env(safe-area-inset-top)]'
+              : 'top-[calc(61px+env(safe-area-inset-top))] sm:top-[calc(69px+env(safe-area-inset-top))]'
+          }`}
         />
       )}
 
       {/* Mobile (< 768px) Collapsible Slide-Down Exam Control Bar with Pill Arrow Handle */}
-      <div className="pointer-events-none fixed inset-x-0 top-[calc(61px+env(safe-area-inset-top))] sm:top-[calc(69px+env(safe-area-inset-top))] z-30 md:hidden">
+      <div
+        className={`pointer-events-none fixed inset-x-0 z-30 md:hidden ${
+          isHistoryReview
+            ? 'top-[env(safe-area-inset-top)]'
+            : 'top-[calc(61px+env(safe-area-inset-top))] sm:top-[calc(69px+env(safe-area-inset-top))]'
+        }`}
+      >
         <div
           className={`pointer-events-auto grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
             isMobileBarOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
@@ -539,7 +551,11 @@ export default function MockExamView({
       </div>
 
       {/* Tablet (768px - 1023px) Sticky Top Exam Control Bar */}
-      <div className="hidden md:block lg:hidden sticky top-[68px] z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md">
+      <div
+        className={`hidden md:block lg:hidden sticky z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md ${
+          isHistoryReview ? 'top-3' : 'top-[68px]'
+        }`}
+      >
         {mobileControlBarContent}
       </div>
 
@@ -622,11 +638,32 @@ export default function MockExamView({
               </div>
             )}
 
-          <div className="space-y-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+          {isHistoryReview && onBackToHistory && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+              <button
+                type="button"
+                data-sound="back"
+                onClick={onBackToHistory}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
+                <span>Quay lại lịch sử</span>
+              </button>
+              <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
+                Chế độ xem lại bài làm
+              </span>
+            </div>
+          )}
+
+          <div className="space-y-4 border-b border-slate-200 pb-5 dark:border-slate-800">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
                 <ClipboardCheck className="h-3.5 w-3.5" strokeWidth={2.3} />
-                <span>Kết quả Tự luyện {subjectName}</span>
+                <span>
+                  {isHistoryReview
+                    ? `Xem lại bài Tự luyện ${subjectName}`
+                    : `Kết quả Tự luyện ${subjectName}`}
+                </span>
               </div>
 
               {exam?.sourceExamCode && (
@@ -636,36 +673,45 @@ export default function MockExamView({
               )}
             </div>
 
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col items-center gap-4 text-center">
               <div>
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100 sm:text-xl">
-                  Hoàn thành bài tự luyện, {displayName}!
+                  {isHistoryReview
+                    ? exam?.sourceExamTitle || `Bài tự luyện ${subjectName}`
+                    : `Hoàn thành bài tự luyện, ${displayName}!`}
                 </h2>
-                <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
-                  Bảng Tổng Kết Thang 150 V-SAT • Thời gian làm bài:{' '}
-                  <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
-                    {formatDurationVietnamese(elapsedSeconds)}
-                  </strong>
+                <p className="mt-1 text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Bảng Tổng Kết Thang 150 V-SAT
+                  {elapsedSeconds > 0 && (
+                    <>
+                      {' '}• Thời gian làm bài:{' '}
+                      <strong className="font-semibold tabular-nums text-slate-900 dark:text-slate-100">
+                        {formatDurationVietnamese(elapsedSeconds)}
+                      </strong>
+                    </>
+                  )}
+                  {isHistoryReview && historyCompletedAt && (
+                    <>
+                      {' '}•{' '}
+                      <span className="tabular-nums">
+                        {new Date(historyCompletedAt).toLocaleString('vi-VN', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-blue-200 bg-blue-50/60 px-4 py-2.5 dark:border-blue-800/70 dark:bg-blue-950/30">
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-blue-700 dark:text-blue-300">
-                    Tổng điểm V-SAT
-                  </p>
-                  <p className="text-2xl font-bold tabular-nums text-slate-900 dark:text-slate-100">
-                    {formatScore(animatedTotalScore)}
-                    <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
-                      {' '}/ {result.maxScore || 150} điểm
-                    </span>
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-bold tabular-nums text-white">
-                  {result.overallPct}%
-                </div>
-              </div>
+              <CircularScoreGauge
+                score={result.totalScore}
+                maxScore={result.maxScore || 150}
+                label="Tổng điểm"
+              />
             </div>
           </div>
 
@@ -726,6 +772,18 @@ export default function MockExamView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+            {isHistoryReview && onBackToHistory && (
+              <button
+                type="button"
+                data-sound="back"
+                onClick={onBackToHistory}
+                className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 cursor-pointer"
+              >
+                <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
+                <span>Quay lại lịch sử</span>
+              </button>
+            )}
+
             <button
               type="button"
               data-sound="tick"
@@ -733,40 +791,44 @@ export default function MockExamView({
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
             >
               <Eye className="h-4 w-4" strokeWidth={2.2} />
-              <span>Xem lại bài làm</span>
+              <span>Xem chi tiết câu hỏi</span>
             </button>
 
-            <button
-              type="button"
-              disabled={isRetryingEssay}
-              onClick={onRetrySame}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
-            >
-              <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-              <span>Làm lại đề này</span>
-            </button>
+            {!isHistoryReview && (
+              <>
+                <button
+                  type="button"
+                  disabled={isRetryingEssay}
+                  onClick={onRetrySame}
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:ml-auto sm:flex-none sm:px-3.5 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                >
+                  <RotateCcw className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+                  <span>Làm lại đề này</span>
+                </button>
 
-            <button
-              type="button"
-              disabled={isRetryingEssay}
-              onClick={onNewExam}
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 sm:flex-none sm:px-4 cursor-pointer disabled:cursor-wait disabled:opacity-65"
-            >
-              <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
-              <span>Làm đề khác</span>
-            </button>
+                <button
+                  type="button"
+                  disabled={isRetryingEssay}
+                  onClick={onNewExam}
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 sm:flex-none sm:px-4 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                >
+                  <Sparkles className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+                  <span>Làm đề khác</span>
+                </button>
 
-            {onExit && (
-              <button
-                type="button"
-                disabled={isRetryingEssay}
-                onClick={onExit}
-                title="Quay lại chọn đề"
-                aria-label="Quay lại chọn đề"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer disabled:cursor-wait disabled:opacity-65"
-              >
-                <LogOut className="h-4 w-4" strokeWidth={2.2} />
-              </button>
+                {onExit && (
+                  <button
+                    type="button"
+                    disabled={isRetryingEssay}
+                    onClick={onExit}
+                    title="Quay lại chọn đề"
+                    aria-label="Quay lại chọn đề"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                  >
+                    <LogOut className="h-4 w-4" strokeWidth={2.2} />
+                  </button>
+                )}
+              </>
             )}
           </div>
         </section>
@@ -795,12 +857,13 @@ export default function MockExamView({
             answers={answers?.part1?.[idx] || {}}
             isRevealed={isSubmitted}
             gradeResult={result?.part1Grades?.[idx] ?? null}
-            onChange={(nextAns) =>
+            onChange={(nextAns) => {
+              if (isHistoryReview || !onChangeAnswers) return;
               onChangeAnswers({
                 ...(answers || {}),
                 part1: { ...(answers?.part1 || {}), [idx]: nextAns },
-              })
-            }
+              });
+            }}
             questionNumber={idx + 1}
             anchorId={`mock-q-${idx + 1}`}
             scoreBadge={renderScoreBadge(idx + 1)}
@@ -833,6 +896,7 @@ export default function MockExamView({
                 isRevealed={isSubmitted}
                 gradeResult={result?.part2ClusterGrades?.[cIdx] ?? null}
                 onChange={(nextAns) => {
+                  if (isHistoryReview || !onChangeAnswers) return;
                   const prevClusters = Array.isArray(answers?.part2Clusters)
                     ? answers.part2Clusters
                     : [{ mcq: {} }, { mcq: {} }];
@@ -858,12 +922,13 @@ export default function MockExamView({
               answers={answers?.part2 || { tf: {}, mcq: {} }}
               isRevealed={isSubmitted}
               gradeResult={result?.part2Grade ?? null}
-              onChange={(nextAns) =>
+              onChange={(nextAns) => {
+                if (isHistoryReview || !onChangeAnswers) return;
                 onChangeAnswers({
                   ...(answers || {}),
                   part2: nextAns,
-                })
-              }
+                });
+              }}
               anchorPrefix="mock-q-"
               questionScores={result?.questionScores ?? null}
               examLargeDesktop
@@ -891,12 +956,13 @@ export default function MockExamView({
             answers={answers?.part3?.[idx] || {}}
             isRevealed={isSubmitted}
             gradeResult={result?.part3Grades?.[idx] ?? null}
-            onChange={(nextAns) =>
+            onChange={(nextAns) => {
+              if (isHistoryReview || !onChangeAnswers) return;
               onChangeAnswers({
                 ...(answers || {}),
                 part3: { ...(answers?.part3 || {}), [idx]: nextAns },
-              })
-            }
+              });
+            }}
             questionNumber={16 + idx}
             anchorId={`mock-q-${16 + idx}`}
             scoreBadge={renderScoreBadge(16 + idx)}
@@ -927,12 +993,13 @@ export default function MockExamView({
             isGrading={isSubmittingMock}
             gradingStatus={essayGradingStatus}
             isRetryingAi={isRetryingEssay}
-            onChange={(nextAns) =>
+            onChange={(nextAns) => {
+              if (isHistoryReview || !onChangeAnswers) return;
               onChangeAnswers({
                 ...(answers || {}),
                 part4: nextAns,
-              })
-            }
+              });
+            }}
             onRetryAiGrade={onRetryAiEssay}
             startNumber={21}
             anchorPrefix="mock-q-"
@@ -1159,41 +1226,66 @@ export default function MockExamView({
               </div>
             ) : (
               <div className="space-y-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
-                <button
-                  type="button"
-                  data-sound="tick"
-                  onClick={() => jumpToQuestion(1)}
-                  className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
-                >
-                  <Eye className="h-3.5 w-3.5" strokeWidth={2.2} />
-                  <span>Xem lại bài làm</span>
-                </button>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    disabled={isRetryingEssay}
-                    onClick={onNewExam}
-                    className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 cursor-pointer disabled:cursor-wait disabled:opacity-65"
-                  >
-                    <Sparkles className="h-4 w-4" strokeWidth={2.2} />
-                    <span>Làm đề khác</span>
-                  </button>
-
-                  {onExit && (
+                {isHistoryReview && onBackToHistory ? (
+                  <>
+                    <button
+                      type="button"
+                      data-sound="tick"
+                      onClick={() => jumpToQuestion(1)}
+                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                    >
+                      <Eye className="h-3.5 w-3.5" strokeWidth={2.2} />
+                      <span>Tới Câu 1</span>
+                    </button>
                     <button
                       type="button"
                       data-sound="back"
-                      disabled={isRetryingEssay}
-                      onClick={onExit}
-                      title="Quay lại chọn đề"
-                      aria-label="Quay lại chọn đề"
-                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                      onClick={onBackToHistory}
+                      className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 cursor-pointer"
                     >
-                      <LogOut className="h-4 w-4" strokeWidth={2.2} />
+                      <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
+                      <span>Quay lại lịch sử</span>
                     </button>
-                  )}
-                </div>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      data-sound="tick"
+                      onClick={() => jumpToQuestion(1)}
+                      className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
+                    >
+                      <Eye className="h-3.5 w-3.5" strokeWidth={2.2} />
+                      <span>Xem lại bài làm</span>
+                    </button>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isRetryingEssay}
+                        onClick={onNewExam}
+                        className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-blue-600 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                      >
+                        <Sparkles className="h-4 w-4" strokeWidth={2.2} />
+                        <span>Làm đề khác</span>
+                      </button>
+
+                      {onExit && (
+                        <button
+                          type="button"
+                          data-sound="back"
+                          disabled={isRetryingEssay}
+                          onClick={onExit}
+                          title="Quay lại chọn đề"
+                          aria-label="Quay lại chọn đề"
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                        >
+                          <LogOut className="h-4 w-4" strokeWidth={2.2} />
+                        </button>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </div>

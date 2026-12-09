@@ -10,6 +10,7 @@ import {
   Dna,
   FlaskConical,
   Globe2,
+  History,
   Landmark,
   Languages,
   Lock,
@@ -21,6 +22,7 @@ import {
   DEFAULT_VSAT_ROUNDS,
   getUpcomingVsatSchedule,
 } from '../utils/vsatSchedule';
+import MobileRadialSubjectPicker from './MobileRadialSubjectPicker';
 import UserAvatar from './UserAvatar';
 
 const SUBJECT_ICON_MAP = {
@@ -87,8 +89,11 @@ export default function MainHubView({
   subjects = [],
   examDataBySubject = {},
   vsatRounds = DEFAULT_VSAT_ROUNDS,
+  proctoredHistoryCount = 0,
   onSelectSubject,
   onOpenProctoredMock,
+  onOpenHistory,
+  onLockedSubjectAttempt,
   onOpenVsatInfo,
   displayName = 'Bạn',
   avatarId = 'cat',
@@ -96,6 +101,7 @@ export default function MainHubView({
 }) {
   const [now, setNow] = useState(() => new Date());
   const [isSelfStudyOpen, setIsSelfStudyOpen] = useState(false);
+  const [isMobileRadialOpen, setIsMobileRadialOpen] = useState(false);
   const [shakingSubjectId, setShakingSubjectId] = useState(null);
   const shakeTimerRef = useRef(null);
 
@@ -234,9 +240,54 @@ export default function MainHubView({
         </section>
       </div>
 
-      {/* Mode Selection: 2 Balanced Action Blocks (Tự luyện theo môn + Thi thử V-SAT) */}
+      {/* Mode Selection */}
       <section aria-label="Chọn chế độ luyện thi" className="space-y-3.5">
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:gap-4">
+        {/* MOBILE ONLY (< 768px): 2 Square Action Cards side by side */}
+        <div className="grid grid-cols-2 gap-3 md:hidden">
+          {/* Square 1 — Tự luyện (opens Radial Circular Subject Picker) */}
+          <button
+            type="button"
+            data-sound="nav"
+            onClick={() => setIsMobileRadialOpen(true)}
+            className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-xs transition-transform active:scale-[0.97] dark:border-slate-800 dark:bg-slate-900 cursor-pointer"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400">
+              <BookOpen className="h-6 w-6" strokeWidth={2.2} />
+            </span>
+            <div>
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Tự luyện
+              </h2>
+              <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                8 môn học
+              </p>
+            </div>
+          </button>
+
+          {/* Square 2 — Thi thử */}
+          <button
+            type="button"
+            data-sound="magic"
+            onClick={() => onOpenProctoredMock?.()}
+            className="flex aspect-square flex-col items-center justify-center gap-3 rounded-2xl border border-blue-200 bg-gradient-to-br from-white to-blue-50/60 p-4 text-center shadow-xs transition-transform active:scale-[0.97] dark:border-blue-800/70 dark:from-slate-900 dark:to-blue-950/30 cursor-pointer"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-xs">
+              <ShieldCheck className="h-6 w-6" strokeWidth={2.2} />
+            </span>
+            <div>
+              <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100">
+                Thi thử
+              </h2>
+              <p className="mt-0.5 text-xs font-medium text-blue-700/80 dark:text-blue-300/80">
+                Phòng thi thật
+              </p>
+            </div>
+          </button>
+        </div>
+
+        {/* DESKTOP ONLY (>= 768px): 2 Balanced Horizontal Action Blocks + Expandable 8-Subject Drawer */}
+        <div className="hidden md:block space-y-3.5">
+          <div className="grid grid-cols-2 gap-3.5 lg:gap-4">
           {/* Block 1: Tự luyện theo môn (Collapsible Trigger for 8 Subjects) */}
           <button
             type="button"
@@ -456,7 +507,56 @@ export default function MainHubView({
             </div>
           </div>
         </div>
+        </div>
       </section>
+
+      {/* History Entry Card (Desktop & Mobile): Chỉ hiển thị Lịch sử Thi thử */}
+      {onOpenHistory && (
+        <section aria-label="Lịch sử Thi thử">
+          <div className="card-3d flex flex-col gap-3 rounded-2xl p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-4">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400">
+                <History className="h-5 w-5" strokeWidth={2.2} />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base">
+                  Lịch sử Thi thử
+                </h2>
+                <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Xem lại kết quả, phân tích và đáp án các phiên thi thử đã làm
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              data-sound="nav"
+              onClick={() => onOpenHistory()}
+              className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-blue-50 px-4 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 sm:w-auto sm:shrink-0 sm:text-sm cursor-pointer"
+            >
+              <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+              <span>Lịch sử Thi thử</span>
+              <span className="rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold tabular-nums text-blue-700 dark:bg-slate-900/80 dark:text-blue-300">
+                {proctoredHistoryCount}
+              </span>
+              <ChevronRight
+                className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                strokeWidth={2.3}
+              />
+            </button>
+          </div>
+        </section>
+      )}
+
+      {/* Mobile-only Radial Circular Subject Picker Modal */}
+      <MobileRadialSubjectPicker
+        isOpen={isMobileRadialOpen}
+        subjects={subjects}
+        examDataBySubject={examDataBySubject}
+        onClose={() => setIsMobileRadialOpen(false)}
+        onSelectSubject={(id) => onSelectSubject?.(id)}
+        onLockedSubjectClick={(subj) => onLockedSubjectAttempt?.(subj)}
+      />
     </div>
   );
 }

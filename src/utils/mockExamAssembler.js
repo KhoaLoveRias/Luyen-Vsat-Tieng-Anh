@@ -62,60 +62,43 @@ function updateEnglishPart1Title(title, newNumber, assembledCode) {
   return title;
 }
 
+function findExamByIdentifier(exams, identifier) {
+  if (!identifier || !Array.isArray(exams)) return null;
+  return (
+    exams.find((e) => e && e.id === identifier) ||
+    exams.find((e) => e && e.code === identifier) ||
+    null
+  );
+}
+
 /**
- * Assemble a unique proctored mock exam by independently picking each of the 4 parts
- * from distinct source exams in the subject's bank (when >= 4 exams exist).
- * Preserves all media (SVG paths, images, tables, notes), KaTeX/mhchem, rubrics,
- * renumbers questions sequentially, and guarantees unique React/DOM IDs.
+ * Shared deterministic builder used by both assembleUniqueMockExam and buildMockExamFromRecipe
+ * so reconstructed history exams have bit-for-bit identical question IDs, numbering, media, and rubrics.
  */
-export function assembleUniqueMockExam(exams = [], subjectConfig = null, options = {}) {
-  const rng = typeof options.rng === 'function' ? options.rng : Math.random;
-  const validExams = (Array.isArray(exams) ? exams : []).filter(isCompleteExam);
-  if (validExams.length === 0) return null;
+function assembleFromSelectedParts({
+  subjectId,
+  subjectConfig,
+  examId,
+  assembledCode,
+  examP1,
+  part2ClusterEntries, // [{ exam, clusterIndex, cluster }]
+  examP3,
+  examP4,
+}) {
+  const sourceIdSet = new Set([examP1.id, examP3.id, examP4.id]);
+  const part2SourceCodes = [];
+  const part2ClusterSpecs = [];
 
-  const subjectId =
-    subjectConfig?.id || validExams[0]?.subjectId || 'english';
-  const assembledCode = generateRandomCode(subjectId, rng);
-  const uniqueSuffix = `${Date.now().toString(36)}-${Math.floor(rng() * 1e6).toString(36)}`;
-  const examId = `proctored-${subjectId}-${assembledCode.toLowerCase()}-${uniqueSuffix}`;
-
-  const shuffled = shuffleWithRng(validExams, rng);
-  const pickAt = (idx) => shuffled[idx % shuffled.length];
-
-  const examP1 = pickAt(0);
-  const examP2Primary = pickAt(1);
-  const examP3 = pickAt(2);
-  const examP4 = pickAt(3);
-
-  // For multi-cluster Part II subjects (Math, Physics, Chemistry, Literature),
-  // optionally draw Cluster 2 from a 5th distinct exam while keeping every cluster's
-  // passage, tables, images, and 3 MCQs completely intact.
-  const primaryPart2 = examP2Primary.parts.part2;
-  let selectedPart2Clusters;
-  let part2SourceCodes;
-  const sourceIdSet = new Set([examP1.id, examP2Primary.id, examP3.id, examP4.id]);
-
-  if (primaryPart2.length > 1 && shuffled.length >= 5) {
-    const examP2Secondary = shuffled.find(
-      (e, idx) => idx >= 4 && Array.isArray(e.parts?.part2) && e.parts.part2.length >= 2
-    );
-    if (examP2Secondary) {
-      selectedPart2Clusters = [
-        deepClone(primaryPart2[0]),
-        deepClone(examP2Secondary.parts.part2[1]),
-      ];
-      part2SourceCodes = [
-        examP2Primary.code || examP2Primary.id,
-        examP2Secondary.code || examP2Secondary.id,
-      ];
-      sourceIdSet.add(examP2Secondary.id);
-    } else {
-      selectedPart2Clusters = deepClone(primaryPart2);
-      part2SourceCodes = [examP2Primary.code || examP2Primary.id];
+  for (const entry of part2ClusterEntries) {
+    sourceIdSet.add(entry.exam.id);
+    const code = entry.exam.code || entry.exam.id;
+    if (part2SourceCodes[part2SourceCodes.length - 1] !== code) {
+      part2SourceCodes.push(code);
     }
-  } else {
-    selectedPart2Clusters = deepClone(primaryPart2);
-    part2SourceCodes = [examP2Primary.code || examP2Primary.id];
+    part2ClusterSpecs.push({
+      examId: entry.exam.id,
+      clusterIndex: entry.clusterIndex,
+    });
   }
 
   let qNum = 1;
@@ -143,6 +126,7 @@ export function assembleUniqueMockExam(exams = [], subjectConfig = null, options
   });
 
   // Part 2: Renumber tfGroups + mcq sequentially & assign unique IDs
+  const selectedPart2Clusters = part2ClusterEntries.map((entry) => deepClone(entry.cluster));
   const renumberedPart2 = selectedPart2Clusters.map((cluster, cIdx) => {
     const tfGroups = (cluster.tfGroups || []).map((grp, gIdx) => {
       const number = qNum;
@@ -176,13 +160,14 @@ export function assembleUniqueMockExam(exams = [], subjectConfig = null, options
           ? `Reading Passage (${assembledCode})`
           : cluster.title;
 
+    const sourceExam = part2ClusterEntries[cIdx]?.exam;
     return {
       ...cluster,
       id: `${examId}-p2-c${cIdx + 1}`,
       title,
       tfGroups,
       mcq,
-      _sourceExamCode: part2SourceCodes[Math.min(cIdx, part2SourceCodes.length - 1)],
+      _sourceExamCode: sourceExam?.code || sourceExam?.id || '',
     };
   });
 
@@ -247,11 +232,23 @@ export function assembleUniqueMockExam(exams = [], subjectConfig = null, options
       ? LITERATURE_MOCK_DURATION_SECONDS
       : MOCK_DURATION_SECONDS);
 
+  const assemblyRecipe = {
+    v: 1,
+    subjectId,
+    examId,
+    assembledCode,
+    part1ExamId: examP1.id,
+    part2ClusterSpecs,
+    part3ExamId: examP3.id,
+    part4ExamId: examP4.id,
+  };
+
   return {
     id: examId,
     subjectId,
     isAssembledMock: true,
     assembledCode,
+    assemblyRecipe,
     sourceExamId: examId,
     sourceExamCode: assembledCode,
     sourceExamTitle: `Đề thi thử tổng hợp (${assembledCode})`,
@@ -271,4 +268,121 @@ export function assembleUniqueMockExam(exams = [], subjectConfig = null, options
     part3Items,
     part4Item,
   };
+}
+
+/**
+ * Assemble a unique proctored mock exam by independently picking each of the 4 parts
+ * from distinct source exams in the subject's bank (when >= 4 exams exist).
+ * Preserves all media (SVG paths, images, tables, notes), KaTeX/mhchem, rubrics,
+ * renumbers questions sequentially, guarantees unique React/DOM IDs, and returns
+ * a compact assemblyRecipe for 100% exact history reconstruction.
+ */
+export function assembleUniqueMockExam(exams = [], subjectConfig = null, options = {}) {
+  const rng = typeof options.rng === 'function' ? options.rng : Math.random;
+  const validExams = (Array.isArray(exams) ? exams : []).filter(isCompleteExam);
+  if (validExams.length === 0) return null;
+
+  const subjectId =
+    subjectConfig?.id || validExams[0]?.subjectId || 'english';
+  const assembledCode = generateRandomCode(subjectId, rng);
+  const uniqueSuffix = `${Date.now().toString(36)}-${Math.floor(rng() * 1e6).toString(36)}`;
+  const examId = `proctored-${subjectId}-${assembledCode.toLowerCase()}-${uniqueSuffix}`;
+
+  const shuffled = shuffleWithRng(validExams, rng);
+  const pickAt = (idx) => shuffled[idx % shuffled.length];
+
+  const examP1 = pickAt(0);
+  const examP2Primary = pickAt(1);
+  const examP3 = pickAt(2);
+  const examP4 = pickAt(3);
+
+  const primaryPart2 = examP2Primary.parts.part2;
+  let part2ClusterEntries;
+
+  if (primaryPart2.length > 1 && shuffled.length >= 5) {
+    const examP2Secondary = shuffled.find(
+      (e, idx) => idx >= 4 && Array.isArray(e.parts?.part2) && e.parts.part2.length >= 2
+    );
+    if (examP2Secondary) {
+      part2ClusterEntries = [
+        { exam: examP2Primary, clusterIndex: 0, cluster: primaryPart2[0] },
+        { exam: examP2Secondary, clusterIndex: 1, cluster: examP2Secondary.parts.part2[1] },
+      ];
+    } else {
+      part2ClusterEntries = primaryPart2.map((cluster, clusterIndex) => ({
+        exam: examP2Primary,
+        clusterIndex,
+        cluster,
+      }));
+    }
+  } else {
+    part2ClusterEntries = primaryPart2.map((cluster, clusterIndex) => ({
+      exam: examP2Primary,
+      clusterIndex,
+      cluster,
+    }));
+  }
+
+  return assembleFromSelectedParts({
+    subjectId,
+    subjectConfig,
+    examId,
+    assembledCode,
+    examP1,
+    part2ClusterEntries,
+    examP3,
+    examP4,
+  });
+}
+
+/**
+ * Reconstruct 100% identically a previously assembled mock exam from static JSON exams
+ * using the compact assemblyRecipe saved in proctored exam history.
+ */
+export function buildMockExamFromRecipe(exams = [], subjectConfig = null, recipe = null) {
+  if (!recipe || typeof recipe !== 'object') return null;
+  const validExams = (Array.isArray(exams) ? exams : []).filter(isCompleteExam);
+  if (validExams.length === 0) return null;
+
+  const examP1 = findExamByIdentifier(validExams, recipe.part1ExamId);
+  const examP3 = findExamByIdentifier(validExams, recipe.part3ExamId);
+  const examP4 = findExamByIdentifier(validExams, recipe.part4ExamId);
+  if (!examP1 || !examP3 || !examP4) return null;
+
+  const clusterSpecs = Array.isArray(recipe.part2ClusterSpecs) ? recipe.part2ClusterSpecs : [];
+  if (clusterSpecs.length === 0) return null;
+
+  const part2ClusterEntries = [];
+  for (const spec of clusterSpecs) {
+    const sourceExam = findExamByIdentifier(validExams, spec?.examId);
+    const cIdx = Number.isInteger(spec?.clusterIndex) ? spec.clusterIndex : 0;
+    const cluster = sourceExam?.parts?.part2?.[cIdx];
+    if (!sourceExam || !cluster) return null;
+    part2ClusterEntries.push({
+      exam: sourceExam,
+      clusterIndex: cIdx,
+      cluster,
+    });
+  }
+
+  const subjectId = recipe.subjectId || subjectConfig?.id || examP1.subjectId || 'english';
+  const assembledCode =
+    typeof recipe.assembledCode === 'string' && recipe.assembledCode.trim()
+      ? recipe.assembledCode.trim()
+      : `VSAT-${SUBJECT_CODE_MAP[subjectId] || 'VSAT'}-REV`;
+  const examId =
+    typeof recipe.examId === 'string' && recipe.examId.trim()
+      ? recipe.examId.trim()
+      : `proctored-${subjectId}-${assembledCode.toLowerCase()}`;
+
+  return assembleFromSelectedParts({
+    subjectId,
+    subjectConfig,
+    examId,
+    assembledCode,
+    examP1,
+    part2ClusterEntries,
+    examP3,
+    examP4,
+  });
 }

@@ -27,13 +27,16 @@ import {
   loadLifetimeVocabCount,
   loadMockHistory,
   loadPartAccuracy,
+  loadProctoredHistory,
   loadSubjectAccuracy,
   loadTotalStudySeconds,
+  normalizeProctoredSessionEntry,
   saveDailyStudy,
   saveLifetimeExercisesCount,
   saveLifetimePvCount,
   saveLifetimeVocabCount,
   savePartAccuracy,
+  saveProctoredHistory,
   saveTotalStudySeconds,
 } from './stats';
 import { loadWrongIds, saveWrongIds } from './wrongQueue';
@@ -100,10 +103,14 @@ export function collectAllSubjectsFromLocalStorage() {
       darkMode: loadDarkMode(),
     },
     subjects,
+    proctored_mock_history: loadProctoredHistory(),
   };
 }
 
 export function hasAnyLearningData(snapshot) {
+  if (Array.isArray(snapshot?.proctored_mock_history) && snapshot.proctored_mock_history.length > 0) {
+    return true;
+  }
   const subjects = snapshot?.subjects || {};
   return Object.values(subjects).some((subj) => {
     if (!subj || typeof subj !== 'object') return false;
@@ -143,9 +150,13 @@ function mergeMockHistories(cloudList = [], localList = []) {
       ) {
         continue;
       }
-      const key = `${entry.submittedAt || ''}_${entry.score}`;
-      if (!map.has(key)) {
+      const key = entry.id || `${entry.submittedAt || ''}_${entry.score}`;
+      const existing = map.get(key);
+      const hasDetails = Boolean(entry.userAnswers && entry.examId);
+      const existingHasDetails = Boolean(existing?.userAnswers && existing?.examId);
+      if (!existing || (hasDetails && !existingHasDetails)) {
         map.set(key, {
+          ...entry,
           score: Number(entry.score),
           maxScore: Number.isFinite(Number(entry.maxScore)) ? Number(entry.maxScore) : 150,
           submittedAt:
@@ -160,6 +171,25 @@ function mergeMockHistories(cloudList = [], localList = []) {
   return [...map.values()].sort((a, b) =>
     String(a.submittedAt).localeCompare(String(b.submittedAt))
   );
+}
+
+function mergeProctoredHistories(cloudList = [], localList = []) {
+  const map = new Map();
+  const addAll = (list) => {
+    if (!Array.isArray(list)) return;
+    for (const raw of list) {
+      const normalized = normalizeProctoredSessionEntry(raw);
+      if (!normalized) continue;
+      if (!map.has(normalized.id)) {
+        map.set(normalized.id, normalized);
+      }
+    }
+  };
+  addAll(cloudList);
+  addAll(localList);
+  return [...map.values()]
+    .sort((a, b) => String(b.completedAt).localeCompare(String(a.completedAt)))
+    .slice(0, 40);
 }
 
 function mergeAccuracyPair(cloudAcc, localAcc) {
@@ -319,6 +349,10 @@ export function hydrateLocalStorageFromCloud(uid, cloudData = {}) {
     saveDailyTask(s.daily_task || null, sid);
   }
 
+  saveProctoredHistory(
+    Array.isArray(cloudData?.proctored_mock_history) ? cloudData.proctored_mock_history : []
+  );
+
   if (typeof window !== 'undefined' && window.localStorage && uid) {
     try {
       window.localStorage.setItem(CLOUD_OWNER_KEY, uid);
@@ -421,6 +455,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
         darkMode: false,
       },
       subjects: initialSubjects,
+      proctored_mock_history: unownedLocal?.proctored_mock_history || [],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -433,6 +468,9 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   const cloudData = snap.data() || {};
   const profile = resolveProfile(firebaseUser, cloudData.profile, fallbackProfile, cloudData);
   let finalSubjects = cloudData.subjects || {};
+  let finalProctoredHistory = Array.isArray(cloudData.proctored_mock_history)
+    ? cloudData.proctored_mock_history
+    : [];
   let migrated = false;
 
   const hasLegacyPassword = Boolean(
@@ -441,6 +479,10 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
 
   if (unownedLocal) {
     finalSubjects = mergeSnapshots(cloudData.subjects || {}, unownedLocal.subjects || {});
+    finalProctoredHistory = mergeProctoredHistories(
+      finalProctoredHistory,
+      unownedLocal.proctored_mock_history || []
+    );
     migrated = true;
     await setDoc(
       userDocRef,
@@ -450,6 +492,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
           ...(hasLegacyPassword ? { password: deleteField() } : {}),
         },
         subjects: finalSubjects,
+        proctored_mock_history: finalProctoredHistory,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
@@ -480,6 +523,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
       darkMode: false,
     },
     subjects: finalSubjects,
+    proctored_mock_history: finalProctoredHistory,
   };
   hydrateLocalStorageFromCloud(uid, finalDoc);
 
@@ -503,6 +547,7 @@ export async function saveUserCloudData(uid, profile) {
         },
         preferences: snapshot.preferences,
         subjects: snapshot.subjects,
+        proctored_mock_history: snapshot.proctored_mock_history,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }

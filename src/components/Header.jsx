@@ -129,6 +129,7 @@ export default function Header({
   displayName = 'Bạn',
   avatarId = 'cat',
   isVsatInfoOpen = false,
+  isHistoryOpen = false,
   hubSettingsView = null,
   onOpenHubSettings,
   onOpenAccountView,
@@ -742,7 +743,7 @@ export default function Header({
         {/* Left */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-2.5 lg:gap-3">
           {isHubView ? (
-            (hubSettingsView || isVsatInfoOpen) && (
+            (hubSettingsView || isVsatInfoOpen || isHistoryOpen) && (
               <button
                 type="button"
                 data-sound="back"
@@ -783,7 +784,7 @@ export default function Header({
             </button>
           ) : null}
 
-          {((isHubView && !hubSettingsView && !isVsatInfoOpen) || (!isHubView && isSubjectHubView)) && (
+          {((isHubView && !hubSettingsView && !isVsatInfoOpen && !isHistoryOpen) || (!isHubView && isSubjectHubView)) && (
             <button
               type="button"
               onClick={() => {
@@ -813,17 +814,11 @@ export default function Header({
                 : activeSubject?.brandTitle || activeSubject?.name || 'V-SAT'}
             </button>
           )}
-
-          {isHubView && !hubSettingsView && !isVsatInfoOpen && (
-            <span className="hidden shrink-0 whitespace-nowrap text-xs font-semibold italic text-[#FF4B4B] sm:inline xl:text-sm">
-              - JiKhoa With Love -
-            </span>
-          )}
         </div>
 
         {/* Right */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {isHubView && !hubSettingsView && !isVsatInfoOpen && !isStandalone && (
+          {isHubView && !hubSettingsView && !isVsatInfoOpen && !isHistoryOpen && !isStandalone && (
             <button
               type="button"
               data-sound="magic"
@@ -890,7 +885,7 @@ export default function Header({
               className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl btn-3d sm:h-9 sm:w-9 ${
                 isExamLocked
                   ? 'border-2 border-[#E5E5E5] bg-[#F7F7F7] text-[#AFAFAF] opacity-40 cursor-not-allowed'
-                  : isHubView && !hubSettingsView && !isVsatInfoOpen
+                  : isHubView && !hubSettingsView && !isVsatInfoOpen && !isHistoryOpen
                     ? 'btn-3d-blue text-white cursor-pointer'
                     : isHubView
                       ? 'btn-3d-white text-[#1899D6] cursor-pointer'

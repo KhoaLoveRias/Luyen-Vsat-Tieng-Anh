@@ -14,7 +14,7 @@ import { normalizeAiGrade } from '../api/grade-essay.js';
 import { gradeShortAnswer } from '../src/utils/shortAnswerGrader.js';
 import { parseMathSegments } from '../src/utils/mathParser.js';
 import { createEmptyMockAnswers, gradeMockExam, pickFullMockExam } from '../src/utils/mockExam.js';
-import { assembleUniqueMockExam } from '../src/utils/mockExamAssembler.js';
+import { assembleUniqueMockExam, buildMockExamFromRecipe } from '../src/utils/mockExamAssembler.js';
 import { analyzeSubjectMockPerformance } from '../src/utils/examAnalyzer.js';
 import { SUBJECT_MAP } from '../src/config/subjects.js';
 import katex from 'katex';
@@ -1122,12 +1122,18 @@ function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
     const assembled = assembleUniqueMockExam(payload.exams, subjectConfig, { rng });
     assert.ok(assembled, `assembleUniqueMockExam returned null for ${spec.id}`);
     assert.equal(assembled.isAssembledMock, true);
+    assert.ok(assembled.assemblyRecipe, `${spec.id} assembled exam must include assemblyRecipe`);
     assert.equal(assembled.totalQuestions, spec.expectedQuestions, `${spec.id} totalQuestions mismatch`);
     assert.equal(assembled.durationSeconds, spec.expectedDuration, `${spec.id} durationSeconds mismatch`);
     assert.ok(
       assembled.distinctSourceCount >= 4,
       `${spec.id} should combine at least 4 distinct source exams, got ${assembled.distinctSourceCount}`
     );
+
+    // Verify 100% deterministic reconstruction from assemblyRecipe
+    const rebuilt = buildMockExamFromRecipe(payload.exams, subjectConfig, assembled.assemblyRecipe);
+    assert.ok(rebuilt, `buildMockExamFromRecipe returned null for ${spec.id}`);
+    assert.deepEqual(rebuilt, assembled, `${spec.id} rebuilt exam must match assembled exam 100%`);
 
     // Check unique question IDs and sequential numbering 1..N
     const seenIds = new Set();

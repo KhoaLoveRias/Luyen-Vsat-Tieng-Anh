@@ -11,12 +11,9 @@ import {
   Landmark,
   Languages,
   Lock,
-  Maximize2,
   Play,
   ScrollText,
-  ShieldAlert,
   ShieldCheck,
-  Shuffle,
   X,
 } from 'lucide-react';
 import { getSubjectMockDurationMinutes } from '../config/subjects';
@@ -172,7 +169,6 @@ export default function MockExamSetupModal({
                 const orderIdx = selectedOrder.indexOf(subject.id);
                 const isSelected = orderIdx !== -1;
                 const mins = getSubjectMockDurationMinutes(subject);
-                const examCount = examDataBySubject?.[subject.id]?.exams?.length || 0;
                 const iconCls =
                   SUBJECT_ICON_COLORS[subject.id] ||
                   'bg-blue-50 text-blue-600 border-blue-100';
@@ -234,9 +230,7 @@ export default function MockExamSetupModal({
                           {subject.name}
                         </p>
                         <p className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
-                          {available
-                            ? `${mins} phút · ${examCount} đề nguồn`
-                            : 'Sắp mở khóa'}
+                          {available ? `${mins} phút` : 'Sắp mở khóa'}
                         </p>
                       </div>
                     </div>
@@ -292,34 +286,6 @@ export default function MockExamSetupModal({
                 ))}
               </div>
             )}
-          </div>
-
-          {/* Concise Exam Rules */}
-          <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 dark:border-slate-800 dark:bg-slate-800/40">
-            <p className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100">
-              <ShieldAlert className="h-4 w-4 text-rose-600 dark:text-rose-400" strokeWidth={2.2} />
-              Quy chế phòng thi thử thực chiến
-            </p>
-            <ul className="mt-2 grid grid-cols-1 gap-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:grid-cols-2">
-              <li className="flex items-start gap-2">
-                <Maximize2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-                <span>Bắt buộc toàn màn hình (Fullscreen) suốt thời gian làm bài.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />
-                <span>
-                  Không chuyển tab/rời cửa sổ — vi phạm <strong className="font-bold text-rose-600 dark:text-rose-400">2 lần</strong> hủy toàn bộ kết quả.
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-600 dark:text-slate-400" />
-                <span>Không thể tự ý thoát giữa giờ — chỉ nộp bài mới kết thúc môn thi.</span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Shuffle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" />
-                <span>Đề thi được ghép ngẫu nhiên độc lập 4 phần tạo mã đề độc nhất.</span>
-              </li>
-            </ul>
           </div>
         </div>
 
