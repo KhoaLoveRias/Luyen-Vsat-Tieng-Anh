@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { CheckCircle2, Clock, Lock, Trophy, X } from 'lucide-react';
+import { Lock, Trophy, X } from 'lucide-react';
 import {
   STREAK_TIERS,
   STREAK_UNLOCK_DAYS,
@@ -396,20 +396,15 @@ export default function StreakDiamondBadge({ streakData = null, now = new Date()
             }
           }}
         >
-          <div className="animate-modal-pop-in w-full max-w-lg rounded-t-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-2xl">
+          <div className="animate-modal-pop-in w-full max-w-md rounded-t-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900 sm:rounded-2xl">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3.5 dark:border-slate-800 sm:px-5">
-              <div>
-                <h2
-                  id="streak-modal-title"
-                  className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base"
-                >
-                  Kim cương Streak học tập
-                </h2>
-                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                  Tính theo ngày lịch Việt Nam (UTC+7)
-                </p>
-              </div>
+            <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-slate-800">
+              <h2
+                id="streak-modal-title"
+                className="text-sm font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-base"
+              >
+                Kim cương Streak
+              </h2>
               <button
                 type="button"
                 data-sound="back"
@@ -421,46 +416,46 @@ export default function StreakDiamondBadge({ streakData = null, now = new Date()
               </button>
             </div>
 
-            <div className="max-h-[82vh] overflow-y-auto p-4 space-y-4 sm:p-5">
+            <div className="p-4 space-y-3.5">
               {/* Hero Summary */}
-              <div className="flex items-center gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-slate-800 dark:bg-slate-800/50">
                 <div
-                  className={`flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900 ${
+                  className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900 ${
                     activeVariant === 'prismatic' ? 'streak-prismatic-sheen' : ''
                   }`}
                 >
-                  <DiamondVectorIcon variant={activeVariant} size={58} />
+                  <DiamondVectorIcon variant={activeVariant} size={46} />
                 </div>
 
                 <div className="min-w-0 flex-1">
                   {status.isUnlocked ? (
                     <span
-                      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                      className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold ${
                         TIER_PILL_ACCENTS[status.tier.id] || TIER_PILL_ACCENTS.ice
                       }`}
                     >
                       Cấp {status.tier.level} · {status.tier.name}
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
                       <Lock className="h-3 w-3" strokeWidth={2.2} />
-                      <span>Chưa mở khóa (mốc {STREAK_UNLOCK_DAYS} ngày)</span>
+                      <span>Mốc mở khóa: {STREAK_UNLOCK_DAYS} ngày</span>
                     </span>
                   )}
 
-                  <div className="mt-1.5 flex items-baseline gap-2">
+                  <div className="mt-1 flex items-baseline gap-1.5">
                     <span className="text-2xl font-bold tabular-nums tracking-tight text-slate-900 dark:text-slate-100 sm:text-3xl">
                       {status.effectiveStreak}
                     </span>
                     <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 sm:text-sm">
-                      ngày liên tiếp
+                      ngày
                     </span>
                   </div>
 
-                  <p className="mt-1 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                  <p className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                     <Trophy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" strokeWidth={2.2} />
                     <span>
-                      Kỷ lục cao nhất:{' '}
+                      Kỷ lục:{' '}
                       <strong className="font-bold tabular-nums text-slate-800 dark:text-slate-200">
                         {status.bestStreak} ngày
                       </strong>
@@ -469,40 +464,13 @@ export default function StreakDiamondBadge({ streakData = null, now = new Date()
                 </div>
               </div>
 
-              {/* Today Status */}
-              <div
-                className={`flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium leading-relaxed ${
-                  status.isActiveToday
-                    ? 'border-emerald-200 bg-emerald-50/80 text-emerald-800 dark:border-emerald-800/70 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-blue-200 bg-blue-50/70 text-blue-800 dark:border-blue-800/70 dark:bg-blue-950/40 dark:text-blue-300'
-                }`}
-              >
-                {status.isActiveToday ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={2.2} />
-                ) : (
-                  <Clock className="mt-0.5 h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.2} />
-                )}
-                <div>
-                  <p className="font-semibold">
-                    {status.isActiveToday
-                      ? 'Đã giữ chuỗi hôm nay'
-                      : 'Hoàn thành 1 bài Tự luyện hoặc Thi thử để giữ chuỗi'}
-                  </p>
-                  {!status.isUnlocked && (
-                    <p className="mt-0.5 text-[11px] opacity-90">
-                      Còn <strong className="tabular-nums">{status.daysToUnlock}</strong> ngày nữa để mở khóa Kim cương Streak (mốc {STREAK_UNLOCK_DAYS} ngày).
-                    </p>
-                  )}
-                </div>
-              </div>
-
               {/* Progress to Next Tier */}
-              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
+              <div className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     {status.nextTier
                       ? `Tiến độ tới ${status.nextTier.name}`
-                      : 'Đã mở khóa cấp bậc Kim cương tối đa'}
+                      : 'Đã đạt cấp tối đa'}
                   </span>
                   <span className="font-bold tabular-nums text-blue-600 dark:text-blue-400">
                     {status.nextTier
@@ -519,48 +487,39 @@ export default function StreakDiamondBadge({ streakData = null, now = new Date()
               </div>
 
               {/* 5 Evolution Tiers */}
-              <div>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  5 mốc tiến hóa Kim cương
-                </h3>
-                <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                  {STREAK_TIERS.map((tierItem) => {
-                    const isTierUnlocked = status.effectiveStreak >= tierItem.minDays;
-                    const isCurrentTier = status.tier?.id === tierItem.id;
-                    return (
-                      <div
-                        key={tierItem.id}
-                        className={`relative flex flex-col items-center rounded-xl border p-2 text-center transition-colors ${
-                          isCurrentTier
-                            ? 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-500/30 dark:border-blue-500 dark:bg-blue-950/50'
-                            : isTierUnlocked
-                              ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70'
-                              : 'border-slate-200/80 bg-slate-50/70 opacity-55 dark:border-slate-800 dark:bg-slate-900/50'
-                        }`}
-                      >
-                        <div className="relative flex h-9 w-9 items-center justify-center">
-                          <DiamondVectorIcon variant={tierItem.id} size={30} />
-                          {!isTierUnlocked && (
-                            <span className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
-                              <Lock className="h-2.5 w-2.5" strokeWidth={2.4} />
-                            </span>
-                          )}
-                        </div>
-                        <span className="mt-1 text-[10px] font-bold tabular-nums text-slate-800 dark:text-slate-200 sm:text-[11px]">
-                          {tierItem.minDays}n
-                        </span>
-                        <span className="mt-0.5 line-clamp-1 text-[9px] font-medium text-slate-500 dark:text-slate-400 sm:text-[10px]">
-                          {tierItem.shortLabel}
-                        </span>
+              <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                {STREAK_TIERS.map((tierItem) => {
+                  const isTierUnlocked = status.effectiveStreak >= tierItem.minDays;
+                  const isCurrentTier = status.tier?.id === tierItem.id;
+                  return (
+                    <div
+                      key={tierItem.id}
+                      className={`relative flex flex-col items-center rounded-xl border p-2 text-center transition-colors ${
+                        isCurrentTier
+                          ? 'border-blue-500 bg-blue-50/70 ring-1 ring-blue-500/30 dark:border-blue-500 dark:bg-blue-950/50'
+                          : isTierUnlocked
+                            ? 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70'
+                            : 'border-slate-200/80 bg-slate-50/70 opacity-55 dark:border-slate-800 dark:bg-slate-900/50'
+                      }`}
+                    >
+                      <div className="relative flex h-8 w-8 items-center justify-center">
+                        <DiamondVectorIcon variant={tierItem.id} size={28} />
+                        {!isTierUnlocked && (
+                          <span className="absolute -bottom-0.5 -right-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                            <Lock className="h-2 w-2" strokeWidth={2.4} />
+                          </span>
+                        )}
                       </div>
-                    );
-                  })}
-                </div>
+                      <span className="mt-1 text-[10px] font-bold tabular-nums text-slate-800 dark:text-slate-200 sm:text-[11px]">
+                        {tierItem.minDays}n
+                      </span>
+                      <span className="mt-0.5 line-clamp-1 text-[9px] font-medium text-slate-500 dark:text-slate-400 sm:text-[10px]">
+                        {tierItem.shortLabel}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
-
-              <p className="text-[11px] font-medium leading-relaxed text-slate-500 dark:text-slate-400">
-                Mỗi ngày hoàn thành ít nhất 1 bài Tự luyện (mọi môn) hoặc 1 phiên Thi thử V-SAT hợp lệ sẽ cộng 1 ngày streak. Phiên thi thử bị hủy do vi phạm quy chế không được tính.
-              </p>
             </div>
           </div>
         </div>

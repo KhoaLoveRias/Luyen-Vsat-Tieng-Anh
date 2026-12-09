@@ -45,6 +45,7 @@ import {
 } from '../src/utils/streak.js';
 import {
   CUTOFF_YEARS,
+  DEFAULT_SCALE_LABEL,
   VSAT_UNIVERSITY_CUTOFFS,
   filterAndSortUniversityMajors,
   getMajorTrend,
@@ -52,6 +53,19 @@ import {
   getUniversityCutoffByCode,
   stripVietnameseAccents,
 } from '../src/data/vsatUniversityCutoffs.js';
+import {
+  extractVsatUniversityCodesFromView,
+  validateUniversityCutoffs,
+  verifyNoMajorSliceLimit,
+} from './validate-cutoffs.mjs';
+import {
+  MAJOR_GROUPS,
+  VALID_MAJOR_GROUP_IDS,
+  getMajorGroupId,
+  getMajorGroupInfo,
+  getUniversityMajorGroups,
+  groupMajorsByCategory,
+} from '../src/utils/majorGroups.js';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 
@@ -1641,32 +1655,26 @@ function testStudyStreakSystem() {
 }
 
 function testUniversityCutoffsDataAndFiltering() {
-  const expectedCodes = [
-    'HUB',
-    'CTU',
-    'UFM',
-    'UEH',
-    'SGU',
-    'OU',
-    'HCMUTE',
-    'UEF',
-    'VLU',
-    'HUIT',
-    'TVU',
-    'DThU',
-    'HVNH',
-    'TNU',
-    'DTU',
-    'UED',
-  ];
+  const expectedCodes = extractVsatUniversityCodesFromView();
+  assert.equal(expectedCodes.length, 16);
   assert.equal(Object.keys(VSAT_UNIVERSITY_CUTOFFS).length, 16);
+
+  const report = validateUniversityCutoffs(VSAT_UNIVERSITY_CUTOFFS, { expectedCodes });
+  assert.equal(
+    report.valid,
+    true,
+    `Cutoff validation failed: ${JSON.stringify(report.errors, null, 2)}`
+  );
+  assert.equal(report.errors.length, 0);
 
   for (const code of expectedCodes) {
     const entry = getUniversityCutoffByCode(code);
     assert.ok(entry, `Missing university cutoff entry for ${code}`);
     assert.deepEqual(entry.years, CUTOFF_YEARS);
-    assert.ok(typeof entry.scaleNote === 'string' && entry.scaleNote.length > 10, `${code} missing scaleNote`);
-    assert.ok(Array.isArray(entry.majors) && entry.majors.length >= 8, `${code} should have >= 8 majors`);
+    assert.equal(entry.scaleLabel, DEFAULT_SCALE_LABEL);
+    assert.ok(typeof entry.methodNote === 'string' && entry.methodNote.length >= 20, `${code} missing methodNote`);
+    assert.ok(Array.isArray(entry.sources) && entry.sources.length >= 1, `${code} missing sources`);
+    assert.ok(Array.isArray(entry.majors) && entry.majors.length >= 9, `${code} should have >= 9 majors`);
     for (const major of entry.majors) {
       assert.ok(/^\d{7}$/.test(major.code), `${code} invalid major code ${major.code}`);
       assert.ok(typeof major.name === 'string' && major.name.trim().length > 0);
@@ -1674,8 +1682,8 @@ function testUniversityCutoffsDataAndFiltering() {
       for (const y of CUTOFF_YEARS) {
         const score = major.scores?.[y];
         assert.ok(
-          score === null || (typeof score === 'number' && Number.isFinite(score) && score > 0),
-          `${code} ${major.code} invalid score for ${y}: ${score}`
+          score === null || (typeof score === 'number' && Number.isFinite(score) && score >= 10 && score <= 30),
+          `${code} ${major.code} invalid 30-point score for ${y}: ${score}`
         );
       }
     }
@@ -1687,27 +1695,84 @@ function testUniversityCutoffsDataAndFiltering() {
   const itMatches = filterAndSortUniversityMajors(ctuMajors, { query: 'cong nghe thong tin' });
   assert.ok(itMatches.some((m) => m.code === '7480201'));
 
-  const codeMatches = filterAndSortUniversityMajors(ctuMajors, { query: '7480103' });
+  const codeMatches = filterAndSortUniversityMajors(ctuMajors, { query: '7340120' });
   assert.equal(codeMatches.length, 1);
-  assert.equal(codeMatches[0].code, '7480103');
+  assert.equal(codeMatches[0].code, '7340120');
 
-  // Verify combination filter + sort order with null values pushed last
+  // Verify combination filter + sort order with 30-point scores & null values pushed last
   const combos = getUniversityCombinations(ctuMajors);
-  assert.ok(combos.includes('Toán - Lý - Anh'));
+  assert.ok(combos.includes('A00'));
   const sortedDesc = filterAndSortUniversityMajors(ctuMajors, {
-    combination: 'Toán - Lý - Anh',
+    combination: 'A00',
     sortBy: 'score-desc',
   });
   assert.ok(sortedDesc.length >= 2);
+  const getEffectiveLatest = (m) => m.scores?.[2026] ?? m.scores?.[2025] ?? m.scores?.[2024] ?? null;
   for (let i = 1; i < sortedDesc.length; i += 1) {
-    assert.ok(sortedDesc[i - 1].scores[2026] >= sortedDesc[i].scores[2026]);
+    const prev = getEffectiveLatest(sortedDesc[i - 1]);
+    const curr = getEffectiveLatest(sortedDesc[i]);
+    if (prev !== null && curr !== null) {
+      assert.ok(prev >= curr, `Expected ${prev} >= ${curr}`);
+    }
   }
+
+  // Verify MOET major group classification, fallback rules, filtering, and zero-slice modal
+  assert.equal(MAJOR_GROUPS.length, 12);
+  assert.equal(getMajorGroupId({ code: '7140209' }), 'su-pham');
+  assert.equal(getMajorGroupId({ code: '7480201' }), 'cntt');
+  assert.equal(getMajorGroupId({ code: '7340120' }), 'kinh-te');
+  assert.equal(getMajorGroupId({ code: '7310101' }), 'kinh-te');
+  assert.equal(getMajorGroupId({ code: '7310401' }), 'luat-xh');
+  assert.equal(getMajorGroupId({ code: '7510303' }), 'ky-thuat');
+  assert.equal(getMajorGroupId({ code: '7580101' }), 'kien-truc');
+  assert.equal(getMajorGroupId({ code: '7380107' }), 'luat-xh');
+  assert.equal(getMajorGroupId({ code: '7220201' }), 'ngon-ngu');
+  assert.equal(getMajorGroupId({ code: '7720101' }), 'y-duoc');
+  assert.equal(getMajorGroupId({ code: '7620109' }), 'nong-sinh');
+  assert.equal(getMajorGroupId({ code: '7810103' }), 'du-lich');
+  assert.equal(getMajorGroupId({ code: '7210403' }), 'nghe-thuat');
+  assert.equal(getMajorGroupId({ code: '7460101' }), 'khac');
+  assert.equal(getMajorGroupId({ code: '7510605' }), 'kinh-te');
+  assert.equal(getMajorGroupId({ code: '7460108' }), 'cntt');
+  assert.equal(getMajorGroupId({ code: '7310630' }), 'ngon-ngu');
+  assert.equal(getMajorGroupId({ code: '7440102', group: 'khac' }), 'khac');
+  assert.equal(getMajorGroupInfo('cntt').shortLabel, 'CNTT');
+
+  // Verify multi-disciplinary universities exceed 10 majors and all majors resolve to valid groups
+  assert.ok(ctuMajors.length > 40, `Expected CTU > 40 majors, got ${ctuMajors.length}`);
+  assert.ok(getUniversityCutoffByCode('SGU').majors.length > 30);
+  assert.ok(getUniversityCutoffByCode('HCMUTE').majors.length > 30);
+  assert.ok(getUniversityCutoffByCode('UEH').majors.length > 30);
+  assert.ok(getUniversityCutoffByCode('VLU').majors.length > 45);
+  for (const code of expectedCodes) {
+    const entry = getUniversityCutoffByCode(code);
+    for (const major of entry.majors) {
+      assert.ok(VALID_MAJOR_GROUP_IDS.has(getMajorGroupId(major)), `${code} ${major.code} invalid group`);
+    }
+    const uniGroups = getUniversityMajorGroups(entry.majors);
+    assert.ok(uniGroups.length >= 1);
+    assert.ok(uniGroups.every((g) => g.count > 0));
+  }
+
+  const ctuPedagogy = filterAndSortUniversityMajors(ctuMajors, { group: 'su-pham' });
+  assert.ok(ctuPedagogy.length >= 15);
+  assert.ok(ctuPedagogy.every((m) => getMajorGroupId(m) === 'su-pham'));
+  const ctuGroupSearch = filterAndSortUniversityMajors(ctuMajors, { query: 'su pham' });
+  assert.ok(ctuGroupSearch.length >= 15);
+  const ctuCnttSearch = filterAndSortUniversityMajors(ctuMajors, { query: 'cntt' });
+  assert.ok(ctuCnttSearch.some((m) => m.code === '7480201'));
+  const groupedCtu = groupMajorsByCategory(ctuMajors);
+  assert.equal(
+    groupedCtu.reduce((acc, g) => acc + g.majors.length, 0),
+    ctuMajors.length
+  );
+  assert.equal(verifyNoMajorSliceLimit(), true, 'UniversityCutoffModal.jsx must not contain .slice()');
 
   const withNullSort = filterAndSortUniversityMajors(
     [
-      { code: '1', name: 'A', combinations: ['X'], scores: { 2024: null, 2025: null, 2026: null } },
-      { code: '2', name: 'B', combinations: ['X'], scores: { 2024: 300, 2025: 310, 2026: 320 } },
-      { code: '3', name: 'C', combinations: ['X'], scores: { 2024: 330, 2025: 340, 2026: 350 } },
+      { code: '1', name: 'A', combinations: ['A00'], scores: { 2024: null, 2025: null, 2026: null } },
+      { code: '2', name: 'B', combinations: ['A00'], scores: { 2024: 24.5, 2025: 22.8, 2026: 23.1 } },
+      { code: '3', name: 'C', combinations: ['A00'], scores: { 2024: 26.2, 2025: 25.4, 2026: 25.9 } },
     ],
     { sortBy: 'score-asc' }
   );
@@ -1716,20 +1781,105 @@ function testUniversityCutoffsDataAndFiltering() {
     ['2', '3', '1']
   );
 
-  // Verify trend computation
-  assert.deepEqual(getMajorTrend({ 2024: 340, 2025: 348, 2026: 354 }), {
+  // Verify trend computation on 30-point scale (including trailing null like UEH 2026)
+  assert.deepEqual(getMajorTrend({ 2024: 26.36, 2025: 23.6, 2026: 24.53 }), {
     latestYear: 2026,
-    latestScore: 354,
+    latestScore: 24.53,
     prevYear: 2025,
-    prevScore: 348,
-    delta: 6,
+    prevScore: 23.6,
+    delta: 0.93,
     direction: 'up',
   });
-  assert.equal(getMajorTrend({ 2024: 300, 2025: 295, 2026: 290 }).direction, 'down');
-  assert.equal(getMajorTrend({ 2024: 300, 2025: 300, 2026: 300 }).direction, 'same');
-  assert.equal(getMajorTrend({ 2024: null, 2025: null, 2026: 310 }).direction, 'none');
+  assert.deepEqual(getMajorTrend({ 2024: 27.1, 2025: 27.7, 2026: null }), {
+    latestYear: 2025,
+    latestScore: 27.7,
+    prevYear: 2024,
+    prevScore: 27.1,
+    delta: 0.6,
+    direction: 'up',
+  });
+  assert.equal(getMajorTrend({ 2024: 26.8, 2025: 26.5, 2026: null }).direction, 'down');
+  assert.equal(getMajorTrend({ 2024: 15, 2025: 15, 2026: 15 }).direction, 'same');
+  assert.equal(getMajorTrend({ 2024: null, 2025: null, 2026: 25.48 }).direction, 'none');
 
-  console.log('PASS Test 15: 16/16 V-SAT university cutoffs (2024–2026), accent-insensitive search, sort & trend verified');
+  // Negative tests: validator MUST catch 450/40-scale scores, <10 scores, bad/missing sources & fake interpolation
+  const makeSyntheticEntry = (majors, overrides = {}) => ({
+    FAKE: {
+      code: 'FAKE',
+      scaleLabel: DEFAULT_SCALE_LABEL,
+      methodNote: 'Phương thức xét tuyển chuẩn thang điểm 30 đối chiếu kiểm thử.',
+      sources: [{ label: 'Nguồn kiểm thử', url: 'https://example.edu.vn/tuyensinh' }],
+      years: CUTOFF_YEARS,
+      majors,
+      ...overrides,
+    },
+  });
+
+  const baseMajors = Array.from({ length: 8 }, (_, idx) => ({
+    code: `734010${idx}`,
+    name: `Ngành ${idx}`,
+    combinations: ['A00'],
+    scores: { 2024: 20 + idx * 0.25, 2025: 20.5 + idx * 0.25, 2026: 21 + idx * 0.25 },
+  }));
+
+  // 1. Constant-step interpolation (+0.5 every year across all 8 majors)
+  const interpReport = validateUniversityCutoffs(makeSyntheticEntry(baseMajors), { expectedCodes: ['FAKE'] });
+  assert.equal(interpReport.valid, false);
+  assert.ok(interpReport.errors.some((e) => e.rule === 'CONSTANT_STEP_INTERPOLATION'));
+
+  // 2. Artificial monotonic +5/+6 fake rise (even on 30-point scale e.g. +1.0 / +1.2)
+  const monoMajors = Array.from({ length: 8 }, (_, idx) => ({
+    code: `734020${idx}`,
+    name: `Ngành mono ${idx}`,
+    combinations: ['A00'],
+    scores: {
+      2024: 18 + idx * 0.3,
+      2025: 19.2 + idx * 0.3 + (idx % 2 === 0 ? 0.1 : 0),
+      2026: 20.5 + idx * 0.3,
+    },
+  }));
+  const monoReport = validateUniversityCutoffs(makeSyntheticEntry(monoMajors), { expectedCodes: ['FAKE'] });
+  assert.equal(monoReport.valid, false);
+  assert.ok(monoReport.errors.some((e) => e.rule === 'ARTIFICIAL_UNIFORM_RISE'));
+
+  // 3. 450-scale, 40-scale, <10 scores, and proxy/non-https sources
+  const badScoresAndSources = makeSyntheticEntry(
+    [
+      { code: '7340301', name: 'A', combinations: ['A00'], scores: { 2024: 345, 2025: 25, 2026: 24 } },
+      { code: '7340302', name: 'B', combinations: ['A00'], scores: { 2024: 34.5, 2025: 25, 2026: 24 } },
+      { code: '7340303', name: 'C', combinations: ['A00'], scores: { 2024: 8.5, 2025: 22, 2026: 21 } },
+      { code: '7340304', name: 'D', combinations: ['A00'], scores: { 2024: 24, 2025: 22, 2026: 23 } },
+      { code: '7340305', name: 'E', combinations: ['A00'], scores: { 2024: 24, 2025: 22, 2026: 23 } },
+      { code: '7340306', name: 'F', combinations: ['A00'], scores: { 2024: 24, 2025: 22, 2026: 23 } },
+      { code: '7340307', name: 'G', combinations: ['A00'], scores: { 2024: 24, 2025: 22, 2026: 23 } },
+      { code: '7340308', name: 'H', combinations: ['A00'], scores: { 2024: 24, 2025: 22, 2026: 23 } },
+    ],
+    {
+      sources: [
+        { label: 'Http', url: 'http://example.edu.vn' },
+        { label: 'Redirect', url: 'https://vertexaisearch.cloud.google.com/grounding-api-redirect/abc' },
+      ],
+    }
+  );
+  const badReport = validateUniversityCutoffs(badScoresAndSources, { expectedCodes: ['FAKE'] });
+  assert.equal(badReport.valid, false);
+  const badRules = new Set(badReport.errors.map((e) => e.rule));
+  assert.ok(badRules.has('SCORE_OUT_OF_30_SCALE'));
+  assert.ok(badRules.has('INVALID_SOURCE_URL'));
+  assert.ok(badRules.has('PROXY_SOURCE_URL'));
+
+  const badGroupEntry = makeSyntheticEntry(
+    baseMajors.map((m, i) => ({
+      ...m,
+      group: i === 0 ? 'non-existent-group' : 'kinh-te',
+      scores: { 2024: 20 + i * 0.2, 2025: 22 - i * 0.1, 2026: 21 + i * 0.15 },
+    }))
+  );
+  const badGroupReport = validateUniversityCutoffs(badGroupEntry, { expectedCodes: ['FAKE'] });
+  assert.equal(badGroupReport.valid, false);
+  assert.ok(badGroupReport.errors.some((e) => e.rule === 'INVALID_MAJOR_GROUP'));
+
+  console.log('PASS Test 15: 16/16 V-SAT university cutoffs (full catalogs, major groups, 30-point scale, 2024–2026) verified');
 }
 
 async function main() {
