@@ -45,6 +45,47 @@ import { loadWrongIds, saveWrongIds } from './wrongQueue';
 export const CLOUD_OWNER_KEY = 'vsat_cloud_owner_uid';
 
 const pendingLegacyAssistantCleanupUids = new Set();
+const lastOnlinePresenceWriteByUid = new Map();
+const PRESENCE_DEDUPE_MS = 15_000;
+
+export async function updateUserPresence(
+  uid,
+  { isOnline = true, email = '', displayName = '', force = false } = {}
+) {
+  if (!uid || !isFirebaseConfigured) return false;
+
+  const nowMs = Date.now();
+  if (isOnline === true && !force) {
+    const lastTs = lastOnlinePresenceWriteByUid.get(uid) || 0;
+    if (nowMs - lastTs < PRESENCE_DEDUPE_MS) {
+      return true;
+    }
+  }
+
+  const payload = {
+    isOnline: Boolean(isOnline),
+    lastActiveAt: nowMs,
+    ...(email ? { email: String(email).trim() } : {}),
+    ...(displayName ? { displayName: String(displayName).trim() } : {}),
+  };
+
+  try {
+    await setDoc(doc(firestoreDb, 'users', uid), payload, { merge: true });
+    if (isOnline) {
+      lastOnlinePresenceWriteByUid.set(uid, nowMs);
+    } else {
+      lastOnlinePresenceWriteByUid.delete(uid);
+    }
+    return true;
+  } catch (err) {
+    console.debug('[Presence] Failed to update user presence:', err?.message);
+    return false;
+  }
+}
+
+export async function markUserOffline(uid) {
+  return updateUserPresence(uid, { isOnline: false, force: true });
+}
 
 function hasLegacyAssistantPreference(preferences) {
   return Boolean(preferences && preferences.seonghyeonEnabled !== undefined);
@@ -450,12 +491,17 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
   const snap = await getDoc(userDocRef);
 
   if (!snap.exists()) {
+    const nowMs = Date.now();
     const profile = resolveProfile(firebaseUser, {}, fallbackProfile);
     const initialSubjects = unownedLocal
       ? unownedLocal.subjects
       : mergeSnapshots({}, {});
     const initialDoc = {
       profile,
+      email: firebaseUser?.email || '',
+      displayName: profile.displayName,
+      isOnline: true,
+      lastActiveAt: nowMs,
       preferences: unownedLocal?.preferences || {
         soundEnabled: true,
         assistantEnabled: true,
@@ -468,6 +514,7 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
     };
 
     await setDoc(userDocRef, initialDoc, { merge: true });
+    lastOnlinePresenceWriteByUid.set(uid, nowMs);
     hydrateLocalStorageFromCloud(uid, initialDoc);
     return { profile, migrated: Boolean(unownedLocal) };
   }
@@ -501,6 +548,15 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
     !cloudData.profile?.avatar ||
     hasLegacyPassword;
 
+  const nowMs = Date.now();
+  const presencePatch = {
+    email: firebaseUser?.email || cloudData.email || '',
+    displayName: profile.displayName,
+    isOnline: true,
+    lastActiveAt: nowMs,
+    ...(!cloudData.createdAt ? { createdAt: new Date().toISOString() } : {}),
+  };
+
   if (unownedLocal) {
     finalSubjects = mergeSnapshots(cloudData.subjects || {}, unownedLocal.subjects || {});
     finalProctoredHistory = mergeProctoredHistories(
@@ -523,12 +579,14 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
               },
             }
           : {}),
+        ...presencePatch,
         subjects: finalSubjects,
         proctored_mock_history: finalProctoredHistory,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
     );
+    lastOnlinePresenceWriteByUid.set(uid, nowMs);
     if (hasLegacyAssistantPref) {
       pendingLegacyAssistantCleanupUids.delete(uid);
     }
@@ -552,13 +610,18 @@ export async function loadAndMigrateUserCloudData(firebaseUser, fallbackProfile 
               },
             }
           : {}),
+        ...presencePatch,
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
     );
+    lastOnlinePresenceWriteByUid.set(uid, nowMs);
     if (hasLegacyAssistantPref) {
       pendingLegacyAssistantCleanupUids.delete(uid);
     }
+  } else {
+    await setDoc(userDocRef, presencePatch, { merge: true });
+    lastOnlinePresenceWriteByUid.set(uid, nowMs);
   }
 
   const finalDoc = {

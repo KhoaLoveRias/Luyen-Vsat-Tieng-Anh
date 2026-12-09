@@ -15,7 +15,9 @@ import { DEFAULT_AVATAR_ID } from './config/avatars';
 import {
   clearAllVsatLocalStorage,
   loadAndMigrateUserCloudData,
+  markUserOffline,
   saveUserCloudData,
+  updateUserPresence,
 } from './utils/cloudSync';
 import {
   DEFAULT_SUBJECT_ID,
@@ -598,6 +600,61 @@ export default function App() {
     }, 60000);
     return () => window.clearInterval(timer);
   }, [userLicense]);
+
+  // Lightweight online presence heartbeat (every 2.5 minutes, only when tab is visible)
+  useEffect(() => {
+    if (!user?.uid || !isFirebaseConfigured) {
+      return undefined;
+    }
+
+    const HEARTBEAT_INTERVAL_MS = 150_000;
+    const VISIBILITY_MIN_GAP_MS = 30_000;
+    let lastBeatMs = 0;
+
+    const sendHeartbeat = (force = false) => {
+      if (
+        !force &&
+        typeof document !== 'undefined' &&
+        document.visibilityState !== 'visible'
+      ) {
+        return;
+      }
+      const now = Date.now();
+      if (!force && now - lastBeatMs < VISIBILITY_MIN_GAP_MS) {
+        return;
+      }
+      lastBeatMs = now;
+      updateUserPresence(user.uid, {
+        isOnline: true,
+        email: user.email || '',
+        displayName: userProfileRef.current?.displayName || user.displayName || '',
+      });
+    };
+
+    sendHeartbeat(true);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        sendHeartbeat(false);
+      }
+    };
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilityChange);
+    }
+    const timer = window.setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        sendHeartbeat(false);
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+
+    return () => {
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+      window.clearInterval(timer);
+    };
+  }, [user?.uid, user?.email, user?.displayName]);
 
   useEffect(() => {
     return () => {
@@ -2201,8 +2258,11 @@ export default function App() {
       syncTimerRef.current = null;
     }
 
-    if (userRef.current && isHydratedRef.current) {
-      await saveUserCloudData(userRef.current.uid, userProfileRef.current);
+    if (userRef.current?.uid) {
+      if (isHydratedRef.current) {
+        await saveUserCloudData(userRef.current.uid, userProfileRef.current);
+      }
+      await markUserOffline(userRef.current.uid);
     }
 
     try {

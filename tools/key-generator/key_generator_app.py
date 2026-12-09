@@ -9,11 +9,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import secrets
 import sys
 import threading
 import webbrowser
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,6 +31,7 @@ PLANS: dict[str, dict[str, Any]] = {
         "durationDays": 30,
         "isLifetime": False,
         "display": "1 tháng (30 ngày)",
+        "defaultPrice": 32000,
     },
     "3m": {
         "plan": "3m",
@@ -37,6 +39,7 @@ PLANS: dict[str, dict[str, Any]] = {
         "durationDays": 90,
         "isLifetime": False,
         "display": "3 tháng (90 ngày)",
+        "defaultPrice": 69000,
     },
     "1y": {
         "plan": "1y",
@@ -44,6 +47,7 @@ PLANS: dict[str, dict[str, Any]] = {
         "durationDays": 365,
         "isLifetime": False,
         "display": "1 năm (365 ngày)",
+        "defaultPrice": 99000,
     },
     "lifetime": {
         "plan": "lifetime",
@@ -51,13 +55,65 @@ PLANS: dict[str, dict[str, Any]] = {
         "durationDays": None,
         "isLifetime": True,
         "display": "Vĩnh viễn",
+        "defaultPrice": 199000,
     },
 }
 
 DEFAULT_SERVICE_ACCOUNT = Path(__file__).resolve().parent / "serviceAccountKey.json"
 COLLECTION_NAME = "license_keys"
+REVENUE_COLLECTION = "revenue_transactions"
+VN_TZ = timezone(timedelta(hours=7))
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8765
+
+
+def get_vn_date_keys(dt: datetime | None = None) -> tuple[str, str, str]:
+    """Trả về (dateKey YYYY-MM-DD, monthKey YYYY-MM, display DD/MM/YYYY HH:MM) theo UTC+7."""
+    current = dt or datetime.now(VN_TZ)
+    if current.tzinfo is None:
+        current = current.replace(tzinfo=timezone.utc)
+    vn_dt = current.astimezone(VN_TZ)
+    return (
+        vn_dt.strftime("%Y-%m-%d"),
+        vn_dt.strftime("%Y-%m"),
+        vn_dt.strftime("%d/%m/%Y %H:%M"),
+    )
+
+
+def parse_positive_vnd(raw: Any) -> int | None:
+    """Phân tích số tiền VNĐ nguyên dương; trả về None nếu rỗng, <= 0 hoặc sai định dạng."""
+    if raw is None or isinstance(raw, bool):
+        return None
+    if isinstance(raw, int):
+        return raw if raw > 0 else None
+    if isinstance(raw, float):
+        if raw > 0 and raw.is_integer():
+            return int(raw)
+        return None
+    if isinstance(raw, str):
+        text = raw.strip()
+        if not text:
+            return None
+        text = re.sub(r"(?i)(vnđ|vnd|đ)$", "", text).strip()
+        text = re.sub(r"[\s_]+", "", text)
+        if not text:
+            return None
+        if "." in text or "," in text:
+            if not re.fullmatch(r"\d+(?:[.,]\d{3})+", text):
+                return None
+            digits = re.sub(r"[.,]", "", text)
+        else:
+            if not text.isdigit():
+                return None
+            digits = text
+        val = int(digits)
+        return val if val > 0 else None
+    return None
+
+
+def format_vnd(amount: int) -> str:
+    """Định dạng tiền VNĐ dạng 199.000 đ."""
+    return f"{max(0, int(amount)):,}".replace(",", ".") + " đ"
 
 
 def generate_license_key() -> str:
@@ -91,7 +147,7 @@ def _serialize_timestamp(value: Any) -> tuple[str, float]:
             dt = value
             if dt.tzinfo is None:
                 dt = dt.replace(tzinfo=timezone.utc)
-            return dt.astimezone().strftime("%d/%m/%Y %H:%M"), dt.timestamp()
+            return dt.astimezone(VN_TZ).strftime("%d/%m/%Y %H:%M"), dt.timestamp()
         except Exception:  # noqa: BLE001
             return str(value), 0.0
     return str(value), 0.0
@@ -189,6 +245,8 @@ class FirebaseKeyClient:
                         "isLifetime": bool(data.get("isLifetime") or plan_id == "lifetime"),
                         "createdAt": created_str,
                         "note": str(data.get("note") or ""),
+                        "isTester": data.get("isTester"),
+                        "price": data.get("price"),
                     },
                 )
             )
@@ -196,7 +254,15 @@ class FirebaseKeyClient:
         rows.sort(key=lambda item: item[0], reverse=True)
         return [item[1] for item in rows]
 
-    def create_keys(self, plan_id: str, count: int, note: str = "") -> list[dict[str, Any]]:
+    def create_keys(
+        self,
+        plan_id: str,
+        count: int,
+        note: str = "",
+        *,
+        is_tester: bool = False,
+        unit_price: Any = None,
+    ) -> dict[str, Any]:
         if self._db is None:
             self.connect()
         assert self._db is not None
@@ -206,13 +272,21 @@ class FirebaseKeyClient:
         if count < 1 or count > 200:
             raise ValueError("Số lượng key mỗi đợt phải từ 1 đến 200.")
 
+        if is_tester:
+            parsed_price = 0
+        else:
+            parsed_price = parse_positive_vnd(unit_price)
+            if parsed_price is None:
+                raise ValueError("Vui lòng nhập giá trị tiền hợp lệ để xuất key tính doanh thu")
+
         from firebase_admin import firestore
 
         plan_meta = PLANS[plan_id]
         clean_note = str(note or "").strip()
         created: list[dict[str, Any]] = []
+        pending_writes: list[tuple[Any, dict[str, Any]]] = []
         seen_in_batch: set[str] = set()
-        now_str = datetime.now().strftime("%d/%m/%Y %H:%M")
+        date_key, month_key, now_str = get_vn_date_keys()
 
         for _ in range(count):
             for _attempt in range(10):
@@ -230,8 +304,10 @@ class FirebaseKeyClient:
                     "isLifetime": plan_meta["isLifetime"],
                     "createdAt": firestore.SERVER_TIMESTAMP,
                     "note": clean_note,
+                    "isTester": bool(is_tester),
+                    "price": parsed_price,
                 }
-                doc_ref.set(payload)
+                pending_writes.append((doc_ref, payload))
                 seen_in_batch.add(code)
                 created.append(
                     {
@@ -243,13 +319,52 @@ class FirebaseKeyClient:
                         "isLifetime": plan_meta["isLifetime"],
                         "createdAt": now_str,
                         "note": clean_note,
+                        "isTester": bool(is_tester),
+                        "price": parsed_price,
                     }
                 )
                 break
             else:
                 raise RuntimeError("Không thể sinh mã không trùng sau nhiều lần thử.")
 
-        return created
+        batch = self._db.batch()
+        for doc_ref, payload in pending_writes:
+            batch.set(doc_ref, payload)
+
+        revenue_added = 0
+        revenue_tx_id: str | None = None
+        if not is_tester:
+            codes = [item["code"] for item in created]
+            revenue_added = parsed_price * count
+            rev_ref = self._db.collection(REVENUE_COLLECTION).document()
+            revenue_tx_id = rev_ref.id
+            batch.set(
+                rev_ref,
+                {
+                    "amount": revenue_added,
+                    "keyCode": codes[0] if len(codes) == 1 else codes,
+                    "keyCodes": codes,
+                    "quantity": count,
+                    "unitPrice": parsed_price,
+                    "plan": plan_meta["plan"],
+                    "planLabel": plan_meta["planLabel"],
+                    "source": "key-generator",
+                    "note": clean_note,
+                    "createdAt": firestore.SERVER_TIMESTAMP,
+                    "dateKey": date_key,
+                    "monthKey": month_key,
+                },
+            )
+
+        batch.commit()
+
+        return {
+            "keys": created,
+            "isTester": bool(is_tester),
+            "unitPrice": parsed_price,
+            "revenueAdded": revenue_added,
+            "revenueTransactionId": revenue_tx_id,
+        }
 
     def delete_key(self, code: str) -> bool:
         if self._db is None:
@@ -281,8 +396,8 @@ WEB_UI_HTML = r"""<!doctype html>
       --border-strong: #CBD5E1;
       --text: #0F172A;
       --muted: #64748B;
-      --primary: #1D4ED8;
-      --primary-hover: #1E40AF;
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
       --primary-soft: #EFF6FF;
       --primary-border: #BFDBFE;
       --success: #15803D;
@@ -496,6 +611,89 @@ WEB_UI_HTML = r"""<!doctype html>
       color: #FFFFFF;
     }
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-tester {
+      width: 100%;
+      height: 44px;
+      font-size: 14px;
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: #334155;
+    }
+    .btn-tester:hover:not(:disabled) {
+      background: #F1F5F9;
+      border-color: #94A3B8;
+      color: var(--text);
+    }
+    .price-section {
+      margin-bottom: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+    }
+    .price-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .price-header label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .price-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: all 140ms ease;
+    }
+    .price-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .price-chip.suggested {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .price-preview {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .price-preview.valid {
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .price-preview.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .action-grid { grid-template-columns: 1fr; }
+    }
     .btn-secondary {
       height: 32px;
       padding: 0 12px;
@@ -592,6 +790,11 @@ WEB_UI_HTML = r"""<!doctype html>
       background: var(--primary-soft);
       border-color: var(--primary-border);
       color: var(--primary);
+    }
+    .pill.tester {
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+      color: #475569;
     }
     .table-wrap {
       overflow-x: auto;
@@ -709,17 +912,45 @@ WEB_UI_HTML = r"""<!doctype html>
         </div>
       </div>
 
-      <button id="createBtn" type="button" class="btn btn-primary">
-        Tạo Key &amp; Đẩy lên Firebase
-      </button>
+      <div class="price-section">
+        <div class="price-header">
+          <label for="priceInput">Giá trị tiền (VNĐ)</label>
+          <div class="chip-row" id="priceChips" aria-label="Gợi ý giá theo gói">
+            <button type="button" class="price-chip suggested" data-plan-chip="1m" data-price="32000">32.000 đ</button>
+            <button type="button" class="price-chip" data-plan-chip="3m" data-price="69000">69.000 đ</button>
+            <button type="button" class="price-chip" data-plan-chip="1y" data-price="99000">99.000 đ</button>
+            <button type="button" class="price-chip" data-plan-chip="lifetime" data-price="199000">199.000 đ</button>
+          </div>
+        </div>
+        <input
+          id="priceInput"
+          class="input"
+          type="text"
+          inputmode="numeric"
+          placeholder="VD: 199000 hoặc 199.000"
+          autocomplete="off"
+        />
+        <div id="pricePreview" class="price-preview">
+          Nhập số tiền dương (VNĐ) để bấm "Xuất key". Nút "Xuất key tester" không tính doanh thu.
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <button id="issueCommercialBtn" type="button" class="btn btn-primary">
+          Xuất key
+        </button>
+        <button id="issueTesterBtn" type="button" class="btn btn-tester">
+          Xuất key tester
+        </button>
+      </div>
     </section>
 
     <!-- Khối 2: Kết quả Key vừa tạo -->
     <section id="resultCard" class="result-card" aria-live="polite">
       <div class="card-header" style="margin-bottom: 12px;">
         <div>
-          <h2 class="card-title" style="color: #1E3A8A;">Key vừa tạo thành công</h2>
-          <span class="card-sub">Đã lưu lên Firestore — bấm Copy để gửi cho người dùng</span>
+          <h2 id="resultTitle" class="card-title" style="color: #1E3A8A;">Key vừa tạo thành công</h2>
+          <span id="resultSub" class="card-sub">Đã lưu lên Firestore — bấm Copy để gửi cho người dùng</span>
         </div>
         <button id="copyAllBtn" type="button" class="btn btn-copy" style="display: none;">
           Copy tất cả
@@ -744,13 +975,14 @@ WEB_UI_HTML = r"""<!doctype html>
             <tr>
               <th>Mã Key</th>
               <th>Gói</th>
+              <th>Loại / Giá</th>
               <th>Ngày tạo</th>
               <th>Ghi chú</th>
               <th style="text-align: right;">Thao tác</th>
             </tr>
           </thead>
           <tbody id="keysTableBody">
-            <tr><td colspan="5" class="empty-state">Đang tải dữ liệu từ Firestore...</td></tr>
+            <tr><td colspan="6" class="empty-state">Đang tải dữ liệu từ Firestore...</td></tr>
           </tbody>
         </table>
       </div>
@@ -767,13 +999,69 @@ WEB_UI_HTML = r"""<!doctype html>
     const planGrid = document.getElementById('planGrid');
     const quantityInput = document.getElementById('quantityInput');
     const noteInput = document.getElementById('noteInput');
-    const createBtn = document.getElementById('createBtn');
+    const priceInput = document.getElementById('priceInput');
+    const priceChips = document.getElementById('priceChips');
+    const pricePreview = document.getElementById('pricePreview');
+    const issueCommercialBtn = document.getElementById('issueCommercialBtn');
+    const issueTesterBtn = document.getElementById('issueTesterBtn');
     const resultCard = document.getElementById('resultCard');
+    const resultTitle = document.getElementById('resultTitle');
+    const resultSub = document.getElementById('resultSub');
     const resultList = document.getElementById('resultList');
     const copyAllBtn = document.getElementById('copyAllBtn');
     const keyCountLabel = document.getElementById('keyCountLabel');
     const keysTableBody = document.getElementById('keysTableBody');
     const refreshBtn = document.getElementById('refreshBtn');
+
+    function formatVnd(amount) {
+      return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function parsePriceInput(raw) {
+      const cleaned = String(raw || '')
+        .trim()
+        .replace(/(?:vnđ|vnd|đ)$/i, '')
+        .replace(/[\s_]+/g, '');
+      if (!cleaned) return null;
+      if (cleaned.includes('.') || cleaned.includes(',')) {
+        if (!/^\d+(?:[.,]\d{3})+$/.test(cleaned)) return NaN;
+        const n = Number(cleaned.replace(/[.,]/g, ''));
+        return Number.isSafeInteger(n) && n > 0 ? n : NaN;
+      }
+      if (!/^\d+$/.test(cleaned)) return NaN;
+      const n = Number(cleaned);
+      return Number.isSafeInteger(n) && n > 0 ? n : NaN;
+    }
+
+    function updatePricePreview() {
+      const qty = Math.max(1, Math.min(20, parseInt(quantityInput.value, 10) || 1));
+      const parsed = parsePriceInput(priceInput.value);
+      if (parsed === null) {
+        pricePreview.className = 'price-preview';
+        pricePreview.textContent =
+          'Nhập số tiền dương (VNĐ) để bấm "Xuất key". Nút "Xuất key tester" không tính doanh thu.';
+        return;
+      }
+      if (Number.isNaN(parsed) || parsed <= 0) {
+        pricePreview.className = 'price-preview error';
+        pricePreview.textContent =
+          'Số tiền không hợp lệ — vui lòng nhập số nguyên dương (VD: 199000 hoặc 199.000).';
+        return;
+      }
+      pricePreview.className = 'price-preview valid';
+      if (qty > 1) {
+        const total = parsed * qty;
+        pricePreview.textContent = `Đơn giá: ${formatVnd(parsed)} × ${qty} key = +${formatVnd(total)} sẽ cộng vào doanh thu khi bấm "Xuất key"`;
+      } else {
+        pricePreview.textContent = `Hiển thị: ${formatVnd(parsed)} • Sẽ cộng +${formatVnd(parsed)} vào doanh thu khi bấm "Xuất key"`;
+      }
+    }
+
+    function updateChipSuggestion() {
+      priceChips.querySelectorAll('.price-chip').forEach((chip) => {
+        chip.classList.toggle('suggested', chip.dataset.planChip === selectedPlan);
+      });
+    }
 
     function showError(msg) {
       if (!msg) {
@@ -836,7 +1124,22 @@ WEB_UI_HTML = r"""<!doctype html>
       planGrid.querySelectorAll('.plan-btn').forEach((el) => {
         el.classList.toggle('active', el === btn);
       });
+      updateChipSuggestion();
     });
+
+    priceChips.addEventListener('click', (e) => {
+      const chip = e.target.closest('.price-chip');
+      if (!chip) return;
+      const val = Number(chip.dataset.price || 0);
+      if (val > 0) {
+        priceInput.value = val.toLocaleString('vi-VN');
+        showError('');
+        updatePricePreview();
+      }
+    });
+
+    priceInput.addEventListener('input', updatePricePreview);
+    quantityInput.addEventListener('input', updatePricePreview);
 
     async function loadStatus() {
       try {
@@ -860,13 +1163,23 @@ WEB_UI_HTML = r"""<!doctype html>
       }
     }
 
-    function renderCreatedKeys(keys) {
+    function renderCreatedKeys(keys, meta = {}) {
       lastCreatedKeys = keys || [];
       if (!lastCreatedKeys.length) {
         resultCard.classList.remove('show');
         return;
       }
       resultCard.classList.add('show');
+      if (meta.isTester) {
+        resultTitle.textContent = 'Đã xuất key tester (không tính doanh thu)';
+        resultTitle.style.color = '#334155';
+        resultSub.textContent = 'Key hoạt động bình thường nhưng không cộng vào doanh thu hệ thống';
+      } else {
+        const added = Number(meta.revenueAdded || 0);
+        resultTitle.textContent = `Đã xuất key thành công & cộng +${formatVnd(added)} vào doanh thu`;
+        resultTitle.style.color = '#1E3A8A';
+        resultSub.textContent = 'Đã lưu key và ghi nhận giao dịch doanh thu lên Firestore';
+      }
       copyAllBtn.style.display = lastCreatedKeys.length >= 2 ? 'inline-flex' : 'none';
       resultList.innerHTML = '';
 
@@ -885,8 +1198,15 @@ WEB_UI_HTML = r"""<!doctype html>
         badge.className = `pill ${item.isLifetime ? 'lifetime' : 'primary'}`;
         badge.textContent = item.planLabel;
 
+        const typeBadge = document.createElement('span');
+        typeBadge.className = `pill ${meta.isTester ? 'tester' : 'lifetime'}`;
+        typeBadge.textContent = meta.isTester
+          ? 'Tester • 0 đ'
+          : `+${formatVnd(item.price || meta.unitPrice || 0)}`;
+
         left.appendChild(codeEl);
         left.appendChild(badge);
+        left.appendChild(typeBadge);
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
@@ -919,16 +1239,23 @@ WEB_UI_HTML = r"""<!doctype html>
 
         if (!keys.length) {
           keysTableBody.innerHTML =
-            '<tr><td colspan="5" class="empty-state">Chưa có key nào đang chờ kích hoạt trên Firestore.</td></tr>';
+            '<tr><td colspan="6" class="empty-state">Chưa có key nào đang chờ kích hoạt trên Firestore.</td></tr>';
           return;
         }
 
         keysTableBody.innerHTML = '';
         keys.forEach((item) => {
+          let typeBadgeHtml = '<span class="date-cell">—</span>';
+          if (item.isTester === true) {
+            typeBadgeHtml = '<span class="pill tester">Tester</span>';
+          } else if (typeof item.price === 'number' && item.price > 0) {
+            typeBadgeHtml = `<span class="pill primary">${escapeHtml(formatVnd(item.price))}</span>`;
+          }
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td class="mono-cell">${escapeHtml(item.code)}</td>
             <td><span class="pill ${item.isLifetime ? 'lifetime' : ''}">${escapeHtml(item.planLabel)}</span></td>
+            <td>${typeBadgeHtml}</td>
             <td class="date-cell">${escapeHtml(item.createdAt || '—')}</td>
             <td class="note-cell" title="${escapeHtml(item.note)}">${escapeHtml(item.note || '—')}</td>
             <td><div class="actions-cell"></div></td>
@@ -953,7 +1280,7 @@ WEB_UI_HTML = r"""<!doctype html>
         });
       } catch (err) {
         keyCountLabel.textContent = 'Lỗi tải danh sách';
-        keysTableBody.innerHTML = `<tr><td colspan="5" class="empty-state">${escapeHtml(err.message)}</td></tr>`;
+        keysTableBody.innerHTML = `<tr><td colspan="6" class="empty-state">${escapeHtml(err.message)}</td></tr>`;
       } finally {
         refreshBtn.disabled = false;
       }
@@ -976,34 +1303,65 @@ WEB_UI_HTML = r"""<!doctype html>
       }
     }
 
-    createBtn.addEventListener('click', async () => {
+    async function submitCreateKeys(isTester) {
       const qty = Math.max(1, Math.min(20, parseInt(quantityInput.value, 10) || 1));
       quantityInput.value = String(qty);
       const note = noteInput.value.trim();
 
-      createBtn.disabled = true;
-      createBtn.textContent = 'Đang tạo & đẩy lên Firebase...';
+      let unitPrice = null;
+      if (!isTester) {
+        const parsed = parsePriceInput(priceInput.value);
+        if (parsed === null || Number.isNaN(parsed) || parsed <= 0) {
+          showError('Vui lòng nhập giá trị tiền hợp lệ để xuất key tính doanh thu');
+          priceInput.focus();
+          return;
+        }
+        unitPrice = parsed;
+      }
+
+      issueCommercialBtn.disabled = true;
+      issueTesterBtn.disabled = true;
+      if (isTester) {
+        issueTesterBtn.textContent = 'Đang xuất key tester...';
+      } else {
+        issueCommercialBtn.textContent = 'Đang xuất key & cộng doanh thu...';
+      }
       showError('');
 
       try {
         const res = await fetch('/api/keys', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ plan: selectedPlan, quantity: qty, note }),
+          body: JSON.stringify({
+            plan: selectedPlan,
+            quantity: qty,
+            note,
+            isTester: Boolean(isTester),
+            unitPrice: isTester ? 0 : unitPrice,
+          }),
         });
         const data = await res.json();
         if (!data.ok) {
           throw new Error(data.error || 'Không thể tạo key.');
         }
-        renderCreatedKeys(data.keys || []);
+        renderCreatedKeys(data.keys || [], {
+          isTester: Boolean(data.isTester),
+          unitPrice: data.unitPrice,
+          revenueAdded: data.revenueAdded,
+        });
         await loadKeys();
       } catch (err) {
         showError(err.message);
       } finally {
-        createBtn.disabled = false;
-        createBtn.textContent = 'Tạo Key & Đẩy lên Firebase';
+        issueCommercialBtn.disabled = false;
+        issueTesterBtn.disabled = false;
+        issueCommercialBtn.textContent = 'Xuất key';
+        issueTesterBtn.textContent = 'Xuất key tester';
       }
-    });
+    }
+
+    issueCommercialBtn.addEventListener('click', () => submitCreateKeys(false));
+    issueTesterBtn.addEventListener('click', () => submitCreateKeys(true));
 
     refreshBtn.addEventListener('click', () => {
       loadStatus();
@@ -1089,6 +1447,7 @@ def make_handler(client: FirebaseKeyClient):
             except (TypeError, ValueError):
                 quantity = 1
             note = str(payload.get("note") or "")
+            is_tester = bool(payload.get("isTester", False)) or payload.get("mode") == "tester"
 
             if plan_id not in PLANS:
                 self._send_json(
@@ -1102,9 +1461,40 @@ def make_handler(client: FirebaseKeyClient):
                 )
                 return
 
+            unit_price: int | None = None
+            if not is_tester:
+                unit_price = parse_positive_vnd(payload.get("unitPrice"))
+                if unit_price is None:
+                    self._send_json(
+                        HTTPStatus.BAD_REQUEST,
+                        {
+                            "ok": False,
+                            "error": "Vui lòng nhập giá trị tiền hợp lệ để xuất key tính doanh thu",
+                        },
+                    )
+                    return
+
             try:
-                created = client.create_keys(plan_id, quantity, note)
-                self._send_json(HTTPStatus.OK, {"ok": True, "keys": created})
+                result = client.create_keys(
+                    plan_id,
+                    quantity,
+                    note,
+                    is_tester=is_tester,
+                    unit_price=unit_price,
+                )
+                self._send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ok": True,
+                        "keys": result["keys"],
+                        "isTester": result["isTester"],
+                        "unitPrice": result["unitPrice"],
+                        "revenueAdded": result["revenueAdded"],
+                        "revenueTransactionId": result["revenueTransactionId"],
+                    },
+                )
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"ok": False, "error": str(exc)})
             except Exception as exc:  # noqa: BLE001
                 self._send_json(
                     HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": str(exc)}
@@ -1165,16 +1555,37 @@ def run_cli(args: argparse.Namespace) -> int:
             print(f"  {idx + 1:02d}. {code}   ({format_key_groups(code)})")
         return 0
 
+    is_tester = bool(getattr(args, "tester", False)) or not str(getattr(args, "price", "") or "").strip()
+    parsed_price = None if is_tester else parse_positive_vnd(args.price)
+    if not is_tester and parsed_price is None:
+        print(
+            "[Lỗi] Vui lòng nhập giá trị tiền hợp lệ để xuất key tính doanh thu.",
+            file=sys.stderr,
+        )
+        return 1
+
     cred_path = args.service_account or str(DEFAULT_SERVICE_ACCOUNT)
     client = FirebaseKeyClient(cred_path)
     try:
         client.connect(cred_path)
-        items = client.create_keys(args.plan, args.count, args.note or "")
+        result = client.create_keys(
+            args.plan,
+            args.count,
+            args.note or "",
+            is_tester=is_tester,
+            unit_price=parsed_price,
+        )
     except Exception as exc:  # noqa: BLE001
         print(f"[Lỗi] {exc}", file=sys.stderr)
         return 1
 
-    print(f"Đã đẩy thành công {len(items)} key lên Firestore ({COLLECTION_NAME}):")
+    items = result["keys"]
+    if result["isTester"]:
+        print(f"Đã xuất {len(items)} key tester lên Firestore ({COLLECTION_NAME}, không tính doanh thu):")
+    else:
+        print(
+            f"Đã xuất {len(items)} key thương mại lên Firestore ({COLLECTION_NAME}) & cộng +{format_vnd(result['revenueAdded'])} vào doanh thu:"
+        )
     for idx, item in enumerate(items, start=1):
         code = item["code"]
         print(f"  {idx:02d}. {code}   ({format_key_groups(code)})  [{item['planLabel']}]")
@@ -1212,6 +1623,8 @@ def main() -> int:
     parser.add_argument("--plan", choices=list(PLANS.keys()), default="1m", help="Gói bản quyền")
     parser.add_argument("--count", type=int, default=1, help="Số lượng key cần tạo (CLI)")
     parser.add_argument("--note", type=str, default="", help="Ghi chú tùy chọn (CLI)")
+    parser.add_argument("--price", type=str, default="", help="Giá trị tiền VNĐ cho mỗi key thương mại (CLI)")
+    parser.add_argument("--tester", action="store_true", help="Xuất key tester (không cộng doanh thu)")
     parser.add_argument("--service-account", type=str, default="", help="Đường dẫn file Service Account JSON")
     parser.add_argument("--dry-run", action="store_true", help="Chỉ sinh key kiểm thử, không đẩy lên Firebase")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help="Cổng chạy Web UI (mặc định 8765)")

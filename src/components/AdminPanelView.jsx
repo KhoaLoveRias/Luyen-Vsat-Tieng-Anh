@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  BarChart3,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -12,6 +13,7 @@ import {
   ShieldCheck,
   Wrench,
 } from 'lucide-react';
+import AdminAnalyticsTab from './AdminAnalyticsTab';
 import { DEFAULT_MAINTENANCE_MESSAGE } from '../config/admin';
 import {
   playLockThudSound,
@@ -101,6 +103,7 @@ export default function AdminPanelView({
   const [isEditingRounds, setIsEditingRounds] = useState(false);
   const [isSavingRounds, setIsSavingRounds] = useState(false);
   const [scheduleFeedback, setScheduleFeedback] = useState(null);
+  const [activeTab, setActiveTab] = useState('analytics'); // 'analytics' | 'system'
   const isSavingRoundsRef = useRef(false);
   const scheduleFeedbackTimerRef = useRef(null);
 
@@ -260,7 +263,7 @@ export default function AdminPanelView({
   const formattedUpdatedAt = formatUpdatedAt(maintenanceConfig?.updatedAt);
 
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-2">
+    <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
       {/* Back button */}
       <div className="flex items-center justify-between gap-3">
         <button
@@ -273,41 +276,83 @@ export default function AdminPanelView({
           <span>Quay lại Cài đặt</span>
         </button>
 
-        <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#CE82FF] bg-[#F0DEFF] px-3 py-1 text-[11px] font-black text-[#7D43C7]">
+        <span className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
           <Crown className="h-3.5 w-3.5" strokeWidth={2.5} />
           <span>Quản trị viên</span>
         </span>
       </div>
 
       {/* Header Card */}
-      <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
+      <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:p-6">
         <div
           aria-hidden="true"
-          className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${
-            subjectConfig?.accent?.headerGlow || 'from-[#A55EEA] via-[#FF9600] to-[#1CB0F6]'
-          }`}
+          className="absolute inset-x-0 top-0 h-1 bg-[#2563EB]"
         />
         <div className="flex items-center gap-3.5 pt-0.5">
-          <div className="icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7] sm:h-14 sm:w-14">
-            <ShieldCheck className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-[#2563EB] dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400 sm:h-14 sm:w-14">
+            <ShieldCheck className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+              <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
                 Admin Panel
               </h1>
               {userProfile?.username && (
-                <span className="rounded-lg border border-[#BAE6FD] bg-[#EAF7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#1899D6]">
+                <span className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
                   @{userProfile.username}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
-              Điều khiển hệ thống theo thời gian thực • Đồng bộ trực tiếp với Cloud Firestore
+            <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:text-sm">
+              Theo dõi thông số, doanh thu và điều khiển hệ thống theo thời gian thực
             </p>
           </div>
         </div>
       </section>
+
+      {/* Admin Panel Navigation Tabs */}
+      <div
+        role="tablist"
+        aria-label="Chọn mục quản trị"
+        className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/90 sm:inline-grid"
+      >
+        <button
+          type="button"
+          role="tab"
+          data-sound="tick"
+          aria-selected={activeTab === 'analytics'}
+          onClick={() => setActiveTab('analytics')}
+          className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
+            activeTab === 'analytics'
+              ? 'bg-white text-[#2563EB] shadow-xs dark:bg-slate-800 dark:text-blue-400'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <BarChart3 className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+          <span>Thông số &amp; Doanh thu</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          data-sound="tick"
+          aria-selected={activeTab === 'system'}
+          onClick={() => setActiveTab('system')}
+          className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
+            activeTab === 'system'
+              ? 'bg-white text-[#2563EB] shadow-xs dark:bg-slate-800 dark:text-blue-400'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <Wrench className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+          <span>Hệ thống &amp; Lịch thi</span>
+        </button>
+      </div>
+
+      {activeTab === 'analytics' ? (
+        <AdminAnalyticsTab />
+      ) : (
+        <>
 
       {/* Maintenance Mode Control Card */}
       <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-6">
@@ -560,6 +605,8 @@ export default function AdminPanelView({
           </div>
         )}
       </section>
+        </>
+      )}
     </div>
   );
 }

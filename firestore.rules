@@ -51,6 +51,10 @@ service cloud.firestore {
       allow list, create, update: if isAdmin();
     }
 
+    match /revenue_transactions/{txId} {
+      allow read, write: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
