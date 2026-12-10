@@ -1,8 +1,37 @@
 export const ONLINE_WINDOW_MS = 5 * 60 * 1000;
 export const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
 
+const ONLINE_PLAN_LABELS = {
+  '1m': '1 tháng',
+  '3m': '3 tháng',
+  '1y': '1 năm',
+  lifetime: 'Trọn đời',
+};
+
 function padTwo(num) {
   return String(Math.max(0, Math.floor(Number(num) || 0))).padStart(2, '0');
+}
+
+function pickNonEmptyString(...candidates) {
+  for (const candidate of candidates) {
+    if (typeof candidate !== 'string') continue;
+    const trimmed = candidate.trim();
+    if (!trimmed) continue;
+    const lower = trimmed.toLowerCase();
+    if (lower === 'undefined' || lower === 'null') continue;
+    return trimmed;
+  }
+  return '';
+}
+
+export function normalizeSearchText(value) {
+  return String(value || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .trim();
 }
 
 export function toEpochMs(value) {
@@ -77,18 +106,129 @@ export function isUserOnline(userDoc, nowMs = Date.now()) {
   return nowMs - lastActiveMs <= ONLINE_WINDOW_MS;
 }
 
+export function normalizeOnlineUserDisplayName(userDoc) {
+  if (!userDoc || typeof userDoc !== 'object') return 'Người dùng ẩn danh';
+  const profile = userDoc.profile && typeof userDoc.profile === 'object' ? userDoc.profile : {};
+  const emailRaw = pickNonEmptyString(userDoc.email, profile.email);
+  const emailPrefix = emailRaw.includes('@') ? emailRaw.split('@')[0].trim() : emailRaw;
+
+  return (
+    pickNonEmptyString(
+      profile.name,
+      profile.displayName,
+      userDoc.displayName,
+      profile.username,
+      userDoc.username,
+      emailPrefix
+    ) || 'Người dùng ẩn danh'
+  );
+}
+
+export function resolveOnlineUserPlan(userDoc, nowMs = Date.now()) {
+  const license = userDoc?.license;
+  if (!license || typeof license !== 'object') {
+    return { label: 'Miễn phí', isPaid: false, isLifetime: false, isExpired: false };
+  }
+
+  if (license.isLifetime === true || license.plan === 'lifetime') {
+    return {
+      label: pickNonEmptyString(license.planLabel) || 'Trọn đời',
+      isPaid: true,
+      isLifetime: true,
+      isExpired: false,
+    };
+  }
+
+  const expiresAtMs = toEpochMs(license.expiresAt);
+  if (expiresAtMs > 0 && expiresAtMs <= nowMs) {
+    return { label: 'Hết hạn', isPaid: false, isLifetime: false, isExpired: true };
+  }
+
+  return {
+    label: pickNonEmptyString(license.planLabel, ONLINE_PLAN_LABELS[license.plan]) || 'Bản quyền',
+    isPaid: true,
+    isLifetime: false,
+    isExpired: false,
+  };
+}
+
+export function formatRelativeActiveTime(lastActiveAtMs, nowMs = Date.now()) {
+  const diffMs = Math.max(0, nowMs - (Number(lastActiveAtMs) || 0));
+  if (diffMs < 60_000) return 'Vừa xong';
+  const minutes = Math.floor(diffMs / 60_000);
+  return `${minutes} phút trước`;
+}
+
+export function normalizeOnlineUser(userDoc, nowMs = Date.now()) {
+  const profile = userDoc?.profile && typeof userDoc.profile === 'object' ? userDoc.profile : {};
+  const displayName = normalizeOnlineUserDisplayName(userDoc);
+  const username = pickNonEmptyString(profile.username, userDoc?.username);
+  const email = pickNonEmptyString(userDoc?.email, profile.email);
+
+  let secondaryLabel = '';
+  if (username && email) {
+    secondaryLabel =
+      email.toLowerCase() === `${username.toLowerCase()}@vsat.local`
+        ? `@${username}`
+        : `@${username} · ${email}`;
+  } else if (username) {
+    secondaryLabel = `@${username}`;
+  } else if (email) {
+    secondaryLabel = email;
+  }
+
+  const plan = resolveOnlineUserPlan(userDoc, nowMs);
+  const isAdmin = Boolean(userDoc?.isAdmin === true || profile.isAdmin === true);
+  const lastActiveAtMs = toEpochMs(userDoc?.lastActiveAt);
+  const lastActiveLabel = formatRelativeActiveTime(lastActiveAtMs, nowMs);
+  const searchText = normalizeSearchText([displayName, username, email].filter(Boolean).join(' '));
+
+  return {
+    id: String(userDoc?.id || ''),
+    displayName,
+    username,
+    email,
+    secondaryLabel,
+    planLabel: plan.label,
+    isPaidPlan: plan.isPaid,
+    isLifetimePlan: plan.isLifetime,
+    isExpiredPlan: plan.isExpired,
+    isAdmin,
+    lastActiveAtMs,
+    lastActiveLabel,
+    searchText,
+  };
+}
+
 export function computeUserMetrics(userDocs = [], nowMs = Date.now()) {
   const list = Array.isArray(userDocs) ? userDocs : [];
-  let onlineUsers = 0;
+  const onlineList = [];
   for (const docItem of list) {
     if (isUserOnline(docItem, nowMs)) {
-      onlineUsers += 1;
+      onlineList.push(normalizeOnlineUser(docItem, nowMs));
     }
   }
+  onlineList.sort(
+    (a, b) =>
+      b.lastActiveAtMs - a.lastActiveAtMs || a.displayName.localeCompare(b.displayName, 'vi')
+  );
   return {
     totalUsers: list.length,
-    onlineUsers,
+    onlineUsers: onlineList.length,
+    onlineList,
   };
+}
+
+export function filterOnlineUsers(onlineList = [], query = '') {
+  if (!Array.isArray(onlineList)) return [];
+  const needle = normalizeSearchText(query);
+  if (!needle) return onlineList;
+  return onlineList.filter((item) => {
+    const haystack =
+      item?.searchText ||
+      normalizeSearchText(`${item?.displayName || ''} ${item?.username || ''} ${item?.email || ''}`);
+    return haystack.includes(needle);
+  });
 }
 
 export function normalizeRevenueTransaction(id, data = {}) {

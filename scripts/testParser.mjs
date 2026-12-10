@@ -67,9 +67,14 @@ import {
   groupMajorsByCategory,
 } from '../src/utils/majorGroups.js';
 import {
+  computeUserMetrics,
+  filterOnlineUsers,
+  formatRelativeActiveTime,
   getTodayVisitDateKey,
   getVisitSessionStorageKey,
+  normalizeOnlineUserDisplayName,
   parseDailyVisitCount,
+  resolveOnlineUserPlan,
   runSessionVisitTrack,
 } from '../src/utils/adminAnalytics.js';
 import katex from 'katex';
@@ -1961,6 +1966,163 @@ async function testDailyVisitTrackerUtc7AndSessionDedupe() {
   console.log('PASS Test 16: Daily visit tracker UTC+7 date boundary & session deduplication verified');
 }
 
+function testAdminOnlineUsersListAndNormalization() {
+  const nowMs = Date.parse('2026-12-10T12:00:00.000Z');
+
+  // 1. 0 user online -> onlineUsers === 0 và onlineList rỗng
+  const emptyMetrics = computeUserMetrics(
+    [
+      { id: 'u-off', isOnline: false, lastActiveAt: nowMs - 10_000, displayName: 'Offline' },
+      { id: 'u-stale', isOnline: true, lastActiveAt: nowMs - 6 * 60_000, displayName: 'Stale' },
+      { id: 'u-no-ts', isOnline: true, displayName: 'NoTimestamp' },
+    ],
+    nowMs
+  );
+  assert.equal(emptyMetrics.totalUsers, 3);
+  assert.equal(emptyMetrics.onlineUsers, 0);
+  assert.deepEqual(emptyMetrics.onlineList, []);
+
+  // 2. Fallback tên hiển thị: profile.name -> profile.displayName -> displayName -> profile.username -> username -> email prefix -> Người dùng ẩn danh
+  assert.equal(
+    normalizeOnlineUserDisplayName({
+      profile: { name: '  Nguyễn Văn Đạt  ', displayName: 'Ignore', username: 'dat' },
+      displayName: 'Ignore2',
+      email: 'dat@vsat.local',
+    }),
+    'Nguyễn Văn Đạt'
+  );
+  assert.equal(
+    normalizeOnlineUserDisplayName({
+      profile: { name: '   ', displayName: 'Trần Minh Anh', username: 'minhanh' },
+    }),
+    'Trần Minh Anh'
+  );
+  assert.equal(
+    normalizeOnlineUserDisplayName({
+      profile: { displayName: 'undefined' },
+      displayName: 'Lê Hoàng',
+      username: 'hoang',
+    }),
+    'Lê Hoàng'
+  );
+  assert.equal(
+    normalizeOnlineUserDisplayName({
+      profile: { username: 'khoa_admin' },
+      email: 'khoa@vsat.local',
+    }),
+    'khoa_admin'
+  );
+  assert.equal(
+    normalizeOnlineUserDisplayName({
+      username: 'hocsinh01',
+      email: 'hocsinh01@vsat.local',
+    }),
+    'hocsinh01'
+  );
+  assert.equal(
+    normalizeOnlineUserDisplayName({
+      email: 'guest.user@gmail.com',
+    }),
+    'guest.user'
+  );
+  assert.equal(normalizeOnlineUserDisplayName({ displayName: '  ', email: '' }), 'Người dùng ẩn danh');
+
+  // 3. Nhãn gói bản quyền
+  assert.equal(resolveOnlineUserPlan({}, nowMs).label, 'Miễn phí');
+  assert.equal(
+    resolveOnlineUserPlan(
+      { license: { plan: '1y', expiresAt: nowMs + 86_400_000 } },
+      nowMs
+    ).label,
+    '1 năm'
+  );
+  assert.equal(
+    resolveOnlineUserPlan({ license: { plan: 'lifetime', isLifetime: true } }, nowMs).label,
+    'Trọn đời'
+  );
+  assert.equal(
+    resolveOnlineUserPlan(
+      { license: { plan: 'lifetime', isLifetime: true, planLabel: 'Vĩnh viễn' } },
+      nowMs
+    ).label,
+    'Vĩnh viễn'
+  );
+  assert.equal(
+    resolveOnlineUserPlan(
+      { license: { plan: '1m', planLabel: '1 tháng', expiresAt: nowMs - 1000 } },
+      nowMs
+    ).label,
+    'Hết hạn'
+  );
+
+  // 4. Thời gian hoạt động tương đối
+  assert.equal(formatRelativeActiveTime(nowMs + 5000, nowMs), 'Vừa xong');
+  assert.equal(formatRelativeActiveTime(nowMs - 30_000, nowMs), 'Vừa xong');
+  assert.equal(formatRelativeActiveTime(nowMs - 60_000, nowMs), '1 phút trước');
+  assert.equal(formatRelativeActiveTime(nowMs - 3 * 60_000 - 20_000, nowMs), '3 phút trước');
+
+  // 5. Lọc online, sắp xếp mới nhất lên đầu và tìm kiếm không dấu
+  const docs = [
+    {
+      id: 'u-older',
+      isOnline: true,
+      lastActiveAt: nowMs - 3 * 60_000,
+      email: 'anh@vsat.local',
+      profile: { displayName: 'Trần Minh Anh', username: 'minhanh' },
+      license: { plan: '1y', planLabel: '1 năm', expiresAt: nowMs + 10_000_000 },
+    },
+    {
+      id: 'u-newest',
+      isOnline: true,
+      lastActiveAt: nowMs - 20_000,
+      email: 'khoa@vsat.local',
+      isAdmin: true,
+      profile: { name: 'Nguyễn Văn Đạt', username: 'khoa' },
+      license: { plan: 'lifetime', isLifetime: true, planLabel: 'Vĩnh viễn' },
+    },
+    {
+      id: 'u-noname',
+      isOnline: true,
+      lastActiveAt: nowMs - 90_000,
+    },
+    {
+      id: 'u-offline',
+      isOnline: false,
+      lastActiveAt: nowMs - 10_000,
+      displayName: 'Offline User',
+    },
+  ];
+
+  const metrics = computeUserMetrics(docs, nowMs);
+  assert.equal(metrics.totalUsers, 4);
+  assert.equal(metrics.onlineUsers, 3);
+  assert.deepEqual(
+    metrics.onlineList.map((u) => u.id),
+    ['u-newest', 'u-noname', 'u-older']
+  );
+  assert.equal(metrics.onlineList[0].lastActiveLabel, 'Vừa xong');
+  assert.equal(metrics.onlineList[0].isAdmin, true);
+  assert.equal(metrics.onlineList[0].planLabel, 'Vĩnh viễn');
+  assert.equal(metrics.onlineList[1].displayName, 'Người dùng ẩn danh');
+  assert.equal(metrics.onlineList[1].planLabel, 'Miễn phí');
+  assert.equal(metrics.onlineList[1].lastActiveLabel, '1 phút trước');
+  assert.equal(metrics.onlineList[2].secondaryLabel, '@minhanh · anh@vsat.local');
+  assert.equal(metrics.onlineList[2].lastActiveLabel, '3 phút trước');
+
+  const searchByVietnamese = filterOnlineUsers(metrics.onlineList, 'nguyen van dat');
+  assert.deepEqual(
+    searchByVietnamese.map((u) => u.id),
+    ['u-newest']
+  );
+  const searchByEmail = filterOnlineUsers(metrics.onlineList, 'khoa@vsat');
+  assert.deepEqual(
+    searchByEmail.map((u) => u.id),
+    ['u-newest']
+  );
+
+  console.log('PASS Test 17: Admin online users list, name normalization, sorting & search verified');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -1978,6 +2140,7 @@ async function main() {
   testStudyStreakSystem();
   testUniversityCutoffsDataAndFiltering();
   await testDailyVisitTrackerUtc7AndSessionDedupe();
+  testAdminOnlineUsersListAndNormalization();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

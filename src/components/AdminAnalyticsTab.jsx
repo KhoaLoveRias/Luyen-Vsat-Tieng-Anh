@@ -21,8 +21,10 @@ import {
 } from '../utils/adminAnalytics';
 import {
   DAILY_VISITS_COLLECTION,
+  getTodayVisitDateKey,
   parseDailyVisitCount,
 } from '../utils/visitTracker';
+import OnlineUsersModal from './OnlineUsersModal';
 
 function KpiSkeleton({ className = '' }) {
   return (
@@ -65,6 +67,9 @@ export default function AdminAnalyticsTab() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [lastSyncedAt, setLastSyncedAt] = useState(0);
+  const [showOnlineModal, setShowOnlineModal] = useState(false);
+  const [hasLoadedVisits, setHasLoadedVisits] = useState(false);
+  const [visitsListenerNonce, setVisitsListenerNonce] = useState(0);
 
   const todayParts = useMemo(() => getVietnamDateParts(nowMs), [nowMs]);
 
@@ -143,6 +148,7 @@ export default function AdminAnalyticsTab() {
       visitDocRef,
       (snap) => {
         setTodayVisits(snap.exists() ? parseDailyVisitCount(snap.data()) : 0);
+        setHasLoadedVisits(true);
         setVisitsError('');
         setVisitsLoading(false);
         setLastSyncedAt(Date.now());
@@ -159,13 +165,14 @@ export default function AdminAnalyticsTab() {
     );
 
     return () => unsubVisits();
-  }, [todayParts.dateKey]);
+  }, [todayParts.dateKey, visitsListenerNonce]);
 
   const handleRefresh = useCallback(async () => {
     if (!isFirebaseConfigured || isRefreshing) return;
     setIsRefreshing(true);
     try {
-      const latestTodayKey = getVietnamDateParts(Date.now()).dateKey;
+      const hadVisitsError = Boolean(visitsError);
+      const latestTodayKey = getTodayVisitDateKey(Date.now());
       const [usersResult, revenueResult, visitsResult] = await Promise.allSettled([
         getDocs(collection(firestoreDb, 'users')),
         getDocs(collection(firestoreDb, 'revenue_transactions')),
@@ -183,6 +190,7 @@ export default function AdminAnalyticsTab() {
             : err?.message || 'Không thể làm mới danh sách tài khoản.'
         );
       }
+      setUsersLoading(false);
 
       if (revenueResult.status === 'fulfilled') {
         setTransactions(
@@ -197,12 +205,17 @@ export default function AdminAnalyticsTab() {
             : err?.message || 'Không thể làm mới dữ liệu doanh thu.'
         );
       }
+      setRevenueLoading(false);
 
       if (visitsResult.status === 'fulfilled') {
         setTodayVisits(
           visitsResult.value.exists() ? parseDailyVisitCount(visitsResult.value.data()) : 0
         );
+        setHasLoadedVisits(true);
         setVisitsError('');
+        if (hadVisitsError) {
+          setVisitsListenerNonce((n) => n + 1);
+        }
       } else {
         const err = visitsResult.reason;
         setVisitsError(
@@ -211,6 +224,7 @@ export default function AdminAnalyticsTab() {
             : err?.message || 'Không thể làm mới lượt truy cập hôm nay.'
         );
       }
+      setVisitsLoading(false);
 
       const ts = Date.now();
       setNowMs(ts);
@@ -218,7 +232,7 @@ export default function AdminAnalyticsTab() {
     } finally {
       setIsRefreshing(false);
     }
-  }, [isRefreshing]);
+  }, [isRefreshing, visitsError]);
 
   const userMetrics = useMemo(() => computeUserMetrics(userDocs, nowMs), [userDocs, nowMs]);
   const revenueMetrics = useMemo(
@@ -309,40 +323,56 @@ export default function AdminAnalyticsTab() {
             </>
           ) : (
             <>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
-                    Tài khoản đã đăng ký
-                  </span>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#2563EB] dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-400">
-                    <Users className="h-4.5 w-4.5" strokeWidth={2.2} />
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
+                      Tài khoản đã đăng ký
+                    </span>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#2563EB] dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-400">
+                      <Users className="h-4.5 w-4.5" strokeWidth={2.2} />
+                    </div>
+                  </div>
+                  <div className="mt-2.5 flex min-h-9 items-center justify-between gap-2">
+                    <p className="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
+                      {userMetrics.totalUsers.toLocaleString('vi-VN')}
+                    </p>
                   </div>
                 </div>
-                <p className="mt-2.5 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
-                  {userMetrics.totalUsers.toLocaleString('vi-VN')}
-                </p>
                 <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                   Tổng số tài khoản trên hệ thống
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
-                      Đang online
-                    </span>
-                    <span className="inline-flex h-2.5 w-2.5 items-center justify-center">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
-                    </span>
+              <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+                <div>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
+                        Đang online
+                      </span>
+                      <span className="inline-flex h-2.5 w-2.5 items-center justify-center">
+                        <span className="h-2 w-2 rounded-full bg-emerald-500 ring-4 ring-emerald-500/20" />
+                      </span>
+                    </div>
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800/80 dark:bg-emerald-950/60 dark:text-emerald-400">
+                      <Activity className="h-4.5 w-4.5" strokeWidth={2.2} />
+                    </div>
                   </div>
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800/80 dark:bg-emerald-950/60 dark:text-emerald-400">
-                    <Activity className="h-4.5 w-4.5" strokeWidth={2.2} />
+                  <div className="mt-2.5 flex min-h-9 items-center justify-between gap-2">
+                    <p className="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
+                      {userMetrics.onlineUsers.toLocaleString('vi-VN')}
+                    </p>
+                    <button
+                      type="button"
+                      data-sound="tick"
+                      onClick={() => setShowOnlineModal(true)}
+                      className="inline-flex shrink-0 items-center rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-600 transition hover:bg-blue-100 hover:text-blue-700 dark:bg-blue-500/15 dark:text-blue-400 dark:hover:bg-blue-500/25 cursor-pointer"
+                    >
+                      Chi tiết
+                    </button>
                   </div>
                 </div>
-                <p className="mt-2.5 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
-                  {userMetrics.onlineUsers.toLocaleString('vi-VN')}
-                </p>
                 <p className="mt-1.5 text-xs font-medium text-slate-500 dark:text-slate-400">
                   Hoạt động trong 5 phút gần nhất
                 </p>
@@ -350,26 +380,44 @@ export default function AdminAnalyticsTab() {
             </>
           )}
 
-          {visitsLoading ? (
-            <KpiSkeleton />
-          ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+            <div>
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
                   Lượt truy cập hôm nay
                 </span>
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-400">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200/80 bg-blue-50 text-blue-600 dark:border-blue-500/25 dark:bg-blue-500/15 dark:text-blue-400">
                   <Eye className="h-4.5 w-4.5" strokeWidth={2.2} />
                 </div>
               </div>
-              <p className="mt-2.5 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
-                {todayVisits.toLocaleString('vi-VN')}
+              <div className="mt-2.5 flex min-h-9 items-center justify-between gap-2">
+                {visitsLoading && !hasLoadedVisits ? (
+                  <div className="h-7 w-16 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+                ) : visitsError && !hasLoadedVisits ? (
+                  <p className="text-2xl font-extrabold tracking-tight tabular-nums text-slate-400 dark:text-slate-500 sm:text-3xl">
+                    —
+                  </p>
+                ) : (
+                  <p className="text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
+                    {todayVisits.toLocaleString('vi-VN')}
+                  </p>
+                )}
+              </div>
+            </div>
+            {visitsError ? (
+              <p
+                title={visitsError}
+                className="mt-1.5 flex items-center gap-1.5 text-xs font-medium text-rose-600 dark:text-rose-400"
+              >
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+                <span className="truncate">Không đọc được lượt truy cập</span>
               </p>
+            ) : (
               <p className="mt-1.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
                 Hôm nay {todayParts.displayDate} (UTC+7)
               </p>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </section>
 
@@ -559,6 +607,14 @@ export default function AdminAnalyticsTab() {
           </>
         )}
       </section>
+
+      <OnlineUsersModal
+        isOpen={showOnlineModal}
+        onClose={() => setShowOnlineModal(false)}
+        onlineUsers={userMetrics.onlineList}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
+      />
     </div>
   );
 }
