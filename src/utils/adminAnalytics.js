@@ -196,3 +196,75 @@ export function computeRevenueMetrics(transactions = [], nowMs = Date.now()) {
     recentTransactions,
   };
 }
+
+export const DAILY_VISITS_COLLECTION = 'daily_visits';
+export const VISIT_SESSION_KEY_PREFIX = 'vsat_visit_counted_';
+
+export function getTodayVisitDateKey(nowMs = Date.now()) {
+  return getVietnamDateParts(nowMs).dateKey;
+}
+
+export function getVisitSessionStorageKey(dateKey) {
+  return `${VISIT_SESSION_KEY_PREFIX}${dateKey}`;
+}
+
+export function parseDailyVisitCount(docData) {
+  if (!docData || typeof docData !== 'object') return 0;
+  const parsed = Math.floor(Number(docData.count));
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+}
+
+const inFlightVisitDateKeys = new Set();
+
+/**
+ * Ghi nhận tối đa 1 lượt truy cập / phiên trình duyệt / ngày (UTC+7).
+ * Luôn bọc an toàn trong try/catch để không làm gián đoạn trải nghiệm người dùng.
+ */
+export async function runSessionVisitTrack({
+  nowMs = Date.now(),
+  storage = typeof window !== 'undefined' ? window.sessionStorage : null,
+  writeVisit,
+} = {}) {
+  const dateKey = getTodayVisitDateKey(nowMs);
+  const sessionKey = getVisitSessionStorageKey(dateKey);
+
+  try {
+    if (storage && typeof storage.getItem === 'function') {
+      if (storage.getItem(sessionKey) === '1') {
+        return { counted: false, skipped: true, dateKey, reason: 'session-already-counted' };
+      }
+    }
+  } catch {
+    // Bỏ qua lỗi đọc sessionStorage trong chế độ riêng tư hạn chế
+  }
+
+  if (typeof writeVisit !== 'function') {
+    return { counted: false, skipped: true, dateKey, reason: 'no-writer' };
+  }
+
+  if (inFlightVisitDateKeys.has(dateKey)) {
+    return { counted: false, skipped: true, dateKey, reason: 'in-flight' };
+  }
+
+  inFlightVisitDateKeys.add(dateKey);
+  try {
+    await writeVisit(dateKey);
+    try {
+      if (storage && typeof storage.setItem === 'function') {
+        storage.setItem(sessionKey, '1');
+      }
+    } catch {
+      // Bỏ qua lỗi ghi sessionStorage
+    }
+    return { counted: true, skipped: false, dateKey };
+  } catch (err) {
+    return {
+      counted: false,
+      skipped: false,
+      dateKey,
+      error: err?.message || 'unknown',
+    };
+  } finally {
+    inFlightVisitDateKeys.delete(dateKey);
+  }
+}

@@ -26,6 +26,7 @@ Server sẽ tự động chạy tại `http://127.0.0.1:8765` (hoặc cổng tr�
   - **Xuất key tester**: chỉ tạo key trên `license_keys` (`isTester: true, price: 0`), tuyệt đối không cộng doanh thu.
 - Hiển thị nổi bật các mã key vừa tạo với nút **Copy** 1 chạm (và **Copy tất cả**).
 - Xem, sao chép hoặc thu hồi (xóa) các key chưa sử dụng trong kho `license_keys` trên Firestore.
+- Tab **Quản lý User & Reset MK**: tra cứu tài khoản theo username, tên hiển thị, email hoặc UID; xem/chỉnh sửa trực tiếp tên hiển thị, gói bản quyền (Plan & hạn dùng), chuỗi Streak và đặt lại mật khẩu mới qua Firebase Admin Auth (`update_user`) mà không lưu mật khẩu chữ rõ lên Firestore.
 - Nhấn `Ctrl + C` trong Terminal để dừng server.
 
 ## 4. Chế độ dòng lệnh (CLI / Dry-run)

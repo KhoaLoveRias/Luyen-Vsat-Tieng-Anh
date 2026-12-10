@@ -19,6 +19,7 @@ import {
   saveUserCloudData,
   updateUserPresence,
 } from './utils/cloudSync';
+import { trackDailyVisit } from './utils/visitTracker';
 import {
   DEFAULT_SUBJECT_ID,
   SUBJECTS,
@@ -413,6 +414,10 @@ export default function App() {
   }, []);
 
   useEffect(() => installGlobalButtonSoundListener(), []);
+
+  useEffect(() => {
+    trackDailyVisit();
+  }, []);
 
   // Hydrate unified folder-based exam data for all active subjects
   useEffect(() => {

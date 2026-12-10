@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { collection, getDocs, onSnapshot } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, onSnapshot } from 'firebase/firestore';
 import {
   Activity,
   AlertCircle,
   Calendar,
   CalendarDays,
+  Eye,
   History,
   RefreshCw,
   Users,
@@ -18,6 +19,10 @@ import {
   getVietnamDateParts,
   normalizeRevenueTransaction,
 } from '../utils/adminAnalytics';
+import {
+  DAILY_VISITS_COLLECTION,
+  parseDailyVisitCount,
+} from '../utils/visitTracker';
 
 function KpiSkeleton({ className = '' }) {
   return (
@@ -50,13 +55,18 @@ function formatSyncTime(epochMs) {
 export default function AdminAnalyticsTab() {
   const [userDocs, setUserDocs] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [todayVisits, setTodayVisits] = useState(0);
   const [usersLoading, setUsersLoading] = useState(isFirebaseConfigured);
   const [revenueLoading, setRevenueLoading] = useState(isFirebaseConfigured);
+  const [visitsLoading, setVisitsLoading] = useState(isFirebaseConfigured);
   const [usersError, setUsersError] = useState('');
   const [revenueError, setRevenueError] = useState('');
+  const [visitsError, setVisitsError] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [lastSyncedAt, setLastSyncedAt] = useState(0);
+
+  const todayParts = useMemo(() => getVietnamDateParts(nowMs), [nowMs]);
 
   useEffect(() => {
     if (!isFirebaseConfigured) {
@@ -121,13 +131,45 @@ export default function AdminAnalyticsTab() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isFirebaseConfigured) {
+      setVisitsLoading(false);
+      return undefined;
+    }
+
+    setVisitsLoading(true);
+    const visitDocRef = doc(firestoreDb, DAILY_VISITS_COLLECTION, todayParts.dateKey);
+    const unsubVisits = onSnapshot(
+      visitDocRef,
+      (snap) => {
+        setTodayVisits(snap.exists() ? parseDailyVisitCount(snap.data()) : 0);
+        setVisitsError('');
+        setVisitsLoading(false);
+        setLastSyncedAt(Date.now());
+      },
+      (err) => {
+        console.debug('[AdminAnalytics] visits listener error:', err?.message);
+        setVisitsError(
+          err?.code === 'permission-denied'
+            ? 'Chưa có quyền đọc collection daily_visits. Hãy cập nhật Firestore Rules cho collection này.'
+            : err?.message || 'Không thể tải lượt truy cập hôm nay.'
+        );
+        setVisitsLoading(false);
+      }
+    );
+
+    return () => unsubVisits();
+  }, [todayParts.dateKey]);
+
   const handleRefresh = useCallback(async () => {
     if (!isFirebaseConfigured || isRefreshing) return;
     setIsRefreshing(true);
     try {
-      const [usersResult, revenueResult] = await Promise.allSettled([
+      const latestTodayKey = getVietnamDateParts(Date.now()).dateKey;
+      const [usersResult, revenueResult, visitsResult] = await Promise.allSettled([
         getDocs(collection(firestoreDb, 'users')),
         getDocs(collection(firestoreDb, 'revenue_transactions')),
+        getDoc(doc(firestoreDb, DAILY_VISITS_COLLECTION, latestTodayKey)),
       ]);
 
       if (usersResult.status === 'fulfilled') {
@@ -156,6 +198,20 @@ export default function AdminAnalyticsTab() {
         );
       }
 
+      if (visitsResult.status === 'fulfilled') {
+        setTodayVisits(
+          visitsResult.value.exists() ? parseDailyVisitCount(visitsResult.value.data()) : 0
+        );
+        setVisitsError('');
+      } else {
+        const err = visitsResult.reason;
+        setVisitsError(
+          err?.code === 'permission-denied'
+            ? 'Chưa có quyền đọc collection daily_visits. Hãy cập nhật Firestore Rules cho collection này.'
+            : err?.message || 'Không thể làm mới lượt truy cập hôm nay.'
+        );
+      }
+
       const ts = Date.now();
       setNowMs(ts);
       setLastSyncedAt(ts);
@@ -169,7 +225,6 @@ export default function AdminAnalyticsTab() {
     () => computeRevenueMetrics(transactions, nowMs),
     [transactions, nowMs]
   );
-  const todayParts = useMemo(() => getVietnamDateParts(nowMs), [nowMs]);
 
   const syncLabel = formatSyncTime(lastSyncedAt);
 
@@ -212,7 +267,7 @@ export default function AdminAnalyticsTab() {
         </button>
       </div>
 
-      {(usersError || revenueError) && (
+      {(usersError || revenueError || visitsError) && (
         <div className="space-y-2">
           {usersError && (
             <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-300 sm:text-[13px]">
@@ -224,6 +279,12 @@ export default function AdminAnalyticsTab() {
             <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-300 sm:text-[13px]">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
               <span>{revenueError}</span>
+            </div>
+          )}
+          {visitsError && (
+            <div className="flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/40 dark:text-rose-300 sm:text-[13px]">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
+              <span>{visitsError}</span>
             </div>
           )}
         </div>
@@ -240,7 +301,7 @@ export default function AdminAnalyticsTab() {
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           {usersLoading ? (
             <>
               <KpiSkeleton />
@@ -287,6 +348,27 @@ export default function AdminAnalyticsTab() {
                 </p>
               </div>
             </>
+          )}
+
+          {visitsLoading ? (
+            <KpiSkeleton />
+          ) : (
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900 sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 sm:text-sm">
+                  Lượt truy cập hôm nay
+                </span>
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/80 dark:bg-blue-950/60 dark:text-blue-400">
+                  <Eye className="h-4.5 w-4.5" strokeWidth={2.2} />
+                </div>
+              </div>
+              <p className="mt-2.5 text-2xl font-extrabold tracking-tight tabular-nums text-slate-900 dark:text-slate-100 sm:text-3xl">
+                {todayVisits.toLocaleString('vi-VN')}
+              </p>
+              <p className="mt-1.5 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                Hôm nay {todayParts.displayDate} (UTC+7)
+              </p>
+            </div>
           )}
         </div>
       </section>

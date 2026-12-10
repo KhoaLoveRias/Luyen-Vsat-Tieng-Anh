@@ -66,6 +66,12 @@ import {
   getUniversityMajorGroups,
   groupMajorsByCategory,
 } from '../src/utils/majorGroups.js';
+import {
+  getTodayVisitDateKey,
+  getVisitSessionStorageKey,
+  parseDailyVisitCount,
+  runSessionVisitTrack,
+} from '../src/utils/adminAnalytics.js';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 
@@ -1882,6 +1888,79 @@ function testUniversityCutoffsDataAndFiltering() {
   console.log('PASS Test 15: 16/16 V-SAT university cutoffs (full catalogs, major groups, 30-point scale, 2024–2026) verified');
 }
 
+async function testDailyVisitTrackerUtc7AndSessionDedupe() {
+  // 2026-12-10T17:30:00Z = 2026-12-11T00:30:00+07:00 (đã sang ngày mới ở Việt Nam)
+  const utcLateEvening = Date.parse('2026-12-10T17:30:00.000Z');
+  const utcBeforeMidnightVn = Date.parse('2026-12-10T16:59:59.000Z');
+
+  assert.equal(getTodayVisitDateKey(utcBeforeMidnightVn), '2026-12-10');
+  assert.equal(getTodayVisitDateKey(utcLateEvening), '2026-12-11');
+  assert.equal(getVisitSessionStorageKey('2026-12-10'), 'vsat_visit_counted_2026-12-10');
+
+  assert.equal(parseDailyVisitCount(null), 0);
+  assert.equal(parseDailyVisitCount({ count: -5 }), 0);
+  assert.equal(parseDailyVisitCount({ count: '42' }), 42);
+  assert.equal(parseDailyVisitCount({ count: 17.9 }), 17);
+
+  const mem = new Map();
+  const mockStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v)),
+  };
+
+  let writeCalls = 0;
+  const writtenKeys = [];
+  const writer = async (dateKey) => {
+    writeCalls += 1;
+    writtenKeys.push(dateKey);
+  };
+
+  // Lượt mở tab đầu tiên trong ngày 2026-12-10
+  const r1 = await runSessionVisitTrack({
+    nowMs: utcBeforeMidnightVn,
+    storage: mockStorage,
+    writeVisit: writer,
+  });
+  assert.equal(r1.counted, true);
+  assert.equal(r1.dateKey, '2026-12-10');
+  assert.equal(writeCalls, 1);
+
+  // Bấm F5 nhiều lần trong cùng phiên & cùng ngày -> không tăng ảo
+  const r2 = await runSessionVisitTrack({
+    nowMs: utcBeforeMidnightVn,
+    storage: mockStorage,
+    writeVisit: writer,
+  });
+  assert.equal(r2.counted, false);
+  assert.equal(r2.skipped, true);
+  assert.equal(writeCalls, 1);
+
+  // Sang ngày mới UTC+7 (00:30 VN) -> tính lượt mới
+  const r3 = await runSessionVisitTrack({
+    nowMs: utcLateEvening,
+    storage: mockStorage,
+    writeVisit: writer,
+  });
+  assert.equal(r3.counted, true);
+  assert.equal(r3.dateKey, '2026-12-11');
+  assert.equal(writeCalls, 2);
+  assert.deepEqual(writtenKeys, ['2026-12-10', '2026-12-11']);
+
+  // Fail-safe khi writeVisit lỗi (mất mạng / thiếu quyền rules) -> không throw, không gắn cờ đã đếm
+  const rErr = await runSessionVisitTrack({
+    nowMs: Date.parse('2026-12-12T05:00:00.000Z'),
+    storage: mockStorage,
+    writeVisit: async () => {
+      throw new Error('permission-denied');
+    },
+  });
+  assert.equal(rErr.counted, false);
+  assert.equal(rErr.error, 'permission-denied');
+  assert.equal(mockStorage.getItem('vsat_visit_counted_2026-12-12'), null);
+
+  console.log('PASS Test 16: Daily visit tracker UTC+7 date boundary & session deduplication verified');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -1898,6 +1977,7 @@ async function main() {
   testAssistantPreferenceLazyMigration();
   testStudyStreakSystem();
   testUniversityCutoffsDataAndFiltering();
+  await testDailyVisitTrackerUtc7AndSessionDedupe();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 
