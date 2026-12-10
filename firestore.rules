@@ -35,7 +35,7 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read: if isOwner(uid) || isAdmin();
-      allow create, update: if isOwner(uid) && hasNoAdminEscalation();
+      allow create, update: if (isOwner(uid) && hasNoAdminEscalation()) || isAdmin();
       allow delete: if isAdmin();
     }
 

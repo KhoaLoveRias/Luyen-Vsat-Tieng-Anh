@@ -7,13 +7,17 @@ import {
   CheckCircle2,
   Clock,
   Crown,
+  KeyRound,
   Loader2,
   RotateCcw,
   Save,
   ShieldCheck,
+  UserCog,
   Wrench,
 } from 'lucide-react';
 import AdminAnalyticsTab from './AdminAnalyticsTab';
+import AdminKeyGeneratorTab from './AdminKeyGeneratorTab';
+import AdminUserManagerTab from './AdminUserManagerTab';
 import { DEFAULT_MAINTENANCE_MESSAGE } from '../config/admin';
 import {
   playLockThudSound,
@@ -103,7 +107,7 @@ export default function AdminPanelView({
   const [isEditingRounds, setIsEditingRounds] = useState(false);
   const [isSavingRounds, setIsSavingRounds] = useState(false);
   const [scheduleFeedback, setScheduleFeedback] = useState(null);
-  const [activeTab, setActiveTab] = useState('analytics'); // 'analytics' | 'system'
+  const [activeTab, setActiveTab] = useState('analytics'); // 'analytics' | 'keys' | 'users' | 'system'
   const isSavingRoundsRef = useRef(false);
   const scheduleFeedbackTimerRef = useRef(null);
 
@@ -304,7 +308,7 @@ export default function AdminPanelView({
               )}
             </div>
             <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:text-sm">
-              Theo dõi thông số, doanh thu và điều khiển hệ thống theo thời gian thực
+              Theo dõi thông số, tạo key bản quyền, quản lý user và điều khiển hệ thống
             </p>
           </div>
         </div>
@@ -314,7 +318,7 @@ export default function AdminPanelView({
       <div
         role="tablist"
         aria-label="Chọn mục quản trị"
-        className="grid grid-cols-2 gap-1 rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-800 dark:bg-slate-900/90 sm:inline-grid"
+        className="flex items-center gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-slate-100/80 p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden dark:border-slate-800 dark:bg-slate-900/90 sm:inline-flex"
       >
         <button
           type="button"
@@ -322,7 +326,7 @@ export default function AdminPanelView({
           data-sound="tick"
           aria-selected={activeTab === 'analytics'}
           onClick={() => setActiveTab('analytics')}
-          className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
+          className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
             activeTab === 'analytics'
               ? 'bg-white text-[#2563EB] shadow-xs dark:bg-slate-800 dark:text-blue-400'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -336,9 +340,41 @@ export default function AdminPanelView({
           type="button"
           role="tab"
           data-sound="tick"
+          aria-selected={activeTab === 'keys'}
+          onClick={() => setActiveTab('keys')}
+          className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
+            activeTab === 'keys'
+              ? 'bg-white text-[#2563EB] shadow-xs dark:bg-slate-800 dark:text-blue-400'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <KeyRound className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+          <span>Tạo Key</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          data-sound="tick"
+          aria-selected={activeTab === 'users'}
+          onClick={() => setActiveTab('users')}
+          className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
+            activeTab === 'users'
+              ? 'bg-white text-[#2563EB] shadow-xs dark:bg-slate-800 dark:text-blue-400'
+              : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+          }`}
+        >
+          <UserCog className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+          <span>Quản lý User</span>
+        </button>
+
+        <button
+          type="button"
+          role="tab"
+          data-sound="tick"
           aria-selected={activeTab === 'system'}
           onClick={() => setActiveTab('system')}
-          className={`inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
+          className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-all sm:text-sm cursor-pointer ${
             activeTab === 'system'
               ? 'bg-white text-[#2563EB] shadow-xs dark:bg-slate-800 dark:text-blue-400'
               : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -351,6 +387,10 @@ export default function AdminPanelView({
 
       {activeTab === 'analytics' ? (
         <AdminAnalyticsTab />
+      ) : activeTab === 'keys' ? (
+        <AdminKeyGeneratorTab />
+      ) : activeTab === 'users' ? (
+        <AdminUserManagerTab />
       ) : (
         <>
 

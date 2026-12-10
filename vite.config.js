@@ -5,6 +5,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { handleChatRequest } from './api/chat.js';
 import { handleGradeEssayRequest } from './api/grade-essay.js';
+import { handleAdminUserRequest } from './api/admin-user.js';
 import { syncAllDailyTasks, syncAllExams } from './scripts/syncExams.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -155,6 +156,68 @@ function attachChatMiddleware(middlewares, env) {
       res.statusCode = 500;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify({ error: 'Lỗi nội bộ khi chấm bài tự luận.' }));
+    }
+  });
+
+  middlewares.use('/api/admin-user', async (req, res, next) => {
+    if (req.url && req.url !== '/' && !req.url.startsWith('/?')) {
+      next();
+      return;
+    }
+
+    if (req.method === 'OPTIONS') {
+      res.statusCode = 204;
+      res.end();
+      return;
+    }
+
+    if (req.method !== 'POST') {
+      res.statusCode = 405;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify({ ok: false, error: 'Method Not Allowed. Chỉ hỗ trợ POST.' }));
+      return;
+    }
+
+    let body;
+    try {
+      body = await readJsonBody(req);
+    } catch (err) {
+      res.statusCode = err?.statusCode === 413 ? 413 : 400;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(
+        JSON.stringify({
+          ok: false,
+          error:
+            err?.statusCode === 413
+              ? 'Nội dung gửi lên vượt quá giới hạn dung lượng.'
+              : 'JSON body không hợp lệ.',
+        })
+      );
+      return;
+    }
+
+    try {
+      const result = await handleAdminUserRequest(body, {
+        authorizationHeader: req.headers?.authorization || '',
+        env: { ...process.env, ...env },
+        allowLocalFileFallback: true,
+      });
+      res.statusCode = result.status;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(JSON.stringify(result.data));
+    } catch {
+      res.statusCode = 500;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end(
+        JSON.stringify({
+          ok: false,
+          error: 'Lỗi nội bộ khi xử lý yêu cầu /api/admin-user.',
+        })
+      );
     }
   });
 }

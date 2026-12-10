@@ -511,7 +511,7 @@ export default function AdminAnalyticsTab() {
                 Lịch sử xuất key tính doanh thu gần đây
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                20 giao dịch thương mại gần nhất từ Tool Gen Key
+                20 giao dịch thương mại gần nhất từ Admin Panel &amp; Tool Gen Key
               </p>
             </div>
           </div>
@@ -534,7 +534,7 @@ export default function AdminAnalyticsTab() {
               Chưa có lượt xuất key tính doanh thu nào.
             </p>
             <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
-              Khi bấm &ldquo;Xuất key&rdquo; trong Tool Gen Key, giao dịch sẽ hiển thị ngay tại đây.
+              Khi bấm &ldquo;Xuất key&rdquo; trong Admin Panel hoặc Tool Gen Key, giao dịch sẽ hiển thị ngay tại đây.
             </p>
           </div>
         ) : (
