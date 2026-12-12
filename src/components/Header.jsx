@@ -136,6 +136,8 @@ export default function Header({
   onOpenAccountView,
   isStandalone = false,
   onInstallApp,
+  versionLabel = 'V1.00',
+  onOpenUpdateNotice = null,
 }) {
   const [partDropdownOpen, setPartDropdownOpen] = useState(false);
   const desktopDailyRef = useRef(null);
@@ -808,34 +810,49 @@ export default function Header({
           ) : null}
 
           {((isHubView && !hubSettingsView && !isVsatInfoOpen && !isHistoryOpen) || (!isHubView && isSubjectHubView)) && (
-            <button
-              type="button"
-              onClick={() => {
-                if (isExamLocked) return;
-                if (isHubView) {
-                  onOpenHub?.();
-                } else {
-                  onOpenSubjectHub?.();
+            <div className="inline-flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  if (isExamLocked) return;
+                  if (isHubView) {
+                    onOpenHub?.();
+                  } else {
+                    onOpenSubjectHub?.();
+                  }
+                }}
+                disabled={isExamLocked}
+                title={
+                  isExamLocked
+                    ? 'Đang khóa trong giờ thi'
+                    : isHubView
+                      ? 'Trang chủ chọn môn'
+                      : 'Về Khu vực Thông tin'
                 }
-              }}
-              disabled={isExamLocked}
-              title={
-                isExamLocked
-                  ? 'Đang khóa trong giờ thi'
-                  : isHubView
-                    ? 'Trang chủ chọn môn'
-                    : 'Về Khu vực Thông tin'
-              }
-              className={`min-w-0 truncate text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl ${
-                isExamLocked
-                  ? 'cursor-default'
-                  : `${!isHubView && activeSubject?.accent?.brandHover ? activeSubject.accent.brandHover : 'hover:text-[#1899D6]'} cursor-pointer transition-colors`
-              }`}
-            >
-              {isHubView
-                ? 'V-SAT Practice'
-                : activeSubject?.brandTitle || activeSubject?.name || 'V-SAT'}
-            </button>
+                className={`min-w-0 truncate text-sm font-extrabold tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl ${
+                  isExamLocked
+                    ? 'cursor-default'
+                    : `${!isHubView && activeSubject?.accent?.brandHover ? activeSubject.accent.brandHover : 'hover:text-[#1899D6]'} cursor-pointer transition-colors`
+                }`}
+              >
+                {isHubView
+                  ? 'V-SAT Practice'
+                  : activeSubject?.brandTitle || activeSubject?.name || 'V-SAT'}
+              </button>
+
+              {isHubView && (
+                <button
+                  type="button"
+                  data-sound="tick"
+                  onClick={() => onOpenUpdateNotice?.()}
+                  title={`Phiên bản ${versionLabel} — Xem ghi chú cập nhật`}
+                  aria-label={`Phiên bản ${versionLabel} — Xem ghi chú cập nhật`}
+                  className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[11px] font-medium leading-tight tabular-nums text-slate-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-500/50 dark:hover:bg-sky-950/60 dark:hover:text-sky-300 sm:px-2.5 sm:text-xs cursor-pointer"
+                >
+                  {versionLabel}
+                </button>
+              )}
+            </div>
           )}
         </div>
 

@@ -56,6 +56,13 @@ import LicenseGateView from './components/LicenseGateView';
 import MaintenanceOverlay from './components/MaintenanceOverlay';
 import OnboardingTour from './components/OnboardingTour';
 import AssistantChatbox from './components/AssistantChatbox';
+import UpdateNoticeModal from './components/UpdateNoticeModal';
+import changelogData from './data/changelog.json';
+import {
+  formatVersionLabel,
+  saveLastSeenVersion,
+  shouldAutoShowUpdatePopup,
+} from './utils/updatePreferences';
 
 const LiteratureEvidenceView = lazy(() => import('./components/LiteratureEvidenceView'));
 import { usePwaInstall } from './utils/usePwaInstall';
@@ -276,6 +283,8 @@ export default function App() {
   const [subjectNavHistory, setSubjectNavHistory] = useState([]);
   const [subjectSettingsSubView, setSubjectSettingsSubView] = useState('main');
   const [subjectSettingsNonce, setSubjectSettingsNonce] = useState(0);
+  const [updateModalOpen, setUpdateModalOpen] = useState(false);
+  const autoCheckedVersionRef = useRef(null);
   const pwa = usePwaInstall();
   const effectiveSubjectId = activeSubjectId || DEFAULT_SUBJECT_ID;
   const activeSubject = useMemo(() => getSubjectById(effectiveSubjectId), [effectiveSubjectId]);
@@ -2840,6 +2849,36 @@ export default function App() {
     [isAdmin, showToast]
   );
 
+  const isMainAppReadyForUpdatePopup =
+    !authLoading &&
+    Boolean(user) &&
+    (isAdmin || (maintenanceConfigLoaded && licenseLoaded)) &&
+    !showMaintenanceOverlay &&
+    (!isFirebaseConfigured || isAdmin || (licenseStatus.isActive && !isActivatingTransition)) &&
+    !proctoredSession &&
+    !historyReviewState &&
+    !isExamLocked &&
+    !(isMobileViewport && showOnboarding);
+
+  useEffect(() => {
+    if (!isMainAppReadyForUpdatePopup) return;
+    const currentVer = changelogData?.currentVersion;
+    if (!currentVer || autoCheckedVersionRef.current === currentVer) return;
+    autoCheckedVersionRef.current = currentVer;
+    if (shouldAutoShowUpdatePopup(currentVer)) {
+      setUpdateModalOpen(true);
+    }
+  }, [isMainAppReadyForUpdatePopup]);
+
+  const handleOpenUpdateNotice = useCallback(() => {
+    setUpdateModalOpen(true);
+  }, []);
+
+  const handleCloseUpdateNotice = useCallback(() => {
+    saveLastSeenVersion(changelogData?.currentVersion);
+    setUpdateModalOpen(false);
+  }, []);
+
   const canvasClass = isMainHubView
     ? 'bg-study-canvas'
     : activeSubject?.accent?.canvasClass || 'bg-study-canvas';
@@ -3081,6 +3120,8 @@ export default function App() {
         onOpenAccountView={handleOpenAccountView}
         isStandalone={pwa.isStandalone}
         onInstallApp={pwa.handleInstallAppClick}
+        versionLabel={formatVersionLabel(changelogData?.currentVersion)}
+        onOpenUpdateNotice={handleOpenUpdateNotice}
       />
 
       <div className="flex flex-1 flex-col">
@@ -3118,6 +3159,7 @@ export default function App() {
               onOpenOnboarding={handleOpenOnboarding}
               licenseStatus={licenseStatus}
               onRedeemLicense={handleRedeemLicense}
+              onOpenUpdateNotice={handleOpenUpdateNotice}
             />
           ) : showVsatInfo ? (
             <VsatInfoView
@@ -3269,6 +3311,7 @@ export default function App() {
             onOpenOnboarding={handleOpenOnboarding}
             licenseStatus={licenseStatus}
             onRedeemLicense={handleRedeemLicense}
+            onOpenUpdateNotice={handleOpenUpdateNotice}
           />
         ) : isStatsTab ? (
           <StatsView
@@ -3537,6 +3580,12 @@ export default function App() {
       {isMobileViewport && showOnboarding && !showMaintenanceOverlay && (
         <OnboardingTour onClose={handleCloseOnboarding} />
       )}
+
+      <UpdateNoticeModal
+        isOpen={updateModalOpen && !isExamLocked}
+        onClose={handleCloseUpdateNotice}
+        changelog={changelogData}
+      />
     </div>
   );
 }

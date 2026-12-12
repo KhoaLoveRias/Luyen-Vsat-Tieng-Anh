@@ -21,7 +21,7 @@ import {
   pressEnter,
   sleep
 } from './macos.js';
-import { executeGitPush, getGitStatus, runTestAndBuild } from './project.js';
+import { executeGitPush, getGitStatus, previewVersionPush, runTestAndBuild } from './project.js';
 import { createWhitelistMiddleware, escapeHtml } from './security.js';
 import {
   ALL_MENU_BUTTONS,
@@ -308,7 +308,8 @@ async function handleGitStatus(ctx) {
 }
 
 async function handleGitPushRequest(ctx, customMessage = '') {
-  const commitMessage = customMessage.trim() || DEFAULT_COMMIT_MSG;
+  const releaseNotes = customMessage.trim();
+  const commitMessage = releaseNotes || DEFAULT_COMMIT_MSG;
   const status = await getGitStatus(config.projectRoot);
 
   if (!status.scanResult.safe) {
@@ -326,20 +327,37 @@ async function handleGitPushRequest(ctx, customMessage = '') {
     return;
   }
 
+  let versionPreview = null;
+  try {
+    versionPreview = await previewVersionPush(config.projectRoot, releaseNotes);
+  } catch (err) {
+    await ctx.reply(`❌ Không thể kiểm tra phiên bản cập nhật: <code>${escapeHtml(err.message)}</code>`, {
+      parse_mode: 'HTML'
+    });
+    return;
+  }
+
   prunePending(pendingPushes);
   const pushId = crypto.randomUUID().slice(0, 8);
   pendingPushes.set(pushId, {
     commitMessage,
+    releaseNotes,
     createdAt: Date.now()
   });
 
   const fileLines = status.shortBranchOutput.split(/\r?\n/).slice(0, 25).join('\n');
   const moreCount = Math.max(0, status.shortBranchOutput.split(/\r?\n/).length - 25);
   const moreText = moreCount > 0 ? `\n... (+${moreCount} dòng nữa)` : '';
+  const highlightsHtml = (versionPreview.highlights || [])
+    .map((h) => `• ${escapeHtml(h)}`)
+    .join('\n');
 
   await ctx.reply(
     `🚀 <b>Chuẩn bị Push lên Vercel</b>\n` +
+      `🏷 Phiên bản sắp lên: <b>${escapeHtml(versionPreview.transitionLabel)}</b>\n` +
       `Commit message: <code>${escapeHtml(commitMessage)}</code>\n\n` +
+      `✨ <b>Nội dung hiện lên pop-up cho user:</b>\n` +
+      `${highlightsHtml}\n\n` +
       `<b>Thay đổi hiện tại:</b>\n<pre>${escapeHtml(fileLines + moreText)}</pre>`,
     {
       parse_mode: 'HTML',
@@ -486,13 +504,14 @@ bot.callbackQuery(/^push:(confirm|cancel):([a-f0-9-]+)$/, async (ctx) => {
 
   projectLock = true;
   try {
-    await ctx.reply('🚀 Đang chạy `git add . && git commit && git push`...', {
+    await ctx.reply('🚀 Đang cập nhật phiên bản & chạy `git add . && git commit && git push`...', {
       parse_mode: 'Markdown'
     });
-    const res = await executeGitPush(config.projectRoot, item.commitMessage);
+    const res = await executeGitPush(config.projectRoot, item.commitMessage, item.releaseNotes);
     if (res.ok) {
+      const verSuffix = res.versionLabel ? ` (<b>${escapeHtml(res.versionLabel)}</b>)` : '';
       await ctx.reply(
-        `✅ <b>Git Push thành công!</b>\n<pre>${escapeHtml(res.output)}</pre>`,
+        `✅ <b>Git Push thành công!</b>${verSuffix}\n<pre>${escapeHtml(res.output)}</pre>`,
         { parse_mode: 'HTML' }
       );
       return;

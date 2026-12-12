@@ -14,7 +14,10 @@
     "dev": "vite",
     "prebuild": "node scripts/syncExams.mjs",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "push": "node scripts/release-push.mjs",
+    "version:bump": "node scripts/bump-version.mjs",
+    "hooks:install": "node scripts/setup-git-hooks.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",

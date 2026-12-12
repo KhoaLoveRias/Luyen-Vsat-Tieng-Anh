@@ -76,6 +76,6 @@ Mở sẵn cửa sổ **Antigravity** trên màn hình MacBook, sau đó nhắn 
 | **⚙️ Chế độ gửi** (`/mode`) | Chuyển đổi giữa **Auto** (gửi thẳng) và **Confirm** (xem trước 200 ký tự đầu + bấm xác nhận) |
 | **🧪 Test & Build** (`/build`) | Chạy `npm run test:parser && npm run build` ở gốc dự án và báo PASS/FAIL |
 | **📊 Git Status** (`/status`) | Xem `git status -sb` và cảnh báo nếu có file nhạy cảm |
-| **🚀 Git Push** (`/push [msg]`) | Quét chặn tuyệt đối file nhạy cảm (`.env`, `serviceAccountKey.json`, `*.pem`, `config.local.json`), hiển thị danh sách thay đổi và xác nhận trước khi `git add . && git commit && git push` |
+| **🚀 Git Push** (`/push [msg]`) | Quét chặn tuyệt đối file nhạy cảm (`.env`, `serviceAccountKey.json`, `*.pem`, `config.local.json`), tự động tăng phiên bản `+0.01` trong `src/data/changelog.json` (dùng `[msg]` làm nội dung pop-up nếu có), hiển thị trước phiên bản sắp lên + danh sách thay đổi và xác nhận trước khi `git add . && git commit && SKIP_VERSION_BUMP=1 git push` |
 | **☕ Giữ máy thức** (`/awake`) | Bật/tắt `caffeinate -dimsu` (tự động tắt khi dừng bot) |
 | **🔋 Trạng thái máy** (`/sys`) | Xem % pin/sạc, `caffeinate`, trạng thái Antigravity và Vite dev server |
