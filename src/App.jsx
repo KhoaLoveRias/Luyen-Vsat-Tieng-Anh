@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   EmailAuthProvider,
   onAuthStateChanged,
@@ -56,6 +56,8 @@ import LicenseGateView from './components/LicenseGateView';
 import MaintenanceOverlay from './components/MaintenanceOverlay';
 import OnboardingTour from './components/OnboardingTour';
 import AssistantChatbox from './components/AssistantChatbox';
+
+const LiteratureEvidenceView = lazy(() => import('./components/LiteratureEvidenceView'));
 import { usePwaInstall } from './utils/usePwaInstall';
 import {
   findExerciseByCode,
@@ -202,12 +204,14 @@ const VALID_SUBJECT_PARTS = new Set([
   'daily',
   'stats',
   'exam-bank',
+  'evidence',
   'settings',
 ]);
 
 const BOTTOM_NAV_VIEWS = new Set([
   'subject-hub',
   'exam-bank',
+  'evidence',
   'settings',
   'saved',
   'daily',
@@ -217,6 +221,7 @@ const BOTTOM_NAV_VIEWS = new Set([
 function isValidSubjectPart(part, subject) {
   if (!part || !VALID_SUBJECT_PARTS.has(part)) return false;
   if (part === 'daily' && !subject?.hasDailyTask) return false;
+  if (part === 'evidence' && (subject?.id !== 'literature' || !subject?.hasEvidenceBank)) return false;
   return true;
 }
 
@@ -283,6 +288,13 @@ export default function App() {
     }
     if (isSubjectHubOpen) return 'subject-hub';
     if (activePart === 'exam-bank') return 'exam-bank';
+    if (
+      activePart === 'evidence' &&
+      activeSubject.id === 'literature' &&
+      activeSubject.hasEvidenceBank
+    ) {
+      return 'evidence';
+    }
     if (activePart === 'mock') return 'mock';
     if (activePart === 'daily' && activeSubject.hasDailyTask) return 'daily';
     if (activePart === 'wrong') return 'wrong';
@@ -298,7 +310,9 @@ export default function App() {
     showHistoryView,
     isSubjectHubOpen,
     activePart,
+    activeSubject.id,
     activeSubject.hasDailyTask,
+    activeSubject.hasEvidenceBank,
   ]);
   const isMainHubView = activeSubjectId === null;
   const isInSubject = activeSubjectId !== null;
@@ -310,6 +324,7 @@ export default function App() {
   const isDailyTab = currentView === 'daily';
   const isStatsTab = currentView === 'stats';
   const isExamBankTab = currentView === 'exam-bank';
+  const isEvidenceTab = currentView === 'evidence';
   const isSettingsTab = currentView === 'settings';
   const isSoloPart = SOLO_PART_KEYS.includes(currentView);
   const [examDataBySubject, setExamDataBySubject] = useState({});
@@ -3168,6 +3183,17 @@ export default function App() {
             onBack={handleOpenSubjectHub}
             subjectConfig={activeSubject}
           />
+        ) : isEvidenceTab ? (
+          <Suspense
+            fallback={
+              <div className="mx-auto flex w-full max-w-5xl items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-sm font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#2563EB]" />
+                <span>Đang tải kho dẫn chứng...</span>
+              </div>
+            }
+          >
+            <LiteratureEvidenceView shortcutsBlocked={chatOpen || dailyPopoverOpen} />
+          </Suspense>
         ) : isMockTab ? (
           <MockExamView
             isExamStarted={isExamStarted}

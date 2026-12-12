@@ -8,6 +8,7 @@
     "sync:exams": "node scripts/syncExams.mjs",
     "generate-pdfs": "node scripts/generate-exam-pdfs.mjs",
     "gen-lit": "node scripts/generate-literature-exams.mjs",
+    "validate:evidence": "node scripts/validate-literature-evidence.mjs",
     "test:parser": "node scripts/testParser.mjs",
     "predev": "node scripts/syncExams.mjs",
     "dev": "vite",

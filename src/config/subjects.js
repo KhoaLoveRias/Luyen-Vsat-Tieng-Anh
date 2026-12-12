@@ -213,6 +213,7 @@ export const SUBJECTS = [
     iconName: 'ScrollText',
     storagePrefix: 'vsat_literature',
     hasDailyTask: true,
+    hasEvidenceBank: true,
     dailyTaskMeta: {
       subtitle: 'Nhiệm vụ hằng ngày • Ngữ Văn',
       promptTitle: 'Ghi nhớ tối đa 10 thuật ngữ, dẫn chứng & nhận định mỗi ngày',

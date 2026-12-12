@@ -3,6 +3,7 @@ import {
   Atom,
   Award,
   BarChart3,
+  BookMarked,
   Bookmark,
   Calculator,
   CheckCircle2,
@@ -259,6 +260,50 @@ export default function SubjectHubView({
               <ArrowRight
                 className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 ease-out group-hover:translate-x-1 sm:h-4 sm:w-4"
                 strokeWidth={2.5}
+              />
+            </div>
+          </div>
+        </button>
+      )}
+
+      {/* 3b. Thẻ Tổng hợp dẫn chứng (chỉ hiện trong môn Ngữ văn) */}
+      {subject?.id === 'literature' && Boolean(subject?.hasEvidenceBank) && (
+        <button
+          type="button"
+          onClick={() => onSelectPart?.('evidence')}
+          className="group card-3d-interactive w-full rounded-2xl border-slate-200 bg-white p-4 text-left hover:border-[#2563EB]/60 cursor-pointer sm:p-5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/60"
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#2563EB] sm:h-12 sm:w-12 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-400">
+                <BookMarked className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.3} />
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider tabular-nums text-[#2563EB] dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
+                    540 dẫn chứng • 18 chủ đề
+                  </span>
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                    NLXH &amp; NLVH
+                  </span>
+                </div>
+
+                <h2 className="mt-1 text-sm font-bold tracking-tight text-slate-900 sm:text-base dark:text-slate-100">
+                  Tổng hợp dẫn chứng
+                </h2>
+
+                <p className="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Học ngẫu nhiên hoặc tra cứu nhanh theo chủ đề, nhân vật, tác phẩm
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-xs transition-colors group-hover:bg-[#1D4ED8] sm:h-10 sm:self-center sm:px-4 sm:text-sm">
+              <span>Mở kho dẫn chứng</span>
+              <ArrowRight
+                className="h-3.5 w-3.5 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 sm:h-4 sm:w-4"
+                strokeWidth={2.4}
               />
             </div>
           </div>

@@ -1,0 +1,55 @@
+import { InlineKeyboard, Keyboard } from 'grammy';
+
+export const BTN = {
+  SCREENSHOT: '📸 Chụp màn hình',
+  WATCH: '👀 Theo dõi',
+  ENTER: '⏎ Bấm Enter',
+  ACCEPT: '✅ Bấm Accept',
+  BUILD: '🧪 Test & Build',
+  PUSH: '🚀 Git Push',
+  STATUS: '📊 Git Status',
+  AWAKE: '☕ Giữ máy thức',
+  SYS: '🔋 Trạng thái máy',
+  MODE: '⚙️ Chế độ gửi'
+};
+
+export const ALL_MENU_BUTTONS = new Set(Object.values(BTN));
+
+/**
+ * Compact 2-column persistent reply keyboard for mobile screens.
+ */
+export function buildMainKeyboard() {
+  return new Keyboard()
+    .text(BTN.SCREENSHOT)
+    .text(BTN.WATCH)
+    .row()
+    .text(BTN.ENTER)
+    .text(BTN.ACCEPT)
+    .row()
+    .text(BTN.BUILD)
+    .text(BTN.PUSH)
+    .row()
+    .text(BTN.STATUS)
+    .text(BTN.AWAKE)
+    .row()
+    .text(BTN.SYS)
+    .text(BTN.MODE)
+    .resized()
+    .persistent();
+}
+
+export function buildPromptConfirmKeyboard(promptId) {
+  return new InlineKeyboard()
+    .text('🚀 Gửi ngay vào Anti', `prompt:send:${promptId}`)
+    .text('❌ Hủy', `prompt:cancel:${promptId}`);
+}
+
+export function buildWatchStopKeyboard() {
+  return new InlineKeyboard().text('⏹ Dừng theo dõi', 'watch:stop');
+}
+
+export function buildPushConfirmKeyboard(pushId) {
+  return new InlineKeyboard()
+    .text('✅ Xác nhận Push lên Vercel', `push:confirm:${pushId}`)
+    .text('❌ Hủy', `push:cancel:${pushId}`);
+}

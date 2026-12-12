@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   FileText,
+  BookMarked,
   BookOpen,
   GitCompareArrows,
   PenLine,
@@ -466,6 +467,9 @@ export default function Header({
     const isInfoActive = isSubjectHubView;
     const isPartActive = !isSubjectHubView && SOLO_PART_KEYS.includes(activePart);
     const isExamBankActive = !isSubjectHubView && activePart === 'exam-bank';
+    const hasEvidenceBank =
+      activeSubject?.id === 'literature' && Boolean(activeSubject?.hasEvidenceBank);
+    const isEvidenceActive = !isSubjectHubView && activePart === 'evidence';
     const isMockActive = !isSubjectHubView && activePart === 'mock';
     const isSettingsActive = !isSubjectHubView && activePart === 'settings';
 
@@ -641,6 +645,25 @@ export default function Header({
               <Library className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
               <span>Kho đề</span>
             </button>
+
+            {hasEvidenceBank && (
+              <button
+                type="button"
+                data-sound="nav"
+                onClick={() => onSelectPart?.('evidence')}
+                title="Tổng hợp dẫn chứng"
+                aria-label="Tổng hợp dẫn chứng"
+                className={`inline-flex h-9 items-center gap-1.5 rounded-xl btn-3d px-3 text-xs font-extrabold cursor-pointer ${
+                  isEvidenceActive
+                    ? 'btn-3d-blue text-white'
+                    : 'btn-3d-white text-[#3C3C3C] hover:text-[#2563EB]'
+                }`}
+              >
+                <BookMarked className="h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                <span className="lg:hidden">Dẫn chứng</span>
+                <span className="hidden lg:inline">Tổng hợp dẫn chứng</span>
+              </button>
+            )}
 
             <button
               type="button"
