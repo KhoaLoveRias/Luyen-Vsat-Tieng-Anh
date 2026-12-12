@@ -49,6 +49,7 @@ import {
   saveStreak,
 } from './streak';
 import { loadWrongIds, saveWrongIds } from './wrongQueue';
+import { purgeNonPreservedVsatKeys } from './updatePreferences';
 
 export const CLOUD_OWNER_KEY = 'vsat_cloud_owner_uid';
 
@@ -101,20 +102,7 @@ function hasLegacyAssistantPreference(preferences) {
 
 export function clearAllVsatLocalStorage() {
   if (typeof window === 'undefined' || !window.localStorage) return;
-  try {
-    const keysToRemove = [];
-    for (let i = 0; i < window.localStorage.length; i += 1) {
-      const key = window.localStorage.key(i);
-      if (key && key.startsWith('vsat_')) {
-        keysToRemove.push(key);
-      }
-    }
-    for (const key of keysToRemove) {
-      window.localStorage.removeItem(key);
-    }
-  } catch {
-    // Ignore storage errors in restricted modes
-  }
+  purgeNonPreservedVsatKeys(window.localStorage);
 }
 
 export function collectSubjectFromLocalStorage(subjectId) {

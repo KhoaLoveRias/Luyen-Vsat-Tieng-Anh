@@ -3,6 +3,8 @@ import { InlineKeyboard, Keyboard } from 'grammy';
 export const BTN = {
   SCREENSHOT: '📸 Chụp màn hình',
   WATCH: '👀 Theo dõi',
+  CONTEXT: '📊 Context',
+  OPEN_ANTI: '🪟 Bật tab Anti',
   ENTER: '⏎ Bấm Enter',
   ACCEPT: '✅ Bấm Accept',
   BUILD: '🧪 Test & Build',
@@ -23,6 +25,9 @@ export function buildMainKeyboard() {
     .text(BTN.SCREENSHOT)
     .text(BTN.WATCH)
     .row()
+    .text(BTN.CONTEXT)
+    .text(BTN.OPEN_ANTI)
+    .row()
     .text(BTN.ENTER)
     .text(BTN.ACCEPT)
     .row()
@@ -40,7 +45,10 @@ export function buildMainKeyboard() {
 
 export function buildPromptConfirmKeyboard(promptId) {
   return new InlineKeyboard()
-    .text('🚀 Gửi ngay vào Anti', `prompt:send:${promptId}`)
+    .text('🚀 Gửi chat hiện tại', `prompt:send:${promptId}`)
+    .text('✨ Gửi New Conversation', `prompt:newchat:${promptId}`)
+    .row()
+    .text('🪟 Bật tab Anti', `prompt:anti:${promptId}`)
     .text('❌ Hủy', `prompt:cancel:${promptId}`);
 }
 

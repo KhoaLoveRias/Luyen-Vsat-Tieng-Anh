@@ -53,12 +53,13 @@ npm start
 
 ---
 
-## 4. Ghim tọa độ 1 lần (`/setchat` và `/setaccept`)
+## 4. Ghim tọa độ 1 lần (`/setchat`, `/setnewchat` và `/setaccept`)
 
 Mở sẵn cửa sổ **Antigravity** trên màn hình MacBook, sau đó nhắn cho bot trên Telegram:
 
 1. Gửi `/setchat` → trong **3 giây**, di con trỏ chuột trên MacBook vào đúng **ô nhập prompt của Antigravity**. Bot sẽ lưu tọa độ vào `config.local.json` (đã nằm trong `.gitignore`) để mỗi lần gửi prompt luôn click đúng ô nhập.
-2. Gửi `/setaccept` → trong **3 giây**, di con trỏ chuột vào **nút Accept / Run** trên Antigravity. Từ đó chỉ cần bấm nút **✅ Bấm Accept** trên điện thoại là click trúng ngay.
+2. Gửi `/setnewchat` → trong **3 giây**, di con trỏ chuột vào nút **`+ New Conversation`** (góc trên cột bên trái của Antigravity). Sau khi ghim, bạn có thể bấm nút **✨ Gửi New Conversation** ngay trong bảng xác nhận prompt.
+3. Gửi `/setaccept` → trong **3 giây**, di con trỏ chuột vào **nút Accept / Run** trên Antigravity. Từ đó chỉ cần bấm nút **✅ Bấm Accept** trên điện thoại là click trúng ngay.
 
 ---
 
@@ -73,7 +74,9 @@ Mở sẵn cửa sổ **Antigravity** trên màn hình MacBook, sau đó nhắn 
 | **⏎ Bấm Enter** (`/enter`, `/cmdenter`) | Focus Antigravity và bấm `Enter` hoặc `⌘+Enter` |
 | **✅ Bấm Accept** (`/accept`) | Click vào tọa độ đã ghim bằng `/setaccept` |
 | `/click x y` | Click chuột chính xác vào tọa độ `(x, y)` theo kích thước `W×H` trên ảnh chụp |
-| **⚙️ Chế độ gửi** (`/mode`) | Chuyển đổi giữa **Auto** (gửi thẳng) và **Confirm** (xem trước 200 ký tự đầu + bấm xác nhận) |
+| **📊 Context** (`/ctx`) | Đọc lượng Context hiện tại (`Ctx: XX% • XXk/512k`) trực tiếp từ Language Server / `AntigravityMonitor`, cảnh báo gợi ý dùng **New Conversation** khi `>= 75%` |
+| **🪟 Bật tab Anti** (`/anti`, `/open`) | Bật, bỏ ẩn (`Cmd+H`) / bỏ thu nhỏ Dock và đưa cửa sổ Antigravity lên phía trước kèm ảnh chụp xác nhận |
+| **⚙️ Chế độ gửi** (`/mode`) | Chuyển đổi giữa **Auto** (gửi thẳng) và **Confirm** (xem trước 200 ký tự đầu kèm 4 nút: **🚀 Gửi chat hiện tại**, **✨ Gửi New Conversation**, **🪟 Bật tab Anti**, **❌ Hủy**) |
 | **🧪 Test & Build** (`/build`) | Chạy `npm run test:parser && npm run build` ở gốc dự án và báo PASS/FAIL |
 | **📊 Git Status** (`/status`) | Xem `git status -sb` và cảnh báo nếu có file nhạy cảm |
 | **🚀 Git Push** (`/push [msg]`) | Quét chặn tuyệt đối file nhạy cảm (`.env`, `serviceAccountKey.json`, `*.pem`, `config.local.json`), tự động tăng phiên bản `+0.01` trong `src/data/changelog.json` (dùng `[msg]` làm nội dung pop-up nếu có), hiển thị trước phiên bản sắp lên + danh sách thay đổi và xác nhận trước khi `git add . && git commit && SKIP_VERSION_BUMP=1 git push` |

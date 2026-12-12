@@ -5,6 +5,7 @@ import { playSwitchSnapSound } from '../utils/sound';
 import {
   formatReleaseDateVi,
   formatVersionLabel,
+  getLatestChangelogVersion,
   useUpdatePreferences,
 } from '../utils/updatePreferences';
 import { renderUpdateHighlightNodes } from '../utils/updateTextHighlight';
@@ -13,8 +14,9 @@ export default function UpdateNoticeModal({
   isOpen,
   onClose,
   changelog = defaultChangelog,
+  userId = undefined,
 }) {
-  const { hideUpdatePopup, setHideUpdatePopup } = useUpdatePreferences();
+  const { hideUpdatePopup, setHideUpdatePopup } = useUpdatePreferences(userId);
   const [showOlder, setShowOlder] = useState(false);
 
   const releases = Array.isArray(changelog?.releases) ? changelog.releases : [];
@@ -50,7 +52,7 @@ export default function UpdateNoticeModal({
   if (!isOpen) return null;
 
   const latestVersionLabel = formatVersionLabel(
-    latestRelease.version || changelog?.currentVersion
+    latestRelease.version || getLatestChangelogVersion(changelog)
   );
   const latestDateLabel = formatReleaseDateVi(latestRelease.date);
   const latestHighlights = Array.isArray(latestRelease.highlights)

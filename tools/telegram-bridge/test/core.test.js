@@ -1,17 +1,28 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { PromptBuffer, formatPromptPreview } from '../src/buffer.js';
-import { BRIDGE_ROOT, loadEnvConfig } from '../src/config.js';
+import { BRIDGE_ROOT, loadEnvConfig, loadLocalConfig, saveLocalConfig } from '../src/config.js';
+import {
+  formatCompactTokens,
+  formatContextTelegramMessage,
+  parseMonitorCliOutput,
+  parseTrajectoryContext,
+  readAntigravityContext
+} from '../src/context.js';
 import {
   getMousePosition,
   getScreenLogicalSize,
   getSystemStatus,
+  hasValidCoords,
   parseBatteryOutput,
   sleep
 } from '../src/macos.js';
 import { tailLines } from '../src/project.js';
 import { createWhitelistMiddleware, isAllowedUser, scanSensitiveFiles } from '../src/security.js';
+import { BTN, buildMainKeyboard, buildPromptConfirmKeyboard } from '../src/ui.js';
 
 test('isAllowedUser enforces strict numeric match', () => {
   assert.equal(isAllowedUser(123456789, '123456789'), true);
@@ -196,4 +207,128 @@ test('macOS native JXA and pmset read-only checks succeed', async () => {
   assert.ok(sys.batteryText.length > 0);
   assert.equal(typeof sys.antigravityRunning, 'boolean');
   assert.equal(typeof sys.viteRunning, 'boolean');
+});
+
+test('context parsing, formatting, and high-usage suggestion work cleanly', () => {
+  assert.equal(formatCompactTokens(0), '0');
+  assert.equal(formatCompactTokens(66_400), '66k');
+  assert.equal(formatCompactTokens(512_000), '512k');
+  assert.equal(formatCompactTokens(1_250_000), '1.3M');
+
+  const lowCtx = parseTrajectoryContext({
+    cascadeId: 'abc-123',
+    summary: { annotations: { title: 'Test Session' } },
+    trajectory: {
+      generatorMetadata: [
+        {
+          chatModel: {
+            model: 'MODEL_PLACEHOLDER_M427',
+            modelDisplayName: 'Gemini 4 Carbon (High)',
+            usage: { inputTokens: 16_000, cacheReadTokens: 48_000, outputTokens: 2_000 },
+            chatStartMetadata: {
+              contextWindowMetadata: { maxContextTokens: 512_000, estimatedTokensUsed: 65_000 }
+            }
+          }
+        }
+      ]
+    }
+  });
+
+  assert.equal(lowCtx.pctInt, 13);
+  assert.equal(lowCtx.menuBarLabel, 'Ctx: 13% • 66k/512k');
+  const lowMsg = formatContextTelegramMessage({ status: 'ok', ...lowCtx });
+  assert.match(lowMsg, /Context hiện tại: 13%/);
+  assert.match(lowMsg, /66k \/ 512k/);
+  assert.doesNotMatch(lowMsg, /Gửi New Conversation/);
+
+  const highCtx = parseTrajectoryContext({
+    cascadeId: 'abc-456',
+    summary: { summary: 'Heavy Session' },
+    trajectory: {
+      generatorMetadata: [
+        {
+          chatModel: {
+            model: 'MODEL_PLACEHOLDER_M427',
+            usage: { inputTokens: 100_000, cacheReadTokens: 290_000, outputTokens: 10_000 },
+            chatStartMetadata: { contextWindowMetadata: { maxContextTokens: 512_000 } }
+          }
+        }
+      ]
+    }
+  });
+  assert.equal(highCtx.pctInt, 78);
+  const highMsg = formatContextTelegramMessage({ status: 'ok', ...highCtx });
+  assert.match(highMsg, /Gửi New Conversation/);
+
+  const offlineMsg = formatContextTelegramMessage({
+    status: 'offline',
+    reason: 'Antigravity chưa mở'
+  });
+  assert.match(offlineMsg, /đang đóng/);
+
+  const parsedCli = parseMonitorCliOutput(
+    'MenuBar: Ctx: 28% • 144k/512k [GREEN]\nSession: My Chat (11111111-1111-1111-1111-111111111111)\nModel: Gemini 4\nTokens: 143581 / 512000 (28.0%) | CacheHit: 97.9%'
+  );
+  assert.equal(parsedCli.status, 'ok');
+  assert.equal(parsedCli.pctInt, 28);
+  assert.equal(parsedCli.usedShort, '144k');
+  assert.equal(parsedCli.maxShort, '512k');
+});
+
+test('readAntigravityContext returns offline cleanly when no daemon or probes exist', async () => {
+  const emptyHome = await fs.mkdtemp(path.join(os.tmpdir(), 'tg-ctx-empty-'));
+  try {
+    const res = await readAntigravityContext({
+      appName: 'Antigravity',
+      env: {},
+      homeDir: emptyHome,
+      skipSystemProbes: true
+    });
+    assert.equal(res.status, 'offline');
+  } finally {
+    await fs.rm(emptyHome, { recursive: true, force: true });
+  }
+});
+
+test('UI keyboards include Context, Bring Anti to front, and 4 confirm buttons', () => {
+  const mainBuilt = buildMainKeyboard().build();
+  const flatMain = mainBuilt.flat().map((b) => b.text);
+  assert.ok(flatMain.includes(BTN.CONTEXT));
+  assert.ok(flatMain.includes(BTN.OPEN_ANTI));
+
+  const confirmRows = buildPromptConfirmKeyboard('1234abcd').inline_keyboard;
+  assert.equal(confirmRows.length, 2);
+  assert.equal(confirmRows[0].length, 2);
+  assert.equal(confirmRows[1].length, 2);
+  assert.deepEqual(
+    confirmRows[0].map((b) => [b.text, b.callback_data]),
+    [
+      ['🚀 Gửi chat hiện tại', 'prompt:send:1234abcd'],
+      ['✨ Gửi New Conversation', 'prompt:newchat:1234abcd']
+    ]
+  );
+  assert.deepEqual(
+    confirmRows[1].map((b) => [b.text, b.callback_data]),
+    [
+      ['🪟 Bật tab Anti', 'prompt:anti:1234abcd'],
+      ['❌ Hủy', 'prompt:cancel:1234abcd']
+    ]
+  );
+});
+
+test('saveLocalConfig persists newChatPoint and hasValidCoords validates it', async () => {
+  const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'tg-cfg-'));
+  const cfgPath = path.join(tmpDir, 'config.local.json');
+  try {
+    assert.equal(hasValidCoords(null), false);
+    assert.equal(hasValidCoords({ x: -1, y: 10 }), false);
+    assert.equal(hasValidCoords({ x: 84, y: 92 }), true);
+
+    await saveLocalConfig({ newChatPoint: { x: 84, y: 92 }, confirmMode: true }, cfgPath);
+    const loaded = await loadLocalConfig(cfgPath);
+    assert.deepEqual(loaded.newChatPoint, { x: 84, y: 92 });
+    assert.equal(loaded.confirmMode, true);
+  } finally {
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
 });

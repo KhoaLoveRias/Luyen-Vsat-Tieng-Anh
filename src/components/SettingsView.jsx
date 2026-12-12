@@ -31,6 +31,7 @@ import { playSwitchSnapSound } from '../utils/sound';
 import {
   formatReleaseDateVi,
   formatVersionLabel,
+  getLatestChangelogVersion,
   useUpdatePreferences,
 } from '../utils/updatePreferences';
 import AccountInfoView from './AccountInfoView';
@@ -88,10 +89,11 @@ export default function SettingsView({
   licenseStatus = null,
   onRedeemLicense = null,
   onOpenUpdateNotice = null,
+  userId = undefined,
 }) {
   const [activeSubView, setActiveSubView] = useState(initialSubView || 'main'); // 'main' | 'account' | 'exam-bank' | 'admin'
   const [activeTab, setActiveTab] = useState('general'); // 'general' | 'updates'
-  const { hideUpdatePopup, setHideUpdatePopup } = useUpdatePreferences();
+  const { hideUpdatePopup, setHideUpdatePopup } = useUpdatePreferences(userId);
   const [showRenewInput, setShowRenewInput] = useState(false);
   const [renewKeyInput, setRenewKeyInput] = useState('');
   const [renewSubmitting, setRenewSubmitting] = useState(false);
@@ -292,7 +294,7 @@ export default function SettingsView({
                       Phiên bản hiện tại:
                     </h2>
                     <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-blue-700 dark:border-sky-500/30 dark:bg-sky-950/60 dark:text-sky-300">
-                      {formatVersionLabel(changelogData.currentVersion)}
+                      {formatVersionLabel(getLatestChangelogVersion(changelogData))}
                     </span>
                   </div>
                   {changelogData.releases?.[0]?.date && (

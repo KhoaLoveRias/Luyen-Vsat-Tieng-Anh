@@ -63,6 +63,16 @@ export function copyToClipboard(text) {
 }
 
 /**
+ * Validate logical screen coordinates object ({ x, y }).
+ */
+export function hasValidCoords(coords) {
+  if (!coords || typeof coords !== 'object') return false;
+  const x = Number(coords.x);
+  const y = Number(coords.y);
+  return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && y >= 0;
+}
+
+/**
  * Bring the target macOS application to foreground and wait 500ms.
  */
 export async function activateApp(appName) {
@@ -77,6 +87,44 @@ export async function activateApp(appName) {
     appName
   ]);
   await sleep(500);
+}
+
+/**
+ * Launch/unhide/unminimize the target macOS application and bring its window to foreground.
+ */
+export async function bringAppToFront(appName) {
+  const script = `
+on run argv
+  set targetApp to item 1 of argv
+  tell application targetApp
+    try
+      reopen
+    end try
+    activate
+  end tell
+  try
+    tell application "System Events"
+      if exists process targetApp then
+        tell process targetApp
+          set visible to true
+          repeat with w in windows
+            try
+              if value of attribute "AXMinimized" of w is true then
+                set value of attribute "AXMinimized" of w to false
+              end if
+            end try
+          end repeat
+          set frontmost to true
+        end tell
+      end if
+    end tell
+  end try
+  tell application targetApp to activate
+end run
+`.trim();
+
+  await execFile('osascript', ['-e', script, '--', appName]);
+  await sleep(600);
 }
 
 /**
@@ -126,16 +174,24 @@ export async function clickAt(x, y) {
 
 /**
  * Paste UTF-8 prompt via clipboard + Cmd+V into Antigravity and press Return (or Cmd+Return).
+ * Optionally clicks `newChatCoords` first to start a New Conversation.
  */
-export async function pasteAndSubmit({ text, appName, submitKey = 'enter', chatCoords }) {
+export async function pasteAndSubmit({
+  text,
+  appName,
+  submitKey = 'enter',
+  chatCoords,
+  newChatCoords = null
+}) {
   await copyToClipboard(text);
-  await activateApp(appName);
+  await bringAppToFront(appName);
 
-  if (
-    chatCoords &&
-    Number.isFinite(Number(chatCoords.x)) &&
-    Number.isFinite(Number(chatCoords.y))
-  ) {
+  if (hasValidCoords(newChatCoords)) {
+    await clickAt(Number(newChatCoords.x), Number(newChatCoords.y));
+    await sleep(750);
+  }
+
+  if (hasValidCoords(chatCoords)) {
     await clickAt(Number(chatCoords.x), Number(chatCoords.y));
     await sleep(200);
   }
@@ -202,6 +258,51 @@ export async function captureScreenshot(tmpDir) {
     filePath: finalPath,
     width,
     height,
+    cleanup: async () => {
+      await fs.rm(finalPath, { force: true }).catch(() => {});
+      if (finalPath !== rawPngPath) {
+        await fs.rm(rawPngPath, { force: true }).catch(() => {});
+      }
+    }
+  };
+}
+
+/**
+ * Capture only the top macOS menu bar strip as a fallback for reading `Ctx:` visually.
+ */
+export async function captureMenuBarCrop(tmpDir) {
+  await fs.mkdir(tmpDir, { recursive: true });
+  const stem = `shot-menubar-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const rawPngPath = path.join(tmpDir, `${stem}.png`);
+  const jpgPath = path.join(tmpDir, `${stem}.jpg`);
+
+  const { width } = await getScreenLogicalSize();
+  const cropHeight = 40;
+  await execFile('screencapture', ['-x', '-R', `0,0,${width},${cropHeight}`, rawPngPath]);
+
+  let finalPath = rawPngPath;
+  try {
+    await execFile('sips', [
+      '-s',
+      'format',
+      'jpeg',
+      '-s',
+      'formatOptions',
+      '85',
+      rawPngPath,
+      '--out',
+      jpgPath
+    ]);
+    await fs.rm(rawPngPath, { force: true });
+    finalPath = jpgPath;
+  } catch {
+    finalPath = rawPngPath;
+  }
+
+  return {
+    filePath: finalPath,
+    width,
+    height: cropHeight,
     cleanup: async () => {
       await fs.rm(finalPath, { force: true }).catch(() => {});
       if (finalPath !== rawPngPath) {
@@ -324,13 +425,21 @@ export function parseBatteryOutput(raw) {
   return `${pct} — ${state}${remain}`;
 }
 
+async function safeExecFile(cmd, args) {
+  try {
+    return await execFile(cmd, args);
+  } catch {
+    return { stdout: '', stderr: '' };
+  }
+}
+
 /**
  * Collect battery, caffeinate, Antigravity, and Vite dev server status on macOS.
  */
 export async function getSystemStatus({ appName = 'Antigravity', caffeinateActive = false }) {
   const [battResult, psResult] = await Promise.all([
-    execFile('pmset', ['-g', 'batt']).catch(() => ({ stdout: '' })),
-    execFile('ps', ['-ax', '-o', 'comm=,args=']).catch(() => ({ stdout: '' }))
+    safeExecFile('pmset', ['-g', 'batt']),
+    safeExecFile('ps', ['-ax', '-o', 'comm=,args='])
   ]);
 
   const batteryText = parseBatteryOutput(battResult.stdout);

@@ -77,6 +77,21 @@ import {
   resolveOnlineUserPlan,
   runSessionVisitTrack,
 } from '../src/utils/adminAnalytics.js';
+import {
+  HIDE_UPDATE_POPUP_KEY,
+  LAST_SEEN_VERSION_KEY,
+  formatVersionLabel,
+  getHideUpdatePopupKey,
+  getLastSeenVersionKey,
+  getLatestChangelogVersion,
+  loadHideUpdatePopup,
+  loadLastSeenVersion,
+  normalizeVersion,
+  purgeNonPreservedVsatKeys,
+  saveHideUpdatePopup,
+  saveLastSeenVersion,
+  shouldAutoShowUpdatePopup,
+} from '../src/utils/updatePreferences.js';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 
@@ -2123,6 +2138,117 @@ function testAdminOnlineUsersListAndNormalization() {
   console.log('PASS Test 17: Admin online users list, name normalization, sorting & search verified');
 }
 
+function testUpdateNoticePopupOnceAndNoAccumulation() {
+  const store = new Map();
+  const mockLocalStorage = {
+    get length() {
+      return store.size;
+    },
+    key(index) {
+      return Array.from(store.keys())[index] ?? null;
+    },
+    getItem(k) {
+      return store.has(k) ? store.get(k) : null;
+    },
+    setItem(k, v) {
+      store.set(String(k), String(v));
+    },
+    removeItem(k) {
+      store.delete(String(k));
+    },
+  };
+
+  const prevWindow = globalThis.window;
+  globalThis.window = {
+    localStorage: mockLocalStorage,
+    dispatchEvent: () => true,
+  };
+
+  try {
+    // 1. Version normalization & single source of truth
+    assert.equal(normalizeVersion('V1.01'), '1.01');
+    assert.equal(normalizeVersion('  v1.03 '), '1.03');
+    assert.equal(normalizeVersion('1.00'), '1.00');
+    assert.equal(normalizeVersion(null), '');
+    assert.equal(formatVersionLabel('v1.03'), 'V1.03');
+    assert.equal(
+      getLatestChangelogVersion({
+        currentVersion: 'V1.03',
+        releases: [{ version: '1.02' }],
+      }),
+      '1.03'
+    );
+    assert.equal(
+      getLatestChangelogVersion({
+        releases: [{ version: 'v1.02' }, { version: '1.01' }],
+      }),
+      '1.02'
+    );
+
+    // 2. Do not auto-open before Firebase Auth provides a valid uid
+    assert.equal(shouldAutoShowUpdatePopup('1.01', null), false);
+    assert.equal(shouldAutoShowUpdatePopup('1.01', ''), false);
+
+    // 3. Shown once per uid even if user closes tab right away & cloudSync purges vsat_* keys
+    assert.equal(shouldAutoShowUpdatePopup('1.01', 'uid_A'), true);
+    // Simulate auto-open immediately marking version as seen before user clicks Close
+    saveLastSeenVersion('V1.01', 'uid_A');
+    assert.equal(loadLastSeenVersion('uid_A'), '1.01');
+
+    // Simulate reload + cloudSync hydration wiping non-preserved vsat_* keys
+    mockLocalStorage.setItem('vsat_english_db', '{"completedCodes":[]}');
+    mockLocalStorage.setItem('vsat_cloud_owner_uid', 'uid_A');
+    purgeNonPreservedVsatKeys(mockLocalStorage);
+
+    assert.equal(mockLocalStorage.getItem('vsat_english_db'), null);
+    assert.equal(mockLocalStorage.getItem(getLastSeenVersionKey('uid_A')), '1.01');
+    assert.equal(shouldAutoShowUpdatePopup('1.01', 'uid_A'), false);
+    assert.equal(shouldAutoShowUpdatePopup('V1.01', 'uid_A'), false);
+
+    // 4. Separate uids & legacy hide preference fallback
+    assert.equal(shouldAutoShowUpdatePopup('1.01', 'uid_B'), true);
+    mockLocalStorage.setItem(HIDE_UPDATE_POPUP_KEY, 'true');
+    purgeNonPreservedVsatKeys(mockLocalStorage);
+    assert.equal(mockLocalStorage.getItem(HIDE_UPDATE_POPUP_KEY), 'true');
+    assert.equal(loadHideUpdatePopup('uid_C'), true);
+    assert.equal(shouldAutoShowUpdatePopup('1.01', 'uid_C'), false);
+    saveHideUpdatePopup(false, 'uid_C');
+    assert.equal(mockLocalStorage.getItem(getHideUpdatePopupKey('uid_C')), 'false');
+    assert.equal(loadHideUpdatePopup('uid_C'), false);
+    assert.equal(shouldAutoShowUpdatePopup('1.01', 'uid_C'), true);
+
+    // 5. No accumulation across multiple pushes (1.00 -> 1.03 jumps straight to 1.03 once)
+    mockLocalStorage.removeItem(HIDE_UPDATE_POPUP_KEY);
+    const multiReleaseChangelog = {
+      currentVersion: '1.03',
+      releases: [
+        { version: '1.03', highlights: ['Tính năng 1.03'] },
+        { version: '1.02', highlights: ['Tính năng 1.02'] },
+        { version: '1.01', highlights: ['Tính năng 1.01'] },
+        { version: '1.00', highlights: ['Tính năng 1.00'] },
+      ],
+    };
+    saveLastSeenVersion('1.00', 'uid_A');
+    const latest = getLatestChangelogVersion(multiReleaseChangelog);
+    assert.equal(latest, '1.03');
+    assert.equal(shouldAutoShowUpdatePopup(latest, 'uid_A'), true);
+    saveLastSeenVersion(latest, 'uid_A');
+    assert.equal(loadLastSeenVersion('uid_A'), '1.03');
+    assert.equal(shouldAutoShowUpdatePopup(latest, 'uid_A'), false);
+    // Ensure legacy global key does not leak across uids when owner changed
+    mockLocalStorage.setItem(LAST_SEEN_VERSION_KEY, '1.03');
+    assert.equal(loadLastSeenVersion('uid_D'), null);
+
+    console.log('PASS Test 18: UpdateNoticeModal once-per-version & no-accumulation verified');
+  } finally {
+    if (prevWindow === undefined) {
+      delete globalThis.window;
+    } else {
+      globalThis.window = prevWindow;
+    }
+  }
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -2141,6 +2267,7 @@ async function main() {
   testUniversityCutoffsDataAndFiltering();
   await testDailyVisitTrackerUtc7AndSessionDedupe();
   testAdminOnlineUsersListAndNormalization();
+  testUpdateNoticePopupOnceAndNoAccumulation();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

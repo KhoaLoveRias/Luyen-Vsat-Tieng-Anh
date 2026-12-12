@@ -9,14 +9,18 @@ import {
   loadLocalConfig,
   saveLocalConfig
 } from './config.js';
+import { formatContextTelegramMessage, readAntigravityContext } from './context.js';
 import {
   CaffeinateManager,
   activateApp,
+  bringAppToFront,
+  captureMenuBarCrop,
   captureScreenshot,
   cleanupTmpDir,
   clickAt,
   getMousePosition,
   getSystemStatus,
+  hasValidCoords,
   pasteAndSubmit,
   pressEnter,
   sleep
@@ -99,19 +103,32 @@ async function sendScreenshot(api, chatId, captionPrefix, extra = {}) {
   }
 }
 
-async function dispatchPromptToAntigravity(api, chatId, text, meta = '') {
+async function dispatchPromptToAntigravity(
+  api,
+  chatId,
+  text,
+  meta = '',
+  { newConversation = false } = {}
+) {
+  const actionDesc = newConversation
+    ? 'đang tạo New Conversation và đẩy vào Antigravity'
+    : 'đang đẩy vào Antigravity';
   await api.sendMessage(
     chatId,
-    `📨 Đã nhận prompt (${text.length} ký tự${meta}) — đang đẩy vào Antigravity...`
+    `${newConversation ? '✨' : '📨'} Đã nhận prompt (${text.length} ký tự${meta}) — ${actionDesc}...`
   );
   await pasteAndSubmit({
     text,
     appName: config.appName,
     submitKey: config.submitKey,
-    chatCoords: localConfig.chatCoords
+    chatCoords: localConfig.chatCoords,
+    newChatCoords: newConversation ? localConfig.newChatPoint : null
   });
   await sleep(2500);
-  await sendScreenshot(api, chatId, '✅ Đã dán & gửi prompt vào Antigravity');
+  const doneTitle = newConversation
+    ? '✅ Đã tạo New Conversation & gửi prompt vào Antigravity'
+    : '✅ Đã dán & gửi prompt vào Antigravity';
+  await sendScreenshot(api, chatId, doneTitle);
 }
 
 async function handleIncomingPrompt(ctx, text, meta = '') {
@@ -186,10 +203,12 @@ async function sendMenu(ctx) {
     `• App: <code>${escapeHtml(config.appName)}</code> | Gửi: <code>${escapeHtml(config.submitKey)}</code>\n` +
     `• Chế độ gửi prompt: <b>${modeLabel}</b>\n` +
     `• Tọa độ ô chat (<code>/setchat</code>): <code>${formatCoords(localConfig.chatCoords)}</code>\n` +
+    `• Tọa độ + New Conversation (<code>/setnewchat</code>): <code>${formatCoords(localConfig.newChatPoint)}</code>\n` +
     `• Tọa độ nút Accept (<code>/setaccept</code>): <code>${formatCoords(localConfig.acceptCoords)}</code>\n\n` +
     `<b>Lệnh nhanh:</b>\n` +
-    `<code>/ss</code> · <code>/watch</code> · <code>/enter</code> · <code>/cmdenter</code>\n` +
-    `<code>/click x y</code> · <code>/setchat</code> · <code>/setaccept</code> · <code>/mode</code>\n` +
+    `<code>/ctx</code> · <code>/anti</code> · <code>/ss</code> · <code>/watch</code>\n` +
+    `<code>/enter</code> · <code>/cmdenter</code> · <code>/click x y</code>\n` +
+    `<code>/setchat</code> · <code>/setnewchat</code> · <code>/setaccept</code> · <code>/mode</code>\n` +
     `<code>/build</code> · <code>/status</code> · <code>/push [msg]</code> · <code>/awake</code> · <code>/sys</code>\n\n` +
     `💡 Gửi tin nhắn văn bản (hỗ trợ prompt dài tự tách nhiều tin) hoặc file <code>.txt</code>/<code>.md</code> để đẩy vào Antigravity.`;
 
@@ -201,6 +220,34 @@ async function sendMenu(ctx) {
 
 async function handleScreenshot(ctx) {
   await sendScreenshot(ctx.api, ctx.chat.id, '📸 Ảnh chụp màn hình');
+}
+
+async function handleContextCheck(ctx) {
+  const result = await readAntigravityContext({ appName: config.appName });
+  if (result.status === 'fallback_crop') {
+    const shot = await captureMenuBarCrop(TMP_DIR);
+    try {
+      await ctx.api.sendPhoto(ctx.chat.id, new InputFile(shot.filePath), {
+        caption:
+          `📊 Không đọc được trực tiếp text Context từ Language Server / Accessibility — ` +
+          `gửi ảnh thanh menu bar để bạn xem trực tiếp.\n🕒 ${formatTime()}`
+      });
+    } finally {
+      await shot.cleanup();
+    }
+    return;
+  }
+
+  await ctx.reply(formatContextTelegramMessage(result), { parse_mode: 'HTML' });
+}
+
+async function handleBringAntiToFront(ctx) {
+  await bringAppToFront(config.appName);
+  await sendScreenshot(
+    ctx.api,
+    ctx.chat.id,
+    `🪟 Đã bật và đưa cửa sổ ${config.appName} lên phía trước`
+  );
 }
 
 async function handleWatchToggle(ctx) {
@@ -401,11 +448,14 @@ async function handleSystemStatus(ctx) {
 
 // Commands
 bot.command(['start', 'help', 'menu'], sendMenu);
+bot.command(['ctx', 'context'], handleContextCheck);
+bot.command(['open', 'anti'], handleBringAntiToFront);
 bot.command('ss', handleScreenshot);
 bot.command('watch', handleWatchToggle);
 bot.command('enter', (ctx) => handlePressEnter(ctx, false));
 bot.command('cmdenter', (ctx) => handlePressEnter(ctx, true));
 bot.command('setchat', (ctx) => handlePinCoordinate(ctx, 'chatCoords', 'Ô nhập chat'));
+bot.command('setnewchat', (ctx) => handlePinCoordinate(ctx, 'newChatPoint', 'Nút + New Conversation'));
 bot.command('setaccept', (ctx) => handlePinCoordinate(ctx, 'acceptCoords', 'Nút Accept'));
 bot.command('accept', handleAcceptClick);
 bot.command('mode', handleToggleMode);
@@ -437,6 +487,8 @@ bot.command('push', async (ctx) => {
 // Reply Keyboard Button Handlers (registered BEFORE catch-all message:text)
 bot.hears(BTN.SCREENSHOT, handleScreenshot);
 bot.hears(BTN.WATCH, handleWatchToggle);
+bot.hears(BTN.CONTEXT, handleContextCheck);
+bot.hears(BTN.OPEN_ANTI, handleBringAntiToFront);
 bot.hears(BTN.ENTER, (ctx) => handlePressEnter(ctx, config.submitKey === 'cmd+enter'));
 bot.hears(BTN.ACCEPT, handleAcceptClick);
 bot.hears(BTN.BUILD, handleBuild);
@@ -447,26 +499,56 @@ bot.hears(BTN.SYS, handleSystemStatus);
 bot.hears(BTN.MODE, handleToggleMode);
 
 // Inline Callback Queries
-bot.callbackQuery(/^prompt:(send|cancel):([a-f0-9-]+)$/, async (ctx) => {
+bot.callbackQuery(/^prompt:(send|newchat|anti|cancel):([a-f0-9-]+)$/, async (ctx) => {
   const action = ctx.match[1];
   const promptId = ctx.match[2];
   const item = pendingPrompts.get(promptId);
-  pendingPrompts.delete(promptId);
-
-  await ctx.answerCallbackQuery();
-  await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
 
   if (!item) {
+    await ctx.answerCallbackQuery();
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
     await ctx.reply('⚠️ Yêu cầu xác nhận prompt này đã hết hạn hoặc đã được xử lý.');
     return;
   }
+
+  if (action === 'anti') {
+    item.createdAt = Date.now();
+    await ctx.answerCallbackQuery({ text: `Đang bật ${config.appName}...` });
+    await bringAppToFront(config.appName);
+    await sendScreenshot(
+      ctx.api,
+      ctx.chat.id,
+      `🪟 Đã bật cửa sổ ${config.appName}. Bạn có thể bấm "🚀 Gửi chat hiện tại" hoặc "✨ Gửi New Conversation" ở bảng xác nhận phía trên.`
+    );
+    return;
+  }
+
+  if (action === 'newchat' && !hasValidCoords(localConfig.newChatPoint)) {
+    item.createdAt = Date.now();
+    await ctx.answerCallbackQuery({ text: 'Chưa ghim tọa độ /setnewchat!' });
+    await bringAppToFront(config.appName);
+    await ctx.reply(
+      `⚠️ Chưa ghim tọa độ nút <b>+ New Conversation</b>.\n\n` +
+        `1️⃣ Di con trỏ chuột trên MacBook lên nút <b>+ New Conversation</b> (góc trên cột bên trái của ${escapeHtml(config.appName)}).\n` +
+        `2️⃣ Gửi lệnh <code>/setnewchat</code> (chỉ cần ghim 1 lần).\n` +
+        `3️⃣ Prompt của bạn <b>vẫn được giữ nguyên</b> ở bảng xác nhận phía trên — ghim xong chỉ cần bấm lại <b>✨ Gửi New Conversation</b>!`,
+      { parse_mode: 'HTML' }
+    );
+    return;
+  }
+
+  pendingPrompts.delete(promptId);
+  await ctx.answerCallbackQuery();
+  await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
 
   if (action === 'cancel') {
     await ctx.reply('❌ Đã hủy gửi prompt.');
     return;
   }
 
-  await dispatchPromptToAntigravity(ctx.api, ctx.chat.id, item.text, item.meta);
+  await dispatchPromptToAntigravity(ctx.api, ctx.chat.id, item.text, item.meta, {
+    newConversation: action === 'newchat'
+  });
 });
 
 bot.callbackQuery('watch:stop', async (ctx) => {

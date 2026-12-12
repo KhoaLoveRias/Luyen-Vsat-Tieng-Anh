@@ -60,7 +60,9 @@ import UpdateNoticeModal from './components/UpdateNoticeModal';
 import changelogData from './data/changelog.json';
 import {
   formatVersionLabel,
+  getLatestChangelogVersion,
   saveLastSeenVersion,
+  setUpdatePreferencesUser,
   shouldAutoShowUpdatePopup,
 } from './utils/updatePreferences';
 
@@ -805,6 +807,7 @@ export default function App() {
         setConfirmExitToSubjectHub(false);
         setChatOpen(false);
         setDailyPopoverOpen(false);
+        setUpdateModalOpen(false);
         setIsExamStarted(false);
         setMockStatus('idle');
         setMockExam(null);
@@ -837,6 +840,7 @@ export default function App() {
         setConfirmExitToSubjectHub(false);
         setChatOpen(false);
         setDailyPopoverOpen(false);
+        setUpdateModalOpen(false);
         setIsExamStarted(false);
         setMockStatus('idle');
         setMockExam(null);
@@ -2361,6 +2365,7 @@ export default function App() {
     setChatOpen(false);
     setChatRequest(null);
     setDailyPopoverOpen(false);
+    setUpdateModalOpen(false);
     setSubjectNavHistory([]);
     setIsExamStarted(false);
     setMockStatus('idle');
@@ -2849,9 +2854,15 @@ export default function App() {
     [isAdmin, showToast]
   );
 
+  const latestChangelogVersion = getLatestChangelogVersion(changelogData);
+
+  useEffect(() => {
+    setUpdatePreferencesUser(user?.uid || null);
+  }, [user?.uid]);
+
   const isMainAppReadyForUpdatePopup =
     !authLoading &&
-    Boolean(user) &&
+    Boolean(user?.uid) &&
     (isAdmin || (maintenanceConfigLoaded && licenseLoaded)) &&
     !showMaintenanceOverlay &&
     (!isFirebaseConfigured || isAdmin || (licenseStatus.isActive && !isActivatingTransition)) &&
@@ -2862,22 +2873,27 @@ export default function App() {
 
   useEffect(() => {
     if (!isMainAppReadyForUpdatePopup) return;
-    const currentVer = changelogData?.currentVersion;
-    if (!currentVer || autoCheckedVersionRef.current === currentVer) return;
-    autoCheckedVersionRef.current = currentVer;
-    if (shouldAutoShowUpdatePopup(currentVer)) {
+    const uid = user?.uid;
+    if (!uid || !latestChangelogVersion) return;
+    const checkKey = `${uid}:${latestChangelogVersion}`;
+    if (autoCheckedVersionRef.current === checkKey) return;
+    autoCheckedVersionRef.current = checkKey;
+    if (shouldAutoShowUpdatePopup(latestChangelogVersion, uid)) {
+      saveLastSeenVersion(latestChangelogVersion, uid);
       setUpdateModalOpen(true);
     }
-  }, [isMainAppReadyForUpdatePopup]);
+  }, [isMainAppReadyForUpdatePopup, user?.uid, latestChangelogVersion]);
 
   const handleOpenUpdateNotice = useCallback(() => {
     setUpdateModalOpen(true);
   }, []);
 
   const handleCloseUpdateNotice = useCallback(() => {
-    saveLastSeenVersion(changelogData?.currentVersion);
+    if (userRef.current?.uid && latestChangelogVersion) {
+      saveLastSeenVersion(latestChangelogVersion, userRef.current.uid);
+    }
     setUpdateModalOpen(false);
-  }, []);
+  }, [latestChangelogVersion]);
 
   const canvasClass = isMainHubView
     ? 'bg-study-canvas'
@@ -3120,7 +3136,7 @@ export default function App() {
         onOpenAccountView={handleOpenAccountView}
         isStandalone={pwa.isStandalone}
         onInstallApp={pwa.handleInstallAppClick}
-        versionLabel={formatVersionLabel(changelogData?.currentVersion)}
+        versionLabel={formatVersionLabel(latestChangelogVersion)}
         onOpenUpdateNotice={handleOpenUpdateNotice}
       />
 
@@ -3160,6 +3176,7 @@ export default function App() {
               licenseStatus={licenseStatus}
               onRedeemLicense={handleRedeemLicense}
               onOpenUpdateNotice={handleOpenUpdateNotice}
+              userId={user?.uid}
             />
           ) : showVsatInfo ? (
             <VsatInfoView
@@ -3585,6 +3602,7 @@ export default function App() {
         isOpen={updateModalOpen && !isExamLocked}
         onClose={handleCloseUpdateNotice}
         changelog={changelogData}
+        userId={user?.uid}
       />
     </div>
   );
