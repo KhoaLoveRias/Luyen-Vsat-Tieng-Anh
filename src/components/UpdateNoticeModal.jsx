@@ -7,6 +7,7 @@ import {
   formatVersionLabel,
   useUpdatePreferences,
 } from '../utils/updatePreferences';
+import { renderUpdateHighlightNodes } from '../utils/updateTextHighlight';
 
 export default function UpdateNoticeModal({
   isOpen,
@@ -89,7 +90,7 @@ export default function UpdateNoticeModal({
                 id="update-notice-modal-title"
                 className="mt-2 text-base font-extrabold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg"
               >
-                Có gì mới trong bản cập nhật này?
+                Bản cập nhật mới
               </h2>
             </div>
 
@@ -118,7 +119,7 @@ export default function UpdateNoticeModal({
                   className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2563EB] dark:bg-sky-400"
                 />
                 <span className="text-xs font-medium leading-relaxed text-slate-700 dark:text-slate-200 sm:text-sm">
-                  {item}
+                  {renderUpdateHighlightNodes(item)}
                 </span>
               </li>
             ))}
@@ -177,7 +178,7 @@ export default function UpdateNoticeModal({
                                 aria-hidden="true"
                                 className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400 dark:bg-slate-500"
                               />
-                              <span>{text}</span>
+                              <span>{renderUpdateHighlightNodes(text)}</span>
                             </li>
                           ))}
                         </ul>
@@ -213,7 +214,7 @@ export default function UpdateNoticeModal({
             >
               <Check className="h-3 w-3 stroke-[3]" />
             </span>
-            <span>Ẩn thông báo cập nhật cho các lần sau</span>
+            <span>Không hiện thông báo cập nhật nữa</span>
           </label>
 
           <button
@@ -222,7 +223,7 @@ export default function UpdateNoticeModal({
             onClick={() => onClose?.()}
             className="btn-3d btn-3d-blue inline-flex h-9 shrink-0 items-center justify-center rounded-xl px-4 text-xs font-bold text-white cursor-pointer"
           >
-            Đã hiểu
+            Đóng
           </button>
         </div>
       </div>

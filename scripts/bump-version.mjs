@@ -10,7 +10,7 @@ export const DEFAULT_CHANGELOG_PATH = path.join(DEFAULT_REPO_ROOT, 'src', 'data'
 export const CHANGELOG_REL_PATH = 'src/data/changelog.json';
 export const MAX_RELEASES = 20;
 export const FALLBACK_HIGHLIGHT =
-  'Cải thiện độ ổn định, hiệu năng và tối ưu trải nghiệm sử dụng.';
+  'Chỉnh sửa nhỏ và cập nhật lại giao diện.';
 
 /**
  * Compute next version using integer math (+1 cent) to avoid floating-point drift.
