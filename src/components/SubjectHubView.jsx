@@ -23,6 +23,10 @@ import {
 } from 'lucide-react';
 import { getSubjectMockDurationMinutes } from '../config/subjects';
 import { getDailyTaskProgress } from '../utils/dailyTask';
+import {
+  LITERATURE_EVIDENCE_COUNT,
+  LITERATURE_EVIDENCE_TOPIC_COUNT,
+} from '../utils/evidenceSearch';
 import { formatStudyTimeDigital } from '../utils/stats';
 import { useCountUp } from '../utils/useCountUp';
 import UserAvatar from './UserAvatar';
@@ -282,7 +286,7 @@ export default function SubjectHubView({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider tabular-nums text-[#2563EB] dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
-                    540 dẫn chứng • 18 chủ đề
+                    {LITERATURE_EVIDENCE_COUNT} dẫn chứng • {LITERATURE_EVIDENCE_TOPIC_COUNT} chủ đề
                   </span>
                   <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     NLXH &amp; NLVH

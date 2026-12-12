@@ -9,13 +9,14 @@ import {
   Copy,
   Search,
   Shuffle,
-  Sparkles,
   Tag,
   X,
 } from 'lucide-react';
 import literatureEvidence from '../data/literatureEvidence.json';
 import {
   EVIDENCE_TAGS,
+  LITERATURE_EVIDENCE_COUNT,
+  LITERATURE_EVIDENCE_TOPIC_COUNT,
   createShuffledIndices,
   filterEvidenceItems,
   findMatchingTags,
@@ -25,6 +26,33 @@ import { isTypingElement } from '../utils/keyboardPractice';
 
 const PAGE_SIZE = 24;
 const DESKTOP_COLLAPSED_TAG_COUNT = 9;
+
+async function copyTextToClipboard(text) {
+  try {
+    if (typeof navigator !== 'undefined' && navigator?.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+
+  try {
+    if (typeof document === 'undefined') return false;
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 const TYPE_OPTIONS = [
   { key: 'all', label: 'Tất cả' },
@@ -37,7 +65,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
 
   // Random Study Mode state
   const [randomTypeFilter, setRandomTypeFilter] = useState('all');
-  const [deck, setDeck] = useState(() => createShuffledIndices(literatureEvidence.length));
+  const [deck, setDeck] = useState(() => createShuffledIndices(LITERATURE_EVIDENCE_COUNT));
   const [cursor, setCursor] = useState(0);
   const [history, setHistory] = useState([]);
 
@@ -130,16 +158,14 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
   }, [activeTab, shortcutsBlocked, handleNextRandom, handlePrevRandom, history.length]);
 
   const handleCopyEvidence = useCallback((item) => {
-    if (!item || typeof navigator === 'undefined' || !navigator.clipboard) return;
+    if (!item) return;
     const text = `${item.title}\n${item.content}`;
-    navigator.clipboard
-      .writeText(text)
-      .then(() => {
-        setCopiedId(item.id);
-        if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-        copyTimerRef.current = setTimeout(() => setCopiedId(null), 1800);
-      })
-      .catch(() => {});
+    copyTextToClipboard(text).then((ok) => {
+      if (!ok) return;
+      setCopiedId(item.id);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopiedId(null), 1500);
+    });
   }, []);
 
   const handleJumpToTag = useCallback((tag) => {
@@ -215,8 +241,10 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
     setVisibleCount(PAGE_SIZE);
   }, []);
 
+  const isRandomCopied = Boolean(currentRandomItem && copiedId === currentRandomItem.id);
+
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-4 py-1 sm:space-y-5 sm:py-2">
+    <div className="mx-auto w-full max-w-5xl space-y-4 pt-1 pb-24 sm:space-y-5 sm:pt-2 md:pb-2">
       {/* Header + 2 Mini-tabs */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -229,7 +257,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                 Tổng hợp dẫn chứng Ngữ văn
               </h1>
               <p className="mt-0.5 text-xs font-medium tabular-nums text-slate-500 sm:text-sm dark:text-slate-400">
-                {literatureEvidence.length} dẫn chứng chọn lọc • {EVIDENCE_TAGS.length} chủ đề trọng tâm
+                {LITERATURE_EVIDENCE_COUNT} dẫn chứng chọn lọc • {LITERATURE_EVIDENCE_TOPIC_COUNT} chủ đề trọng tâm
               </p>
             </div>
           </div>
@@ -301,7 +329,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
               })}
             </div>
 
-            <span className="text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+            <span className="whitespace-nowrap text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
               Lượt xem{' '}
               <strong className="font-semibold text-slate-700 dark:text-slate-200">
                 {randomPool.length > 0 ? cursor + 1 : 0}/{randomPool.length}
@@ -311,12 +339,79 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
 
           {/* Single Random Evidence Card */}
           {currentRandomItem && (
-            <article
-              key={currentRandomItem.id}
-              className="animate-view-enter rounded-2xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900"
-            >
-              {/* Top Tag Bar (above content, per requirement) */}
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <article className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:p-7 dark:border-slate-800 dark:bg-slate-900">
+              {/* Fixed Top Control Header (above topic tags, title & content for 0px button shift) */}
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+                <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
+                  <span
+                    className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
+                      currentRandomItem.type === 'nlvh'
+                        ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    }`}
+                  >
+                    {currentRandomItem.type === 'nlvh' ? 'NLVH' : 'NLXH'}
+                  </span>
+                  <span className="font-mono text-xs font-medium tabular-nums text-slate-400 dark:text-slate-500">
+                    {currentRandomItem.id}
+                  </span>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    data-sound="back"
+                    disabled={history.length === 0}
+                    onClick={handlePrevRandom}
+                    aria-label="Dẫn chứng trước đó"
+                    title={history.length === 0 ? 'Chưa có dẫn chứng trước đó' : 'Dẫn chứng trước đó'}
+                    className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:w-auto sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  >
+                    <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.3} />
+                    <span className="hidden sm:inline">Trước</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-sound="magic"
+                    onClick={() => handleCopyEvidence(currentRandomItem)}
+                    aria-label={isRandomCopied ? 'Đã sao chép dẫn chứng' : 'Sao chép dẫn chứng'}
+                    title={isRandomCopied ? 'Đã sao chép dẫn chứng' : 'Sao chép dẫn chứng'}
+                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer sm:w-auto sm:min-w-[6.5rem] sm:px-3 ${
+                      isRandomCopied
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-600 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 active:bg-slate-200/70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {isRandomCopied ? (
+                      <>
+                        <Check className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={2.5} />
+                        <span className="hidden sm:inline">Đã chép</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                        <span className="hidden sm:inline">Sao chép</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    data-sound="nav"
+                    onClick={handleNextRandom}
+                    aria-label="Dẫn chứng tiếp theo"
+                    title="Dẫn chứng tiếp theo"
+                    className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 active:bg-blue-800 cursor-pointer sm:w-auto sm:px-3.5"
+                  >
+                    <span className="hidden sm:inline">Tiếp</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.3} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Evidence Body */}
+              <div key={currentRandomItem.id} className="animate-view-enter">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {currentRandomItem.tags.map((tag) => (
                     <button
@@ -333,79 +428,13 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                   ))}
                 </div>
 
-                <div className="flex shrink-0 items-center gap-2">
-                  <span
-                    className={`rounded-md border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${
-                      currentRandomItem.type === 'nlvh'
-                        ? 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-800/70 dark:bg-amber-950/50 dark:text-amber-300'
-                        : 'border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                    }`}
-                  >
-                    {currentRandomItem.type === 'nlvh' ? 'NLVH' : 'NLXH'}
-                  </span>
-                  <span className="font-mono text-[11px] font-medium tabular-nums text-slate-400 dark:text-slate-500">
-                    {currentRandomItem.id}
-                  </span>
-                </div>
-              </div>
+                <h2 className="mt-3.5 text-lg font-bold leading-snug tracking-tight text-slate-900 sm:mt-4 sm:text-xl dark:text-slate-100">
+                  {currentRandomItem.title}
+                </h2>
 
-              {/* Title & Content */}
-              <h2 className="mt-4 text-lg font-bold leading-snug tracking-tight text-slate-900 sm:text-xl dark:text-slate-100">
-                {currentRandomItem.title}
-              </h2>
-
-              <blockquote className="font-reading mt-3.5 border-l-3 border-[#2563EB] pl-4 text-[15px] leading-relaxed text-slate-700 sm:text-base dark:text-slate-200">
-                {currentRandomItem.content}
-              </blockquote>
-
-              {/* Action Footer */}
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    data-sound="back"
-                    disabled={history.length === 0}
-                    onClick={handlePrevRandom}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                  >
-                    <ArrowLeft className="h-3.5 w-3.5" strokeWidth={2.3} />
-                    <span>Trước đó</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    data-sound="magic"
-                    onClick={() => handleCopyEvidence(currentRandomItem)}
-                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors cursor-pointer ${
-                      copiedId === currentRandomItem.id
-                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
-                    }`}
-                  >
-                    {copiedId === currentRandomItem.id ? (
-                      <>
-                        <Check className="h-3.5 w-3.5" strokeWidth={2.4} />
-                        <span>Đã sao chép</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" strokeWidth={2.2} />
-                        <span>Sao chép</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                <button
-                  type="button"
-                  data-sound="nav"
-                  onClick={handleNextRandom}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#2563EB] px-4 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#1D4ED8] active:bg-[#1E40AF] cursor-pointer sm:text-sm"
-                >
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={2.3} />
-                  <span>Dẫn chứng khác</span>
-                  <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.3} />
-                </button>
+                <blockquote className="font-reading mt-3 border-l-3 border-[#2563EB] pl-4 text-[15px] leading-relaxed text-slate-700 sm:mt-3.5 sm:text-base dark:text-slate-200">
+                  {currentRandomItem.content}
+                </blockquote>
               </div>
             </article>
           )}
@@ -502,7 +531,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                   <strong className="font-semibold text-slate-800 dark:text-slate-100">
                     {filteredItems.length}
                   </strong>
-                  /{literatureEvidence.length} dẫn chứng
+                  /{LITERATURE_EVIDENCE_COUNT} dẫn chứng
                 </span>
                 {hasActiveBrowseFilter && (
                   <button
@@ -570,7 +599,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                   <span>Tất cả</span>
                   <span className="tabular-nums opacity-80">
                     ({browseTypeFilter === 'all'
-                      ? literatureEvidence.length
+                      ? LITERATURE_EVIDENCE_COUNT
                       : indexedItems.filter((i) => i.type === browseTypeFilter).length})
                   </span>
                 </button>

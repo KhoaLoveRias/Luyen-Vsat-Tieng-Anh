@@ -1,3 +1,5 @@
+import literatureEvidenceData from '../data/literatureEvidence.json' with { type: 'json' };
+
 export const EVIDENCE_TAGS = [
   'Nghị lực & Vượt khó',
   'Ước mơ & Khát vọng',
@@ -24,6 +26,30 @@ export const EVIDENCE_TAGS = [
   'Lòng bao dung & Sự thấu hiểu',
   'Hòa bình & Bình đẳng',
 ];
+
+/**
+ * Compute dynamic total evidence entries and unique topic tags from dataset.
+ */
+export function getLiteratureEvidenceStats(items = literatureEvidenceData) {
+  const list = Array.isArray(items) ? items : [];
+  const topicSet = new Set();
+  for (const item of list) {
+    if (Array.isArray(item?.tags)) {
+      for (const rawTag of item.tags) {
+        const tag = typeof rawTag === 'string' ? rawTag.trim() : '';
+        if (tag) topicSet.add(tag);
+      }
+    }
+  }
+  return {
+    evidenceCount: list.length,
+    topicCount: topicSet.size,
+  };
+}
+
+export const LITERATURE_EVIDENCE_STATS = getLiteratureEvidenceStats(literatureEvidenceData);
+export const LITERATURE_EVIDENCE_COUNT = LITERATURE_EVIDENCE_STATS.evidenceCount;
+export const LITERATURE_EVIDENCE_TOPIC_COUNT = LITERATURE_EVIDENCE_STATS.topicCount;
 
 export function normalizeVietnameseText(input) {
   return String(input || '')
