@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, Check, ChevronDown, Sparkles, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, Sparkles, X } from 'lucide-react';
 import defaultChangelog from '../data/changelog.json';
-import { playSwitchSnapSound } from '../utils/sound';
 import {
   formatReleaseDateVi,
   formatVersionLabel,
   getLatestChangelogVersion,
-  useUpdatePreferences,
 } from '../utils/updatePreferences';
 import { renderUpdateHighlightNodes } from '../utils/updateTextHighlight';
 
@@ -14,9 +12,7 @@ export default function UpdateNoticeModal({
   isOpen,
   onClose,
   changelog = defaultChangelog,
-  userId = undefined,
 }) {
-  const { hideUpdatePopup, setHideUpdatePopup } = useUpdatePreferences(userId);
   const [showOlder, setShowOlder] = useState(false);
 
   const releases = Array.isArray(changelog?.releases) ? changelog.releases : [];
@@ -194,36 +190,12 @@ export default function UpdateNoticeModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/90 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-          <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={hideUpdatePopup}
-              onChange={(event) => {
-                const next = event.target.checked;
-                playSwitchSnapSound(!next);
-                setHideUpdatePopup(next);
-              }}
-              className="sr-only"
-            />
-            <span
-              aria-hidden="true"
-              className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                hideUpdatePopup
-                  ? 'border-[#2563EB] bg-[#2563EB] text-white'
-                  : 'border-slate-300 bg-white text-transparent dark:border-slate-600 dark:bg-slate-800'
-              }`}
-            >
-              <Check className="h-3 w-3 stroke-[3]" />
-            </span>
-            <span>Không hiện thông báo cập nhật nữa</span>
-          </label>
-
+        <div className="flex justify-end border-t border-slate-100 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-900/90 sm:px-5">
           <button
             type="button"
             data-sound="tick"
             onClick={() => onClose?.()}
-            className="btn-3d btn-3d-blue inline-flex h-9 shrink-0 items-center justify-center rounded-xl px-4 text-xs font-bold text-white cursor-pointer"
+            className="btn-3d btn-3d-blue inline-flex h-9 w-full shrink-0 items-center justify-center rounded-xl px-5 text-xs font-bold text-white cursor-pointer sm:w-auto"
           >
             Đóng
           </button>

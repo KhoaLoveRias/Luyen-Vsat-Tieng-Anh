@@ -3,6 +3,19 @@ import { createElement } from 'react';
 export const SUBJECT_HIGHLIGHT_CLASS = 'font-semibold text-blue-600 dark:text-blue-400';
 
 export const SUBJECT_HIGHLIGHT_PHRASES = [
+  'môn Giáo dục kinh tế và pháp luật',
+  'môn Ngữ văn',
+  'môn Tiếng Anh',
+  'môn Toán học',
+  'môn Vật lí',
+  'môn Vật lý',
+  'môn Hóa học',
+  'môn Hoá học',
+  'môn Sinh học',
+  'môn Lịch sử',
+  'môn Địa lí',
+  'môn Địa lý',
+  'môn Tin học',
   'Giáo dục kinh tế và pháp luật',
   'Ngữ văn',
   'Tiếng Anh',
