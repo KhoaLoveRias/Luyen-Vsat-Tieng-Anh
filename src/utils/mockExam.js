@@ -67,11 +67,36 @@ function buildMockFromExamRecord(chosen, subjectConfig = null) {
   };
 }
 
+export function getCompletedExamMatchers(history = [], subjectId = null) {
+  const ids = new Set();
+  const codes = new Set();
+  const list = Array.isArray(history) ? history : [];
+  for (const entry of list) {
+    if (!entry || typeof entry !== 'object') continue;
+    if (subjectId && entry.subjectId && entry.subjectId !== subjectId) continue;
+    if (typeof entry.examId === 'string' && entry.examId.trim()) {
+      ids.add(entry.examId.trim());
+    }
+    if (typeof entry.examCode === 'string' && entry.examCode.trim()) {
+      codes.add(entry.examCode.trim());
+    }
+  }
+  return { ids, codes };
+}
+
+export function isExamCompletedInHistory(exam, matchers) {
+  if (!exam || !matchers) return false;
+  const id = typeof exam.id === 'string' ? exam.id.trim() : '';
+  const code = typeof exam.code === 'string' ? exam.code.trim() : '';
+  return Boolean((id && matchers.ids?.has(id)) || (code && matchers.codes?.has(code)));
+}
+
 export function pickFullMockExam(
   exams = [],
   preferredExamId = null,
   prevExam = null,
-  subjectConfig = null
+  subjectConfig = null,
+  options = {}
 ) {
   const validExams = (Array.isArray(exams) ? exams : []).filter(
     (e) => Boolean(e?.parts || e?.mockExam)
@@ -85,11 +110,20 @@ export function pickFullMockExam(
     chosen = validExams.find((e) => e.id === preferredExamId) || null;
   }
   if (!chosen) {
-    if (validExams.length > 1 && prevExam?.sourceExamId) {
-      const pool = validExams.filter((e) => e.id !== prevExam.sourceExamId);
-      chosen = pickRandom(pool.length > 0 ? pool : validExams);
+    let basePool = validExams;
+    if (options?.onlyUnattempted) {
+      const matchers = getCompletedExamMatchers(options.history, subjectConfig?.id);
+      const unattemptedPool = validExams.filter((e) => !isExamCompletedInHistory(e, matchers));
+      if (unattemptedPool.length > 0) {
+        basePool = unattemptedPool;
+      }
+    }
+
+    if (basePool.length > 1 && prevExam?.sourceExamId) {
+      const pool = basePool.filter((e) => e.id !== prevExam.sourceExamId);
+      chosen = pickRandom(pool.length > 0 ? pool : basePool);
     } else {
-      chosen = pickRandom(validExams);
+      chosen = pickRandom(basePool);
     }
   }
 

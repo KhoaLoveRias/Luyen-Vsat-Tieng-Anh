@@ -1701,12 +1701,16 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleStartNewMock = () => {
+  const handleStartNewMock = (options = {}) => {
     const newExam = pickFullMockExam(
       activeSubjectExams,
       selectedMockExamId || null,
       mockExam,
-      activeSubject
+      activeSubject,
+      {
+        onlyUnattempted: Boolean(options?.onlyUnattempted),
+        history: mockHistory,
+      }
     );
     startMockWithExam(newExam);
   };
@@ -3299,7 +3303,7 @@ export default function App() {
               ? 'mx-auto w-full max-w-none flex-1 px-2.5 py-3 sm:px-4 sm:py-4 md:px-6 lg:px-6 xl:px-10 lg:py-6'
               : `mx-auto w-full max-w-7xl flex-1 px-2.5 sm:px-4 md:px-6 lg:px-8 xl:px-10 ${
                   showMobileBottomBar
-                    ? 'pt-3 sm:pt-4 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-5 lg:py-5'
+                    ? 'pt-3 sm:pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:pb-5 lg:py-5'
                     : 'py-3 sm:py-4 lg:py-5'
                 }`
           }
@@ -3424,6 +3428,7 @@ export default function App() {
             onSubmit={handleSubmitMock}
             onRetryAiEssay={handleRetryAiMockEssay}
             subjectConfig={activeSubject}
+            mockHistory={mockHistory}
             displayName={userProfile.displayName}
           />
         ) : isDailyTab ? (

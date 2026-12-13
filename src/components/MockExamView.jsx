@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   AlertTriangle,
@@ -17,10 +17,10 @@ import {
   Send,
   ShieldAlert,
   Sparkles,
-  Timer,
   Trophy,
   X,
 } from 'lucide-react';
+import { getSubjectMockDurationMinutes } from '../config/subjects';
 import { playLockThudSound } from '../utils/sound';
 import { sanitizeEssayFeedbackText } from '../utils/essayGrader';
 import Part1View from './Part1View';
@@ -33,7 +33,9 @@ import { formatTimeMMSS } from './Header';
 import {
   MOCK_DURATION_SECONDS,
   formatScore,
+  getCompletedExamMatchers,
   getMockQuestionAnswerStatus,
+  isExamCompletedInHistory,
 } from '../utils/mockExam';
 
 const DEFAULT_QUESTION_NUMBERS = Array.from({ length: 25 }, (_, i) => i + 1);
@@ -43,6 +45,13 @@ function formatDurationVietnamese(seconds) {
   const mins = Math.floor(s / 60);
   const secs = s % 60;
   return `${mins} phút ${String(secs).padStart(2, '0')} giây`;
+}
+
+function formatCompactMinutes(seconds) {
+  const num = Number(seconds);
+  if (!Number.isFinite(num) || num <= 0) return '';
+  if (num < 60) return '<1p';
+  return `${Math.round(num / 60)}p`;
 }
 
 export default function MockExamView({
@@ -70,6 +79,7 @@ export default function MockExamView({
   onSubmit,
   onRetryAiEssay = null,
   subjectConfig = null,
+  mockHistory = [],
   displayName = 'Bạn',
   isHistoryReview = false,
   historyElapsedSeconds = null,
@@ -82,11 +92,69 @@ export default function MockExamView({
   const totalQuestions = exam?.totalQuestions || subjectConfig?.mockQuestionCount || (isLiterature ? 21 : 25);
   const totalDurationSeconds = exam?.durationSeconds || subjectConfig?.mockDurationSeconds || MOCK_DURATION_SECONDS;
   const durationMinutes = Math.round(totalDurationSeconds / 60);
+  const waitingDurationMinutes = getSubjectMockDurationMinutes(subjectConfig);
   const questionNumbers = Array.from({ length: totalQuestions }, (_, i) => i + 1);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [activeQuestion, setActiveQuestion] = useState(1);
   const [isMobileBarOpen, setIsMobileBarOpen] = useState(false);
+  const [onlyUnattempted, setOnlyUnattempted] = useState(false);
+
+  const {
+    unattemptedExams,
+    totalExams,
+    completedExamsCount,
+    bestScore,
+    averageScore,
+    recentAttempts,
+  } = useMemo(() => {
+    const subjectId = subjectConfig?.id || null;
+    const list = (Array.isArray(mockHistory) ? mockHistory : []).filter(
+      (entry) =>
+        entry &&
+        Number.isFinite(Number(entry.score)) &&
+        (!subjectId || !entry.subjectId || entry.subjectId === subjectId)
+    );
+    const matchers = getCompletedExamMatchers(list, subjectId);
+    const total = Array.isArray(availableExams) ? availableExams.length : 0;
+    const unattempted = (Array.isArray(availableExams) ? availableExams : []).filter(
+      (ex) => !isExamCompletedInHistory(ex, matchers)
+    );
+    const matchedCompleted = total - unattempted.length;
+    const completed =
+      matchedCompleted === 0 &&
+      list.length > 0 &&
+      matchers.ids.size === 0 &&
+      matchers.codes.size === 0
+        ? Math.min(list.length, total)
+        : matchedCompleted;
+
+    const best = list.length > 0 ? Math.max(...list.map((e) => Number(e.score) || 0)) : null;
+    const avg =
+      list.length > 0
+        ? Math.round(list.reduce((acc, e) => acc + (Number(e.score) || 0), 0) / list.length)
+        : null;
+
+    const recent = list
+      .map((entry, idx) => ({ entry, idx }))
+      .sort((a, b) => {
+        const ta = String(a.entry.completedAt || a.entry.submittedAt || '');
+        const tb = String(b.entry.completedAt || b.entry.submittedAt || '');
+        const cmp = tb.localeCompare(ta);
+        return cmp !== 0 ? cmp : b.idx - a.idx;
+      })
+      .slice(0, 3)
+      .map((item) => item.entry);
+
+    return {
+      unattemptedExams: unattempted,
+      totalExams: total,
+      completedExamsCount: completed,
+      bestScore: best,
+      averageScore: avg,
+      recentAttempts: recent,
+    };
+  }, [mockHistory, availableExams, subjectConfig?.id]);
 
   useEffect(() => {
     setConfirmExit(false);
@@ -205,123 +273,125 @@ export default function MockExamView({
 
   // Waiting Screen before starting exam
   if (!isHistoryReview && (!isExamStarted || status === 'idle' || !exam)) {
+    const allCompleted = onlyUnattempted && totalExams > 0 && unattemptedExams.length === 0;
     return (
-      <div className="card-3d mx-auto max-w-3xl overflow-hidden rounded-2xl">
-        <div className="border-b border-slate-200 bg-blue-50/50 p-4 dark:border-slate-800 dark:bg-blue-950/20 sm:p-5">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-white px-3 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300">
-            <Timer className="h-3.5 w-3.5" />
-            Tự luyện {subjectName} • Chế độ Tự luyện — không khóa màn hình
-          </div>
-          <h2 className="mt-2.5 text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl">
-            {partMeta?.mock?.waitingHeadline ||
-              `Tự luyện ${subjectName} — ${totalQuestions} Câu • ${durationMinutes} Phút • 150 Điểm`}
-          </h2>
-          <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
-            {partMeta?.mock?.waitingDesc || (
-              <>
-                Chọn đề tự luyện gồm {totalQuestions} câu chuẩn cấu trúc V-SAT với đồng hồ bấm giờ{' '}
-                <strong>{durationMinutes}:00</strong> và chấm điểm trực tiếp trên thang 150 điểm.
-              </>
-            )}
+      <div className="mx-auto max-w-xl space-y-4">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-2xl">
+            Tự luyện {subjectName}
+          </h1>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
+            <Clock className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
+            <span>{waitingDurationMinutes} phút</span>
           </p>
         </div>
 
-        <div className="space-y-4 p-4 sm:p-5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-3 dark:border-blue-800/60 dark:bg-blue-950/25">
-              <p className="text-[11px] font-bold uppercase text-blue-600 dark:text-blue-400">
-                {partMeta?.part1?.waitingRange || 'Part 1 • Câu 1–7'}
-              </p>
-              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
-                {partMeta?.part1?.waitingTitle || '7 bài Thông báo'}
-              </p>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {partMeta?.part1?.waitingPoints || 'Tối đa 42 điểm'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/25">
-              <p className="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
-                {partMeta?.part2?.waitingRange || 'Part 2 • Câu 8–15'}
-              </p>
-              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
-                {partMeta?.part2?.waitingTitle || 'Đọc hiểu 8 câu'}
-              </p>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {partMeta?.part2?.waitingPoints || 'Tối đa 48 điểm'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-amber-800/60 dark:bg-amber-950/25">
-              <p className="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">
-                {partMeta?.part3?.waitingRange || 'Part 3 • Câu 16–20'}
-              </p>
-              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
-                {partMeta?.part3?.waitingTitle || '5 bảng Nối câu'}
-              </p>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {partMeta?.part3?.waitingPoints || 'Tối đa 30 điểm'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3 dark:border-indigo-800/60 dark:bg-indigo-950/25">
-              <p className="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
-                {partMeta?.part4?.waitingRange || 'Part 4 • Câu 21–25'}
-              </p>
-              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
-                {partMeta?.part4?.waitingTitle || 'Điền từ 5 ô'}
-              </p>
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {partMeta?.part4?.waitingPoints || 'Tối đa 30 điểm'}
-              </p>
-            </div>
-          </div>
-
+        <div className="card-3d space-y-4 rounded-2xl p-4 sm:p-5">
           {availableExams.length > 0 && onSelectExamId && (
-            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/80">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                    Chọn đề tự luyện ({availableExams.length} đề sẵn sàng)
-                  </p>
-                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                    Làm trọn vẹn đề gốc hoặc để hệ thống chọn ngẫu nhiên.
-                  </p>
-                </div>
+            <div>
+              <label
+                htmlFor="mock-exam-select"
+                className="mb-1.5 block text-xs font-bold text-slate-700 dark:text-slate-300"
+              >
+                Chọn đề tự luyện
+              </label>
+              <select
+                id="mock-exam-select"
+                value={selectedExamId}
+                onChange={(e) => onSelectExamId(e.target.value)}
+                aria-label={`Chọn đề tự luyện ${subjectName}`}
+                className="h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 transition-colors focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
+              >
+                <option value="">Ngẫu nhiên trong {availableExams.length} đề</option>
+                {availableExams.map((ex) => (
+                  <option key={ex.id} value={ex.id}>
+                    {ex.code} — {ex.title}
+                  </option>
+                ))}
+              </select>
 
-                <select
-                  value={selectedExamId}
-                  onChange={(e) => onSelectExamId(e.target.value)}
-                  aria-label={`Chọn đề tự luyện ${subjectName}`}
-                  className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-base font-semibold text-slate-900 focus:border-blue-600 focus:outline-none dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100 sm:h-9 sm:text-xs"
-                >
-                  <option value="">Ngẫu nhiên trong {availableExams.length} đề</option>
-                  {availableExams.map((ex) => (
-                    <option key={ex.id} value={ex.id}>
-                      {ex.code} — {ex.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {!selectedExamId && (
+                <div className="mt-2.5">
+                  <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={onlyUnattempted}
+                      onChange={(e) => setOnlyUnattempted(e.target.checked)}
+                      className="h-4 w-4 rounded border-slate-300 accent-blue-600 dark:border-slate-600 cursor-pointer"
+                    />
+                    <span>Chỉ chọn đề chưa làm</span>
+                  </label>
+                  {allCompleted && (
+                    <p className="mt-1.5 text-[11px] font-medium text-amber-600 dark:text-amber-400">
+                      Bạn đã làm hết các đề môn này, hệ thống sẽ chọn ngẫu nhiên lại.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
-          <div className="flex flex-col items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 dark:border-slate-700 dark:bg-slate-800/60 sm:flex-row sm:items-center">
-            <div className="space-y-1 text-xs font-medium text-slate-600 dark:text-slate-300">
-              <p className="font-bold text-slate-900 dark:text-slate-100">
-                Chế độ Tự luyện — không khóa màn hình:
-              </p>
-              <p>• Đồng hồ bấm giờ {durationMinutes} phút, tự động nộp khi hết giờ.</p>
-              <p>• Xem đáp án, lời giải chi tiết và chấm điểm chuẩn thang 150 ngay sau khi nộp.</p>
-            </div>
+          <button
+            type="button"
+            onClick={() => onStart?.({ onlyUnattempted: !selectedExamId && onlyUnattempted })}
+            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:bg-blue-800 active:scale-[0.98] cursor-pointer"
+          >
+            <Rocket className="h-4 w-4" strokeWidth={2.2} />
+            <span>Bắt đầu tự luyện</span>
+          </button>
+        </div>
 
-            <button
-              type="button"
-              onClick={onStart}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:bg-blue-800 active:scale-[0.98] cursor-pointer"
-            >
-              <Rocket className="h-4 w-4" strokeWidth={2.2} />
-              <span>Bắt đầu tự luyện</span>
-            </button>
+        <div className="grid grid-cols-3 gap-2.5">
+          <div className="card-3d rounded-2xl px-3 py-3 text-center">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Đã làm</p>
+            <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-base">
+              {completedExamsCount}/{totalExams} đề
+            </p>
+          </div>
+          <div className="card-3d rounded-2xl px-3 py-3 text-center">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Cao nhất</p>
+            <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-base">
+              {bestScore !== null ? `${formatScore(bestScore)}/150` : '—'}
+            </p>
+          </div>
+          <div className="card-3d rounded-2xl px-3 py-3 text-center">
+            <p className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">Trung bình</p>
+            <p className="mt-0.5 text-sm font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-base">
+              {averageScore !== null ? `${averageScore}/150` : '—'}
+            </p>
           </div>
         </div>
+
+        {recentAttempts.length > 0 && (
+          <div className="card-3d rounded-2xl p-4">
+            <p className="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Gần đây
+            </p>
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
+              {recentAttempts.map((entry, idx) => {
+                const durationText = formatCompactMinutes(entry.timeSpent);
+                return (
+                  <li
+                    key={entry.id || `${entry.completedAt || entry.submittedAt}-${idx}`}
+                    className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                  >
+                    <span className="min-w-0 truncate text-xs font-semibold text-slate-800 dark:text-slate-200 sm:text-sm">
+                      {entry.examCode || entry.examTitle || 'Đề tự luyện'}
+                    </span>
+                    <span className="shrink-0 text-xs font-bold tabular-nums text-slate-900 dark:text-slate-100 sm:text-sm">
+                      {formatScore(entry.score)}/{entry.maxScore || 150}
+                      {durationText && (
+                        <span className="ml-1.5 font-medium text-slate-500 dark:text-slate-400">
+                          {durationText}
+                        </span>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </div>
     );
   }

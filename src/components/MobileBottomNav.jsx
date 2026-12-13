@@ -55,7 +55,12 @@ export default function MobileBottomNav({
 
   const mockMinutes = getSubjectMockDurationMinutes(activeSubject);
   const soloParts = SOLO_PART_KEYS.map(
-    (key) => (partsList || []).find((p) => p.key === key) || { key, shortTitle: key.toUpperCase(), label: key }
+    (key, idx) =>
+      (partsList || []).find((p) => p.key === key) || {
+        key,
+        shortTitle: `Phần ${idx + 1}`,
+        label: `Phần ${idx + 1}`,
+      }
   );
 
   const isExamBankActive = !isSubjectHubView && activePart === 'exam-bank';
@@ -65,10 +70,10 @@ export default function MobileBottomNav({
   return createPortal(
     <>
       {/* Fixed Compact Bottom Navigation Bar (< 768px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
         <nav
           aria-label="Điều hướng nhanh trên di động"
-          className="grid h-[60px] grid-cols-5 items-center px-1.5"
+          className="grid h-16 grid-cols-5 items-end px-1.5 pt-1 pb-1.5"
         >
           {/* 1. Luyện Part */}
           <button
@@ -120,30 +125,30 @@ export default function MobileBottomNav({
             </span>
           </button>
 
-          {/* 3. Home (Compact, aligned inside bar — never overlaps content) */}
-          <button
-            type="button"
-            data-sound="nav"
-            onClick={() => {
-              setPartSheetOpen(false);
-              onOpenHub?.();
-            }}
-            aria-label="Về màn hình Chọn môn"
-            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-blue-600 transition-all active:scale-[0.96] dark:text-blue-400 cursor-pointer"
-          >
-            <span
-              className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+          {/* 3. Home (Center — Prominent Circular Floating Button) */}
+          <div className="flex flex-col items-center justify-end">
+            <button
+              type="button"
+              data-sound="nav"
+              onClick={() => {
+                setPartSheetOpen(false);
+                onOpenHub?.();
+              }}
+              aria-label="Về màn hình Chọn môn"
+              className={`group flex flex-col items-center justify-end gap-1 rounded-xl py-1 transition-colors cursor-pointer ${
                 isSubjectHubView
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400'
+                  ? 'text-blue-600 dark:text-blue-400'
+                  : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
-              <Home className="h-[18px] w-[18px]" strokeWidth={2.2} />
-            </span>
-            <span className="text-[10px] font-semibold leading-none tracking-tight">
-              Home
-            </span>
-          </button>
+              <span className="-mt-6 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white ring-4 ring-white shadow-[0_6px_16px_-3px_rgba(37,99,235,0.35)] transition-all duration-150 group-hover:bg-blue-700 group-active:scale-95 dark:ring-slate-900 dark:shadow-[0_6px_16px_-3px_rgba(15,23,42,0.65)]">
+                <Home className="h-[22px] w-[22px]" strokeWidth={2.3} />
+              </span>
+              <span className="text-[10px] font-semibold leading-none tracking-tight">
+                Home
+              </span>
+            </button>
+          </div>
 
           {/* 4. Tự luyện + dynamic badge */}
           <button
@@ -251,24 +256,17 @@ export default function MobileBottomNav({
                       setPartSheetOpen(false);
                       onSelectPart?.(part.key);
                     }}
-                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-2xs transition-all hover:border-blue-300 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/70 dark:hover:border-blue-700 cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left shadow-2xs transition-all hover:border-blue-300 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/70 dark:hover:border-blue-700 cursor-pointer"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.navIconIdle}`}
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${theme.navIconIdle}`}
                       >
-                        <Icon className="h-5 w-5" strokeWidth={2.2} />
+                        <Icon className="h-[18px] w-[18px]" strokeWidth={2.2} />
                       </span>
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
-                          {part.label}
-                        </p>
-                        {part.subtitle && (
-                          <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                            {part.subtitle}
-                          </p>
-                        )}
-                      </div>
+                      <span className="min-w-0 truncate text-sm font-bold text-slate-900 dark:text-slate-100">
+                        {part.label}
+                      </span>
                     </div>
                     <ArrowRight className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.2} />
                   </button>

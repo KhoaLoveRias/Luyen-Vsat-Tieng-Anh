@@ -21,6 +21,7 @@ import {
   Library,
   Home,
   ArrowLeft,
+  ArrowRight,
   Info,
 } from 'lucide-react';
 import { getSubjectMockDurationMinutes } from '../config/subjects';
@@ -33,29 +34,29 @@ import UserAvatar from './UserAvatar';
 export const PARTS = [
   {
     key: 'part1',
-    shortTitle: 'Part 1',
-    label: 'Part 1: Thông báo',
+    shortTitle: 'Phần 1',
+    label: 'Phần 1: Thông báo',
     subtitle: 'Đọc thông báo ngắn & chọn True / False',
     icon: FileText,
   },
   {
     key: 'part2',
-    shortTitle: 'Part 2',
-    label: 'Part 2: Đọc hiểu',
+    shortTitle: 'Phần 2',
+    label: 'Phần 2: Đọc hiểu',
     subtitle: 'Bài đọc học thuật (T/F & 6 câu A/B/C/D)',
     icon: BookOpen,
   },
   {
     key: 'part3',
-    shortTitle: 'Part 3',
-    label: 'Part 3: Nối câu',
+    shortTitle: 'Phần 3',
+    label: 'Phần 3: Nối câu',
     subtitle: 'Ghép 4 vế mở đầu với 6 lựa chọn A–F',
     icon: GitCompareArrows,
   },
   {
     key: 'part4',
-    shortTitle: 'Part 4',
-    label: 'Part 4: Điền từ',
+    shortTitle: 'Phần 4',
+    label: 'Phần 4: Điền từ',
     subtitle: 'Điền 1 từ (ONE word) vào mỗi chỗ trống',
     icon: PenLine,
   },
@@ -587,8 +588,8 @@ export default function Header({
               {partDropdownOpen && (
                 <div
                   role="menu"
-                  aria-label="Danh sách Part"
-                  className="animate-modal-pop-in absolute left-0 top-full z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+                  aria-label="Danh sách phần luyện tập"
+                  className="animate-modal-pop-in absolute left-0 top-full z-50 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900"
                 >
                   <div className="space-y-1">
                     {soloParts.map((part) => {
@@ -605,27 +606,23 @@ export default function Header({
                             setPartDropdownOpen(false);
                             onSelectPart?.(part.key);
                           }}
-                          className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ${
+                          className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors cursor-pointer ${
                             selected
                               ? 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
                               : 'hover:bg-slate-50 dark:hover:bg-slate-800'
                           }`}
                         >
-                          <span
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.navIconIdle}`}
-                          >
-                            <Icon className="h-4 w-4" strokeWidth={2.2} />
-                          </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <span
+                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.navIconIdle}`}
+                            >
+                              <Icon className="h-4 w-4" strokeWidth={2.2} />
+                            </span>
+                            <span className="min-w-0 truncate text-xs font-bold text-slate-900 dark:text-slate-100">
                               {part.label}
-                            </div>
-                            {part.subtitle && (
-                              <div className="truncate text-[10px] font-medium text-slate-500 dark:text-slate-400">
-                                {part.subtitle}
-                              </div>
-                            )}
+                            </span>
                           </div>
+                          <ArrowRight className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.2} />
                         </button>
                       );
                     })}

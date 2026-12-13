@@ -10,8 +10,8 @@ function createVietnameseSciencePartMeta({
 } = {}) {
   return {
     part1: {
-      shortTitle: 'Part 1',
-      label: 'Part 1: Đúng / Sai',
+      shortTitle: 'Phần 1',
+      label: 'Phần 1: Đúng / Sai',
       subtitle: part1Sub,
       instruction:
         'Đọc kỹ dữ kiện / đồ thị / bảng số liệu bên dưới và xác định mỗi nhận định (1–4) là ĐÚNG hay SAI.',
@@ -24,8 +24,8 @@ function createVietnameseSciencePartMeta({
       waitingRange: 'Part 1 • Câu 1–9',
     },
     part2: {
-      shortTitle: 'Part 2',
-      label: 'Part 2: Trắc nghiệm A/B/C/D',
+      shortTitle: 'Phần 2',
+      label: 'Phần 2: Trắc nghiệm A/B/C/D',
       subtitle: part2Sub,
       instruction: 'Đọc kỹ dữ kiện, bảng số liệu hoặc hình vẽ và chọn một phương án đúng nhất A, B, C hoặc D.',
       filterLabel: 'Part 2 (TN)',
@@ -37,8 +37,8 @@ function createVietnameseSciencePartMeta({
       waitingRange: 'Part 2 • Câu 10–15',
     },
     part3: {
-      shortTitle: 'Part 3',
-      label: 'Part 3: Ghép nối 4×6',
+      shortTitle: 'Phần 3',
+      label: 'Phần 3: Ghép nối 4×6',
       subtitle: part3Sub,
       filterLabel: 'Part 3 (Ghép)',
       shortBadge: 'Part 3 • Ghép nối 4×6',
@@ -49,8 +49,8 @@ function createVietnameseSciencePartMeta({
       waitingRange: 'Part 3 • Câu 16–20',
     },
     part4: {
-      shortTitle: 'Part 4',
-      label: 'Part 4: Trả lời ngắn',
+      shortTitle: 'Phần 4',
+      label: 'Phần 4: Trả lời ngắn',
       subtitle: part4Sub,
       badge: 'Trả lời ngắn • 5 câu',
       placeholder: 'Nhập kết quả số...',
@@ -149,8 +149,8 @@ export const SUBJECTS = [
     },
     partMeta: {
       part1: {
-        shortTitle: 'Part 1',
-        label: 'Part 1: Thông báo',
+        shortTitle: 'Phần 1',
+        label: 'Phần 1: Thông báo',
         subtitle: 'Đọc thông báo ngắn & chọn True / False',
         instruction:
           'Read the notice/message/advertisement and decide if the statements (1–4) are TRUE or FALSE.',
@@ -161,8 +161,8 @@ export const SUBJECTS = [
         waitingTitle: '7 bài Thông báo',
       },
       part2: {
-        shortTitle: 'Part 2',
-        label: 'Part 2: Đọc hiểu',
+        shortTitle: 'Phần 2',
+        label: 'Phần 2: Đọc hiểu',
         subtitle: 'Bài đọc học thuật (T/F & 6 câu A/B/C/D)',
         instruction:
           'Read the passage carefully and answer the True/False and Multiple Choice questions on the right.',
@@ -173,8 +173,8 @@ export const SUBJECTS = [
         waitingTitle: 'Đọc hiểu 8 câu',
       },
       part3: {
-        shortTitle: 'Part 3',
-        label: 'Part 3: Nối câu',
+        shortTitle: 'Phần 3',
+        label: 'Phần 3: Nối câu',
         subtitle: 'Ghép 4 vế mở đầu với 6 lựa chọn A–F',
         filterLabel: 'Part 3 (af)',
         shortBadge: 'Part 3 • Nối câu',
@@ -183,8 +183,8 @@ export const SUBJECTS = [
         waitingTitle: '5 bảng Nối câu',
       },
       part4: {
-        shortTitle: 'Part 4',
-        label: 'Part 4: Điền từ',
+        shortTitle: 'Phần 4',
+        label: 'Phần 4: Điền từ',
         subtitle: 'Điền 1 từ (ONE word) vào mỗi chỗ trống',
         badge: 'Open Cloze • 5 ô',
         placeholder: 'Nhập 1 từ...',
@@ -264,8 +264,8 @@ export const SUBJECTS = [
     tfLabels: VIETNAMESE_TF_LABELS,
     partMeta: {
       part1: {
-        shortTitle: 'Part 1',
-        label: 'Part 1: Đọc hiểu Đúng/Sai',
+        shortTitle: 'Phần 1',
+        label: 'Phần 1: Đọc hiểu Đúng/Sai',
         subtitle: 'Đọc ngữ liệu & chọn Đúng / Sai (Câu 01–09, 4 ý/câu)',
         instruction:
           'Đọc kỹ ngữ liệu bên dưới và xác định mỗi nhận định (1–4) là ĐÚNG hay SAI.',
@@ -278,8 +278,8 @@ export const SUBJECTS = [
         waitingRange: 'Part 1 • Câu 01–09',
       },
       part2: {
-        shortTitle: 'Part 2',
-        label: 'Part 2: Trắc nghiệm 4 lựa chọn',
+        shortTitle: 'Phần 2',
+        label: 'Phần 2: Trắc nghiệm 4 lựa chọn',
         subtitle: 'Đọc hiểu 2 cụm ngữ liệu × 3 câu A/B/C/D (Câu 10–15)',
         instruction:
           'Đọc kỹ văn bản ngữ liệu bên dưới và chọn đáp án đúng nhất A, B, C hoặc D cho mỗi câu hỏi.',
@@ -292,8 +292,8 @@ export const SUBJECTS = [
         waitingRange: 'Part 2 • Câu 10–15',
       },
       part3: {
-        shortTitle: 'Part 3',
-        label: 'Part 3: Ghép nối 4×6',
+        shortTitle: 'Phần 3',
+        label: 'Phần 3: Ghép nối 4×6',
         subtitle: 'Nối 4 mục kiến thức với 6 lựa chọn A–F (Câu 16–20)',
         filterLabel: 'Part 3 (vaf)',
         shortBadge: 'Part 3 • Ghép nối 4×6',
@@ -304,8 +304,8 @@ export const SUBJECTS = [
         waitingRange: 'Part 3 • Câu 16–20',
       },
       part4: {
-        shortTitle: 'Part 4',
-        label: 'Part 4: Tự luận Viết văn',
+        shortTitle: 'Phần 4',
+        label: 'Phần 4: Tự luận Viết văn',
         subtitle: 'Viết đoạn văn Nghị luận xã hội tối đa 200 chữ (Câu 21)',
         badge: 'NLXH • Tối đa 200 chữ',
         placeholder: 'Viết đoạn văn nghị luận xã hội (150–200 chữ)...',
