@@ -175,21 +175,21 @@ export default function SavedView({
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${savedTheme.pillBadge}`}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${savedTheme.pillBadge}`}
             >
-              <Bookmark className="h-3 w-3" />
+              <Bookmark className="h-3.5 w-3.5" />
               Bài tập đã lưu
             </span>
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#AFAFAF]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm mã (tf1, rd5...) hoặc tiêu đề"
-              className={`h-9 w-full rounded-xl border-2 border-[#E5E5E5] bg-[#F7F7F7] pl-8 pr-7 text-base font-bold text-[#3C3C3C] outline-none transition sm:text-sm ${savedTheme.focusRing}`}
+              className={`h-9 w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-7 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 ${savedTheme.focusRing}`}
             />
             {searchQuery && (
               <button
@@ -197,7 +197,7 @@ export default function SavedView({
                 data-sound="back"
                 onClick={() => setSearchQuery('')}
                 aria-label="Xóa từ khóa tìm kiếm"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-[#777777] hover:bg-[#E5E5E5] cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -214,10 +214,10 @@ export default function SavedView({
                 type="button"
                 data-sound="tick"
                 onClick={() => setFilterPart(opt.key)}
-                className={`inline-flex items-center gap-1 rounded-xl border-2 border-b-[3px] px-2.5 py-1 text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
+                className={`inline-flex h-8 items-center gap-1 rounded-xl border px-3 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                   active
-                    ? 'border-[#1899D6] bg-[#1CB0F6] text-white'
-                    : 'border-[#E5E5E5] bg-white text-[#555555] hover:border-[#84D8FF] hover:bg-[#EAF7FF]'
+                    ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                    : 'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50/50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 <span>{opt.label}</span>
@@ -229,29 +229,29 @@ export default function SavedView({
 
       {/* Saved List or Empty States */}
       {isLoadingExams && (db?.savedCodes?.length || 0) > 0 && savedEntries.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-[#E5E5E5] bg-white p-8 text-center">
-          <Loader2 className="h-6 w-6 animate-spin text-[#1CB0F6]" strokeWidth={2.5} />
-          <p className="mt-2 text-xs font-bold text-[#777777] sm:text-sm">
+        <div className="card-3d flex flex-col items-center justify-center rounded-2xl p-8 text-center">
+          <Loader2 className="h-6 w-6 animate-spin text-blue-600" strokeWidth={2.2} />
+          <p className="mt-2 text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
             Đang tải danh sách bài tập đã lưu...
           </p>
         </div>
       ) : savedEntries.length === 0 ? (
-        <div className="rounded-2xl border-2 border-dashed border-[#D4D4D4] bg-white p-6 text-center">
-          <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#64DFD3] bg-[#D7F7F4] text-[#00897B]">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center dark:border-slate-700 dark:bg-slate-900">
+          <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-sky-600 dark:border-sky-800/70 dark:bg-sky-950/60 dark:text-sky-400">
             <Bookmark className="h-5 w-5" />
           </div>
-          <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
             Chưa có bài tập nào được lưu
           </h2>
-          <p className="mx-auto mt-1 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+          <p className="mx-auto mt-1 max-w-md text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
             Khi làm bài ở <strong>Part 1–4</strong>, bấm nút{' '}
-            <span className="font-extrabold text-[#CC7700]">Lưu</span> ở góc trên khung đề để lưu
+            <span className="font-semibold text-amber-600 dark:text-amber-400">Lưu</span> ở góc trên khung đề để lưu
             lại ôn tập nhanh.
           </p>
         </div>
       ) : filteredEntries.length === 0 ? (
-        <div className="rounded-2xl border-2 border-[#E5E5E5] bg-white p-6 text-center">
-          <p className="text-xs font-bold text-[#555555] sm:text-sm">
+        <div className="card-3d rounded-2xl p-6 text-center">
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
             Không có bài đã lưu nào khớp với bộ lọc hiện tại.
           </p>
           <button
@@ -261,7 +261,7 @@ export default function SavedView({
               setFilterPart('all');
               setSearchQuery('');
             }}
-            className="mt-3 inline-flex h-9 items-center rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
+            className="mt-3 inline-flex h-9 items-center rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
           >
             Xem tất cả
           </button>
@@ -275,7 +275,7 @@ export default function SavedView({
             return (
               <article
                 key={entry.code}
-                className="card-3d-interactive flex flex-col justify-between rounded-2xl p-3.5"
+                className="card-3d-interactive flex flex-col justify-between rounded-2xl p-4"
               >
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -285,57 +285,57 @@ export default function SavedView({
                         data-sound="magic"
                         onClick={() => handleCopy(entry.code)}
                         title={`Copy mã ${entry.code}`}
-                        className={`inline-flex h-7 items-center gap-1 rounded-xl border-2 border-b-[3px] px-2 font-mono text-xs font-extrabold transition active:translate-y-[1px] active:border-b-2 cursor-pointer ${
+                        className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 font-mono text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                           isCopied
-                            ? 'border-[#46A302] bg-[#D7FFB8] text-[#46A302]'
-                            : 'border-[#E5E5E5] bg-[#F7F7F7] text-[#3C3C3C] hover:border-[#1CB0F6]'
+                            ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                            : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-blue-300 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                         }`}
                       >
                         <Hash className="h-3 w-3 opacity-60" />
                         <span>{entry.code}</span>
                         {isCopied ? (
-                          <Check className="h-3 w-3 text-[#46A302]" />
+                          <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
                         ) : (
-                          <Copy className="h-3 w-3 text-[#AFAFAF]" />
+                          <Copy className="h-3 w-3 text-slate-400" />
                         )}
                       </button>
 
                       <span
-                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-extrabold ${pTheme.pillBadge}`}
+                        className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${pTheme.pillBadge}`}
                       >
                         {partShortNames[entry.partKey]}
                       </span>
                     </div>
 
                     {entry.isCompleted ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#89E219] bg-[#D7FFB8] px-2 py-0.5 text-[11px] font-extrabold text-[#46A302]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300">
                         <CheckCircle2 className="h-3 w-3" />
                         Đã làm
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-[#F7F7F7] px-2 py-0.5 text-[11px] font-bold text-[#777777]">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
                         <Clock className="h-3 w-3" />
                         Chưa làm
                       </span>
                     )}
                   </div>
 
-                  <h3 className="mt-2.5 text-sm font-black text-[#3C3C3C]">
+                  <h3 className="mt-2.5 text-sm font-bold text-slate-900 dark:text-slate-100">
                     <MathText text={entry.preview.title} />
                   </h3>
 
                   {entry.preview.excerpt && (
-                    <p className="mt-1 line-clamp-2 text-xs font-semibold leading-relaxed text-[#777777]">
+                    <p className="mt-1 line-clamp-2 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
                       <MathText text={entry.preview.excerpt} />
                     </p>
                   )}
                 </div>
 
-                <div className="mt-3 flex items-center justify-between gap-2 border-t-2 border-[#F0F0F0] pt-2.5">
+                <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => onOpenExercise(entry.code)}
-                    className={`inline-flex h-9 items-center gap-1 rounded-xl px-3.5 text-xs cursor-pointer ${pTheme.primaryBtn}`}
+                    className={`inline-flex h-9 items-center gap-1.5 rounded-xl px-3.5 text-xs cursor-pointer ${pTheme.primaryBtn}`}
                   >
                     <Play className="h-3 w-3" />
                     Làm bài này
@@ -345,7 +345,7 @@ export default function SavedView({
                     type="button"
                     data-sound="back"
                     onClick={() => onRemoveSaved(entry.code)}
-                    className="inline-flex h-9 items-center gap-1 rounded-xl btn-3d btn-3d-white px-2.5 text-xs hover:text-[#EA2B2B] cursor-pointer"
+                    className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-600 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
                   >
                     <BookmarkX className="h-3.5 w-3.5" />
                     Bỏ lưu
@@ -361,7 +361,7 @@ export default function SavedView({
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 flex items-center gap-2 rounded-xl border-2 border-[#46A302] bg-[#58CC02] px-3.5 py-2 text-xs font-extrabold text-white shadow-lg md:bottom-6"
+          className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-50 flex items-center gap-2 rounded-xl border border-emerald-700 bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-lg md:bottom-6"
         >
           <Check className="h-3.5 w-3.5 text-white" />
           <span>Đã copy mã {copiedCode}</span>

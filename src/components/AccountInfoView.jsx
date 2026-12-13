@@ -153,22 +153,15 @@ export default function AccountInfoView({
   return (
     <div className="mx-auto w-full max-w-3xl space-y-4 py-1 sm:space-y-5 sm:py-2">
       {/* Header Card */}
-      <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
-        <div
-          aria-hidden="true"
-          className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${
-            subjectConfig?.accent?.headerGlow || 'from-[#1CB0F6] via-[#10B981] to-[#A55EEA]'
-          }`}
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+      <section className="card-3d rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5">
             <UserAvatar avatarId={avatar} size="lg" title={displayName || 'Tài khoản'} />
             <div className="min-w-0">
-              <h1 className="text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
                 Thông tin tài khoản
               </h1>
-              <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
+              <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
                 Cập nhật tên hiển thị, kiểm tra bảo mật &amp; tùy chỉnh ảnh đại diện
               </p>
             </div>
@@ -179,28 +172,28 @@ export default function AccountInfoView({
             data-sound="none"
             disabled={saving}
             onClick={handleExitClick}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer disabled:opacity-50"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer disabled:opacity-50"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>Thoát</span>
           </button>
         </div>
       </section>
 
       {/* Account Fields Card */}
-      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-6 space-y-4 sm:space-y-5">
+      <section className="card-3d rounded-2xl p-4 sm:p-6 space-y-4 sm:space-y-5">
         {/* Tên Hiển Thị */}
         <div>
           <label
             htmlFor="account-display-name"
-            className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Tên hiển thị
           </label>
           <div className="relative">
             <Sparkles
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
-              strokeWidth={2.5}
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              strokeWidth={2.2}
             />
             <input
               id="account-display-name"
@@ -212,10 +205,10 @@ export default function AccountInfoView({
               }}
               placeholder="Nhập tên hiển thị của bạn"
               maxLength={30}
-              className="h-11 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3.5 text-base font-bold text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#9CA3AF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 text-base font-medium text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
             />
           </div>
-          <p className="mt-1 text-[11px] font-semibold text-[#94A3B8]">
+          <p className="mt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
             Hiển thị trên màn hình chính, bảng thống kê và lời chào học tập (tối đa 30 ký tự).
           </p>
         </div>
@@ -224,14 +217,14 @@ export default function AccountInfoView({
         <div>
           <label
             htmlFor="account-username"
-            className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Tên đăng nhập
           </label>
           <div className="relative">
             <User
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
-              strokeWidth={2.5}
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              strokeWidth={2.2}
             />
             <input
               id="account-username"
@@ -239,10 +232,10 @@ export default function AccountInfoView({
               value={username}
               disabled
               readOnly
-              className="h-11 w-full cursor-not-allowed rounded-xl border-2 border-[#E2E8F0] bg-[#F7F7F7] pl-10 pr-3.5 text-base font-bold text-[#555555] opacity-60 focus:outline-none sm:text-sm"
+              className="h-11 w-full cursor-not-allowed rounded-xl border border-slate-200 bg-slate-100 pl-10 pr-3.5 text-base font-medium text-slate-500 opacity-75 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 sm:text-sm"
             />
           </div>
-          <p className="mt-1 text-[11px] font-semibold text-[#94A3B8]">
+          <p className="mt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
             Tên đăng nhập là định danh cố định và không thể thay đổi.
           </p>
         </div>
@@ -251,14 +244,14 @@ export default function AccountInfoView({
         <div>
           <label
             htmlFor="account-password"
-            className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]"
+            className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
           >
             Mật khẩu mới (tuỳ chọn)
           </label>
           <div className="relative">
             <Lock
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
-              strokeWidth={2.5}
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              strokeWidth={2.2}
             />
             <input
               id="account-password"
@@ -270,7 +263,7 @@ export default function AccountInfoView({
               }}
               placeholder="Để trống nếu không muốn đổi mật khẩu"
               autoComplete="new-password"
-              className="h-11 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-12 text-base font-bold text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#9CA3AF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm"
+              className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-12 text-base font-medium text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
             />
             <button
               type="button"
@@ -282,12 +275,12 @@ export default function AccountInfoView({
               }}
               aria-label={showPassword ? 'Ẩn mật khẩu' : 'Xem mật khẩu'}
               title={showPassword ? 'Ẩn mật khẩu' : 'Xem mật khẩu'}
-              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg border border-transparent text-[#777777] transition hover:bg-slate-200/60 hover:text-[#3C3C3C] cursor-pointer"
+              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg border border-transparent text-slate-500 transition hover:bg-slate-200/60 hover:text-slate-800 dark:hover:bg-slate-700 cursor-pointer"
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
-          <p className="mt-1 text-[11px] font-semibold text-[#94A3B8]">
+          <p className="mt-1 text-[11px] font-medium text-slate-400 dark:text-slate-500">
             Tối thiểu 6 ký tự nếu muốn đặt mật khẩu đăng nhập mới.
           </p>
 
@@ -295,14 +288,14 @@ export default function AccountInfoView({
             <div className="mt-3">
               <label
                 htmlFor="account-current-password"
-                className="mb-1.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
               >
                 Mật khẩu hiện tại (tuỳ chọn)
               </label>
               <div className="relative">
                 <Lock
-                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]"
-                  strokeWidth={2.5}
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  strokeWidth={2.2}
                 />
                 <input
                   id="account-current-password"
@@ -314,7 +307,7 @@ export default function AccountInfoView({
                   }}
                   placeholder="Nhập mật khẩu hiện tại nếu hệ thống yêu cầu xác nhận"
                   autoComplete="current-password"
-                  className="h-11 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-4 text-base font-bold text-[#3C3C3C] placeholder:text-xs placeholder:font-semibold placeholder:text-[#9CA3AF] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm"
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-base font-medium text-slate-900 placeholder:text-xs placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
                 />
               </div>
             </div>
@@ -323,18 +316,18 @@ export default function AccountInfoView({
       </section>
 
       {/* Avatar Picker Card */}
-      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-6">
+      <section className="card-3d rounded-2xl p-4 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
             <UserAvatar avatarId={avatar} size="xl" title={displayName || 'Avatar hiện tại'} />
             <div className="min-w-0">
-              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                 Ảnh đại diện (Avatar)
               </h2>
-              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#777777]">
+              <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400">
                 {isCustomAvatarUrl(avatar)
                   ? 'Đang sử dụng ảnh tải lên từ thiết bị của bạn.'
-                  : 'Chọn một linh vật 3D hoặc tải ảnh cá nhân từ thiết bị.'}
+                  : 'Chọn một linh vật hoặc tải ảnh cá nhân từ thiết bị.'}
               </p>
             </div>
           </div>
@@ -352,7 +345,7 @@ export default function AccountInfoView({
               data-sound="magic"
               disabled={uploadingAvatar || saving}
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-blue px-4 text-xs sm:w-auto sm:text-sm cursor-pointer disabled:opacity-60"
+              className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] sm:w-auto sm:text-sm cursor-pointer disabled:opacity-60"
             >
               {uploadingAvatar ? (
                 <>
@@ -361,7 +354,7 @@ export default function AccountInfoView({
                 </>
               ) : (
                 <>
-                  <Camera className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+                  <Camera className="h-4 w-4 shrink-0" strokeWidth={2.2} />
                   <span>Tải ảnh từ máy</span>
                 </>
               )}
@@ -370,8 +363,8 @@ export default function AccountInfoView({
         </div>
 
         <div className="mt-4">
-          <span className="mb-2.5 block text-xs font-extrabold uppercase tracking-wide text-[#555555]">
-            Hoặc chọn Avatar 3D mặc định
+          <span className="mb-2.5 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Hoặc chọn Avatar mặc định
           </span>
           <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
             {USER_AVATARS.map((item) => {
@@ -388,20 +381,20 @@ export default function AccountInfoView({
                   title={item.label}
                   aria-label={item.label}
                   aria-pressed={isSelected}
-                  className={`relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border-2 p-2.5 transition-all cursor-pointer ${
+                  className={`relative flex flex-col items-center justify-center gap-1.5 rounded-2xl border p-2.5 transition-all active:scale-[0.98] cursor-pointer ${
                     isSelected
-                      ? 'border-[#58CC02] border-b-4 bg-[#F1FBE8] ring-2 ring-[#89E219]/40 -translate-y-0.5'
-                      : 'border-[#E2E8F0] bg-white hover:border-[#84D8FF] hover:bg-[#F8FAFC]'
+                      ? 'border-blue-500 bg-blue-50/70 ring-2 ring-blue-200 dark:border-blue-500 dark:bg-blue-950/50 dark:ring-blue-900'
+                      : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-blue-700'
                   }`}
                 >
                   <UserAvatar avatarId={item.id} size="md" />
-                  <span className="w-full truncate text-center text-[10px] font-extrabold text-[#555555] sm:text-[11px]">
+                  <span className="w-full truncate text-center text-[10px] font-semibold text-slate-600 dark:text-slate-300 sm:text-[11px]">
                     {item.label}
                   </span>
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#58CC02] text-white shadow-sm"
+                      className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-xs dark:border-slate-900"
                     >
                       <Check className="h-3 w-3 stroke-[3]" />
                     </span>
@@ -416,24 +409,24 @@ export default function AccountInfoView({
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2 rounded-2xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-4 py-3 text-xs font-bold text-[#EA2B2B] sm:text-sm"
+          className="flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-300 sm:text-sm"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.5} />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" strokeWidth={2.2} />
           <span>{error}</span>
         </div>
       )}
 
       {/* Action Footer Card */}
-      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+      <section className="card-3d rounded-2xl p-4 sm:p-5">
         <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-end sm:gap-3">
           <button
             type="button"
             data-sound="none"
             disabled={saving}
             onClick={handleExitClick}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-white px-5 text-xs sm:w-auto sm:text-sm cursor-pointer disabled:opacity-50"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:w-auto sm:text-sm cursor-pointer disabled:opacity-50"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>Thoát</span>
           </button>
 
@@ -442,7 +435,7 @@ export default function AccountInfoView({
             data-sound="none"
             disabled={saving || uploadingAvatar}
             onClick={handleSave}
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green px-6 text-xs sm:w-auto sm:text-sm cursor-pointer disabled:cursor-wait disabled:opacity-70"
+            className="flex h-10 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] sm:w-auto sm:text-sm cursor-pointer disabled:cursor-wait disabled:opacity-70"
           >
             {saving ? (
               <>
@@ -451,8 +444,8 @@ export default function AccountInfoView({
               </>
             ) : (
               <>
-                <Save className="h-4 w-4 shrink-0" strokeWidth={2.5} />
-                <span>Save (Lưu thay đổi)</span>
+                <Save className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+                <span>Lưu thay đổi</span>
               </>
             )}
           </button>
@@ -471,16 +464,16 @@ export default function AccountInfoView({
             onClick={() => !saving && setShowUnsavedModal(false)}
             className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
           />
-          <div className="card-3d relative z-10 w-full max-w-sm rounded-3xl border-2 border-b-4 p-5 shadow-2xl sm:p-6">
+          <div className="card-3d relative z-10 w-full max-w-sm rounded-2xl p-5 shadow-2xl sm:p-6">
             <div className="flex items-start gap-3.5">
-              <span className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]">
-                <AlertTriangle className="h-5 w-5" strokeWidth={2.5} />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400">
+                <AlertTriangle className="h-5 w-5" strokeWidth={2.2} />
               </span>
               <div className="min-w-0">
-                <h2 className="text-base font-black text-[#3C3C3C]">
+                <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Bạn có thay đổi chưa lưu
                 </h2>
-                <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777]">
+                <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400">
                   Tên hiển thị, mật khẩu hoặc ảnh đại diện vừa chỉnh sửa sẽ bị mất nếu bạn rời đi mà chưa lưu.
                 </p>
               </div>
@@ -492,7 +485,7 @@ export default function AccountInfoView({
                 data-sound="back"
                 disabled={saving}
                 onClick={handleDiscardAndExit}
-                className="flex h-11 items-center justify-center rounded-2xl btn-3d btn-3d-coral px-3 text-xs font-extrabold cursor-pointer disabled:opacity-50"
+                className="flex h-10 items-center justify-center rounded-xl bg-rose-600 px-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-rose-700 active:scale-[0.98] cursor-pointer disabled:opacity-50"
               >
                 Rời đi
               </button>
@@ -501,7 +494,7 @@ export default function AccountInfoView({
                 data-sound="none"
                 disabled={saving}
                 onClick={handleSave}
-                className="flex h-11 items-center justify-center gap-1.5 rounded-2xl btn-3d btn-3d-green px-3 text-xs font-extrabold cursor-pointer disabled:opacity-70"
+                className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] cursor-pointer disabled:opacity-70"
               >
                 {saving ? (
                   <>

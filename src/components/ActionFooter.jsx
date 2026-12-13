@@ -24,10 +24,10 @@ export default function ActionFooter({
       : 0;
 
   return (
-    <div className="sticky bottom-2 z-20 rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-white/90 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md">
+    <div className="sticky bottom-2 z-20 rounded-2xl border border-slate-200 bg-white/95 px-3.5 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] shadow-[0_8px_24px_-6px_rgba(15,23,42,0.12)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
       <div
         aria-hidden="true"
-        className="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-[#E5E5E5] dark:bg-slate-700"
+        className="mb-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
       >
         <div
           className={`h-full rounded-full transition-all duration-300 ease-out ${theme.progressBar}`}
@@ -39,16 +39,16 @@ export default function ActionFooter({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {!isRevealed ? (
           <>
-            <div className="text-xs font-bold text-[#777777]">
+            <div className="text-xs font-medium text-slate-600 dark:text-slate-400">
               {isEssay ? (
                 <>
                   Dung lượng hiện tại:{' '}
-                  <span className={`font-black ${theme.accentText}`}>{wordCount}/200 chữ</span>
+                  <span className={`font-bold tabular-nums ${theme.accentText}`}>{wordCount}/200 chữ</span>
                 </>
               ) : (
                 <>
                   Đã làm{' '}
-                  <span className={`font-black ${theme.accentText}`}>
+                  <span className={`font-bold tabular-nums ${theme.accentText}`}>
                     {answeredCount}/{totalCount}
                   </span>{' '}
                   ý
@@ -60,8 +60,10 @@ export default function ActionFooter({
               data-sound={isEssay ? 'nav' : 'none'}
               disabled={isGrading}
               onClick={onReveal}
-              className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d px-4 text-xs sm:text-sm cursor-pointer disabled:cursor-wait disabled:opacity-65 ${
-                isEssay ? 'btn-3d-purple' : 'btn-3d-green'
+              className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white shadow-xs transition-all active:scale-[0.98] sm:text-sm cursor-pointer disabled:cursor-wait disabled:opacity-65 ${
+                isEssay
+                  ? 'bg-blue-600 hover:bg-blue-700'
+                  : 'bg-emerald-600 hover:bg-emerald-700'
               }`}
             >
               {isGrading ? (
@@ -91,12 +93,12 @@ export default function ActionFooter({
         ) : (
           <>
             <span
-              className={`animate-result-pop inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1 text-xs font-extrabold ${
+              className={`animate-result-pop inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold tabular-nums ${
                 scorePct >= 75
-                  ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
                   : scorePct >= 50
-                    ? 'border-[#FFC800] bg-[#FFF0CC] text-[#B86800]'
-                    : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+                    ? 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300'
+                    : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300'
               }`}
             >
               <CheckCircle2 className="h-4 w-4" />
@@ -110,7 +112,7 @@ export default function ActionFooter({
                 type="button"
                 data-sound="back"
                 onClick={onRetry}
-                className="inline-flex h-10 items-center gap-1 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer"
               >
                 <RotateCw className="h-3.5 w-3.5" />
                 <span>Làm lại</span>
@@ -120,7 +122,7 @@ export default function ActionFooter({
                 data-sound="tick"
                 disabled={disableRollNew}
                 onClick={onRollNew}
-                className={`inline-flex h-10 items-center gap-1 rounded-xl px-4 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
+                className={`inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-xs disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${theme.primaryBtn}`}
               >
                 <Shuffle className="h-3.5 w-3.5" />
                 <span>Bài tiếp theo</span>
@@ -131,12 +133,12 @@ export default function ActionFooter({
       </div>
 
       {partKey !== 'part4' && (
-        <p className="mt-1.5 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
+        <p className="mt-1.5 hidden text-right text-[11px] font-medium text-slate-400 dark:text-slate-500 lg:block">
           Phím tắt: 1–4 / A–D chọn đáp án • Enter hiện kết quả • → đổi bài
         </p>
       )}
       {partKey === 'part4' && (
-        <p className="mt-1.5 hidden text-right text-[11px] font-bold text-[#9CA3AF] lg:block">
+        <p className="mt-1.5 hidden text-right text-[11px] font-medium text-slate-400 dark:text-slate-500 lg:block">
           Phím tắt (khi không nhập chữ): Enter hiện kết quả • → đổi bài
         </p>
       )}

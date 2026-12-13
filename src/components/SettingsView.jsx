@@ -49,7 +49,7 @@ function SubViewLoadingFallback({ label = 'Đang tải...' }) {
   );
 }
 
-function Toggle3D({ checked, onToggle, label }) {
+function ToggleSwitch({ checked, onToggle, label }) {
   return (
     <button
       type="button"
@@ -58,21 +58,17 @@ function Toggle3D({ checked, onToggle, label }) {
       aria-checked={checked}
       aria-label={label}
       onClick={onToggle}
-      className={`relative inline-flex h-10 w-[72px] shrink-0 items-center rounded-2xl border-2 border-b-4 p-1 transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${
+      className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border p-0.5 transition-colors active:scale-95 cursor-pointer ${
         checked
-          ? 'border-[#46A302] bg-[#58CC02]'
-          : 'border-[#D4D4D4] bg-[#E5E5E5] dark:border-slate-600 dark:bg-slate-700'
+          ? 'border-blue-600 bg-blue-600'
+          : 'border-slate-300 bg-slate-200 dark:border-slate-600 dark:bg-slate-700'
       }`}
     >
       <span
-        className={`switch-thumb-spring flex h-7 w-7 items-center justify-center rounded-xl border-2 border-b-2 bg-white text-[10px] font-black shadow-sm ${
-          checked
-            ? 'translate-x-8 border-[#E2E8F0] text-[#46A302]'
-            : 'translate-x-0 border-[#CBD5E1] text-[#777777]'
+        className={`switch-thumb-spring block h-5 w-5 rounded-full bg-white shadow-xs ${
+          checked ? 'translate-x-5' : 'translate-x-0'
         }`}
-      >
-        {checked ? 'ON' : 'OFF'}
-      </span>
+      />
     </button>
   );
 }
@@ -197,20 +193,16 @@ export default function SettingsView({
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
       {/* Header Card */}
-      <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-1 bg-[#1D4ED8]"
-        />
-        <div className="flex items-center gap-3.5 pt-0.5">
-          <div className="icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6] sm:h-14 sm:w-14">
-            <Settings className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+      <section className="card-3d rounded-2xl p-4 sm:p-6">
+        <div className="flex items-center gap-3.5">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400 sm:h-14 sm:w-14">
+            <Settings className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.2} />
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
               Cài đặt
             </h1>
-            <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
+            <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
               Tùy chỉnh trải nghiệm học tập • Tự động lưu và đồng bộ đám mây
             </p>
           </div>
@@ -259,33 +251,33 @@ export default function SettingsView({
       {activeTab === 'updates' ? (
         <div className="space-y-4 sm:space-y-5">
           {/* 1. Công tắc ẩn thông báo cập nhật */}
-          <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+          <section className="card-3d rounded-2xl p-4 sm:p-5">
             <div className="flex items-center justify-between gap-4">
               <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
                 <div
-                  className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
                     hideUpdatePopup
-                      ? 'border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]'
-                      : 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
+                      ? 'border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400'
+                      : 'border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400'
                   }`}
                 >
                   {hideUpdatePopup ? (
-                    <BellOff className="h-5 w-5" strokeWidth={2.5} />
+                    <BellOff className="h-5 w-5" strokeWidth={2.2} />
                   ) : (
-                    <Bell className="h-5 w-5" strokeWidth={2.5} />
+                    <Bell className="h-5 w-5" strokeWidth={2.2} />
                   )}
                 </div>
                 <div className="min-w-0">
-                  <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                     Ẩn thông báo cập nhật
                   </h2>
-                  <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                  <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[13px]">
                     Không tự động bật pop-up thông báo tính năng mới mỗi khi ứng dụng nâng cấp phiên bản.
                   </p>
                 </div>
               </div>
 
-              <Toggle3D
+              <ToggleSwitch
                 checked={hideUpdatePopup}
                 onToggle={() => {
                   const next = !hideUpdatePopup;
@@ -298,15 +290,15 @@ export default function SettingsView({
           </section>
 
           {/* 2. Thông tin phiên bản hiện tại & Mở pop-up */}
-          <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+          <section className="card-3d rounded-2xl p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-[#1D4ED8] dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400">
                   <Sparkles className="h-5 w-5" strokeWidth={2.2} />
                 </div>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                       Phiên bản hiện tại:
                     </h2>
                     <span className="inline-flex items-center rounded-full border border-blue-200 bg-blue-50 px-2.5 py-0.5 text-xs font-bold tabular-nums text-blue-700 dark:border-sky-500/30 dark:bg-sky-950/60 dark:text-sky-300">
@@ -314,7 +306,7 @@ export default function SettingsView({
                     </span>
                   </div>
                   {changelogData.releases?.[0]?.date && (
-                    <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-[#777777] sm:text-[13px]">
+                    <p className="mt-0.5 flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-[13px]">
                       <CalendarDays className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                       <span>
                         Cập nhật ngày {formatReleaseDateVi(changelogData.releases[0].date)}
@@ -328,7 +320,7 @@ export default function SettingsView({
                 type="button"
                 data-sound="tick"
                 onClick={() => onOpenUpdateNotice?.()}
-                className="btn-3d btn-3d-blue inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl px-3.5 text-xs font-bold text-white cursor-pointer sm:self-center"
+                className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] cursor-pointer sm:self-center"
               >
                 <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} />
                 <span>Xem ghi chú cập nhật</span>
@@ -391,7 +383,7 @@ export default function SettingsView({
           setActiveSubView('account');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+        className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:p-5 cursor-pointer"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
@@ -404,29 +396,29 @@ export default function SettingsView({
                 />
                 <span
                   aria-hidden="true"
-                  className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-[#1CB0F6] text-white shadow-xs"
+                  className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white bg-blue-600 text-white shadow-xs dark:border-slate-900"
                 >
-                  <User className="h-2.5 w-2.5" strokeWidth={3} />
+                  <User className="h-2.5 w-2.5" strokeWidth={2.8} />
                 </span>
               </div>
             ) : (
-              <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
-                <User className="h-5 w-5" strokeWidth={2.5} />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400">
+                <User className="h-5 w-5" strokeWidth={2.2} />
               </div>
             )}
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                   Thông tin tài khoản
                 </h2>
                 {userProfile?.username && (
-                  <span className="rounded-lg border border-[#BAE6FD] bg-[#EAF7FF] px-2 py-0.5 text-[10px] font-extrabold text-[#1899D6]">
+                  <span className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
                     @{userProfile.username}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+              <p className="mt-0.5 truncate text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:text-[13px]">
                 {userProfile?.displayName
                   ? `${userProfile.displayName} • Chỉnh sửa tên hiển thị, mật khẩu & avatar`
                   : 'Chỉnh sửa tên hiển thị, xem mật khẩu và đổi avatar'}
@@ -434,8 +426,8 @@ export default function SettingsView({
             </div>
           </div>
 
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
-            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+            <ChevronRight className="h-4 w-4" strokeWidth={2.2} />
           </span>
         </div>
       </button>
@@ -492,7 +484,7 @@ export default function SettingsView({
                 setShowRenewInput((prev) => !prev);
                 setRenewFeedback(null);
               }}
-              className="btn-3d btn-3d-white inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl px-3.5 text-xs font-semibold text-slate-700 cursor-pointer sm:self-center"
+              className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 self-start rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-xs transition-all hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 cursor-pointer sm:self-center"
             >
               <KeyRound className="h-3.5 w-3.5" strokeWidth={2.2} />
               <span>{showRenewInput ? 'Đóng' : 'Gia hạn key'}</span>
@@ -519,7 +511,7 @@ export default function SettingsView({
               <button
                 type="submit"
                 disabled={renewSubmitting || normalizeLicenseKey(renewKeyInput).length !== 16}
-                className="btn-3d btn-3d-blue inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1D4ED8] px-4 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#1E40AF] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {renewSubmitting ? (
                   <>
@@ -565,26 +557,26 @@ export default function SettingsView({
           setActiveSubView('exam-bank');
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
-        className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+        className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:p-5 cursor-pointer"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3.5">
-            <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]">
-              <Library className="h-5 w-5" strokeWidth={2.5} />
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400">
+              <Library className="h-5 w-5" strokeWidth={2.2} />
             </div>
 
             <div className="min-w-0">
-              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                 Kho đề
               </h2>
-              <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+              <p className="mt-0.5 truncate text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:text-[13px]">
                 Kho đề thi V-SAT 8 môn học • Xem đề &amp; xuất PDF khổ A4
               </p>
             </div>
           </div>
 
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
-            <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+            <ChevronRight className="h-4 w-4" strokeWidth={2.2} />
           </span>
         </div>
       </button>
@@ -595,26 +587,26 @@ export default function SettingsView({
           type="button"
           data-sound="nav"
           onClick={() => onOpenOnboarding()}
-          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer md:hidden"
+          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:p-5 cursor-pointer md:hidden"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3.5">
-              <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
-                <Compass className="h-5 w-5" strokeWidth={2.5} />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400">
+                <Compass className="h-5 w-5" strokeWidth={2.2} />
               </div>
 
               <div className="min-w-0">
-                <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                   Xem lại hướng dẫn sử dụng
                 </h2>
-                <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                <p className="mt-0.5 truncate text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:text-[13px]">
                   Giới thiệu 4 tính năng nổi bật của V-SAT Practice
                 </p>
               </div>
             </div>
 
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
-              <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+              <ChevronRight className="h-4 w-4" strokeWidth={2.2} />
             </span>
           </div>
         </button>
@@ -629,69 +621,69 @@ export default function SettingsView({
             setActiveSubView('admin');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:rounded-3xl sm:p-5 cursor-pointer"
+          className="card-3d-interactive w-full rounded-2xl p-4 text-left sm:p-5 cursor-pointer"
         >
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-3.5">
-              <div className="icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7]">
-                <Crown className="h-5 w-5" strokeWidth={2.5} />
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-600 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-400">
+                <Crown className="h-5 w-5" strokeWidth={2.2} />
               </div>
 
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                     Admin Panel
                   </h2>
-                  <span className="rounded-lg border border-[#CE82FF] bg-[#F0DEFF] px-2 py-0.5 text-[10px] font-black uppercase text-[#7D43C7]">
+                  <span className="rounded-md border border-indigo-200 bg-indigo-50 px-2 py-0.5 text-[10px] font-bold uppercase text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
                     ADMIN
                   </span>
                   {maintenanceConfig?.isMaintenance && (
-                    <span className="rounded-lg border border-[#FF9E9E] bg-[#FFDFE0] px-2 py-0.5 text-[10px] font-black text-[#EA2B2B]">
+                    <span className="rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300">
                       Đang bảo trì
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 truncate text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+                <p className="mt-0.5 truncate text-xs font-medium leading-relaxed text-slate-500 dark:text-slate-400 sm:text-[13px]">
                   Quản trị hệ thống • Bật/tắt chế độ bảo trì thời gian thực
                 </p>
               </div>
             </div>
 
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555]">
-              <ChevronRight className="h-4 w-4" strokeWidth={2.5} />
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+              <ChevronRight className="h-4 w-4" strokeWidth={2.2} />
             </span>
           </div>
         </button>
       )}
 
       {/* 1. Âm thanh hiệu ứng */}
-      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+      <section className="card-3d rounded-2xl p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
             <div
-              className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
                 soundEnabled
-                  ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
-                  : 'border-[#E5E5E5] bg-[#F7F7F7] text-[#777777]'
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-400'
+                  : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
               {soundEnabled ? (
-                <Volume2 key="sound-on" className="animate-icon-bounce-pop h-5 w-5" strokeWidth={2.5} />
+                <Volume2 key="sound-on" className="animate-icon-bounce-pop h-5 w-5" strokeWidth={2.2} />
               ) : (
-                <VolumeX key="sound-off" className="animate-icon-bounce-pop h-5 w-5" strokeWidth={2.5} />
+                <VolumeX key="sound-off" className="animate-icon-bounce-pop h-5 w-5" strokeWidth={2.2} />
               )}
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                 Âm thanh hiệu ứng
               </h2>
-              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+              <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[13px]">
                 Phát âm thanh phản hồi khi trả lời đúng, sai hoặc hoàn thành nhiệm vụ.
               </p>
             </div>
           </div>
 
-          <Toggle3D
+          <ToggleSwitch
             checked={soundEnabled}
             onToggle={onToggleSound}
             label="Bật hoặc tắt âm thanh hiệu ứng"
@@ -700,29 +692,29 @@ export default function SettingsView({
       </section>
 
       {/* 2. Trợ lý ảo */}
-      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+      <section className="card-3d rounded-2xl p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-start gap-3.5 sm:items-center">
             <div
-              className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
                 assistantEnabled
-                  ? 'border-blue-300 bg-blue-50 text-blue-600 dark:border-blue-500/50 dark:bg-blue-950/60 dark:text-blue-300'
-                  : 'border-[#E5E5E5] bg-[#F7F7F7] text-[#777777]'
+                  ? 'border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-400'
+                  : 'border-slate-200 bg-slate-50 text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
               }`}
             >
-              <Bot className="h-5 w-5" strokeWidth={2.5} />
+              <Bot className="h-5 w-5" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                 Trợ lý ảo
               </h2>
-              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+              <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[13px]">
                 Hiển thị trợ lý AI giải bài tập trên thanh điều hướng và khung luyện tập.
               </p>
             </div>
           </div>
 
-          <Toggle3D
+          <ToggleSwitch
             checked={assistantEnabled}
             onToggle={onToggleAssistant}
             label="Bật hoặc tắt Trợ lý ảo"
@@ -731,26 +723,26 @@ export default function SettingsView({
       </section>
 
       {/* 3. Giao diện Sáng / Tối */}
-      <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+      <section className="card-3d rounded-2xl p-4 sm:p-5">
         <div className="flex items-start gap-3.5 sm:items-center">
           <div
-            className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
+            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
               darkMode
-                ? 'border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7]'
-                : 'border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]'
+                ? 'border-indigo-200 bg-indigo-50 text-indigo-600 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-400'
+                : 'border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400'
             }`}
           >
             {darkMode ? (
-              <Moon key="dark" className="animate-icon-spin-pop h-5 w-5" strokeWidth={2.5} />
+              <Moon key="dark" className="animate-icon-spin-pop h-5 w-5" strokeWidth={2.2} />
             ) : (
-              <Sun key="light" className="animate-icon-spin-pop h-5 w-5" strokeWidth={2.5} />
+              <Sun key="light" className="animate-icon-spin-pop h-5 w-5" strokeWidth={2.2} />
             )}
           </div>
           <div className="min-w-0">
-            <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
               Giao diện hiển thị
             </h2>
-            <p className="mt-0.5 text-xs font-semibold leading-relaxed text-[#777777] sm:text-[13px]">
+            <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-[13px]">
               Chọn chế độ Sáng mặc định hoặc chế độ Tối dịu mắt khi học ban đêm.
             </p>
           </div>
@@ -762,13 +754,13 @@ export default function SettingsView({
             data-sound="none"
             onClick={() => onSetDarkMode?.(false)}
             aria-pressed={!darkMode}
-            className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-3 py-3 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 sm:text-sm cursor-pointer ${
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all active:scale-[0.98] sm:text-sm cursor-pointer ${
               !darkMode
-                ? 'border-[#E58600] bg-[#FF9600] text-white'
-                : 'border-[#E5E5E5] bg-white text-[#555555] hover:border-[#FFC800]'
+                ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
-            <Sun className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            <Sun className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>Sáng</span>
           </button>
 
@@ -777,13 +769,13 @@ export default function SettingsView({
             data-sound="none"
             onClick={() => onSetDarkMode?.(true)}
             aria-pressed={darkMode}
-            className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-b-4 px-3 py-3 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 sm:text-sm cursor-pointer ${
+            className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition-all active:scale-[0.98] sm:text-sm cursor-pointer ${
               darkMode
-                ? 'border-[#8854D0] bg-[#A55EEA] text-white'
-                : 'border-[#E5E5E5] bg-white text-[#555555] hover:border-[#CE82FF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
-            <Moon className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            <Moon className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>Tối</span>
           </button>
         </div>

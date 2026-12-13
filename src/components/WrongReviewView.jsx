@@ -187,11 +187,11 @@ export default function WrongReviewView({
 
   if (isLoadingExams && (!activeEntry || !currentItem)) {
     return (
-      <section className="card-3d flex flex-col items-center justify-center rounded-2xl border-t-4 border-t-[#F43F5E] p-8 text-center sm:p-10">
-        <div className="icon-3d mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border-[#FDA4AF] bg-[#FFF1F2] text-[#E11D48]">
-          <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+      <section className="card-3d flex flex-col items-center justify-center rounded-2xl border-t-2 border-t-rose-500/80 p-8 text-center sm:p-10">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-800/70 dark:bg-rose-950/50 dark:text-rose-400">
+          <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.2} />
         </div>
-        <p className="text-sm font-black text-[#3C3C3C]">
+        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
           Đang tải dữ liệu câu sai môn {subject?.name || ''}...
         </p>
       </section>
@@ -200,21 +200,21 @@ export default function WrongReviewView({
 
   if (!activeEntry || !currentItem) {
     return (
-      <section className="card-3d rounded-2xl border-t-4 border-t-[#F43F5E] p-6 text-center sm:p-10">
-        <div className="icon-3d mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-[#89E219] bg-[#D7FFB8] text-[#46A302]">
-          <Award className="h-7 w-7" strokeWidth={2.5} />
+      <section className="card-3d rounded-2xl border-t-2 border-t-rose-500/80 p-6 text-center sm:p-10">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-400">
+          <Award className="h-7 w-7" strokeWidth={2.2} />
         </div>
-        <h2 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
           Tuyệt vời! Bạn chưa có câu sai nào cần ôn
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+        <p className="mx-auto mt-1.5 max-w-md text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
           Khi làm bài ở Part 1–4 hoặc Tự luyện đề có câu trả lời chưa đúng, hệ thống sẽ tự động lưu vào
           đây để bạn luyện lại đến khi thành thạo.
         </p>
         <button
           type="button"
           onClick={() => onSelectPart?.('part1')}
-          className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs cursor-pointer sm:text-sm"
+          className="mt-5 inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] cursor-pointer sm:text-sm"
         >
           <RotateCw className="h-4 w-4" />
           <span>Luyện Part 1 ngay</span>
@@ -225,22 +225,22 @@ export default function WrongReviewView({
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#FDA4AF] bg-[#FFF1F2] px-3.5 py-2.5 text-xs font-extrabold text-[#E11D48]">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 px-3.5 py-2.5 text-xs font-semibold text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300">
         <div className="flex items-center gap-2">
-          <Flame className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+          <Flame className="h-4 w-4 shrink-0" strokeWidth={2.2} />
           <span>
             Chế độ Luyện lại câu sai • Còn{' '}
-            <strong className="font-black">{wrongIds.length} câu</strong> cần ôn
+            <strong className="font-bold tabular-nums">{wrongIds.length} câu</strong> cần ôn
           </span>
         </div>
-        <span className="text-[11px] font-bold text-[#9F1239]">
+        <span className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
           Làm đúng 100% sẽ tự động gỡ khỏi danh sách
         </span>
       </div>
 
       {justMastered && (
-        <div className="flex items-center gap-2 rounded-2xl border-2 border-[#89E219] bg-[#D7FFB8] px-4 py-2.5 text-xs font-black text-[#46A302] sm:text-sm">
-          <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+        <div className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-semibold text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300 sm:text-sm">
+          <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2.2} />
           <span>
             Chính xác 100%! Câu {activeEntry.code} đã được gỡ khỏi danh sách câu sai.
           </span>

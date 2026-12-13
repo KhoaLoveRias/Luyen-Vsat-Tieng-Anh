@@ -148,12 +148,12 @@ export default function MockExamView({
     const maxPts = isLiterature && qNum === 21 ? 30 : 6;
     const cls =
       pts >= maxPts * 0.8
-        ? 'bg-[#D7FFB8] text-[#46A302] border-[#89E219]'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70'
         : pts > 0
-          ? 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]'
-          : 'bg-[#FFDFE0] text-[#EA2B2B] border-[#FF9E9E]';
+          ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'
+          : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70';
     return (
-      <span className={`rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cls}`}>
+      <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${cls}`}>
         +{formatScore(pts)}/{maxPts}đ
       </span>
     );
@@ -161,14 +161,14 @@ export default function MockExamView({
 
   if (isLoadingExams && !hasBankData) {
     return (
-      <div className="card-3d mx-auto flex max-w-xl flex-col items-center justify-center rounded-3xl p-8 text-center sm:p-10">
-        <div className="icon-3d mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
-          <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+      <div className="card-3d mx-auto flex max-w-xl flex-col items-center justify-center rounded-2xl p-8 text-center sm:p-10">
+        <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-400">
+          <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.2} />
         </div>
-        <p className="text-sm font-black text-[#3C3C3C]">
+        <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
           Đang tải danh sách đề tự luyện môn {subjectName}...
         </p>
-        <p className="mt-1 text-xs font-semibold text-[#777777]">
+        <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
           Vui lòng đợi trong giây lát
         </p>
       </div>
@@ -178,14 +178,14 @@ export default function MockExamView({
   if (!hasBankData || (isExamStarted && status !== 'idle' && !hasExamItems)) {
     const handleFallbackBack = onBack || onExit;
     return (
-      <div className="card-3d mx-auto max-w-xl rounded-3xl p-6 text-center sm:p-8">
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#FFC800] bg-[#FFF0CC] text-[#CC7700] icon-3d">
-          <AlertCircle className="h-7 w-7" strokeWidth={2.5} />
+      <div className="card-3d mx-auto max-w-xl rounded-2xl p-6 text-center sm:p-8">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400">
+          <AlertCircle className="h-7 w-7" strokeWidth={2.2} />
         </div>
-        <h2 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+        <h2 className="text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
           Hiện chưa có đề thi cho môn {subjectName}
         </h2>
-        <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+        <p className="mx-auto mt-1.5 max-w-md text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
           Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
         </p>
         {handleFallbackBack && (
@@ -193,9 +193,9 @@ export default function MockExamView({
             type="button"
             data-sound="back"
             onClick={handleFallbackBack}
-            className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-4 text-xs font-extrabold text-[#3C3C3C] cursor-pointer"
+            className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
             <span>Quay lại</span>
           </button>
         )}
@@ -228,54 +228,54 @@ export default function MockExamView({
 
         <div className="space-y-4 p-4 sm:p-5">
           <div className="grid grid-cols-2 gap-2.5">
-            <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#1899D6]">
+            <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 p-3 dark:border-blue-800/60 dark:bg-blue-950/25">
+              <p className="text-[11px] font-bold uppercase text-blue-600 dark:text-blue-400">
                 {partMeta?.part1?.waitingRange || 'Part 1 • Câu 1–7'}
               </p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                 {partMeta?.part1?.waitingTitle || '7 bài Thông báo'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {partMeta?.part1?.waitingPoints || 'Tối đa 42 điểm'}
               </p>
             </div>
-            <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#46A302]">
+            <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/50 p-3 dark:border-emerald-800/60 dark:bg-emerald-950/25">
+              <p className="text-[11px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
                 {partMeta?.part2?.waitingRange || 'Part 2 • Câu 8–15'}
               </p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                 {partMeta?.part2?.waitingTitle || 'Đọc hiểu 8 câu'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {partMeta?.part2?.waitingPoints || 'Tối đa 48 điểm'}
               </p>
             </div>
-            <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#CC7700]">
+            <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3 dark:border-amber-800/60 dark:bg-amber-950/25">
+              <p className="text-[11px] font-bold uppercase text-amber-600 dark:text-amber-400">
                 {partMeta?.part3?.waitingRange || 'Part 3 • Câu 16–20'}
               </p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                 {partMeta?.part3?.waitingTitle || '5 bảng Nối câu'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {partMeta?.part3?.waitingPoints || 'Tối đa 30 điểm'}
               </p>
             </div>
-            <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] p-3">
-              <p className="text-[11px] font-extrabold uppercase text-[#7D43C7]">
+            <div className="rounded-xl border border-indigo-200/80 bg-indigo-50/50 p-3 dark:border-indigo-800/60 dark:bg-indigo-950/25">
+              <p className="text-[11px] font-bold uppercase text-indigo-600 dark:text-indigo-400">
                 {partMeta?.part4?.waitingRange || 'Part 4 • Câu 21–25'}
               </p>
-              <p className="mt-0.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
+              <p className="mt-0.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                 {partMeta?.part4?.waitingTitle || 'Điền từ 5 ô'}
               </p>
-              <p className="text-[11px] font-bold text-[#777777]">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 {partMeta?.part4?.waitingPoints || 'Tối đa 30 điểm'}
               </p>
             </div>
           </div>
 
           {availableExams.length > 0 && onSelectExamId && (
-            <div className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 dark:border-slate-700 dark:bg-slate-800/80">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/80">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
@@ -315,9 +315,9 @@ export default function MockExamView({
             <button
               type="button"
               onClick={onStart}
-              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 cursor-pointer"
+              className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-xl bg-blue-600 px-5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:bg-blue-800 active:scale-[0.98] cursor-pointer"
             >
-              <Rocket className="h-4 w-4" strokeWidth={2.3} />
+              <Rocket className="h-4 w-4" strokeWidth={2.2} />
               <span>Bắt đầu tự luyện</span>
             </button>
           </div>
@@ -329,27 +329,27 @@ export default function MockExamView({
   const getQuestionBtnVisual = (qNum) => {
     const isActive = qNum === activeQuestion;
     let btnCls =
-      'border-[#E5E5E5] bg-white text-[#777777] hover:border-[#84D8FF] hover:bg-[#EAF7FF]';
+      'border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50/60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
     let badgeType = null;
 
     if (!isSubmitted) {
       if (isActive) {
-        btnCls = 'border-[#1CB0F6] bg-[#DDF4FF] text-[#1899D6]';
+        btnCls = 'border-blue-500 bg-blue-50 text-blue-700 dark:border-blue-500 dark:bg-blue-950/60 dark:text-blue-300';
       } else if (statuses[qNum] === 'done') {
-        btnCls = 'border-[#1899D6] bg-[#1CB0F6] text-white';
+        btnCls = 'border-blue-600 bg-blue-600 text-white';
       } else if (statuses[qNum] === 'partial') {
-        btnCls = 'border-[#E58600] bg-[#FFF0CC] text-[#B86800]';
+        btnCls = 'border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-600 dark:bg-amber-950/60 dark:text-amber-300';
       }
     } else if (result) {
       const pts = result.questionScores[qNum] ?? 0;
       const maxPts = isLiterature && qNum === 21 ? 30 : 6;
       if (pts >= maxPts * 0.8) {
-        btnCls = 'border-[#46A302] bg-[#58CC02] text-white';
+        btnCls = 'border-emerald-600 bg-emerald-600 text-white';
         badgeType = 'check';
       } else if (pts > 0) {
-        btnCls = 'border-[#E58600] bg-[#FF9600] text-white';
+        btnCls = 'border-amber-500 bg-amber-500 text-white';
       } else {
-        btnCls = 'border-[#EA2B2B] bg-[#FF4B4B] text-white';
+        btnCls = 'border-rose-600 bg-rose-600 text-white';
         badgeType = 'cross';
       }
     }
@@ -362,52 +362,52 @@ export default function MockExamView({
       {/* Top Metrics Strip: Điểm số, Tiến độ, Thời gian + Nút Nộp bài */}
       <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="grid flex-1 grid-cols-3 gap-2">
-          {/* Điểm số (Orange #FF9600) */}
-          <div className="flex flex-col justify-center gap-0.5 rounded-xl border-2 border-[#E5E5E5] bg-white px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-2.5 sm:py-2">
-            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#CC7700]">
-              <Trophy className="h-3 w-3 shrink-0 text-[#FF9600]" />
+          {/* Điểm số */}
+          <div className="flex flex-col justify-center gap-0.5 rounded-xl border border-slate-200 bg-white px-2 py-1.5 dark:border-slate-700 dark:bg-slate-800 sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-2.5 sm:py-2">
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-amber-700 dark:text-amber-400">
+              <Trophy className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400" />
               <span className="truncate">Điểm số</span>
             </span>
-            <span className="text-[11px] font-black tabular-nums text-[#3C3C3C]">
+            <span className="text-[11px] font-bold tabular-nums text-slate-900 dark:text-slate-100">
               {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
             </span>
           </div>
 
-          {/* Tiến độ (Green #58CC02) */}
-          <div className="flex flex-col justify-center gap-1 rounded-xl border-2 border-[#E5E5E5] bg-white px-2.5 py-1.5">
+          {/* Tiến độ */}
+          <div className="flex flex-col justify-center gap-1 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-800">
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[10px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
-              <span className="text-[11px] font-black text-[#3C3C3C]">
+              <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Tiến độ</span>
+              <span className="text-[11px] font-bold tabular-nums text-slate-900 dark:text-slate-100">
                 {answeredQuestions}/{totalQuestions}
               </span>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E5E5] dark:bg-slate-700">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
               <div
-                className="h-full rounded-full bg-[#58CC02] transition-all duration-300 ease-out"
+                className="h-full rounded-full bg-emerald-600 transition-all duration-300 ease-out"
                 style={{ width: `${Math.min(100, Math.round((answeredQuestions / totalQuestions) * 100))}%` }}
               />
             </div>
           </div>
 
-          {/* Thời gian (Blue #1CB0F6 / Coral #FF4B4B when low) */}
+          {/* Thời gian */}
           <div
-            className={`flex items-center justify-between gap-1 rounded-xl border-2 px-2.5 py-2 ${
+            className={`flex items-center justify-between gap-1 rounded-xl border px-2.5 py-2 ${
               isLowTime
-                ? 'border-[#FF4B4B] bg-[#FFF5F5] animate-pulse'
-                : 'border-[#E5E5E5] bg-white'
+                ? 'border-rose-300 bg-rose-50 animate-pulse dark:border-rose-700 dark:bg-rose-950/40'
+                : 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800'
             }`}
           >
             <span
-              className={`inline-flex items-center gap-0.5 text-[10px] font-extrabold uppercase ${
-                isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
+              className={`inline-flex items-center gap-0.5 text-[10px] font-bold uppercase ${
+                isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'
               }`}
             >
               <Clock className="h-3 w-3" />
               Thời gian
             </span>
             <span
-              className={`text-[11px] font-black ${
-                isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
+              className={`text-[11px] font-bold tabular-nums ${
+                isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'
               }`}
             >
               {isSubmitted ? 'Đã nộp' : formatTimeMMSS(safeSecondsLeft)}
@@ -418,8 +418,8 @@ export default function MockExamView({
         {!isSubmitted && (
           <div className="flex shrink-0 items-center justify-end gap-1.5">
             {confirmSubmit ? (
-              <div className="flex items-center gap-1.5 rounded-xl border-2 border-[#FF9E9E] bg-[#FFDFE0] px-2.5 py-1.5">
-                <span className="text-[11px] font-extrabold text-[#EA2B2B]">
+              <div className="flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-2.5 py-1.5 dark:border-rose-800/70 dark:bg-rose-950/40">
+                <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300">
                   Còn {totalQuestions - answeredQuestions} câu, nộp?
                 </span>
                 <button
@@ -430,7 +430,7 @@ export default function MockExamView({
                     setIsMobileBarOpen(false);
                     onSubmit(false);
                   }}
-                  className="h-7 rounded-lg btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
+                  className="h-7 rounded-lg bg-rose-600 px-2.5 text-xs font-semibold text-white transition-all hover:bg-rose-700 active:scale-[0.98] cursor-pointer"
                 >
                   Nộp ngay
                 </button>
@@ -438,7 +438,7 @@ export default function MockExamView({
                   type="button"
                   data-sound="back"
                   onClick={() => setConfirmSubmit(false)}
-                  className="h-7 rounded-lg btn-3d btn-3d-white px-2 text-xs cursor-pointer"
+                  className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
                 >
                   Hủy
                 </button>
@@ -457,7 +457,7 @@ export default function MockExamView({
                     onSubmit(false);
                   }
                 }}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-green px-4 text-xs sm:text-[13px] cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-emerald-600 px-4 text-xs font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-[0.98] sm:text-[13px] cursor-pointer disabled:cursor-wait disabled:opacity-65"
               >
                 {isSubmittingMock ? (
                   <>
@@ -476,8 +476,8 @@ export default function MockExamView({
         )}
       </div>
 
-      {/* Question Tactile 3D Strip (Mobile/Tablet) */}
-      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t-2 border-[#F0F0F0] pt-2.5">
+      {/* Question Strip (Mobile/Tablet) */}
+      <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5 dark:border-slate-800">
         {questionNumbers.map((qNum) => {
           const { btnCls, badgeType } = getQuestionBtnVisual(qNum);
 
@@ -488,13 +488,13 @@ export default function MockExamView({
               data-sound="tick"
               onClick={() => jumpToQuestion(qNum)}
               title={`Đi tới Câu ${qNum}`}
-              className={`relative flex h-8 w-8 items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
+              className={`relative flex h-8 w-8 items-center justify-center rounded-xl border text-xs font-bold transition-all active:scale-[0.96] cursor-pointer ${btnCls}`}
             >
               <span>{qNum}</span>
               {badgeType === 'check' && (
                 <span
                   aria-hidden="true"
-                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#46A302] text-white"
+                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white dark:border-slate-900"
                 >
                   <Check className="h-2.5 w-2.5 stroke-[3]" />
                 </span>
@@ -502,7 +502,7 @@ export default function MockExamView({
               {badgeType === 'cross' && (
                 <span
                   aria-hidden="true"
-                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#EA2B2B] text-white"
+                  className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-rose-600 text-white dark:border-slate-900"
                 >
                   <X className="h-2.5 w-2.5 stroke-[3]" />
                 </span>
@@ -543,7 +543,7 @@ export default function MockExamView({
           }`}
         >
           <div className="overflow-hidden">
-            <div className="max-h-[calc(100dvh-115px)] overflow-y-auto rounded-b-2xl border-x-2 border-b-2 border-[#E5E5E5] bg-white/95 p-3 shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
+            <div className="max-h-[calc(100dvh-115px)] overflow-y-auto rounded-b-2xl border-x border-b border-slate-200 bg-white/95 p-3 shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95">
               {mobileControlBarContent}
             </div>
           </div>
@@ -556,10 +556,10 @@ export default function MockExamView({
             onClick={() => setIsMobileBarOpen((prev) => !prev)}
             aria-expanded={isMobileBarOpen}
             aria-label={isMobileBarOpen ? 'Thu gọn bảng điều khiển thi' : 'Mở bảng điều khiển thi'}
-            className="pointer-events-auto inline-flex min-h-[28px] min-w-[52px] items-center justify-center rounded-b-2xl border-2 border-t-0 border-[#CBD5E1] bg-white/95 px-4 py-1 text-[#475569] shadow-md backdrop-blur-md transition-colors hover:bg-[#F8FAFC] active:bg-[#EAF7FF] dark:border-slate-600 dark:bg-slate-900/95 dark:text-slate-200 cursor-pointer"
+            className="pointer-events-auto inline-flex min-h-[28px] min-w-[52px] items-center justify-center rounded-b-xl border border-t-0 border-slate-200 bg-white/95 px-4 py-1 text-slate-600 shadow-sm backdrop-blur-md transition-colors hover:bg-slate-50 active:bg-blue-50 dark:border-slate-700 dark:bg-slate-900/95 dark:text-slate-200 cursor-pointer"
           >
             <ChevronDown
-              className={`h-4 w-4 stroke-[2.75] transition-transform duration-300 ease-in-out ${
+              className={`h-4 w-4 stroke-[2.5] transition-transform duration-300 ease-in-out ${
                 isMobileBarOpen ? 'rotate-180' : 'rotate-0'
               }`}
             />
@@ -569,7 +569,7 @@ export default function MockExamView({
 
       {/* Tablet (768px - 1023px) Sticky Top Exam Control Bar */}
       <div
-        className={`hidden md:block lg:hidden sticky z-20 rounded-2xl border-2 border-[#E5E5E5] bg-white/95 p-3 shadow-sm backdrop-blur-md ${
+        className={`hidden md:block lg:hidden sticky z-20 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xs backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95 ${
           isHistoryReview ? 'top-3' : 'top-[68px]'
         }`}
       >
@@ -581,8 +581,8 @@ export default function MockExamView({
         <div className="space-y-4 lg:space-y-7 lg:col-span-9 xl:col-span-9">
 
       {isSubmittingMock && isLiterature && (
-        <div className="flex items-center gap-2.5 rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 text-xs font-extrabold text-[#6B21A8] shadow-sm dark:border-purple-500/50 dark:bg-purple-950/50 dark:text-purple-200 sm:text-sm">
-          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-[#7D43C7]" />
+        <div className="flex items-center gap-2.5 rounded-2xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs font-semibold text-blue-800 shadow-2xs dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-200 sm:text-sm">
+          <Loader2 className="h-4 w-4 shrink-0 animate-spin text-blue-600 dark:text-blue-400" />
           <span>
             {essayGradingStatus === 'retrying'
               ? 'Đang tự động thử kết nối lại với giám khảo AI...'
@@ -593,10 +593,10 @@ export default function MockExamView({
 
       {/* Post-submission Summary Dashboard */}
       {isSubmitted && result && (
-        <section className="card-3d animate-result-pop space-y-4 rounded-2xl p-4 sm:p-5 lg:space-y-5 lg:rounded-3xl lg:p-6 xl:p-7">
+        <section className="card-3d animate-result-pop space-y-4 rounded-2xl p-4 sm:p-5 lg:space-y-5 lg:p-6 xl:p-7">
           {autoSubmitted && (
-            <div className="flex items-center gap-2 rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] px-3 py-2 text-xs font-extrabold text-[#B45309]">
-              <ShieldAlert className="h-4 w-4 shrink-0 text-[#E58600]" />
+            <div className="flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300">
+              <ShieldAlert className="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
               Đã hết {durationMinutes} phút làm bài — Hệ thống đã tự động thu bài và chấm điểm.
             </div>
           )}
@@ -605,21 +605,21 @@ export default function MockExamView({
             result.part4Grade &&
             (result.part4Grade.mode === 'offline-fallback' ||
               result.part4Grade.gradingSource === 'fallback') && (
-              <div className="flex flex-col gap-2.5 rounded-xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3 text-xs font-bold text-[#9A5B00] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-semibold text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-2 min-w-0">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#FF9600]" />
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                   <div className="min-w-0 space-y-0.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-black text-[#7A4400]">
+                      <span className="font-bold text-amber-900 dark:text-amber-100">
                         Câu 21 đang dùng bộ chấm dự phòng offline
                       </span>
                       {result.part4Grade.fallbackReasonCode && (
-                        <span className="rounded-md border border-[#FFC800] bg-white px-1.5 py-0.5 font-mono text-[10px] font-black text-[#B45309]">
+                        <span className="rounded-md border border-amber-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:border-amber-700 dark:bg-slate-900 dark:text-amber-300">
                           {result.part4Grade.fallbackReasonCode}
                         </span>
                       )}
                     </div>
-                    <p className="font-semibold">
+                    <p className="font-medium">
                       Nguyên nhân:{' '}
                       {sanitizeEssayFeedbackText(
                         result.part4Grade.fallbackReasonVi || result.part4Grade.fallbackNotice
@@ -633,7 +633,7 @@ export default function MockExamView({
                     data-sound="nav"
                     disabled={isRetryingEssay}
                     onClick={onRetryAiEssay}
-                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-purple px-3.5 text-xs font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                    className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] cursor-pointer disabled:cursor-wait disabled:opacity-65"
                   >
                     {isRetryingEssay ? (
                       <>
@@ -733,36 +733,36 @@ export default function MockExamView({
           </div>
 
           <div>
-            <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-black text-[#3C3C3C] sm:text-sm">
-              <ClipboardCheck className="h-4 w-4 text-[#1CB0F6]" />
+            <h3 className="mb-2.5 flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
+              <ClipboardCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
               Chi tiết 4 Phần
             </h3>
             <div className="grid gap-2.5 sm:grid-cols-2">
               {(result.partBreakdown || []).map((part) => {
                 const badgeCls =
                   part.tier === 'good'
-                    ? 'bg-[#D7FFB8] text-[#46A302] border-[#89E219]'
+                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70'
                     : part.tier === 'fair'
-                      ? 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]'
-                      : 'bg-[#FFDFE0] text-[#EA2B2B] border-[#FF9E9E]';
+                      ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70'
+                      : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70';
 
                 return (
                   <div
                     key={part.key}
-                    className="rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7]/80 p-3.5"
+                    className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700/80 dark:bg-slate-800/60"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="text-xs font-black text-[#3C3C3C] sm:text-sm">{part.title}</p>
-                        <p className="mt-0.5 text-xs font-bold text-[#777777]">
-                          <strong className="text-[#3C3C3C]">
+                        <p className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">{part.title}</p>
+                        <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400">
+                          <strong className="font-bold tabular-nums text-slate-900 dark:text-slate-100">
                             {formatScore(part.score)}/{part.maxScore}
                           </strong>{' '}
                           điểm ({part.pct}%)
                         </p>
                       </div>
                       <span
-                        className={`shrink-0 rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${badgeCls}`}
+                        className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeCls}`}
                       >
                         {part.label}
                       </span>
@@ -773,15 +773,15 @@ export default function MockExamView({
             </div>
           </div>
 
-          <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] p-3.5">
-            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-black text-[#7A4400] sm:text-sm">
-              <Lightbulb className="h-4 w-4 text-[#FF9600]" />
+          <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5 dark:border-amber-800/60 dark:bg-amber-950/30">
+            <h3 className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-200 sm:text-sm">
+              <Lightbulb className="h-4 w-4 text-amber-600 dark:text-amber-400" />
               Gợi ý cải thiện
             </h3>
-            <ul className="space-y-1.5 text-xs font-semibold leading-relaxed text-[#78350F] sm:text-[13px]">
+            <ul className="space-y-1.5 text-xs font-medium leading-relaxed text-amber-900 dark:text-amber-200 sm:text-[13px]">
               {(result.adviceList || []).map((tip, idx) => (
                 <li key={idx} className="flex items-start gap-1.5">
-                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#FF9600]" />
+                  <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   <span>{tip}</span>
                 </li>
               ))}
@@ -858,11 +858,11 @@ export default function MockExamView({
 
       {/* PART 1: Questions 1–7 */}
       <section className={`space-y-3 overflow-visible lg:space-y-5 ${isSubmittingMock && !isSubmitted ? 'pointer-events-none opacity-80' : ''}`}>
-        <div className="rounded-2xl border-2 border-[#84D8FF] bg-[#EAF7FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
-          <h3 className="text-xs font-black text-[#0F4C75] sm:text-sm lg:text-base xl:text-[17px]">
+        <div className="rounded-2xl border border-blue-200/80 bg-blue-50/60 px-4 py-3 dark:border-blue-800/60 dark:bg-blue-950/30 lg:px-6 lg:py-4">
+          <h3 className="text-xs font-bold text-blue-900 dark:text-blue-200 sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part1?.mockTitle || 'PART 1 – Câu 1–7: Đọc thông báo / tin nhắn (True / False)'}
           </h3>
-          <p className="text-[11px] font-bold text-[#1899D6] lg:text-sm">
+          <p className="text-[11px] font-medium text-blue-700 dark:text-blue-300 lg:text-sm">
             {partMeta?.part1?.mockSub || 'Thang điểm: 1 ý = 1đ, 2 ý = 2đ, 3 ý = 3đ, 4 ý = 6đ (tối đa 42đ).'}
           </p>
         </div>
@@ -892,12 +892,12 @@ export default function MockExamView({
 
       {/* PART 2: Questions 8–15 */}
       <section className={`space-y-3 overflow-visible lg:space-y-5 ${isSubmittingMock && !isSubmitted ? 'pointer-events-none opacity-80' : ''}`}>
-        <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
-          <h3 className="text-xs font-black text-[#2B6600] sm:text-sm lg:text-base xl:text-[17px]">
+        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/60 px-4 py-3 dark:border-emerald-800/60 dark:bg-emerald-950/30 lg:px-6 lg:py-4">
+          <h3 className="text-xs font-bold text-emerald-900 dark:text-emerald-200 sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part2?.mockTitle ||
               'PART 2 – Câu 8–15: Đọc hiểu học thuật (T/F & Trắc nghiệm A/B/C/D)'}
           </h3>
-          <p className="text-[11px] font-bold text-[#46A302] lg:text-sm">
+          <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 lg:text-sm">
             {partMeta?.part2?.mockSub ||
               'Câu 8–9 theo thang 1/2/3/6đ; Câu 10–15 mỗi câu 6đ (tối đa 48đ).'}
           </p>
@@ -957,11 +957,11 @@ export default function MockExamView({
 
       {/* PART 3: Questions 16–20 */}
       <section className={`space-y-3 overflow-visible lg:space-y-5 ${isSubmittingMock && !isSubmitted ? 'pointer-events-none opacity-80' : ''}`}>
-        <div className="rounded-2xl border-2 border-[#FFC800] bg-[#FFF8E1] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
-          <h3 className="text-xs font-black text-[#7A4400] sm:text-sm lg:text-base xl:text-[17px]">
+        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/60 px-4 py-3 dark:border-amber-800/60 dark:bg-amber-950/30 lg:px-6 lg:py-4">
+          <h3 className="text-xs font-bold text-amber-900 dark:text-amber-200 sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part3?.mockTitle || 'PART 3 – Câu 16–20: Nối cột Matching 4×6'}
           </h3>
-          <p className="text-[11px] font-bold text-[#CC7700] lg:text-sm">
+          <p className="text-[11px] font-medium text-amber-700 dark:text-amber-300 lg:text-sm">
             {partMeta?.part3?.mockSub || 'Mỗi cặp ghép đúng = 1.5đ, tối đa 6đ/câu (tổng 30đ).'}
           </p>
         </div>
@@ -990,12 +990,12 @@ export default function MockExamView({
 
       {/* PART 4: Questions 21–25 */}
       <section className="space-y-3 overflow-visible lg:space-y-5">
-        <div className="rounded-2xl border-2 border-[#CE82FF] bg-[#F9F4FF] px-4 py-3 lg:rounded-3xl lg:px-6 lg:py-4">
-          <h3 className="text-xs font-black text-[#4C1D95] sm:text-sm lg:text-base xl:text-[17px]">
+        <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/60 px-4 py-3 dark:border-indigo-800/60 dark:bg-indigo-950/30 lg:px-6 lg:py-4">
+          <h3 className="text-xs font-bold text-indigo-900 dark:text-indigo-200 sm:text-sm lg:text-base xl:text-[17px]">
             {partMeta?.part4?.mockTitle ||
               'PART 4 – Câu 21–25: Điền từ đoạn văn Open Cloze (ONE word)'}
           </h3>
-          <p className="text-[11px] font-bold text-[#7D43C7] lg:text-sm">
+          <p className="text-[11px] font-medium text-indigo-700 dark:text-indigo-300 lg:text-sm">
             {partMeta?.part4?.mockSub || 'Mỗi ô đúng = 6đ (tổng 30đ).'}
           </p>
         </div>
@@ -1029,18 +1029,18 @@ export default function MockExamView({
       </section>
         </div>
 
-        {/* Right Area (PC/Laptop lg+): Sticky Gamified 3D Stats + 5×5 Question Grid + Actions */}
+        {/* Right Area (PC/Laptop lg+): Sticky Control Card */}
         <aside className="hidden lg:block lg:col-span-3 xl:col-span-3 lg:sticky lg:top-20 self-start">
-          <div className="card-3d rounded-3xl p-4 sm:border-b-8 xl:p-5 space-y-4 xl:space-y-5">
-            <div className="flex items-center justify-between gap-2 border-b-2 border-[#F0F0F0] pb-3">
-              <span className="text-sm font-black text-[#3C3C3C]">
+          <div className="card-3d rounded-2xl p-4 xl:p-5 space-y-4 xl:space-y-5">
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+              <span className="text-sm font-bold text-slate-900 dark:text-slate-100">
                 {isSubmitted ? 'Tổng quan kết quả' : 'Bảng điều khiển thi'}
               </span>
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
                   isSubmitted
-                    ? 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]'
-                    : 'border-[#FF9E9E] bg-[#FFDFE0] text-[#EA2B2B]'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-300'
+                    : 'border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-300'
                 }`}
               >
                 {isSubmitted ? 'Đã nộp bài' : 'Đang làm bài'}
@@ -1050,24 +1050,24 @@ export default function MockExamView({
             {/* Metrics Grid: Thời gian full-width + Điểm số & Tiến độ side-by-side */}
             <div className="grid grid-cols-2 gap-3">
               <div
-                className={`col-span-2 rounded-2xl border-2 p-3.5 ${
+                className={`col-span-2 rounded-xl border p-3.5 ${
                   isLowTime
-                    ? 'border-[#FF4B4B] bg-[#FFF5F5] animate-pulse'
-                    : 'border-[#84D8FF] bg-[#F2FAFF]'
+                    ? 'border-rose-300 bg-rose-50 animate-pulse dark:border-rose-700 dark:bg-rose-950/40'
+                    : 'border-blue-200 bg-blue-50/60 dark:border-blue-800/60 dark:bg-blue-950/30'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase ${
-                      isLowTime ? 'text-[#EA2B2B]' : 'text-[#1899D6]'
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase ${
+                      isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-blue-600 dark:text-blue-400'
                     }`}
                   >
-                    <Clock className="h-4 w-4" strokeWidth={2.5} />
+                    <Clock className="h-4 w-4" strokeWidth={2.2} />
                     Thời gian
                   </span>
                   <span
-                    className={`text-2xl font-black tabular-nums tracking-tight ${
-                      isLowTime ? 'text-[#EA2B2B]' : 'text-[#3C3C3C]'
+                    className={`text-2xl font-bold tabular-nums tracking-tight ${
+                      isLowTime ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'
                     }`}
                   >
                     {isSubmitted ? 'Đã nộp' : formatTimeMMSS(safeSecondsLeft)}
@@ -1075,21 +1075,21 @@ export default function MockExamView({
                 </div>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#FFCF80] bg-[#FFF9EB] p-2.5 xl:p-3">
+              <div className="rounded-xl border border-amber-200/80 bg-amber-50/60 p-2.5 dark:border-amber-800/60 dark:bg-amber-950/30 xl:p-3">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase text-[#CC7700]">
-                    <Trophy className="h-3.5 w-3.5 text-[#FF9600]" strokeWidth={2.5} />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase text-amber-700 dark:text-amber-400">
+                    <Trophy className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" strokeWidth={2.2} />
                     Điểm số
                   </span>
                 </div>
-                <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
+                <p className="mt-1 text-base xl:text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {isSubmitted ? `${formatScore(result?.totalScore ?? 0)}/150` : '0/150'}
                 </p>
               </div>
 
-              <div className="rounded-2xl border-2 border-[#89E219] bg-[#F1FBE8] p-2.5 xl:p-3">
-                <span className="text-[11px] font-extrabold uppercase text-[#46A302]">Tiến độ</span>
-                <p className="mt-1 text-base xl:text-lg font-black text-[#3C3C3C] tabular-nums">
+              <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/60 p-2.5 dark:border-emerald-800/60 dark:bg-emerald-950/30 xl:p-3">
+                <span className="text-[11px] font-bold uppercase text-emerald-700 dark:text-emerald-400">Tiến độ</span>
+                <p className="mt-1 text-base xl:text-lg font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                   {answeredQuestions}/{totalQuestions}
                 </p>
               </div>
@@ -1097,7 +1097,7 @@ export default function MockExamView({
 
             {/* Question Palette */}
             <div>
-              <p className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wider text-[#777777]">
+              <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Bảng câu hỏi (1–{totalQuestions})
               </p>
               <div className="grid grid-cols-5 gap-1.5 xl:gap-2">
@@ -1111,13 +1111,13 @@ export default function MockExamView({
                       data-sound="tick"
                       onClick={() => jumpToQuestion(qNum)}
                       title={`Đi tới Câu ${qNum}`}
-                      className={`relative flex aspect-square w-full items-center justify-center rounded-xl border-2 border-b-4 text-xs font-extrabold transition-all active:translate-y-[2px] active:border-b-2 cursor-pointer ${btnCls}`}
+                      className={`relative flex aspect-square w-full items-center justify-center rounded-xl border text-xs font-bold transition-all active:scale-[0.96] cursor-pointer ${btnCls}`}
                     >
                       <span>{qNum}</span>
                       {badgeType === 'check' && (
                         <span
                           aria-hidden="true"
-                          className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#46A302] text-white"
+                          className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-emerald-600 text-white dark:border-slate-900"
                         >
                           <Check className="h-2.5 w-2.5 stroke-[3]" />
                         </span>
@@ -1125,7 +1125,7 @@ export default function MockExamView({
                       {badgeType === 'cross' && (
                         <span
                           aria-hidden="true"
-                          className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-[#EA2B2B] text-white"
+                          className="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border-2 border-white bg-rose-600 text-white dark:border-slate-900"
                         >
                           <X className="h-2.5 w-2.5 stroke-[3]" />
                         </span>
@@ -1138,10 +1138,10 @@ export default function MockExamView({
 
             {/* Bottom Primary Action Area */}
             {!isSubmitted ? (
-              <div className="space-y-2.5 border-t-2 border-[#F0F0F0] pt-4">
+              <div className="space-y-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
                 {confirmSubmit ? (
-                  <div className="space-y-2.5 rounded-2xl border-2 border-[#FF9E9E] bg-[#FFDFE0] p-3 text-center">
-                    <p className="text-xs font-extrabold text-[#EA2B2B]">
+                  <div className="space-y-2.5 rounded-xl border border-rose-200 bg-rose-50 p-3 text-center dark:border-rose-800/70 dark:bg-rose-950/40">
+                    <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
                       Còn {totalQuestions - answeredQuestions} câu chưa làm. Nộp bài ngay?
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -1149,7 +1149,7 @@ export default function MockExamView({
                         type="button"
                         data-sound="back"
                         onClick={() => setConfirmSubmit(false)}
-                        className="h-10 rounded-xl btn-3d btn-3d-white px-3 text-xs cursor-pointer"
+                        className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
                       >
                         Hủy
                       </button>
@@ -1160,15 +1160,15 @@ export default function MockExamView({
                           setConfirmSubmit(false);
                           onSubmit(false);
                         }}
-                        className="h-10 rounded-xl btn-3d btn-3d-coral px-3 text-xs cursor-pointer"
+                        className="h-10 rounded-xl bg-rose-600 px-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-rose-700 active:scale-[0.98] cursor-pointer"
                       >
                         Nộp ngay
                       </button>
                     </div>
                   </div>
                 ) : onExit && confirmExit ? (
-                  <div className="space-y-2 rounded-2xl border-2 border-[#E5E5E5] bg-[#F7F7F7] p-2.5 text-center">
-                    <p className="text-xs font-extrabold text-[#3C3C3C]">
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center dark:border-slate-700 dark:bg-slate-800/60">
+                    <p className="text-xs font-semibold text-slate-900 dark:text-slate-100">
                       Thoát phòng thi và hiện lại Sidebar?
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -1176,7 +1176,7 @@ export default function MockExamView({
                         type="button"
                         data-sound="back"
                         onClick={() => setConfirmExit(false)}
-                        className="h-9 rounded-xl btn-3d btn-3d-white px-2.5 text-xs cursor-pointer"
+                        className="h-9 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
                       >
                         Làm tiếp
                       </button>
@@ -1187,7 +1187,7 @@ export default function MockExamView({
                           setConfirmExit(false);
                           onExit();
                         }}
-                        className="h-9 rounded-xl btn-3d btn-3d-coral px-2.5 text-xs cursor-pointer"
+                        className="h-9 rounded-xl bg-rose-600 px-2.5 text-xs font-semibold text-white shadow-xs transition-all hover:bg-rose-700 active:scale-[0.98] cursor-pointer"
                       >
                         Thoát
                       </button>
@@ -1208,7 +1208,7 @@ export default function MockExamView({
                           onSubmit(false);
                         }
                       }}
-                      className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl btn-3d btn-3d-green text-base font-extrabold cursor-pointer disabled:cursor-wait disabled:opacity-65"
+                      className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 text-sm font-semibold text-white shadow-xs transition-all hover:bg-emerald-700 active:scale-[0.98] cursor-pointer disabled:cursor-wait disabled:opacity-65"
                     >
                       {isSubmittingMock ? (
                         <>
@@ -1217,7 +1217,7 @@ export default function MockExamView({
                         </>
                       ) : (
                         <>
-                          <Send className="h-4 w-4" strokeWidth={2.5} />
+                          <Send className="h-4 w-4" strokeWidth={2.2} />
                           <span>Nộp bài</span>
                         </>
                       )}
@@ -1233,9 +1233,9 @@ export default function MockExamView({
                         }}
                         title="Thoát bài thi"
                         aria-label="Thoát bài thi"
-                        className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 btn-3d btn-3d-white active:translate-y-0.5 cursor-pointer"
+                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.96] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
                       >
-                        <LogOut className="h-4 w-4" strokeWidth={2.5} />
+                        <LogOut className="h-4 w-4" strokeWidth={2.2} />
                       </button>
                     )}
                   </div>

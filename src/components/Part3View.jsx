@@ -8,47 +8,47 @@ import QuestionMedia, { hasQuestionMedia } from './QuestionMedia';
 const CATEGORY_META = {
   social: {
     label: 'Giao tiếp xã hội',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   'cause-effect': {
     label: 'Nguyên nhân – Kết quả',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   'inversion-conditional': {
     label: 'Đảo ngữ & Điều kiện',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   'relative-clause': {
     label: 'Mệnh đề quan hệ',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   cleft: {
     label: 'Câu chẻ & Nhấn mạnh',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   'author-work': {
     label: 'Tác giả – Tác phẩm',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   rhetoric: {
     label: 'Biện pháp tu từ',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   style: {
     label: 'Phong cách ngôn ngữ',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   genre: {
     label: 'Thể loại văn học',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   discourse: {
     label: 'Phương thức biểu đạt',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
   'reading-match': {
     label: 'Đọc hiểu – Ghép nối',
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   },
 };
 
@@ -69,7 +69,7 @@ export default function Part3View({
   const theme = PART_THEMES.part3;
   const cat = CATEGORY_META[item.category] || {
     label: item.category,
-    badge: 'bg-[#FFF0CC] text-[#B86800] border-[#FFC800]',
+    badge: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
   };
 
   const resultMap = new Map((gradeResult?.results || []).map((r) => [r.id, r]));
@@ -101,27 +101,27 @@ export default function Part3View({
   const itemHasMedia = hasQuestionMedia(item);
 
   const headerStrip = (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E7E2D5] pb-2.5">
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5 dark:border-slate-700">
       <div className="flex flex-wrap items-center gap-1.5">
         {(questionNumber !== null || embedded) && (
           <span
-            className={`rounded-lg border-b-2 border-[#E58600] bg-[#FF9600] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+            className={`rounded-lg bg-amber-600 px-2.5 py-0.5 text-xs font-bold text-white ${
               examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
             }`}
           >
             Câu {questionNumber ?? 1}
           </span>
         )}
-        <GitCompareArrows className="h-4 w-4 text-[#FF9600]" />
+        <GitCompareArrows className="h-4 w-4 text-amber-600 dark:text-amber-400" />
         <h2
-          className={`text-sm font-black text-[#2D2A26] ${
+          className={`text-sm font-bold text-slate-900 dark:text-slate-100 ${
             examLargeDesktop ? 'lg:text-base xl:text-[17px]' : ''
           }`}
         >
           Nối cột 4×6
         </h2>
         <span
-          className={`badge-3d rounded-full border-2 px-2.5 py-0.5 text-[11px] font-extrabold ${cat.badge}`}
+          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${cat.badge}`}
         >
           {cat.label}
         </span>
@@ -132,7 +132,7 @@ export default function Part3View({
 
   const instructionBox = (
     <p
-      className={`whitespace-pre-line rounded-xl border border-[#FFC800] bg-[#FFF9EB] px-3 py-2 text-xs font-semibold leading-relaxed text-[#7A4400] sm:text-[13px] ${
+      className={`whitespace-pre-line rounded-xl border border-amber-200/80 bg-amber-50/55 px-3 py-2 text-xs font-medium leading-relaxed text-slate-700 dark:border-amber-800/60 dark:bg-amber-950/25 dark:text-slate-300 sm:text-[13px] ${
         examLargeDesktop ? 'lg:px-4 lg:py-3 lg:text-sm' : ''
       }`}
     >
@@ -142,7 +142,7 @@ export default function Part3View({
 
   const optionsPoolBlock = (
     <div>
-      <h3 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#78716C]">
+      <h3 className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         Lựa chọn A–F (dư 2 câu nhiễu)
       </h3>
       <div
@@ -157,27 +157,27 @@ export default function Part3View({
           return (
             <div
               key={key}
-              className={`font-reading flex items-start gap-2 rounded-xl border-2 p-2.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
+              className={`font-reading flex items-start gap-2 rounded-xl border p-2.5 text-xs font-medium transition-all duration-200 sm:text-[13px] ${
                 examLargeDesktop
-                  ? 'lg:gap-3 lg:rounded-2xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
+                  ? 'lg:gap-3 lg:rounded-xl lg:p-4 lg:text-base xl:text-[17px] lg:leading-relaxed'
                   : ''
               } ${
                 isDistractor
-                  ? 'border-[#FFC800] bg-[#FFF8E1] text-[#78350F]'
+                  ? 'border-amber-300 bg-amber-50/80 text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-200'
                   : isSelectedSomewhere && !isRevealed
-                    ? 'border-[#1CB0F6] bg-[#EAF7FF] text-[#0F4C75] ring-2 ring-[#84D8FF]/70'
-                    : 'border-[#ECE7DC] bg-white/85 text-[#2D2A26]'
+                    ? 'border-blue-500 bg-blue-50/70 text-blue-900 ring-1 ring-blue-300 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-100'
+                    : 'border-slate-200/80 bg-white/85 text-slate-800 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200'
               }`}
             >
               <span
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-black ${
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md font-sans text-[11px] font-bold ${
                   examLargeDesktop ? 'lg:h-7 lg:w-7 lg:rounded-lg lg:text-sm' : ''
                 } ${
                   isDistractor
-                    ? 'bg-[#FFC800] text-[#78350F]'
+                    ? 'bg-amber-500 text-white'
                     : isSelectedSomewhere && !isRevealed
-                      ? 'bg-[#1CB0F6] text-white'
-                      : 'border border-[#E5E5E5] bg-white text-[#555555]'
+                      ? 'bg-blue-600 text-white'
+                      : 'border border-slate-200 bg-slate-50 text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
                 {key}
@@ -187,7 +187,7 @@ export default function Part3View({
                   <MathText text={item.options[key]} />
                 </span>
                 {isDistractor && (
-                  <span className="ml-1.5 inline-block rounded-md bg-[#FFF0CC] px-1.5 py-0.5 font-sans text-[10px] font-extrabold text-[#B86800]">
+                  <span className="ml-1.5 inline-block rounded-md bg-amber-100 px-1.5 py-0.5 font-sans text-[10px] font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
                     Nhiễu
                   </span>
                 )}
@@ -201,7 +201,7 @@ export default function Part3View({
 
   const promptsBlock = (
     <>
-      <h3 className="text-[11px] font-extrabold uppercase tracking-wider text-[#AFAFAF]">
+      <h3 className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
         Vế mở đầu 1–4 (bấm chọn chữ cái A–F)
       </h3>
 
@@ -210,19 +210,19 @@ export default function Part3View({
         const isDuplicate = !isRevealed && selected && chosenCounts[selected] > 1;
         const res = resultMap.get(p.id);
 
-        let rowCls = 'border-[#E2E8F0] bg-white';
+        let rowCls = 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900';
         let rowAnim = '';
         if (isRevealed && res) {
           rowCls = res.isCorrect
-            ? 'border-[#89E219] bg-[#F1FBE8]'
-            : 'border-[#FF9E9E] bg-[#FFF5F5]';
+            ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-700/70 dark:bg-emerald-950/30'
+            : 'border-rose-300 bg-rose-50/70 dark:border-rose-700/70 dark:bg-rose-950/30';
           rowAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
         }
 
         return (
           <div
             key={p.id}
-            className={`rounded-2xl border-2 border-b-4 p-3 transition-colors ${
+            className={`rounded-2xl border p-3 transition-colors ${
               examLargeDesktop ? 'lg:p-4 xl:p-5' : ''
             } ${rowCls} ${rowAnim}`}
           >
@@ -232,12 +232,12 @@ export default function Part3View({
               }`}
             >
               <p
-                className={`min-w-0 flex-1 whitespace-pre-line break-words text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                className={`min-w-0 flex-1 whitespace-pre-line break-words text-[13.5px] font-semibold leading-snug text-slate-800 dark:text-slate-100 sm:text-sm ${
                   examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
                 }`}
               >
                 <span
-                  className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                  className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
                     examLargeDesktop ? 'lg:mr-2 lg:h-7 lg:w-7 lg:text-xs' : ''
                   } ${theme.numberBadge}`}
                 >
@@ -256,21 +256,21 @@ export default function Part3View({
                 {OPTION_KEYS.map((letter) => {
                   const isChosen = selected === letter;
                   let btnCls =
-                    'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
+                    'border border-slate-200 bg-white text-slate-700 shadow-2xs hover:border-blue-300 hover:bg-blue-50/60 active:scale-[0.96] dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-600';
 
                   if (!isRevealed && isChosen) {
                     btnCls =
-                      'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
+                      'border border-blue-600 bg-blue-600 text-white shadow-xs active:scale-[0.96]';
                   } else if (isRevealed && res) {
                     if (letter === res.correctAnswer && isChosen) {
-                      btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
+                      btnCls = 'border border-emerald-600 bg-emerald-600 text-white';
                     } else if (isChosen && !res.isCorrect) {
-                      btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
+                      btnCls = 'border border-rose-600 bg-rose-600 text-white';
                     } else if (letter === res.correctAnswer && !res.isCorrect) {
                       btnCls =
-                        'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
+                        'border border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300';
                     } else {
-                      btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
+                      btnCls = 'border border-slate-200 bg-slate-50/70 text-slate-400 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-500';
                     }
                   }
 
@@ -281,11 +281,11 @@ export default function Part3View({
                       data-sound="tick"
                       disabled={isRevealed}
                       onClick={() => handleToggleOption(p.id, letter)}
-                      className={`flex h-8 w-8 items-center justify-center rounded-xl text-xs font-extrabold transition active:duration-75 ${
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl text-xs font-semibold transition-all ${
                         !isRevealed && isChosen ? 'animate-match-pop' : ''
                       } ${
                         examLargeDesktop
-                          ? 'lg:h-10 lg:w-10 xl:h-11 xl:w-11 lg:rounded-2xl lg:text-base'
+                          ? 'lg:h-10 lg:w-10 xl:h-11 xl:w-11 lg:rounded-xl lg:text-base'
                           : ''
                       } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
                     >
@@ -297,36 +297,36 @@ export default function Part3View({
             </div>
 
             {selected && !isRevealed && (
-              <p className="mt-2 rounded-xl border border-[#84D8FF] bg-[#EAF7FF] px-2.5 py-1.5 text-xs font-bold text-[#0F4C75]">
-                <strong className="text-[#1899D6]">{selected}.</strong>{' '}
+              <p className="mt-2 rounded-xl border border-blue-200 bg-blue-50/70 px-2.5 py-1.5 text-xs font-medium text-blue-900 dark:border-blue-800/60 dark:bg-blue-950/40 dark:text-blue-200">
+                <strong className="font-bold text-blue-600 dark:text-blue-400">{selected}.</strong>{' '}
                 <MathText text={item.options[selected]} />
               </p>
             )}
 
             {isDuplicate && (
-              <p className="mt-1.5 flex items-center gap-1 text-[11px] font-extrabold text-[#CC7700]">
+              <p className="mt-1.5 flex items-center gap-1 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
                 Đang chọn trùng {selected} cho nhiều vế.
               </p>
             )}
 
             {isRevealed && res && (
-              <div className="mt-2 text-xs font-extrabold">
+              <div className="mt-2 text-xs font-semibold">
                 {res.isCorrect ? (
-                  <span className="inline-flex items-center gap-1 text-[#46A302]">
+                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                     <Check className="h-4 w-4" /> Chính xác ({res.correctAnswer})
                   </span>
                 ) : (
                   <div className="space-y-1">
-                    <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                    <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
                       <X className="h-4 w-4" />
                       {res.userAnswer ? `Bạn chọn ${res.userAnswer}` : 'Chưa chọn'} — Đáp án đúng:{' '}
-                      <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
+                      <strong className="rounded-md border border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                         {res.correctAnswer}
                       </strong>
                     </span>
-                    <p className="rounded-xl border border-[#89E219] bg-[#D7FFB8]/60 px-2.5 py-1.5 font-bold text-[#2B6600]">
-                      <strong>{res.correctAnswer}.</strong>{' '}
+                    <p className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-2.5 py-1.5 font-medium text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200">
+                      <strong className="font-bold">{res.correctAnswer}.</strong>{' '}
                       <MathText text={item.options[res.correctAnswer]} />
                     </p>
                   </div>
@@ -351,11 +351,11 @@ export default function Part3View({
           <>
             {/* Left Column (with Passage): Sticky Passage + Notes + Source */}
             <div className={`space-y-3 lg:col-span-5 ${stickyPassageCls}`}>
-              <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+              <div className="passage-paper rounded-2xl p-3.5 sm:p-4">
                 {headerStrip}
 
                 {item.passageTitle && (
-                  <h3 className="mt-3 mb-3 text-base font-black tracking-tight text-[#2D2A26] sm:text-[17px]">
+                  <h3 className="mt-3 mb-3 text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-[17px]">
                     <MathText text={item.passageTitle} />
                   </h3>
                 )}
@@ -363,7 +363,7 @@ export default function Part3View({
                 <PassageIntro intro={item.intro} className={item.passageTitle ? '' : 'mt-3'} />
 
                 <div
-                  className={`font-reading whitespace-pre-line rounded-xl border-2 border-[#E7E2D5] bg-white/90 p-3 text-[14px] font-medium leading-[1.8] text-[#2D2A26] sm:text-[14.5px] lg:p-4 lg:text-[15.5px] ${
+                  className={`font-reading whitespace-pre-line rounded-xl border border-slate-200/80 bg-white/90 p-3 text-[14px] font-medium leading-[1.8] text-slate-800 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 sm:text-[14.5px] lg:p-4 lg:text-[15.5px] ${
                     !item.passageTitle && !item.intro ? 'mt-3' : ''
                   }`}
                 >
@@ -379,7 +379,7 @@ export default function Part3View({
             {/* Right Column (with Passage): Instruction + A–F Pool + 1–4 Prompts */}
             <div className={`space-y-3 pb-12 lg:col-span-7 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
               {instructionBox}
-              <div className="passage-paper rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+              <div className="passage-paper rounded-2xl p-3.5 sm:p-4">
                 {optionsPoolBlock}
               </div>
               <div className={`space-y-2.5 ${examLargeDesktop ? 'lg:space-y-4' : ''}`}>
@@ -391,7 +391,7 @@ export default function Part3View({
           <>
             {/* Left Column (Compact, no passage): Header Strip + Instruction + Options A–F */}
             <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
-              <div className="passage-paper space-y-3 rounded-2xl p-3.5 sm:p-4 lg:rounded-3xl">
+              <div className="passage-paper space-y-3 rounded-2xl p-3.5 sm:p-4">
                 {headerStrip}
                 <PassageIntro intro={item.intro} />
                 {instructionBox}
@@ -411,10 +411,10 @@ export default function Part3View({
 
       {/* Vietnamese Explanations */}
       {isRevealed && (
-        <section className="space-y-2.5 rounded-2xl border-2 border-[#FFC800] bg-[#FFF9EB] p-3.5">
-          <div className="flex items-center gap-1.5 border-b-2 border-[#FFE28A] pb-2">
-            <BookOpenCheck className="h-4 w-4 text-[#CC7700]" />
-            <h3 className="text-xs font-black text-[#7A4400] sm:text-sm">
+        <section className="space-y-2.5 rounded-2xl border border-amber-200 bg-amber-50/45 p-3.5 dark:border-amber-800/60 dark:bg-slate-900/80">
+          <div className="flex items-center gap-1.5 border-b border-amber-200/70 pb-2 dark:border-slate-700">
+            <BookOpenCheck className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+            <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
               Giải thích chi tiết{questionNumber ? ` – Câu ${questionNumber}` : ''} (Tiếng Việt)
             </h3>
           </div>
@@ -427,22 +427,22 @@ export default function Part3View({
               return (
                 <div
                   key={p.id}
-                  className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
+                  className={`rounded-xl border p-2.5 text-xs sm:text-[13px] ${
                     res?.isCorrect
-                      ? 'border-[#89E219] bg-[#F1FBE8]'
-                      : 'border-[#FF9E9E] bg-[#FFF5F5]'
+                      ? 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-800/60 dark:bg-emerald-950/30'
+                      : 'border-rose-200 bg-rose-50/80 dark:border-rose-800/60 dark:bg-rose-950/30'
                   }`}
                 >
                   <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                    <span className="font-extrabold text-[#3C3C3C]">Cặp {p.id}:</span>
-                    <span className="rounded-lg bg-[#FFF0CC] px-2 py-0.5 text-[11px] font-extrabold text-[#B86800]">
+                    <span className="font-bold text-slate-900 dark:text-slate-100">Cặp {p.id}:</span>
+                    <span className="rounded-md bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
                       {p.id} → {stdAns}
                     </span>
-                    <span className="font-semibold italic text-[#777777]">
+                    <span className="font-medium italic text-slate-600 dark:text-slate-300">
                       <MathText text={p.text} />
                     </span>
                   </div>
-                  <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
+                  <p className="whitespace-pre-line font-medium leading-relaxed text-slate-700 dark:text-slate-200">
                     <MathText text={expVi} />
                   </p>
                 </div>
@@ -451,9 +451,9 @@ export default function Part3View({
           </div>
 
           {item.distractors && (
-          <div className="rounded-xl border-2 border-[#FFC800] bg-[#FFF4CC] p-2.5 text-xs text-[#78350F] sm:text-[13px]">
-            <p className="mb-0.5 font-extrabold">2 phương án nhiễu (dư):</p>
-            <p className="font-semibold leading-relaxed">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-xs text-amber-900 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200 sm:text-[13px]">
+            <p className="mb-0.5 font-bold">2 phương án nhiễu (dư):</p>
+            <p className="font-medium leading-relaxed">
               <MathText text={item.distractors} />
             </p>
           </div>
@@ -474,8 +474,8 @@ export default function Part3View({
   return (
     <div
       id={anchorId || undefined}
-      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-28 md:scroll-mt-36 sm:p-4 ${
-        examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
+      className={`overflow-visible rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs scroll-mt-28 md:scroll-mt-36 dark:border-slate-800 dark:bg-slate-900 sm:p-4 ${
+        examLargeDesktop ? 'lg:p-6 xl:p-7' : ''
       }`}
     >
       {content}

@@ -66,21 +66,21 @@ function ExamRow({ exam, index, subject, onPreview }) {
   const orderLabel = exam.code || `Đề ${String(index + 1).padStart(2, '0')}`;
 
   return (
-    <article className="card-3d-interactive rounded-2xl p-3.5 sm:rounded-3xl sm:p-4">
+    <article className="card-3d-interactive rounded-2xl p-3.5 sm:p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex min-w-0 items-start gap-3 sm:items-center">
-          <div className="icon-3d flex h-11 min-w-[3.25rem] shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] px-2.5 text-xs font-black text-[#1899D6]">
+          <div className="flex h-11 min-w-[3.25rem] shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-2.5 text-xs font-bold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
             {orderLabel}
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-sm font-black text-[#3C3C3C] sm:text-base">
+            <h3 className="truncate text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
               {exam.title || `Đề thi ${subject?.name || ''}`}
             </h3>
 
             {exam.duration && (
-              <p className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-[#777777]">
-                <Clock className="h-3.5 w-3.5 shrink-0 text-[#94A3B8]" strokeWidth={2.5} />
+              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+                <Clock className="h-3.5 w-3.5 shrink-0 text-slate-400" strokeWidth={2.2} />
                 <span>{exam.duration}</span>
               </p>
             )}
@@ -92,9 +92,9 @@ function ExamRow({ exam, index, subject, onPreview }) {
             type="button"
             data-sound="magic"
             onClick={() => onPreview?.(exam)}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:flex-none cursor-pointer"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:flex-none cursor-pointer"
           >
-            <Eye className="h-4 w-4 shrink-0 text-[#555555]" strokeWidth={2.5} />
+            <Eye className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" strokeWidth={2.2} />
             <span>Xem đề</span>
           </button>
 
@@ -105,9 +105,9 @@ function ExamRow({ exam, index, subject, onPreview }) {
               aria-label={`Tải PDF ${exam.title || orderLabel}`}
               title="Tải đề PDF bản in A4"
               data-sound="magic"
-              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs sm:flex-none cursor-pointer"
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] sm:flex-none cursor-pointer"
             >
-              <FileDown className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+              <FileDown className="h-4 w-4 shrink-0" strokeWidth={2.2} />
               <span>Tải PDF</span>
             </a>
           )}
@@ -201,24 +201,17 @@ export default function ExamBankView({
   if (!selectedSubject) {
     return (
       <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
-        <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
-          <div
-            aria-hidden="true"
-            className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${
-              subjectConfig?.accent?.headerGlow || 'from-[#1CB0F6] via-[#10B981] to-[#A55EEA]'
-            }`}
-          />
-
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+        <section className="card-3d rounded-2xl p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3.5">
-              <div className="icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border-[#FFC800] bg-[#FFF0CC] text-[#CC7700] sm:h-14 sm:w-14">
-                <Library className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400 sm:h-14 sm:w-14">
+                <Library className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.2} />
               </div>
               <div className="min-w-0">
-                <h1 className="text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+                <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
                   Kho đề
                 </h1>
-                <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
+                <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
                   Chọn môn học bên dưới để xem đề thi và tải về file PDF chuẩn A4
                 </p>
               </div>
@@ -228,16 +221,16 @@ export default function ExamBankView({
               type="button"
               data-sound="back"
               onClick={() => onBack?.()}
-              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
+              className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
             >
-              <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+              <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.2} />
               <span>Quay lại</span>
             </button>
           </div>
         </section>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {SUBJECTS.map((subject, idx) => {
+          {SUBJECTS.map((subject) => {
             const Icon = SUBJECT_ICON_MAP[subject.iconName] || BookOpen;
             return (
               <button
@@ -254,35 +247,35 @@ export default function ExamBankView({
                 className={`group card-3d-interactive relative flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left sm:p-4 lg:p-5 ${
                   subject.locked
                     ? 'cursor-not-allowed opacity-60'
-                    : 'cursor-pointer hover:border-[#1D4ED8]/50'
+                    : 'cursor-pointer hover:border-blue-300/90 dark:hover:border-blue-700'
                 }`}
               >
                 <div className="min-w-0">
                   <div
-                    className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 ${
-                      subject.accent?.iconBox || 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${
+                      subject.accent?.iconBox || 'border-blue-100 bg-blue-50 text-blue-600'
                     }`}
                   >
-                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+                    <Icon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.2} />
                   </div>
 
-                  <h2 className="mt-3 truncate text-base font-black tracking-tight text-[#3C3C3C] sm:mt-3.5 sm:text-lg">
+                  <h2 className="mt-3 truncate text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:mt-3.5 sm:text-lg">
                     {subject.name}
                   </h2>
                   {subject.subtitle && (
-                    <p className="mt-1 line-clamp-2 hidden text-xs font-bold leading-snug text-[#777777] sm:block">
+                    <p className="mt-1 line-clamp-2 hidden text-xs font-medium leading-snug text-slate-500 dark:text-slate-400 sm:block">
                       {subject.subtitle}
                     </p>
                   )}
                 </div>
 
-                <div className="mt-3.5 border-t-2 border-[#F0F0F0] pt-2.5 sm:mt-4 sm:pt-3">
-                  <div className="flex items-center justify-end text-[11px] font-extrabold text-[#1899D6] sm:text-xs">
+                <div className="mt-3.5 border-t border-slate-100 pt-2.5 dark:border-slate-800 sm:mt-4 sm:pt-3">
+                  <div className="flex items-center justify-end text-[11px] font-semibold text-blue-600 dark:text-blue-400 sm:text-xs">
                     <span className="inline-flex items-center gap-1">
                       <span>Mở kho đề</span>
                       <ArrowRight
                         className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
-                        strokeWidth={2.5}
+                        strokeWidth={2.2}
                       />
                     </span>
                   </div>
@@ -301,28 +294,21 @@ export default function ExamBankView({
 
   return (
     <div className="mx-auto w-full max-w-4xl space-y-4 py-1 sm:space-y-5 sm:py-2">
-      <section className="card-3d relative overflow-hidden rounded-2xl p-4 sm:rounded-3xl sm:border-b-8 sm:p-6">
-        <div
-          aria-hidden="true"
-          className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${
-            selectedSubject.accent?.headerGlow || 'from-[#1CB0F6] via-[#10B981] to-[#A55EEA]'
-          }`}
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+      <section className="card-3d rounded-2xl p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3.5">
             <div
-              className={`icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:h-14 sm:w-14 ${
-                selectedSubject.accent?.iconBox || 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]'
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border sm:h-14 sm:w-14 ${
+                selectedSubject.accent?.iconBox || 'border-blue-100 bg-blue-50 text-blue-600'
               }`}
             >
-              <SubjectIcon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+              <SubjectIcon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <h1 className="text-lg font-black tracking-tight text-[#3C3C3C] sm:text-xl lg:text-2xl">
+              <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-xl lg:text-2xl">
                 Kho đề môn {selectedSubject.name}
               </h1>
-              <p className="mt-0.5 text-xs font-bold leading-relaxed text-[#777777] sm:text-sm">
+              <p className="mt-0.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
                 Xem chi tiết nội dung đề thi và tải về file PDF chuẩn A4
               </p>
             </div>
@@ -340,9 +326,9 @@ export default function ExamBankView({
               setSearchQuery('');
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
+            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.2} />
             <span>{lockToSubject ? 'Về Thông tin' : 'Quay lại danh sách môn'}</span>
           </button>
         </div>
@@ -350,27 +336,27 @@ export default function ExamBankView({
         {subjectExams.length > 0 && (
           <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+              <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm nhanh theo số đề hoặc tên đề..."
                 aria-label="Tìm nhanh đề thi"
-                className="h-10 w-full rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pr-9 pl-10 text-xs font-bold text-[#3C3C3C] placeholder:text-[#94A3B8] focus:border-[#1CB0F6] focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 pr-9 pl-10 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
                   aria-label="Xóa từ khóa tìm kiếm"
-                  className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-[#94A3B8] hover:bg-[#E2E8F0] hover:text-[#3C3C3C] cursor-pointer"
+                  className="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
-            <span className="shrink-0 text-xs font-extrabold text-[#777777] sm:text-sm">
+            <span className="shrink-0 text-xs font-semibold tabular-nums text-slate-500 dark:text-slate-400 sm:text-sm">
               {filteredExams.length}/{subjectExams.length} đề
             </span>
           </div>
@@ -378,33 +364,33 @@ export default function ExamBankView({
       </section>
 
       {isLoading ? (
-        <section className="card-3d flex flex-col items-center justify-center rounded-2xl p-8 text-center sm:rounded-3xl sm:p-10">
-          <Loader2 className="h-7 w-7 animate-spin text-[#1CB0F6]" strokeWidth={2.5} />
-          <p className="mt-2.5 text-xs font-bold text-[#777777] sm:text-sm">
+        <section className="card-3d flex flex-col items-center justify-center rounded-2xl p-8 text-center sm:p-10">
+          <Loader2 className="h-7 w-7 animate-spin text-blue-600" strokeWidth={2.2} />
+          <p className="mt-2.5 text-xs font-medium text-slate-600 dark:text-slate-400 sm:text-sm">
             Đang tải danh sách đề thi...
           </p>
         </section>
       ) : subjectExams.length === 0 ? (
-        <section className="card-3d rounded-2xl border-dashed p-8 text-center sm:rounded-3xl sm:p-10">
-          <div className="icon-3d mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
-            <FileText className="h-7 w-7" strokeWidth={2.5} />
+        <section className="card-3d rounded-2xl border-dashed p-8 text-center sm:p-10">
+          <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-400">
+            <FileText className="h-7 w-7" strokeWidth={2.2} />
           </div>
-          <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
             Hiện chưa có đề thi cho môn {selectedSubject.name}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+          <p className="mx-auto mt-1.5 max-w-md text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
             Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
           </p>
         </section>
       ) : filteredExams.length === 0 ? (
-        <section className="card-3d rounded-2xl border-dashed p-8 text-center sm:rounded-3xl sm:p-10">
-          <p className="text-sm font-black text-[#3C3C3C]">
+        <section className="card-3d rounded-2xl border-dashed p-8 text-center sm:p-10">
+          <p className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Không tìm thấy đề phù hợp với từ khóa “{searchQuery}”.
           </p>
           <button
             type="button"
             onClick={() => setSearchQuery('')}
-            className="mt-3 inline-flex h-9 items-center rounded-xl btn-3d btn-3d-white px-4 text-xs cursor-pointer"
+            className="mt-3 inline-flex h-9 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
           >
             Hiển thị tất cả đề
           </button>
@@ -436,20 +422,20 @@ export default function ExamBankView({
             className="animate-drawer-backdrop-in fixed inset-0 bg-slate-900/45 backdrop-blur-sm"
           />
 
-          <div className="animate-modal-pop-in card-3d relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-b-4 shadow-2xl">
-            <div className="flex items-center justify-between gap-3 border-b-2 border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 sm:px-6">
+          <div className="animate-modal-pop-in card-3d relative z-10 flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3.5 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   {previewExam.code && (
-                    <span className="rounded-lg border border-[#84D8FF] bg-[#DDF4FF] px-2 py-0.5 text-[11px] font-black text-[#1899D6]">
+                    <span className="rounded-lg border border-blue-200 bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
                       {previewExam.code}
                     </span>
                   )}
-                  <span className="text-xs font-extrabold text-[#777777]">
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
                     Môn {selectedSubject.name}
                   </span>
                 </div>
-                <h2 className="mt-0.5 truncate text-base font-black text-[#3C3C3C] sm:text-lg">
+                <h2 className="mt-0.5 truncate text-base font-bold text-slate-900 dark:text-slate-100 sm:text-lg">
                   {previewExam.title || `Đề thi ${selectedSubject.name}`}
                 </h2>
               </div>
@@ -459,9 +445,9 @@ export default function ExamBankView({
                 data-sound="back"
                 onClick={() => setPreviewExam(null)}
                 aria-label="Đóng xem đề"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl btn-3d btn-3d-white text-[#555555] cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition-all hover:bg-slate-50 active:scale-[0.96] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
               >
-                <X className="h-4 w-4" strokeWidth={2.5} />
+                <X className="h-4 w-4" strokeWidth={2.2} />
               </button>
             </div>
 
@@ -470,19 +456,19 @@ export default function ExamBankView({
                 <ExamConstantsBanner note={selectedSubject.examConstantsNote} />
               )}
               {previewSections.length === 0 ? (
-                <p className="py-8 text-center text-xs font-bold text-[#777777] sm:text-sm">
+                <p className="py-8 text-center text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
                   Đề thi này chưa có phần câu hỏi chi tiết.
                 </p>
               ) : (
                 previewSections.map((section, sIdx) => (
                   <div key={sIdx} className="space-y-3">
                     {section.title && (
-                      <h3 className="border-l-4 border-[#1CB0F6] pl-2.5 text-sm font-black uppercase text-[#3C3C3C]">
+                      <h3 className="border-l-4 border-blue-600 pl-2.5 text-sm font-bold uppercase text-slate-900 dark:text-slate-100">
                         {section.title}
                       </h3>
                     )}
                     {section.description && (
-                      <p className="text-xs font-semibold italic text-[#777777]">
+                      <p className="text-xs font-medium italic text-slate-500 dark:text-slate-400">
                         {section.description}
                       </p>
                     )}
@@ -491,16 +477,16 @@ export default function ExamBankView({
                         {section.passages.map((pEntry, pIdx) => (
                           <div
                             key={pIdx}
-                            className="passage-paper rounded-2xl p-3.5 text-xs leading-relaxed text-[#3C3C3C] sm:text-sm"
+                            className="passage-paper rounded-2xl p-3.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200 sm:text-sm"
                           >
                             {pEntry.instruction && (
-                              <p className="mb-2 text-[11px] font-bold text-[#78716C]">
+                              <p className="mb-2 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                                 {pEntry.label ? `${pEntry.label} • ` : ''}
                                 {pEntry.instruction}
                               </p>
                             )}
                             {pEntry.title && (
-                              <h4 className="mb-3 text-sm font-black text-[#2D2A26] sm:text-base">
+                              <h4 className="mb-3 text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                                 <MathText text={pEntry.title} />
                               </h4>
                             )}
@@ -517,7 +503,7 @@ export default function ExamBankView({
                       </div>
                     ) : (
                       section.passage && (
-                        <div className="passage-paper rounded-2xl p-3.5 text-xs font-medium leading-relaxed text-[#3C3C3C] whitespace-pre-line sm:text-sm">
+                        <div className="passage-paper rounded-2xl p-3.5 text-xs font-medium leading-relaxed text-slate-800 dark:text-slate-200 whitespace-pre-line sm:text-sm">
                           <MathText text={section.passage} />
                           <QuestionMedia item={section} />
                         </div>
@@ -528,24 +514,24 @@ export default function ExamBankView({
                       {(Array.isArray(section.questions) ? section.questions : []).map((q, qIdx) => (
                         <div
                           key={`${q.number ?? 'q'}-${qIdx}`}
-                          className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 text-xs sm:text-sm"
+                          className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-700/80 dark:bg-slate-800/50 sm:text-sm"
                         >
                           {q.instruction && q.type === 'tf' && (
-                            <p className="mb-1 text-[11px] font-bold text-[#78716C]">
+                            <p className="mb-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                               <MathText text={q.instruction} />
                             </p>
                           )}
-                          <p className="font-bold text-[#3C3C3C] whitespace-pre-line">
-                            <span className="font-black text-[#1899D6]">
+                          <p className="font-semibold text-slate-900 dark:text-slate-100 whitespace-pre-line">
+                            <span className="font-bold text-blue-600 dark:text-blue-400">
                               Câu {q.number ?? qIdx + 1}.{' '}
                             </span>
                             <MathText text={q.prompt} />
                           </p>
 
                           {q.passage && (
-                            <div className="mt-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs leading-relaxed text-[#555555]">
+                            <div className="mt-2 rounded-xl border border-slate-200 bg-white p-2.5 text-xs leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300">
                               {q.passageTitle && q.type !== 'tf' && (
-                                <p className="mb-2 text-xs font-black text-[#2D2A26] sm:text-sm">
+                                <p className="mb-2 text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                                   <MathText text={q.passageTitle} />
                                 </p>
                               )}
@@ -565,9 +551,9 @@ export default function ExamBankView({
                               {Object.entries(q.options).map(([k, val]) => (
                                 <div
                                   key={k}
-                                  className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C] whitespace-pre-line"
+                                  className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 whitespace-pre-line"
                                 >
-                                  <strong className="mr-1 font-black">{k}.</strong>
+                                  <strong className="mr-1 font-bold">{k}.</strong>
                                   <span>
                                     <MathText text={val} />
                                   </span>
@@ -581,9 +567,9 @@ export default function ExamBankView({
                               {q.statements.map((st, idx) => (
                                 <div
                                   key={idx}
-                                  className="rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#3C3C3C] whitespace-pre-line"
+                                  className="rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 whitespace-pre-line"
                                 >
-                                  <strong className="mr-1 font-black">
+                                  <strong className="mr-1 font-bold">
                                     {st.label || String.fromCharCode(97 + idx)})
                                   </strong>
                                   <span>
@@ -596,18 +582,18 @@ export default function ExamBankView({
 
                           {q.type === 'matching' && (
                             <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                              <div className="space-y-1 rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs">
+                              <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900">
                                 {(q.leftItems || []).map((item, idx) => (
-                                  <div key={item.id ?? idx} className="font-semibold text-[#3C3C3C]">
-                                    <strong className="mr-1">{item.id ?? idx + 1}.</strong>
+                                  <div key={item.id ?? idx} className="font-medium text-slate-800 dark:text-slate-200">
+                                    <strong className="mr-1 font-bold">{item.id ?? idx + 1}.</strong>
                                     <MathText text={item.text} />
                                   </div>
                                 ))}
                               </div>
-                              <div className="space-y-1 rounded-xl border border-[#E2E8F0] bg-white p-2.5 text-xs">
+                              <div className="space-y-1 rounded-xl border border-slate-200 bg-white p-2.5 text-xs dark:border-slate-700 dark:bg-slate-900">
                                 {Object.entries(q.rightOptions || {}).map(([k, val]) => (
-                                  <div key={k} className="font-semibold text-[#3C3C3C]">
-                                    <strong className="mr-1">{k}.</strong>
+                                  <div key={k} className="font-medium text-slate-800 dark:text-slate-200">
+                                    <strong className="mr-1 font-bold">{k}.</strong>
                                     <MathText text={val} />
                                   </div>
                                 ))}
@@ -616,13 +602,13 @@ export default function ExamBankView({
                           )}
 
                           {showPreviewAnswers && (
-                            <div className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-[#89E219] bg-[#D7FFB8] px-3 py-2 text-xs font-bold text-[#2B6600]">
-                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#46A302]" />
+                            <div className="mt-2.5 flex items-start gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300">
+                              <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                               <div className="min-w-0">
                                 {q.type === 'essay' ? (
                                   <div className="space-y-1">
-                                    <p className="font-black">Câu tự luận (Câu {q.number ?? 21} — Tối đa 30 điểm)</p>
-                                    <p className="font-semibold opacity-90">
+                                    <p className="font-bold">Câu tự luận (Câu {q.number ?? 21} — Tối đa 30 điểm)</p>
+                                    <p className="font-medium opacity-90">
                                       Hệ thống AI sẽ tự động chấm điểm và nhận xét chi tiết ngay sau khi bạn nộp bài.
                                     </p>
                                   </div>
@@ -632,7 +618,7 @@ export default function ExamBankView({
                                       Đáp án: <MathText text={formatPreviewAnswer(q)} />
                                     </span>
                                     {q.explanation && (
-                                      <p className="mt-0.5 whitespace-pre-line font-semibold opacity-90">
+                                      <p className="mt-0.5 whitespace-pre-line font-medium opacity-90">
                                         <MathText text={q.explanation} />
                                       </p>
                                     )}
@@ -649,12 +635,12 @@ export default function ExamBankView({
               )}
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 sm:px-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
               <button
                 type="button"
                 data-sound="magic"
                 onClick={() => setShowPreviewAnswers((prev) => !prev)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-white px-3.5 text-xs cursor-pointer"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
               >
                 {showPreviewAnswers ? (
                   <>
@@ -674,7 +660,7 @@ export default function ExamBankView({
                   type="button"
                   data-sound="back"
                   onClick={() => setPreviewExam(null)}
-                  className="inline-flex h-10 items-center rounded-xl btn-3d btn-3d-white px-4 text-xs cursor-pointer"
+                  className="inline-flex h-10 items-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 cursor-pointer"
                 >
                   Đóng
                 </button>
@@ -685,9 +671,9 @@ export default function ExamBankView({
                     aria-label={`Tải PDF ${previewExam.title || previewExam.code || 'đề thi'}`}
                     title="Tải đề PDF bản in A4"
                     data-sound="magic"
-                    className="inline-flex h-10 items-center gap-1.5 rounded-xl btn-3d btn-3d-blue px-4 text-xs cursor-pointer"
+                    className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:scale-[0.98] cursor-pointer"
                   >
-                    <FileDown className="h-4 w-4" strokeWidth={2.5} />
+                    <FileDown className="h-4 w-4" strokeWidth={2.2} />
                     <span>Tải PDF</span>
                   </a>
                 )}

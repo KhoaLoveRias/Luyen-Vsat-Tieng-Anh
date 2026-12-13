@@ -182,7 +182,7 @@ export default function MainHubView({
                 onClick={onLogout}
                 title="Đăng xuất"
                 aria-label="Đăng xuất"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-colors hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-rose-900/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer sm:h-10 sm:w-10"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition-all hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600 active:scale-[0.96] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-rose-900/60 dark:hover:bg-rose-950/40 dark:hover:text-rose-400 cursor-pointer sm:h-10 sm:w-10"
               >
                 <LogOut className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
               </button>
@@ -239,7 +239,7 @@ export default function MainHubView({
             type="button"
             data-sound="nav"
             onClick={() => onOpenVsatInfo?.()}
-            className="group inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 active:bg-blue-800 whitespace-nowrap sm:h-10 sm:px-3.5 sm:text-sm cursor-pointer"
+            className="group inline-flex h-9 shrink-0 items-center gap-1 rounded-xl bg-blue-600 px-3 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:bg-blue-800 active:scale-[0.98] whitespace-nowrap sm:h-10 sm:px-3.5 sm:text-sm cursor-pointer"
           >
             <span>Tra cứu</span>
             <ChevronRight
@@ -542,7 +542,7 @@ export default function MainHubView({
               type="button"
               data-sound="nav"
               onClick={() => onOpenHistory()}
-              className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-blue-50 px-4 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 sm:w-auto sm:shrink-0 sm:text-sm cursor-pointer"
+              className="group inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-blue-200/80 bg-blue-50 px-4 text-xs font-semibold text-blue-700 transition-all hover:bg-blue-100 active:scale-[0.98] dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 sm:w-auto sm:shrink-0 sm:text-sm cursor-pointer"
             >
               <ShieldCheck className="h-4 w-4 shrink-0" strokeWidth={2.2} />
               <span>Lịch sử Thi thử</span>

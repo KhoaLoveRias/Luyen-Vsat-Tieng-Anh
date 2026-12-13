@@ -365,7 +365,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                     onClick={handlePrevRandom}
                     aria-label="Dẫn chứng trước đó"
                     title={history.length === 0 ? 'Chưa có dẫn chứng trước đó' : 'Dẫn chứng trước đó'}
-                    className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 active:bg-slate-200/70 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:w-auto sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 transition-all hover:bg-slate-100 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer sm:w-auto sm:px-3 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                   >
                     <ArrowLeft className="h-4 w-4 shrink-0" strokeWidth={2.3} />
                     <span className="hidden sm:inline">Trước</span>
@@ -377,10 +377,10 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                     onClick={() => handleCopyEvidence(currentRandomItem)}
                     aria-label={isRandomCopied ? 'Đã sao chép dẫn chứng' : 'Sao chép dẫn chứng'}
                     title={isRandomCopied ? 'Đã sao chép dẫn chứng' : 'Sao chép dẫn chứng'}
-                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors cursor-pointer sm:w-auto sm:min-w-[6.5rem] sm:px-3 ${
+                    className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer sm:w-auto sm:min-w-[6.5rem] sm:px-3 ${
                       isRandomCopied
                         ? 'border-emerald-300 bg-emerald-50 text-emerald-600 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 active:bg-slate-200/70 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
                     }`}
                   >
                     {isRandomCopied ? (
@@ -402,7 +402,7 @@ export default function LiteratureEvidenceView({ shortcutsBlocked = false }) {
                     onClick={handleNextRandom}
                     aria-label="Dẫn chứng tiếp theo"
                     title="Dẫn chứng tiếp theo"
-                    className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-blue-700 active:bg-blue-800 cursor-pointer sm:w-auto sm:px-3.5"
+                    className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl bg-blue-600 text-xs font-semibold text-white shadow-xs transition-all hover:bg-blue-700 active:bg-blue-800 active:scale-[0.98] cursor-pointer sm:w-auto sm:px-3.5"
                   >
                     <span className="hidden sm:inline">Tiếp</span>
                     <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2.3} />

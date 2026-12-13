@@ -64,11 +64,11 @@ export default function MobileBottomNav({
 
   return createPortal(
     <>
-      {/* Fixed Bottom Navigation Bar (< 768px) */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_-4px_rgba(15,23,42,0.08)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
+      {/* Fixed Compact Bottom Navigation Bar (< 768px) */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_-4px_rgba(15,23,42,0.06)] backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 md:hidden">
         <nav
           aria-label="Điều hướng nhanh trên di động"
-          className="grid h-16 grid-cols-5 items-end px-1 pt-1 pb-1.5"
+          className="grid h-[60px] grid-cols-5 items-center px-1.5"
         >
           {/* 1. Luyện Part */}
           <button
@@ -76,7 +76,7 @@ export default function MobileBottomNav({
             data-sound="nav"
             onClick={() => setPartSheetOpen((prev) => !prev)}
             aria-expanded={partSheetOpen}
-            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-all active:scale-[0.96] cursor-pointer ${
               partSheetOpen
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -87,7 +87,7 @@ export default function MobileBottomNav({
                 partSheetOpen ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Layers className="h-[18px] w-[18px]" strokeWidth={2.3} />
+              <Layers className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </span>
             <span className="text-[10px] font-semibold leading-none tracking-tight">
               Luyện Part
@@ -102,7 +102,7 @@ export default function MobileBottomNav({
               setPartSheetOpen(false);
               onSelectPart?.('exam-bank');
             }}
-            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-all active:scale-[0.96] cursor-pointer ${
               isExamBankActive
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -113,33 +113,37 @@ export default function MobileBottomNav({
                 isExamBankActive ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Library className="h-[18px] w-[18px]" strokeWidth={2.3} />
+              <Library className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </span>
             <span className="text-[10px] font-semibold leading-none tracking-tight">
               Kho đề
             </span>
           </button>
 
-          {/* 3. Home (Center — Prominent Circular Button) */}
-          <div className="flex flex-col items-center justify-end">
-            <button
-              type="button"
-              data-sound="nav"
-              onClick={() => {
-                setPartSheetOpen(false);
-                onOpenHub?.();
-              }}
-              aria-label="Về màn hình Chọn môn"
-              className="flex flex-col items-center justify-center gap-0.5 cursor-pointer group"
+          {/* 3. Home (Compact, aligned inside bar — never overlaps content) */}
+          <button
+            type="button"
+            data-sound="nav"
+            onClick={() => {
+              setPartSheetOpen(false);
+              onOpenHub?.();
+            }}
+            aria-label="Về màn hình Chọn môn"
+            className="flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-blue-600 transition-all active:scale-[0.96] dark:text-blue-400 cursor-pointer"
+          >
+            <span
+              className={`flex h-7 w-10 items-center justify-center rounded-xl transition-colors ${
+                isSubjectHubView
+                  ? 'bg-blue-600 text-white shadow-xs'
+                  : 'bg-blue-50 text-blue-600 dark:bg-blue-950/70 dark:text-blue-400'
+              }`}
             >
-              <span className="-mt-5 flex h-13 w-13 items-center justify-center rounded-full border border-blue-700 bg-blue-600 text-white shadow-sm ring-4 ring-white transition-colors duration-150 group-hover:bg-blue-700 group-active:scale-95 dark:ring-slate-900">
-                <Home className="h-5 w-5" strokeWidth={2.4} />
-              </span>
-              <span className="text-[10px] font-bold leading-none text-blue-600 dark:text-blue-400">
-                Home
-              </span>
-            </button>
-          </div>
+              <Home className="h-[18px] w-[18px]" strokeWidth={2.2} />
+            </span>
+            <span className="text-[10px] font-semibold leading-none tracking-tight">
+              Home
+            </span>
+          </button>
 
           {/* 4. Tự luyện + dynamic badge */}
           <button
@@ -149,7 +153,7 @@ export default function MobileBottomNav({
               setPartSheetOpen(false);
               onSelectPart?.('mock');
             }}
-            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
+            className={`relative flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-all active:scale-[0.96] cursor-pointer ${
               isMockActive
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -160,8 +164,8 @@ export default function MobileBottomNav({
                 isMockActive ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Timer className="h-[18px] w-[18px]" strokeWidth={2.3} />
-              <span className="absolute -top-1 -right-2 rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-bold tabular-nums leading-none text-white shadow-xs">
+              <Timer className="h-[18px] w-[18px]" strokeWidth={2.2} />
+              <span className="absolute -top-1 -right-2 rounded-full bg-blue-600 px-1.5 py-0.5 text-[9px] font-bold tabular-nums leading-none text-white">
                 {mockMinutes}p
               </span>
             </span>
@@ -178,7 +182,7 @@ export default function MobileBottomNav({
               setPartSheetOpen(false);
               onSelectPart?.('settings');
             }}
-            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-colors cursor-pointer ${
+            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1 transition-all active:scale-[0.96] cursor-pointer ${
               isSettingsActive
                 ? 'text-blue-600 dark:text-blue-400'
                 : 'text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
@@ -189,7 +193,7 @@ export default function MobileBottomNav({
                 isSettingsActive ? 'bg-blue-50 dark:bg-blue-950/70' : ''
               }`}
             >
-              <Settings className="h-[18px] w-[18px]" strokeWidth={2.3} />
+              <Settings className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </span>
             <span className="text-[10px] font-semibold leading-none tracking-tight">
               Cài đặt
@@ -211,15 +215,15 @@ export default function MobileBottomNav({
             className="animate-drawer-backdrop-in fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
           />
 
-          <div className="animate-bottom-sheet-in fixed inset-x-0 bottom-0 z-10 rounded-t-3xl border-t-2 border-[#E2E8F0] bg-white px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-            <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[#CBD5E1] dark:bg-slate-700" />
+          <div className="animate-bottom-sheet-in fixed inset-x-0 bottom-0 z-10 rounded-t-2xl border-t border-slate-200 bg-white px-4 pt-3 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-2xl dark:border-slate-800 dark:bg-slate-900">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-300 dark:bg-slate-700" />
 
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-[#F1F5F9] dark:border-slate-800">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="min-w-0">
                 <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
                   Chọn phần luyện tập
                 </h2>
-                <p className="truncate text-xs font-medium text-slate-600 dark:text-slate-400">
+                <p className="truncate text-xs font-medium text-slate-500 dark:text-slate-400">
                   {activeSubject?.brandTitle || activeSubject?.name || 'V-SAT'}
                 </p>
               </div>
@@ -228,13 +232,13 @@ export default function MobileBottomNav({
                 data-sound="back"
                 onClick={() => setPartSheetOpen(false)}
                 aria-label="Đóng danh sách Part"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition-all hover:bg-slate-100 active:scale-[0.96] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
               >
-                <X className="h-4 w-4" strokeWidth={2.5} />
+                <X className="h-4 w-4" strokeWidth={2.2} />
               </button>
             </div>
 
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-3 space-y-2">
               {soloParts.map((part) => {
                 const Icon = part.icon || PART_FALLBACK_ICONS[part.key] || FileText;
                 const theme = PART_THEMES[part.key] || PART_THEMES.part1;
@@ -247,13 +251,13 @@ export default function MobileBottomNav({
                       setPartSheetOpen(false);
                       onSelectPart?.(part.key);
                     }}
-                    className="card-3d-interactive flex w-full items-center justify-between gap-3 rounded-2xl p-3 text-left cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-2xs transition-all hover:border-blue-300 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-800/70 dark:hover:border-blue-700 cursor-pointer"
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${theme.navIconIdle}`}
                       >
-                        <Icon className="h-5 w-5" strokeWidth={2.5} />
+                        <Icon className="h-5 w-5" strokeWidth={2.2} />
                       </span>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-bold text-slate-900 dark:text-slate-100">
@@ -266,7 +270,7 @@ export default function MobileBottomNav({
                         )}
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.4} />
+                    <ArrowRight className="h-4 w-4 shrink-0 text-blue-600 dark:text-blue-400" strokeWidth={2.2} />
                   </button>
                 );
               })}

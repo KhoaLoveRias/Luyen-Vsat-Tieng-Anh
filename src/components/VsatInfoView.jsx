@@ -165,7 +165,7 @@ const VSAT_VENUES = [
   {
     cluster: 'Cụm thi TP.HCM',
     region: 'Miền Nam',
-    accent: 'border-[#84D8FF] bg-[#EAF7FF] text-[#1899D6]',
+    accent: 'border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-400',
     locations: [
       {
         school: 'Trường ĐH Ngân hàng TP.HCM (HUB)',
@@ -192,7 +192,7 @@ const VSAT_VENUES = [
   {
     cluster: 'Cụm thi Cần Thơ & ĐBSCL',
     region: 'Miền Nam',
-    accent: 'border-[#89E219] bg-[#D7FFB8] text-[#46A302]',
+    accent: 'border-emerald-200 bg-emerald-50 text-emerald-600 dark:border-emerald-800/70 dark:bg-emerald-950/60 dark:text-emerald-400',
     locations: [
       {
         school: 'Trường ĐH Cần Thơ (CTU - Khu II)',
@@ -214,7 +214,7 @@ const VSAT_VENUES = [
   {
     cluster: 'Cụm thi Hà Nội & Miền Bắc',
     region: 'Miền Bắc',
-    accent: 'border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7]',
+    accent: 'border-indigo-200 bg-indigo-50 text-indigo-600 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-400',
     locations: [
       {
         school: 'Học viện Ngân hàng (HVNH)',
@@ -231,7 +231,7 @@ const VSAT_VENUES = [
   {
     cluster: 'Cụm thi Đà Nẵng & Miền Trung',
     region: 'Miền Trung',
-    accent: 'border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]',
+    accent: 'border-amber-200 bg-amber-50 text-amber-600 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-400',
     locations: [
       {
         school: 'Trường ĐH Duy Tân (DTU)',
@@ -253,27 +253,27 @@ const MENU_CARDS = [
     title: 'Hướng dẫn đăng ký thi V-SAT',
     subtitle: 'Quy trình 5 bước từ tạo tài khoản, chọn môn đến quy chế phòng máy',
     icon: ClipboardList,
-    iconBox: 'border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]',
+    iconBox: 'border-blue-100 bg-blue-50 text-blue-600 dark:border-blue-900/60 dark:bg-blue-950/60 dark:text-blue-400',
     badge: '5 bước chi tiết',
-    badgeClass: 'border-[#BAE6FD] bg-[#EAF7FF] text-[#1899D6]',
+    badgeClass: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300',
   },
   {
     key: 'universities',
     title: 'Các Trường có xét V-SAT',
     subtitle: 'Tra cứu 16+ trường đại học xét tuyển theo khu vực Nam, Bắc, Trung',
     icon: GraduationCap,
-    iconBox: 'border-[#CE82FF] bg-[#F0DEFF] text-[#7D43C7]',
+    iconBox: 'border-indigo-100 bg-indigo-50 text-indigo-600 dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-400',
     badge: 'Tìm kiếm & Lọc',
-    badgeClass: 'border-[#DDD6FE] bg-[#F0DEFF] text-[#7D43C7]',
+    badgeClass: 'border-indigo-200 bg-indigo-50 text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300',
   },
   {
     key: 'venues',
     title: 'Địa điểm thi V-SAT',
     subtitle: 'Danh sách 4 cụm thi trên máy tính kèm địa chỉ & thông tin phòng thi',
     icon: MapPin,
-    iconBox: 'border-[#FFC800] bg-[#FFF0CC] text-[#CC7700]',
+    iconBox: 'border-amber-100 bg-amber-50 text-amber-600 dark:border-amber-900/60 dark:bg-amber-950/60 dark:text-amber-400',
     badge: '4 cụm thi lớn',
-    badgeClass: 'border-[#FFE28A] bg-[#FFF0CC] text-[#CC7700]',
+    badgeClass: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300',
   },
 ];
 
@@ -354,30 +354,30 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
             type="button"
             data-sound="back"
             onClick={() => openSection('hub')}
-            className="inline-flex h-10 items-center gap-2 rounded-2xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
+            className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
           >
-            <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+            <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
             <span>Quay lại</span>
           </button>
 
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#BAE6FD] bg-[#EAF7FF] px-3 py-1 text-[11px] font-black text-[#1899D6]">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1 text-[11px] font-bold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300">
             <span>Chi Tiết Kỳ Thi V-SAT</span>
           </span>
         </div>
 
         {/* Sub-page Header */}
-        <section className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5">
+        <section className="card-3d rounded-2xl p-4 sm:p-5">
           <div className="flex items-center gap-3.5">
             <div
-              className={`icon-3d flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl sm:h-12 sm:w-12 ${activeCardMeta.iconBox}`}
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border sm:h-12 sm:w-12 ${activeCardMeta.iconBox}`}
             >
-              <SectionIcon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.5} />
+              <SectionIcon className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-black tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl">
+              <h1 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
                 {activeCardMeta.title}
               </h1>
-              <p className="mt-0.5 text-xs font-bold text-[#777777] sm:text-sm">
+              <p className="mt-0.5 text-xs font-medium text-slate-500 dark:text-slate-400 sm:text-sm">
                 {activeCardMeta.subtitle}
               </p>
             </div>
@@ -390,21 +390,21 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
             {REGISTRATION_STEPS.map((item) => (
               <article
                 key={item.step}
-                className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5"
+                className="card-3d rounded-2xl p-4 sm:p-5"
               >
                 <div className="flex items-start gap-3.5">
-                  <div className="icon-3d flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-sm font-black text-[#1899D6] sm:h-11 sm:w-11 sm:text-base">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-sm font-bold text-blue-700 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 sm:h-11 sm:w-11 sm:text-base">
                     {item.step}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                       Bước {item.step}: {item.title}
                     </h2>
-                    <p className="mt-1.5 text-xs font-semibold leading-relaxed text-[#555555] sm:text-sm">
+                    <p className="mt-1.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-sm">
                       {item.description}
                     </p>
-                    <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-[#89E219] bg-[#D7FFB8]/65 px-3 py-2 text-[11px] font-bold text-[#2B6600] sm:text-xs">
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                    <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-emerald-200 bg-emerald-50/80 px-3 py-2 text-[11px] font-semibold text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300 sm:text-xs">
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                       <span>{item.tip}</span>
                     </div>
                   </div>
@@ -417,19 +417,19 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
         {/* Sub-page 2: Các Trường có xét V-SAT */}
         {activeSection === 'universities' && (
           <section className="space-y-4">
-            <div className="card-3d rounded-2xl p-3.5 sm:rounded-3xl sm:p-4">
+            <div className="card-3d rounded-2xl p-3.5 sm:p-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="relative flex-1">
                   <Search
-                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]"
-                    strokeWidth={2.5}
+                    className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    strokeWidth={2.2}
                   />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm nhanh theo tên trường hoặc mã trường (VD: HUB, CTU, UEH)..."
-                    className="h-11 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] pl-10 pr-3.5 text-base font-bold text-[#3C3C3C] outline-none transition focus:border-[#1CB0F6] focus:bg-white sm:text-sm"
+                    className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3.5 text-base font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 sm:text-sm"
                   />
                 </div>
 
@@ -442,9 +442,9 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                         type="button"
                         data-sound="tick"
                         onClick={() => setRegionFilter(region)}
-                        className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.98] cursor-pointer ${
                           isSelected
-                            ? 'border-blue-700 bg-blue-600 text-white shadow-xs'
+                            ? 'border-blue-600 bg-blue-600 text-white shadow-xs'
                             : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200'
                         }`}
                       >
@@ -457,12 +457,12 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
             </div>
 
             {filteredUniversities.length === 0 ? (
-              <div className="card-3d rounded-2xl p-8 text-center sm:rounded-3xl">
-                <Info className="mx-auto h-8 w-8 text-[#9CA3AF]" strokeWidth={2.5} />
-                <p className="mt-2 text-sm font-black text-[#3C3C3C]">
+              <div className="card-3d rounded-2xl p-8 text-center">
+                <Info className="mx-auto h-8 w-8 text-slate-400" strokeWidth={2.2} />
+                <p className="mt-2 text-sm font-bold text-slate-900 dark:text-slate-100">
                   Không tìm thấy trường phù hợp
                 </p>
-                <p className="mt-1 text-xs font-semibold text-[#777777]">
+                <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
                   Thử đổi từ khóa tìm kiếm hoặc chọn bộ lọc khu vực khác nhé.
                 </p>
               </div>
@@ -475,24 +475,24 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                   return (
                     <article
                       key={uni.code}
-                      className="card-3d flex flex-col justify-between rounded-2xl p-4 sm:rounded-3xl sm:p-5"
+                      className="card-3d flex flex-col justify-between rounded-2xl p-4 sm:p-5"
                     >
                       <div>
                         <div className="flex items-start gap-2.5">
-                          <span className="icon-3d inline-flex h-10 min-w-[52px] items-center justify-center rounded-xl border-[#CE82FF] bg-[#F0DEFF] px-2 text-xs font-black text-[#7D43C7]">
+                          <span className="inline-flex h-10 min-w-[52px] items-center justify-center rounded-xl border border-indigo-200 bg-indigo-50 px-2 text-xs font-bold text-indigo-700 dark:border-indigo-800/70 dark:bg-indigo-950/60 dark:text-indigo-300">
                             {uni.code}
                           </span>
                           <div>
-                            <h2 className="text-sm font-black leading-snug text-[#3C3C3C] sm:text-[15px]">
+                            <h2 className="text-sm font-bold leading-snug text-slate-900 dark:text-slate-100 sm:text-[15px]">
                               {uni.name}
                             </h2>
-                            <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-extrabold text-[#1899D6]">
-                              <Building2 className="h-3 w-3" strokeWidth={2.5} />
+                            <span className="mt-0.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 dark:text-blue-400">
+                              <Building2 className="h-3 w-3" strokeWidth={2.2} />
                               <span>{uni.region}</span>
                             </span>
                           </div>
                         </div>
-                        <p className="mt-2.5 text-xs font-semibold leading-relaxed text-[#555555] sm:text-[13px]">
+                        <p className="mt-2.5 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-300 sm:text-[13px]">
                           {uni.note}
                         </p>
                       </div>
@@ -505,7 +505,7 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                           type="button"
                           data-sound="nav"
                           onClick={() => setSelectedUniversity(uni)}
-                          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-100 dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-blue-200/80 bg-blue-50 px-3 text-xs font-semibold text-blue-700 transition-all hover:bg-blue-100 active:scale-[0.98] dark:border-blue-800/70 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60 cursor-pointer"
                         >
                           <BarChart3 className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                           <span>Chi tiết điểm chuẩn</span>
@@ -535,20 +535,20 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
             {VSAT_VENUES.map((group) => (
               <div
                 key={group.cluster}
-                className="card-3d rounded-2xl p-4 sm:rounded-3xl sm:p-5"
+                className="card-3d rounded-2xl p-4 sm:p-5"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#E2E8F0] pb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
                   <div className="flex items-center gap-2.5">
                     <span
-                      className={`icon-3d flex h-9 w-9 items-center justify-center rounded-xl ${group.accent}`}
+                      className={`flex h-9 w-9 items-center justify-center rounded-xl border ${group.accent}`}
                     >
-                      <MapPin className="h-4 w-4" strokeWidth={2.5} />
+                      <MapPin className="h-4 w-4" strokeWidth={2.2} />
                     </span>
-                    <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                    <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100 sm:text-base">
                       {group.cluster}
                     </h2>
                   </div>
-                  <span className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-[11px] font-black text-[#555555]">
+                  <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                     {group.region}
                   </span>
                 </div>
@@ -557,17 +557,17 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
                   {group.locations.map((loc) => (
                     <div
                       key={loc.school}
-                      className="rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] p-3.5 sm:p-4"
+                      className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700/80 dark:bg-slate-900/60 sm:p-4"
                     >
-                      <h3 className="text-xs font-black text-[#3C3C3C] sm:text-sm">
+                      <h3 className="text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm">
                         {loc.school}
                       </h3>
-                      <p className="mt-1.5 flex items-start gap-1.5 text-xs font-bold text-[#1899D6]">
-                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                      <p className="mt-1.5 flex items-start gap-1.5 text-xs font-semibold text-blue-600 dark:text-blue-400">
+                        <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                         <span>{loc.address}</span>
                       </p>
-                      <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-semibold leading-relaxed text-[#777777] sm:text-xs">
-                        <Monitor className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.5} />
+                      <p className="mt-1.5 flex items-start gap-1.5 text-[11px] font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-xs">
+                        <Monitor className="mt-0.5 h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
                         <span>{loc.note}</span>
                       </p>
                     </div>
@@ -595,14 +595,14 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
           type="button"
           data-sound="back"
           onClick={onBack}
-          className="inline-flex h-10 items-center gap-2 rounded-2xl btn-3d btn-3d-white px-3.5 text-xs sm:text-sm cursor-pointer"
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-semibold text-slate-700 shadow-2xs transition-all hover:bg-slate-50 active:scale-[0.98] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 sm:text-sm cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+          <ArrowLeft className="h-4 w-4" strokeWidth={2.2} />
           <span>Quay lại Menu môn</span>
         </button>
 
-        <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-[#FFC800] bg-[#FFF0CC] px-3 py-1 text-[11px] font-black text-[#CC7700]">
-          <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
+        <span className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1 text-[11px] font-bold text-amber-700 dark:border-amber-800/70 dark:bg-amber-950/60 dark:text-amber-300">
+          <Sparkles className="h-3.5 w-3.5" strokeWidth={2.2} />
           <span>Chi Tiết Kỳ Thi V-SAT</span>
         </span>
       </div>
@@ -755,8 +755,8 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
       </section>
 
       {/* 2. Three Large Vertical Menu Cards */}
-      <div className="flex flex-col gap-4">
-        {MENU_CARDS.map((card, idx) => {
+      <div className="flex flex-col gap-3.5">
+        {MENU_CARDS.map((card) => {
           const Icon = card.icon;
           return (
             <button
@@ -764,35 +764,35 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
               type="button"
               data-sound="nav"
               onClick={() => openSection(card.key)}
-              className="group card-3d-interactive w-full rounded-2xl p-4 text-left hover:border-[#1D4ED8]/50 sm:p-5 lg:p-6 cursor-pointer"
+              className="group card-3d-interactive w-full rounded-2xl p-4 text-left hover:border-blue-300/90 dark:hover:border-blue-700 sm:p-5 lg:p-6 cursor-pointer"
             >
               <div className="flex items-center justify-between gap-4">
                 <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
                   <div
-                    className={`icon-3d flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-transform duration-200 ease-out group-hover:scale-110 group-hover:-rotate-3 sm:h-14 sm:w-14 ${card.iconBox}`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition-transform duration-200 ease-out group-hover:scale-105 sm:h-14 sm:w-14 ${card.iconBox}`}
                   >
-                    <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.5} />
+                    <Icon className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={2.2} />
                   </div>
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-base font-black tracking-tight text-[#3C3C3C] sm:text-lg lg:text-xl">
+                      <h2 className="text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-lg lg:text-xl">
                         {card.title}
                       </h2>
                       <span
-                        className={`hidden rounded-lg border px-2 py-0.5 text-[10px] font-black sm:inline-flex ${card.badgeClass}`}
+                        className={`hidden rounded-full border px-2.5 py-0.5 text-[10px] font-semibold sm:inline-flex ${card.badgeClass}`}
                       >
                         {card.badge}
                       </span>
                     </div>
-                    <p className="mt-1 text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+                    <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600 dark:text-slate-400 sm:text-sm">
                       {card.subtitle}
                     </p>
                   </div>
                 </div>
 
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-2 border-b-4 border-[#E2E8F0] bg-[#F8FAFC] text-[#555555] transition-transform duration-200 ease-out group-hover:translate-x-1">
-                  <ChevronRight className="h-5 w-5" strokeWidth={2.5} />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition-transform duration-200 ease-out group-hover:translate-x-0.5 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+                  <ChevronRight className="h-5 w-5" strokeWidth={2.2} />
                 </span>
               </div>
             </button>

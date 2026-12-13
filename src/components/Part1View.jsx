@@ -19,86 +19,86 @@ const KIND_STYLES = {
   notice: {
     label: 'Thông báo',
     icon: Bell,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   advertisement: {
     label: 'Quảng cáo',
     icon: Megaphone,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   schedule: {
     label: 'Lịch trình',
     icon: CalendarClock,
-    headerBg: 'bg-[#E8FAF8] border-[#99F6E4] text-[#005B52]',
-    badge: 'bg-white text-[#00897B] border border-[#64DFD3]',
+    headerBg: 'bg-teal-50/70 border-teal-200 text-teal-900',
+    badge: 'bg-white text-teal-700 border border-teal-200 dark:bg-slate-800 dark:text-teal-300 dark:border-teal-800/70',
   },
   rental: {
     label: 'Cho thuê',
     icon: Home,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   email: {
     label: 'Email / Tin nhắn',
     icon: Mail,
-    headerBg: 'bg-[#F0DEFF]/60 border-[#CE82FF] text-[#4C1D95]',
-    badge: 'bg-white text-[#7D43C7] border border-[#CE82FF]',
+    headerBg: 'bg-indigo-50/70 border-indigo-200 text-indigo-900',
+    badge: 'bg-white text-indigo-700 border border-indigo-200 dark:bg-slate-800 dark:text-indigo-300 dark:border-indigo-800/70',
   },
   announcement: {
     label: 'Thông báo chung',
     icon: FileWarning,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   poem: {
     label: 'Thơ ca',
     icon: Megaphone,
-    headerBg: 'bg-[#F0DEFF]/60 border-[#CE82FF] text-[#4C1D95]',
-    badge: 'bg-white text-[#7D43C7] border border-[#CE82FF]',
+    headerBg: 'bg-indigo-50/70 border-indigo-200 text-indigo-900',
+    badge: 'bg-white text-indigo-700 border border-indigo-200 dark:bg-slate-800 dark:text-indigo-300 dark:border-indigo-800/70',
   },
   prose: {
     label: 'Văn xuôi',
     icon: Mail,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   essay: {
     label: 'Nghị luận',
     icon: FileWarning,
-    headerBg: 'bg-[#FFF0CC]/70 border-[#FFC800] text-[#7A4400]',
-    badge: 'bg-white text-[#B86800] border border-[#FFC800]',
+    headerBg: 'bg-amber-50/70 border-amber-200 text-amber-900',
+    badge: 'bg-white text-amber-700 border border-amber-200 dark:bg-slate-800 dark:text-amber-300 dark:border-amber-800/70',
   },
   folklore: {
     label: 'Ca dao / Dân gian',
     icon: Home,
-    headerBg: 'bg-[#E8FAF8] border-[#99F6E4] text-[#005B52]',
-    badge: 'bg-white text-[#00897B] border border-[#64DFD3]',
+    headerBg: 'bg-teal-50/70 border-teal-200 text-teal-900',
+    badge: 'bg-white text-teal-700 border border-teal-200 dark:bg-slate-800 dark:text-teal-300 dark:border-teal-800/70',
   },
   informational: {
     label: 'Văn bản thông tin',
     icon: Bell,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   question: {
     label: 'Câu hỏi Đúng/Sai',
     icon: Bell,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   problem: {
     label: 'Bài toán / Dữ kiện',
     icon: FileWarning,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
   statement: {
     label: 'Nhận định Đúng/Sai',
     icon: Bell,
-    headerBg: 'bg-[#EAF7FF] border-[#BAE6FD] text-[#0F4C75]',
-    badge: 'bg-white text-[#1899D6] border border-[#84D8FF]',
+    headerBg: 'bg-blue-50/70 border-blue-200 text-blue-900',
+    badge: 'bg-white text-blue-700 border border-blue-200 dark:bg-slate-800 dark:text-blue-300 dark:border-blue-800/70',
   },
 };
 
@@ -154,20 +154,20 @@ export default function Part1View({
         <div className={`space-y-3 lg:col-span-6 ${stickyPassageCls}`}>
           {questionNumber !== null && (
             <div
-              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-[#84D8FF] bg-[#DDF4FF]/70 px-3 py-2 ${
+              className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-3 py-2 dark:border-blue-800/60 dark:bg-blue-950/35 ${
                 examLargeDesktop ? 'lg:rounded-2xl lg:px-5 lg:py-3' : ''
               }`}
             >
               <div className="flex flex-wrap items-center gap-2">
                 <span
-                  className={`rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2.5 py-0.5 text-xs font-extrabold text-white ${
+                  className={`rounded-lg bg-blue-600 px-2.5 py-0.5 text-xs font-bold text-white ${
                     examLargeDesktop ? 'lg:px-3.5 lg:py-1 lg:text-sm' : ''
                   }`}
                 >
                   Câu {questionNumber}
                 </span>
                 <span
-                  className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${kindMeta.badge}`}
                 >
                   <KindIcon className="h-3 w-3" />
                   {kindMeta.label}
@@ -178,7 +178,7 @@ export default function Part1View({
           )}
 
           <p
-            className={`rounded-xl border border-[#BAE6FD] bg-[#F2FAFF] px-3 py-2 text-xs font-bold leading-relaxed text-[#0F4C75] ${
+            className={`rounded-xl border border-blue-200/80 bg-blue-50/50 px-3 py-2 text-xs font-medium leading-relaxed text-slate-700 dark:border-blue-800/50 dark:bg-blue-950/25 dark:text-slate-300 ${
               examLargeDesktop ? 'lg:px-4 lg:py-2.5 lg:text-[13px]' : ''
             }`}
           >
@@ -187,16 +187,16 @@ export default function Part1View({
 
           <div
             className={`passage-paper overflow-clip rounded-2xl p-3.5 sm:p-4 ${
-              examLargeDesktop ? 'lg:rounded-3xl lg:p-6' : ''
+              examLargeDesktop ? 'lg:rounded-2xl lg:p-6' : ''
             }`}
           >
             {(embedded && questionNumber === null) && (
               <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-                <span className="rounded-lg border-b-2 border-[#1899D6] bg-[#1CB0F6] px-2 py-0.5 text-[11px] font-extrabold text-white">
+                <span className="rounded-lg bg-blue-600 px-2.5 py-0.5 text-[11px] font-bold text-white">
                   Câu 1
                 </span>
                 <span
-                  className={`badge-3d inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-extrabold ${kindMeta.badge}`}
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${kindMeta.badge}`}
                 >
                   <KindIcon className="h-3 w-3" />
                   {kindMeta.label}
@@ -206,7 +206,7 @@ export default function Part1View({
 
             {item.title && (
               <h2
-                className={`mb-3 text-base font-black tracking-tight text-[#2D2A26] sm:text-[17px] ${
+                className={`mb-3 text-base font-bold tracking-tight text-slate-900 dark:text-slate-100 sm:text-[17px] ${
                   examLargeDesktop ? 'lg:text-lg xl:text-xl' : ''
                 }`}
               >
@@ -217,7 +217,7 @@ export default function Part1View({
             <PassageIntro intro={item.intro} />
 
             <div
-              className={`font-reading whitespace-pre-line text-[14.5px] font-medium leading-[1.8] text-[#2D2A26] ${
+              className={`font-reading whitespace-pre-line text-[14.5px] font-medium leading-[1.8] text-slate-800 dark:text-slate-200 ${
                 examLargeDesktop
                   ? 'lg:text-base xl:text-[17px] lg:leading-[1.85]'
                   : 'lg:text-[15px]'
@@ -238,19 +238,19 @@ export default function Part1View({
             const selected = answers?.[st.id] ?? null;
             const res = resultMap.get(st.id);
 
-            let rowStyle = 'border-[#E2E8F0] bg-white';
+            let rowStyle = 'border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/70';
             let feedbackAnim = '';
             if (isRevealed && res) {
               rowStyle = res.isCorrect
-                ? 'border-[#89E219] bg-[#F1FBE8]'
-                : 'border-[#FF9E9E] bg-[#FFF5F5]';
+                ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-700/70 dark:bg-emerald-950/30'
+                : 'border-rose-300 bg-rose-50/70 dark:border-rose-700/70 dark:bg-rose-950/30';
               feedbackAnim = res.isCorrect ? 'animate-answer-pop' : 'animate-answer-shake';
             }
 
             return (
               <div
                 key={st.id}
-                className={`rounded-2xl border-2 border-b-4 p-3 transition-colors sm:p-3.5 ${
+                className={`rounded-2xl border p-3 transition-colors sm:p-3.5 ${
                   examLargeDesktop ? 'lg:p-5' : ''
                 } ${rowStyle} ${feedbackAnim}`}
               >
@@ -262,12 +262,12 @@ export default function Part1View({
                   }`}
                 >
                   <div
-                    className={`min-w-0 flex-1 break-words text-[13.5px] font-bold leading-snug text-[#3C3C3C] sm:text-sm ${
+                    className={`min-w-0 flex-1 break-words text-[13.5px] font-semibold leading-snug text-slate-800 dark:text-slate-100 sm:text-sm ${
                       examLargeDesktop ? 'lg:text-base xl:text-[17px] lg:leading-relaxed' : ''
                     }`}
                   >
                     <span
-                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold ${
+                      className={`mr-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-bold ${
                         examLargeDesktop ? 'lg:mr-2 lg:h-7 lg:w-7 lg:text-xs' : ''
                       } ${theme.numberBadge}`}
                     >
@@ -288,20 +288,20 @@ export default function Part1View({
                       const label = val === 'T' ? tfLabels.T : tfLabels.F;
 
                       let btnCls =
-                        'border-2 border-b-4 border-[#E2E8F0] bg-white text-[#555555] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:-translate-y-0.5 hover:border-[#84D8FF] hover:bg-[#EAF7FF] active:translate-y-0.5 active:border-b-2';
+                        'border border-slate-200 bg-white text-slate-700 shadow-2xs hover:border-blue-300 hover:bg-blue-50/60 active:scale-[0.97] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-600';
                       if (!isRevealed && isChosen) {
                         btnCls =
-                          'border-2 border-b-4 border-[#1899D6] bg-[#1CB0F6] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] hover:-translate-y-0.5 active:translate-y-0.5 active:border-b-2';
+                          'border border-blue-600 bg-blue-600 text-white shadow-xs active:scale-[0.97]';
                       } else if (isRevealed && res) {
                         if (val === res.correctAnswer && isChosen) {
-                          btnCls = 'border-2 border-b-4 border-[#46A302] bg-[#58CC02] text-white';
+                          btnCls = 'border border-emerald-600 bg-emerald-600 text-white';
                         } else if (isChosen && !res.isCorrect) {
-                          btnCls = 'border-2 border-b-4 border-[#EA2B2B] bg-[#FF4B4B] text-white';
+                          btnCls = 'border border-rose-600 bg-rose-600 text-white';
                         } else if (val === res.correctAnswer && !res.isCorrect) {
                           btnCls =
-                            'border-2 border-b-4 border-[#58CC02] bg-[#D7FFB8] text-[#46A302]';
+                            'border border-emerald-400 bg-emerald-50 text-emerald-700 dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300';
                         } else {
-                          btnCls = 'border-2 border-[#E5E5E5] bg-white/70 text-[#AFAFAF]';
+                          btnCls = 'border border-slate-200 bg-slate-50/70 text-slate-400 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-500';
                         }
                       }
 
@@ -312,9 +312,9 @@ export default function Part1View({
                           data-sound="tick"
                           disabled={isRevealed}
                           onClick={() => handleSelect(st.id, val)}
-                          className={`inline-flex h-8 min-w-[60px] items-center justify-center rounded-xl px-2.5 text-xs font-extrabold transition active:duration-75 ${
+                          className={`inline-flex h-9 min-w-[64px] items-center justify-center rounded-xl px-3 text-xs font-semibold transition-all ${
                             examLargeDesktop
-                              ? 'lg:h-auto lg:min-w-[88px] lg:rounded-2xl lg:px-5 lg:py-3 lg:text-base'
+                              ? 'lg:h-auto lg:min-w-[88px] lg:px-5 lg:py-2.5 lg:text-base'
                               : ''
                           } ${isRevealed ? 'cursor-default' : 'cursor-pointer'} ${btnCls}`}
                         >
@@ -326,16 +326,16 @@ export default function Part1View({
                 </div>
 
                 {isRevealed && res && (
-                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                  <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold">
                     {res.isCorrect ? (
-                      <span className="inline-flex items-center gap-1 text-[#46A302]">
+                      <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                         <Check className="h-4 w-4" /> Chính xác
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[#EA2B2B]">
+                      <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400">
                         <X className="h-4 w-4" />
                         {res.userAnswer ? 'Chưa đúng' : 'Chưa chọn'} — Đáp án:{' '}
-                        <strong className="rounded-lg border border-[#89E219] bg-[#D7FFB8] px-1.5 py-0.5 text-[#46A302]">
+                        <strong className="rounded-md border border-emerald-300 bg-emerald-50 px-1.5 py-0.5 text-emerald-700 dark:border-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                           {res.correctAnswer === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                         </strong>
                       </span>
@@ -351,14 +351,14 @@ export default function Part1View({
       {/* Vietnamese Explanation Section */}
       {isRevealed && (
         <section
-          className={`rounded-2xl border-2 border-[#84D8FF] bg-[#F2FAFF] p-3.5 ${
-            examLargeDesktop ? 'lg:rounded-3xl lg:p-5' : ''
+          className={`rounded-2xl border border-blue-200 bg-blue-50/50 p-3.5 dark:border-blue-800/60 dark:bg-slate-900/80 ${
+            examLargeDesktop ? 'lg:p-5' : ''
           }`}
         >
-          <div className="mb-2.5 flex items-center gap-1.5 border-b-2 border-[#DDF4FF] pb-2">
-            <BookOpenCheck className="h-4 w-4 text-[#1899D6]" />
+          <div className="mb-2.5 flex items-center gap-1.5 border-b border-blue-200/70 pb-2 dark:border-slate-700">
+            <BookOpenCheck className="h-4 w-4 text-blue-600 dark:text-blue-400" />
             <h3
-              className={`text-xs font-black text-[#0F4C75] sm:text-sm ${
+              className={`text-xs font-bold text-slate-900 dark:text-slate-100 sm:text-sm ${
                 examLargeDesktop ? 'lg:text-base' : ''
               }`}
             >
@@ -374,30 +374,30 @@ export default function Part1View({
               return (
                 <div
                   key={st.id}
-                  className={`rounded-xl border-2 p-2.5 text-xs sm:text-[13px] ${
+                  className={`rounded-xl border p-2.5 text-xs sm:text-[13px] ${
                     examLargeDesktop ? 'lg:p-3.5 lg:text-sm' : ''
                   } ${
                     res?.isCorrect
-                      ? 'border-[#89E219] bg-[#F1FBE8]'
-                      : 'border-[#FF9E9E] bg-[#FFF5F5]'
+                      ? 'border-emerald-200 bg-emerald-50/80 dark:border-emerald-800/60 dark:bg-emerald-950/30'
+                      : 'border-rose-200 bg-rose-50/80 dark:border-rose-800/60 dark:bg-rose-950/30'
                   }`}
                 >
                   <div className="mb-0.5 flex flex-wrap items-center gap-1.5">
-                    <span className="font-extrabold text-[#3C3C3C]">Ý {st.id}:</span>
+                    <span className="font-bold text-slate-900 dark:text-slate-100">Ý {st.id}:</span>
                     <span
-                      className={`rounded-lg px-2 py-0.5 text-[11px] font-extrabold ${
+                      className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
                         stdAns === 'T'
-                          ? 'bg-[#D7FFB8] text-[#46A302]'
-                          : 'bg-[#FFF0CC] text-[#B86800]'
+                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
+                          : 'bg-amber-100 text-amber-800 dark:bg-amber-950/70 dark:text-amber-300'
                       }`}
                     >
                       {stdAns === 'T' ? tfLabels.TUpper : tfLabels.FUpper}
                     </span>
-                    <span className="font-semibold italic text-[#777777]">
+                    <span className="font-medium italic text-slate-600 dark:text-slate-300">
                       <MathText text={st.text} />
                     </span>
                   </div>
-                  <p className="whitespace-pre-line font-semibold leading-relaxed text-[#4B4B4B]">
+                  <p className="whitespace-pre-line font-medium leading-relaxed text-slate-700 dark:text-slate-200">
                     <MathText text={expVi} />
                   </p>
                 </div>
@@ -420,8 +420,8 @@ export default function Part1View({
   return (
     <div
       id={anchorId || undefined}
-      className={`overflow-visible rounded-2xl border-2 border-[#E5E5E5] bg-white p-3.5 scroll-mt-28 md:scroll-mt-36 sm:p-4 ${
-        examLargeDesktop ? 'lg:rounded-3xl lg:border-b-4 lg:p-6 xl:p-7' : ''
+      className={`overflow-visible rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs scroll-mt-28 md:scroll-mt-36 dark:border-slate-800 dark:bg-slate-900 sm:p-4 ${
+        examLargeDesktop ? 'lg:p-6 xl:p-7' : ''
       }`}
     >
       {innerContent}
