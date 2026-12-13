@@ -456,7 +456,7 @@ export const SUBJECTS = [
     mockDurationSeconds: 60 * 60,
     mockQuestionCount: 25,
     brandTitle: 'V-SAT Sinh học',
-    subtitle: 'Di truyền, Tiến hóa & Sinh thái học',
+    subtitle: 'Sinh học cơ thể, Di truyền, Tiến hóa & Sinh thái học',
     iconName: 'Dna',
     storagePrefix: 'vsat_biology',
     hasDailyTask: false,

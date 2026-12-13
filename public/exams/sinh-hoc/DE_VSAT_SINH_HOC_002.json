@@ -1,0 +1,1010 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sinh-hoc-002",
+  "subjectId": "biology",
+  "subjectSlug": "sinh-hoc",
+  "examNumber": 2,
+  "code": "Đề 002",
+  "title": "Đề thi luyện tập V-SAT Sinh học 002",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "sh1_e002_01",
+        "id": "sinh-hoc-002-p1-q1",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 1,
+        "title": "Cấu trúc DNA, liên kết hydrogen và nhiệt độ nóng chảy",
+        "content": "Khi phân tích thành phần nucleotide và nhiệt độ nóng chảy $T_m$ (nhiệt độ làm tách $50\\%$ mạch kép DNA thành mạch đơn) của 4 phân tử DNA mạch kép có cùng tổng số nucleotide $N = 1200$, người ta thu được bảng số liệu sau.",
+        "tables": [
+          {
+            "title": "Thông số thành phần nucleotide và nhiệt độ nóng chảy (Tm) của 4 phân tử DNA mạch kép",
+            "headers": [
+              "Mẫu DNA",
+              "Tổng số nucleotide",
+              "Tỉ lệ % (G + C)",
+              "Tỉ lệ % (A + T)",
+              "Nhiệt độ nóng chảy Tm (°C)"
+            ],
+            "rows": [
+              [
+                "Phân tử DNA 1",
+                "1200",
+                "28%",
+                "72%",
+                "80"
+              ],
+              [
+                "Phân tử DNA 2",
+                "1200",
+                "40%",
+                "60%",
+                "85"
+              ],
+              [
+                "Phân tử DNA 3",
+                "1200",
+                "56%",
+                "44%",
+                "92"
+              ],
+              [
+                "Phân tử DNA 4",
+                "1200",
+                "68%",
+                "32%",
+                "97"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Các nucleotide kế tiếp nhau trên cùng một mạch DNA liên kết bền vững với nhau bằng liên kết cộng hóa trị (phosphodiester) giữa đường deoxyribose và nhóm phosphate.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Liên kết phosphodiester tạo nên khung đường–phosphate bền vững dọc theo mỗi mạch đơn polynucleotide."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Hai mạch polynucleotide của phân tử DNA xoắn kép song song cùng chiều (đều chạy theo chiều $5' \\to 3'$ từ đầu này sang đầu kia).",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Hai mạch của phân tử DNA mạch kép xếp đối song (ngược chiều nhau): một mạch có chiều $5' \\to 3'$ và mạch bổ sung có chiều $3' \\to 5'$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Phân tử DNA 4 có nhiệt độ nóng chảy cao nhất ($97^\\circ\\text{C}$) vì có tỉ lệ cặp G–C cao nhất ($68\\%$), chứa nhiều liên kết hydrogen nhất.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cặp G–C liên kết bằng 3 liên kết hydrogen (nhiều hơn cặp A–T chỉ có 2 liên kết), nên tỉ lệ G–C càng cao thì DNA càng bền nhiệt và nhiệt độ nóng chảy càng lớn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ở phân tử DNA 2 ($N = 1200$ nucleotide), số nucleotide loại A là $360$ và tổng số liên kết hydrogen là $1440$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Với $G = C = 20\\% \\cdot 1200 = 240$, ta có $A = T = 30\\% \\cdot 1200 = 360$; tổng liên kết hydrogen $H = 2A + 3G = 2 \\times 360 + 3 \\times 240 = 1440$."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_02",
+        "id": "sinh-hoc-002-p1-q2",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 2,
+        "title": "Tháp năng lượng, hiệu suất sinh thái và dòng năng lượng",
+        "content": "Sơ đồ dưới đây biểu diễn tháp năng lượng qua 4 bậc dinh dưỡng của một hệ sinh thái đồng cỏ tự nhiên (đơn vị: kcal/m²·năm).",
+        "image": "/exams/sinh-hoc/assets/energy-pyramid-sh1_e002_02.svg",
+        "imageCaption": "Tháp năng lượng 4 bậc dinh dưỡng và lượng năng lượng thất thoát qua hô hấp, phân giải.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Trong một lưới thức ăn ở đồng cỏ, một loài sinh vật tiêu thụ luôn chỉ có thể đứng ở duy nhất một bậc dinh dưỡng cố định.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Một loài ăn tạp hoặc ăn nhiều loại mồi có thể tham gia nhiều chuỗi thức ăn khác nhau và giữ các bậc dinh dưỡng khác nhau."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Hiệu suất sinh thái từ bậc dinh dưỡng cấp 3 lên bậc cấp 4 đạt $12{,}5\\%$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. $H_{4/3} = \\frac{180}{1440} \\times 100\\% = 12{,}5\\%$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Hiệu suất sinh thái truyền năng lượng từ bậc dinh dưỡng cấp 1 lên bậc cấp 2 là $10\\%$, và từ bậc cấp 2 lên bậc cấp 3 là $12\\%$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. $H_{2/1} = \\frac{12000}{120000} \\times 100\\% = 10\\%$; $H_{3/2} = \\frac{1440}{12000} \\times 100\\% = 12\\%$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Phần lớn năng lượng (khoảng 85–90%) bị thất thoát qua mỗi bậc dinh dưỡng dưới dạng nhiệt hô hấp, chất thải và phần sinh vật không được tiêu thụ hết.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Do thất thoát lớn ở mỗi mắt xích nên tháp năng lượng luôn có dạng đáy rộng đỉnh hẹp chuẩn mực và số bậc dinh dưỡng thường chỉ từ 4 đến 5 bậc."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_03",
+        "id": "sinh-hoc-002-p1-q3",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 3,
+        "title": "Thích nghi thiếu oxygen và các hình thức trao đổi khí ở động vật",
+        "content": "Để tìm hiểu khả năng thích nghi với môi trường thiếu $\\ce{O2}$ (tương tự vùng núi cao), một nhóm nhà khoa học nuôi chuột thí nghiệm trong buồng khí chỉ chứa $10\\%$ $\\ce{O2}$ suốt 6 tuần và so sánh với nhóm đối chứng ($21\\%$ $\\ce{O2}$).",
+        "tables": [
+          {
+            "title": "Chỉ số sinh lí của chuột nhắt sau 6 tuần sống ở buồng thiếu oxygen (10% O₂)",
+            "headers": [
+              "Chỉ tiêu theo dõi",
+              "Nhóm đối chứng (21% O₂)",
+              "Nhóm thiếu O₂ 6 tuần (10% O₂)"
+            ],
+            "rows": [
+              [
+                "Tỉ lệ hồng cầu / thể tích máu — Hematocrit (%)",
+                "45",
+                "61"
+              ],
+              [
+                "Khối lượng cơ tâm thất phải (mg)",
+                "34",
+                "52"
+              ],
+              [
+                "Thời gian duy trì co cơ hoành đến mỏi (phút)",
+                "18",
+                "29"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Cá xương trao đổi khí hiệu quả cao nhờ dòng máu trong mao mạch mang chảy cùng chiều (song song) với dòng nước đi qua khe mang.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Cá xương sử dụng cơ chế trao đổi khí ngược chiều (dòng máu chảy ngược chiều dòng nước), giúp duy trì chênh lệch phân áp O₂ suốt chiều dài phiến mang và thu hồi tới ~80% O₂ hòa tan."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Sau 6 tuần sống trong môi trường thiếu $\\ce{O2}$, chuột tăng tỉ lệ hồng cầu từ 45% lên 61% nhằm nâng cao khả năng gắn và vận chuyển $\\ce{O2}$ của máu.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Thiếu $\\ce{O2}$ kích thích thận tăng tiết erythropoietin (EPO), thúc đẩy tủy xương sinh nhiều hồng cầu giúp bù đắp áp suất riêng phần $\\ce{O2}$ thấp."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khối lượng cơ tâm thất phải tăng từ 34 mg lên 52 mg phản ánh tình trạng co mạch phổi khi thiếu $\\ce{O2}$ làm tăng áp lực động mạch phổi, buộc tâm thất phải hoạt động mạnh hơn.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Trong tình trạng thiếu oxygen mạn tính, mạch máu phổi co lại gây tăng huyết áp phổi, khiến cơ tâm thất phải phì đại thích nghi."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Độ bền cơ hoành tăng từ 18 phút lên 29 phút giúp chuột duy trì tăng thông khí phổi liên tục trong thời gian dài mà ít bị mỏi cơ hô hấp.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cơ hoành thích nghi bằng cách tăng mật độ mao mạch, myoglobin và ti thể giúp cải thiện sức bền thông khí."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_04",
+        "id": "sinh-hoc-002-p1-q4",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 4,
+        "title": "Bốn giai đoạn hô hấp hiếu khí và hô hấp kị khí ở thực vật",
+        "content": "Hô hấp tế bào ở thực vật là quá trình phân giải các hợp chất hữu cơ thành các chất đơn giản, đồng thời giải phóng năng lượng dưới dạng ATP và nhiệt phục vụ cho mọi hoạt động sống của cơ thể.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Trong bảo quản nông sản (hạt giống khô), tăng độ ẩm hạt lên cao và tăng nhiệt độ kho giúp kìm hãm cường độ hô hấp, kéo dài thời gian bảo quản.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Độ ẩm và nhiệt độ cao kích thích hô hấp mạnh làm tiêu hao chất khô và nảy mầm sớm; bảo quản hạt giống cần phơi khô, hạ nhiệt độ và giảm O₂."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Giai đoạn oxi hóa pyruvate và chu trình Krebs trực tiếp giải phóng H₂O nhưng hoàn toàn không tạo ra khí CO₂.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Khí CO₂ được giải phóng ở giai đoạn oxi hóa pyruvate (2 CO₂/glucose) và chu trình Krebs (4 CO₂/glucose); H₂O tạo ra ở cuối chuỗi truyền electron."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi rễ cây bị ngập úng thiếu O₂, tế bào rễ chuyển sang lên men tạo ethanol hoặc lactate với hiệu suất năng lượng khoảng 2 ATP trên mỗi phân tử glucose.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Lên men chỉ thu được 2 ATP từ đường phân, không đủ duy trì hấp thụ khoáng chủ động và dễ gây ngộ độc cho rễ."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Giai đoạn đường phân diễn ra tại chất nền ti thể và đòi hỏi phải có mặt phân tử O₂ mới phân giải được glucose thành pyruvate.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Đường phân xảy ra ở tế bào chất và không cần O₂ (là giai đoạn chung của cả hô hấp hiếu khí và lên men)."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_05",
+        "id": "sinh-hoc-002-p1-q5",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 5,
+        "title": "Bằng chứng tiến hóa và cây phát sinh loài phân tử",
+        "content": "Để dựng cây phát sinh loài và xác định mức độ thân thuộc giữa 4 loài động vật có vú (A, B, C, D), các nhà sinh học phân tử giải trình tự gene X (gồm các đoạn Exon và Intron) rồi tính tỉ lệ tương đồng như bảng dưới đây.",
+        "tables": [
+          {
+            "title": "Phần trăm tương đồng trình tự nucleotide vùng Intron và Exon của gene X ở 4 loài thú (so với loài A)",
+            "headers": [
+              "Cặp loài so sánh",
+              "% tương đồng vùng Exon",
+              "% tương đồng vùng Intron"
+            ],
+            "rows": [
+              [
+                "Loài A và Loài B",
+                "99%",
+                "97,2%"
+              ],
+              [
+                "Loài A và Loài C",
+                "94,5%",
+                "91,4%"
+              ],
+              [
+                "Loài A và Loài D",
+                "89,7%",
+                "84,5%"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Hóa thạch là bằng chứng tiến hóa trực tiếp giúp xác định tuổi địa chất của các loài đã tuyệt chủng và lần theo lịch sử phát sinh sự sống.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Hóa thạch cung cấp dấu tích trực tiếp của sinh vật cổ đại qua các tầng địa chất, cho thấy chiều hướng tiến hóa từ đơn giản đến phức tạp."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Cánh côn trùng và cánh chim là cơ quan tương đồng vì chúng có cấu tạo giải phẫu hoàn toàn giống nhau do thừa hưởng từ cùng tổ tiên gần nhất.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Cánh côn trùng và cánh chim là cơ quan tương tự (khác nguồn gốc nhưng thực hiện chức năng bay giống nhau do tiến hóa hội tụ)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tất cả các loài sinh vật đều sử dụng chung một bảng mã di truyền (trừ một vài ngoại lệ rất nhỏ) và cấu tạo từ DNA, 20 loại amino acid — đây là bằng chứng giải phẫu so sánh.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Tính thống nhất về mã di truyền, DNA và protein là bằng chứng sinh học phân tử chứng minh nguồn gốc chung của sinh giới."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ruột thừa ở người, xương cùng và răng khôn là các ví dụ về cơ quan thoái hóa, phản ánh dấu vết cấu trúc từng phát triển ở tổ tiên xa xưa.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cơ quan thoái hóa là một dạng đặc biệt của cơ quan tương đồng, tiêu giảm do không còn hoặc giảm sút chức năng ở điều kiện sống hiện tại."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_06",
+        "id": "sinh-hoc-002-p1-q6",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 6,
+        "title": "Biến đổi hàm lượng DNA qua chu kì tế bào và trạng thái nhiễm sắc thể",
+        "content": "Đồ thị dưới đây mô tả sự thay đổi hàm lượng DNA tương đối trong nhân một tế bào soma của loài có bộ NST $2n = 16$ qua các pha $G_1$, $S$, $G_2$ và $M$ trong chu kì tế bào kéo dài $18$ giờ.",
+        "image": "/exams/sinh-hoc/assets/cell-cycle-dna-sh1_e002_06.svg",
+        "imageCaption": "Hàm lượng DNA tương đối qua các pha của chu kì tế bào (18 giờ).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Hàm lượng DNA trong nhân giảm từ $4C$ về $2C$ ngay tại pha $G_2$ trước khi tế bào bước vào kì đầu nguyên phân.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Suốt pha $G_2$ và các kì đầu, giữa, sau của nguyên phân, hàm lượng DNA của tế bào vẫn là $4C$; chỉ đến kì cuối khi tế bào phân chia thành 2 nhân con mới giảm về $2C$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Ở kì sau giảm phân I của cùng loài ($2n = 16$), các NST kép tương đồng phân li về hai cực nên mỗi tế bào vẫn có $16$ NST kép và $32$ chromatid.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Kì sau giảm phân I chỉ tách cặp NST kép tương đồng chứ chưa tách tâm động, nên vẫn còn $16$ NST kép ($32$ chromatid)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Ở pha $G_1$, tế bào soma có bộ nhiễm sắc thể $16$ NST đơn ($2n$) tương ứng hàm lượng DNA nhân là $2C$; sang pha $S$, DNA tái bản làm hàm lượng tăng từ $2C$ lên $4C$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Pha $S$ thực hiện nhân đôi DNA và tạo NST kép gồm 2 chromatid chị em, đưa hàm lượng DNA nhân từ $2C$ lên $4C$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nếu bổ sung chất ức chế tổng hợp nucleotide vào môi trường nuôi cấy, tế bào sẽ bị chặn không hoàn tất được pha $S$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Pha $S$ cần nguồn nucleotide để tổng hợp mạch DNA mới; thiếu nucleotide làm dừng quá trình tái bản DNA."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_07",
+        "id": "sinh-hoc-002-p1-q7",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 7,
+        "title": "Chuyển hóa nitrogen trong đất và đồng hóa nitrogen ở thực vật",
+        "content": "Trong nông nghiệp bền vững, việc cày xới đất tơi xốp (pH khoảng 6,8) kết hợp luân canh cây họ Đậu giúp tối ưu hóa chu trình chuyển hóa nitrogen trong đất và nâng cao hiệu quả sử dụng phân đạm của cây trồng.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Quá trình nitrate hóa do vi khuẩn *Nitrosomonas* và *Nitrobacter* thực hiện chuyển hóa $\\ce{NH4+ -> NO2- -> NO3-}$ trong điều kiện đất kị khí hoàn toàn không có $\\ce{O2}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Nitrate hóa là quá trình oxi hóa hiếu khí, đòi hỏi đất giàu $\\ce{O2}$ và độ pH trung tính (khoảng 6,8)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Vi khuẩn cố định nitrogen sống cộng sinh trong nốt sần cây họ Đậu (*Rhizobium*) sử dụng enzyme nitrogenase để chuyển hóa $\\ce{NO3-}$ thành khí $\\ce{N2}$ bay hơi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Vi khuẩn cố định nitrogen sử dụng enzyme nitrogenase chuyển $\\ce{N2}$ khí quyển thành $\\ce{NH3}$ ($\\ce{NH4+}$); quá trình biến $\\ce{NO3-}$ thành $\\ce{N2}$ là phản nitrate hóa."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Thực vật chủ yếu hấp thụ nitrogen khoáng từ đất dưới hai dạng ion hòa tan là ammonium ($\\ce{NH4+}$) và nitrate ($\\ce{NO3-}$).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cây trồng không hấp thụ trực tiếp được phân tử $\\ce{N2}$ tự do hay nitrogen hữu cơ mà hấp thụ chủ yếu dạng $\\ce{NH4+}$ và $\\ce{NO3-}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Quá trình đồng hóa $\\ce{NH4+}$ thành amino acid trong tế bào thực vật xảy ra thông qua các phản ứng amin hóa keto acid và chuyển vị amin, tránh gây độc cho tế bào.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Tích lũy nhiều $\\ce{NH4+}$ tự do gây độc nên cây nhanh chóng kết hợp $\\ce{NH4+}$ với keto acid tạo glutamine, glutamate và các amino acid khác."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_08",
+        "id": "sinh-hoc-002-p1-q8",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 8,
+        "title": "Phân tích bản điện di gel mRNA và protein của các chủng đột biến",
+        "content": "Để xác định bản chất đột biến ở ba chủng vi khuẩn độc lập ($M_1, M_2, M_3$) so với chủng đối chứng (ĐC), nhà nghiên cứu tiến hành điện di Northern blot (mRNA) và Western blot (protein) như hình minh họa.",
+        "image": "/exams/sinh-hoc/assets/gel-electrophoresis-sh1_e002_08.svg",
+        "imageCaption": "Bản điện di mRNA và protein của chủng đối chứng (ĐC) và 3 chủng đột biến.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Chủng $M_3$ vẫn phiên mã tạo mRNA $1{,}5\\text{ kb}$ nhưng không phát hiện được băng protein nào, có thể do đột biến làm mất bộ ba mở đầu AUG hoặc hỏng trình tự bám ribosome.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Quá trình phiên mã không bị chặn nhưng quá trình dịch mã không thể khởi đầu nên không tổng hợp được polypeptide."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Chủng $M_2$ có băng mRNA ngắn hơn hẳn ($1\\text{ kb}$ so với $1{,}5\\text{ kb}$), nhiều khả năng do đột biến mất một đoạn DNA lớn trong vùng mã hóa của gene.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Mất đoạn trong vùng phiên mã làm chiều dài phân tử mRNA giảm từ $1{,}5\\text{ kb}$ xuống $1\\text{ kb}$, kéo theo protein rút ngắn."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trong điện di trên gel, các phân tử mRNA và protein có kích thước lớn di chuyển nhanh hơn nên nằm gần cực dương $(+)$ hơn so với phân tử nhỏ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Mạng lưới lỗ gel cản trở mạnh các phân tử lớn nên phân tử càng nhỏ di chuyển càng nhanh và đi xa nhất về phía cực dương $(+)$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nếu xảy ra đột biến đồng nghĩa (thay thế 1 cặp nucleotide làm codon cũ đổi sang codon mới nhưng vẫn mã hóa cùng amino acid), kích thước mRNA và protein đều giữ nguyên như chủng ĐC.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đột biến đồng nghĩa không làm thay đổi chiều dài mRNA lẫn trình tự và khối lượng phân tử protein."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e002_09",
+        "id": "sinh-hoc-002-p1-q9",
+        "examId": "sinh-hoc-002",
+        "kind": "problem",
+        "number": 9,
+        "title": "Biến đổi cấu trúc di truyền quần thể tự thụ phấn",
+        "content": "Một quần thể thực vật tự thụ phấn bắt buộc có cấu trúc di truyền ở thế hệ xuất phát $P$ là $0{,}2\\,AA + 0{,}8\\,Aa + 0\\,aa = 1$. Biểu đồ bên dưới theo dõi sự biến đổi tần số các kiểu gene qua các thế hệ $P, F_1, F_2, F_3$.",
+        "image": "/exams/sinh-hoc/assets/population-genetics-line-sh1_e002_09.svg",
+        "imageCaption": "Biến đổi tần số kiểu gene AA, Aa, aa qua các thế hệ tự thụ phấn P → F₃.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu ở thế hệ $F_3$, toàn bộ các cây có kiểu gene $aa$ bị chết ở giai đoạn hạt nảy mầm, thì tần số allele $a$ trong số cây trưởng thành còn lại là $\\frac{1}{13}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Số cây sống sót gồm $0{,}55\\,AA + 0{,}1\\,Aa$ (tổng $0{,}65$), nên $q(a) = \\frac{0{,}05}{0{,}65} = \\frac{1}{13}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Ở thế hệ xuất phát $P$, tần số allele $A$ bằng $0{,}6$ và tần số allele $a$ bằng $0{,}4$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. $p(A) = 0{,}2 + \\frac{0{,}8}{2} = 0{,}6$; $q(a) = 1 - 0{,}6 = 0{,}4$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tại thế hệ $F_3$, hiệu số giữa tần số kiểu gene đồng hợp trội $AA$ và đồng hợp lặn $aa$ bằng $0{,}2$, không bằng $p(A) - q(a)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Ở mọi thế hệ tự thụ phấn, ta luôn có $AA - aa = p(A) - q(a) = 0{,}6 - 0{,}4 = 0{,}2$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nếu quần thể chuyển sang ngẫu phối ở thế hệ $F_3$ (không chịu tác động của các nhân tố tiến hóa khác), cấu trúc di truyền ở thế hệ tiếp theo sẽ đạt cân bằng Hardy–Weinberg là $0{,}36\\,AA : 0{,}48\\,Aa : 0{,}16\\,aa$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Tự thụ phấn không làm thay đổi tần số allele ($p = 0{,}6, q = 0{,}4$), nên chỉ cần 1 thế hệ ngẫu phối sẽ đạt cân bằng $p^2\\,AA : 2pq\\,Aa : q^2\\,aa$."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "sh2_e002_01",
+        "id": "sinh-hoc-002-p2-c1",
+        "examId": "sinh-hoc-002",
+        "title": "Vai trò đệm đường huyết và giải độc ethanol của hệ mạch máu gan",
+        "instruction": "Đọc thông tin và bảng số liệu dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Máu từ mao mạch ruột non mang chất dinh dưỡng và chất hấp thụ theo tĩnh mạch cửa gan đi vào xoang gan, trước khi theo tĩnh mạch gan đổ vào tĩnh mạch chủ dưới về tim."
+        ],
+        "tables": [
+          {
+            "title": "Nồng độ một số chất trong hai mạch máu đi vào và đi ra khỏi gan",
+            "headers": [
+              "Thời điểm đo",
+              "Tĩnh mạch cửa gan: Glucose (mmol/L)",
+              "Tĩnh mạch gan: Glucose (mmol/L)",
+              "Tĩnh mạch cửa gan: Ethanol (mg/100 mL)",
+              "Tĩnh mạch gan: Ethanol (mg/100 mL)"
+            ],
+            "rows": [
+              [
+                "Sau bữa ăn giàu tinh bột + rượu 45 phút",
+                "9,6",
+                "5,4",
+                "65",
+                "22"
+              ],
+              [
+                "Sau khi nhịn đói 12 giờ (không uống rượu)",
+                "4,1",
+                "4,9",
+                "0",
+                "0"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-002-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Sự thay đổi tương quan nồng độ glucose giữa tĩnh mạch cửa gan và tĩnh mạch gan sau bữa ăn so với lúc nhịn đói là gì?",
+            "options": {
+              "A": "Sau bữa ăn, glucose ở tĩnh mạch cửa gan cao hơn tĩnh mạch gan; khi nhịn đói 12 giờ, glucose ở tĩnh mạch gan lại cao hơn tĩnh mạch cửa gan.",
+              "B": "Khi nhịn đói 12 giờ, gan hấp thụ toàn bộ glucose làm tĩnh mạch gan bằng 0 mmol/L.",
+              "C": "Sau bữa ăn, nồng độ ethanol ở tĩnh mạch gan cao gấp 3 lần tĩnh mạch cửa gan.",
+              "D": "Ở cả hai thời điểm, tĩnh mạch cửa gan luôn có glucose cao gấp đôi tĩnh mạch gan."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Sau ăn, gan thu nhận bớt glucose từ tĩnh mạch cửa gan để tổng hợp glycogen; lúc đói, gan phân giải glycogen phóng thích glucose vào tĩnh mạch gan."
+          },
+          {
+            "id": "sinh-hoc-002-p2-q11",
+            "number": 11,
+            "type": "inference",
+            "question": "Vì sao nồng độ ethanol giảm mạnh khi máu đi qua gan từ tĩnh mạch cửa gan ra tĩnh mạch gan?",
+            "options": {
+              "A": "Gan thải trực tiếp toàn bộ ethanol nguyên chất qua ống mật xuống ruột non.",
+              "B": "Động mạch gan bơm oxy hóa lỏng ethanol thành kim loại nặng tích tụ ở mật.",
+              "C": "Tế bào gan chứa hệ enzyme alcohol dehydrogenase (ADH) và ALDH oxi hóa ethanol thành acetaldehyde rồi thành acetate ít độc trước khi đưa vào tuần hoàn chung.",
+              "D": "Ethanol kết hợp với glucose tạo thành glycogen dự trữ không thể hòa tan trong gan."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Gan là cơ quan chủ lực chuyển hóa và giải độc rượu bia (ethanol) nhờ hệ enzyme ADH/ALDH."
+          },
+          {
+            "id": "sinh-hoc-002-p2-q12",
+            "number": 12,
+            "type": "application",
+            "question": "Tại thời điểm 45 phút sau ăn uống, khi đi một lượt qua gan (từ tĩnh mạch cửa gan sang tĩnh mạch gan), nồng độ ethanol đã được gan chuyển hóa giảm đi bao nhiêu phần trăm?",
+            "options": {
+              "A": "$78{,}5\\%$.",
+              "B": "$66{,}2\\%$.",
+              "C": "$43\\%$.",
+              "D": "$33{,}8\\%$."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Tỉ lệ giảm qua một lượt gan $= \\frac{65 - 22}{65} \\times 100\\% \\approx 66{,}2\\%$."
+          }
+        ]
+      },
+      {
+        "code": "sh2_e002_02",
+        "id": "sinh-hoc-002-p2-c2",
+        "examId": "sinh-hoc-002",
+        "title": "Lập bản đồ di truyền 3 gene trên NST của ruồi giấm Drosophila",
+        "instruction": "Đọc thông tin và bảng tần số hoán vị dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Thomas Morgan và học trò Alfred Sturtevant nhận thấy tần số hoán vị giữa hai gene tỉ lệ thuận với khoảng cách vật lí giữa chúng trên nhiễm sắc thể, với quy ước $1\\%\\text{ hoán vị} = 1\\text{ cM}$ (centimorgan)."
+        ],
+        "tables": [
+          {
+            "title": "Tần số hoán vị gene (cM) đo được từ các phép lai phân tích ở ruồi giấm cái dị hợp",
+            "headers": [
+              "Cặp gene khảo sát trên NST số 2",
+              "Tần số hoán vị đo được (%)"
+            ],
+            "rows": [
+              [
+                "Gene A (màu thân) và Gene B (kích thước cánh)",
+                "12%"
+              ],
+              [
+                "Gene B (kích thước cánh) và Gene C (mắt)",
+                "8%"
+              ],
+              [
+                "Gene A (màu thân) và Gene C (mắt)",
+                "20%"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-002-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Trình tự sắp xếp đúng của 3 gene $A, B, C$ dọc theo nhiễm sắc thể số 2 của ruồi giấm là gì?",
+            "options": {
+              "A": "Gene $A$ nằm giữa hai gene $B$ và $C$ ($B - A - C$).",
+              "B": "Ba gene nằm trên ba nhiễm sắc thể khác nhau phân li độc lập.",
+              "C": "Gene $C$ nằm giữa hai gene $A$ và $B$ ($A - C - B$).",
+              "D": "Gene $B$ nằm giữa hai gene $A$ và $C$ (trình tự $A - B - C$ hoặc $C - B - A$)."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Vì $f_{AC} = 20\\% = f_{AB} + f_{BC} = 12\\% + 8\\%$ nên $B$ nằm ở giữa $A$ và $C$."
+          },
+          {
+            "id": "sinh-hoc-002-p2-q14",
+            "number": 14,
+            "type": "inference",
+            "question": "Tại sao trong phép lai phân tích ở ruồi giấm, người ta phải dùng **ruồi cái dị hợp** lai với ruồi đực đồng hợp lặn chứ không dùng ruồi đực dị hợp để đo tần số hoán vị?",
+            "options": {
+              "A": "Vì ruồi cái có tần số hoán vị luôn bằng 100% ở mọi cặp gene.",
+              "B": "Vì gene quy định màu thân chỉ nằm trên NST Y của ruồi đực.",
+              "C": "Vì ruồi đực không có bộ nhiễm sắc thể lưỡng bội mà chỉ có bộ đơn bội $n$.",
+              "D": "Vì ở ruồi giấm (*Drosophila*), quá trình giảm phân của ruồi đực không xảy ra trao đổi chéo (liên kết gene hoàn toàn), chỉ có ruồi cái mới xảy ra hoán vị gene."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Ở ruồi giấm đực, không có hiện tượng tiếp hợp trao đổi chéo trong giảm phân nên con đực dị hợp chỉ cho 2 loại giao tử liên kết."
+          },
+          {
+            "id": "sinh-hoc-002-p2-q15",
+            "number": 15,
+            "type": "application",
+            "question": "Nếu cho ruồi cái dị hợp tử đều ($\\frac{AB}{ab}$) lai phân tích với ruồi đực $\\frac{ab}{ab}$ thu được $1000$ con lai $F_a$, số cá thể có kiểu hình tái tổ hợp ($\\frac{Ab}{ab}$ và $\\frac{aB}{ab}$) dự kiến là bao nhiêu con?",
+            "options": {
+              "A": "$200$ con.",
+              "B": "$120$ con.",
+              "C": "$880$ con.",
+              "D": "$60$ con."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Tổng tỉ lệ cá thể tái tổ hợp bằng đúng tần số hoán vị $f_{AB} = 12\\% \\Rightarrow 1000 \\times 12\\% = 120$ con."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "sh3_e002_01",
+        "id": "sinh-hoc-002-p3-q16",
+        "examId": "sinh-hoc-002",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi hormone ở cột trái với nguồn gốc và tác dụng sinh lí chính xác ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Hormone sinh trưởng (GH)",
+            "correctAnswer": "F",
+            "explanationVi": "Thiếu GH ở trẻ gây bệnh lùn tuyến yên; dư thừa GH trước tuổi trưởng thành gây bệnh khổng lồ."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Thyroxine (T₄)",
+            "correctAnswer": "B",
+            "explanationVi": "Thiếu thyroxine ở trẻ em gây chậm lớn, trí tuệ kém phát triển; thiếu iodine gây bướu cổ."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Progesterone (từ thể vàng)",
+            "correctAnswer": "C",
+            "explanationVi": "Nồng độ progesterone tăng cao ở nửa sau chu kì kinh nguyệt và trong thai kì."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Testosterone",
+            "correctAnswer": "A",
+            "explanationVi": "Testosterone thúc đẩy phát triển cơ bắp, vỡ giọng và duy trì hoạt động ống sinh tinh."
+          }
+        ],
+        "options": {
+          "A": "Tiết ra từ tế bào kẽ tinh hoàn, kích thích sinh tinh trùng và phát triển đặc điểm sinh dục phụ thứ cấp ở nam.",
+          "B": "Tiết ra từ tuyến giáp (cần iodine), làm tăng tốc độ chuyển hóa cơ bản và sinh nhiệt của tế bào.",
+          "C": "Làm dày và duy trì niêm mạc tử cung giàu mạch máu để chuẩn bị cho phôi làm tổ.",
+          "D": "Ức chế hoàn toàn sự tái hấp thu nước ở ống thận khiến nước tiểu tăng gấp 10 lần.",
+          "E": "Tiết ra từ tụy ngoại tiết để thủy phân trực tiếp tinh bột thành maltose ở miệng.",
+          "F": "Tiết ra từ thùy trước tuyến yên, kích thích phân chia tế bào, tổng hợp protein và kéo dài xương."
+        },
+        "distractors": "D (trái với cơ chế tiết ADH chống bài niệu ở vùng dưới đồi) và E (đây là enzyme amylase, không phải hormone nội tiết) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e002_02",
+        "id": "sinh-hoc-002-p3-q17",
+        "examId": "sinh-hoc-002",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi thành phần liên quan đến Operon lac ở cột trái với vai trò tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Vùng khởi động P (Promoter)",
+            "correctAnswer": "D",
+            "explanationVi": "Nếu vùng P bị đột biến mất chức năng, RNA polymerase không bám được nên toàn bộ Operon lac không phiên mã."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Vùng vận hành O (Operator)",
+            "correctAnswer": "C",
+            "explanationVi": "Khi protein ức chế bám vào O, đường trượt của RNA polymerase bị chặn lại."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Cụm gene cấu trúc lacZ, lacY, lacA",
+            "correctAnswer": "B",
+            "explanationVi": "Cả 3 gene này được phiên mã chung thành một phân tử mRNA dưới sự điều khiển của cùng một promoter P."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Gene điều hòa lacI",
+            "correctAnswer": "E",
+            "explanationVi": "Gene lacI biểu hiện thường xuyên để duy trì lượng protein ức chế kiểm soát Operon lac."
+          }
+        ],
+        "options": {
+          "A": "Đoạn Intron không mã hóa bị cắt bỏ khỏi mRNA trưởng thành của vi khuẩn E. coli.",
+          "B": "Mã hóa các enzyme tham gia vận chuyển và phân giải đường lactose trong tế bào vi khuẩn.",
+          "C": "Vị trí liên kết của protein ức chế để đóng hoặc mở quá trình phiên mã nhóm gene cấu trúc.",
+          "D": "Vị trí đặc hiệu để enzyme RNA polymerase nhận biết, bám vào và khởi đầu phiên mã.",
+          "E": "Nằm ngoài Operon lac, mã hóa protein ức chế có khả năng liên kết với vùng O hoặc allolactose.",
+          "F": "Vùng tâm động giúp phân chia đồng đều các nhiễm sắc thể về hai cực tế bào."
+        },
+        "distractors": "A (Operon lac ở vi khuẩn E. coli không chứa đoạn Intron như gene nhân thực) và F (tâm động thuộc cấu trúc nhiễm sắc thể nhân thực khi phân bào) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e002_03",
+        "id": "sinh-hoc-002-p3-q18",
+        "examId": "sinh-hoc-002",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Dựa vào bảng quan sát hành vi, ghép mỗi hình thức học tập ở cột trái với đối tượng và cơ chế tương ứng ở cột phải.",
+        "tables": [
+          {
+            "title": "Quan sát hành vi của 4 loài động vật trong phòng thí nghiệm và tự nhiên",
+            "headers": [
+              "Đối tượng",
+              "Bối cảnh quan sát hành vi"
+            ],
+            "rows": [
+              [
+                "Đối tượng 1 (Vịt con)",
+                "Sau khi nở, vịt con bám sát và đi theo quả bóng lăn đầu tiên nó nhìn thấy"
+              ],
+              [
+                "Đối tượng 2 (Ốc sên)",
+                "Khi chạm tay nhẹ lên vỏ nhiều lần không gây hại, ốc sên không còn rụt đầu vào vỏ nữa"
+              ],
+              [
+                "Đối tượng 3 (Chuột)",
+                "Chuột tình cờ nhấn cần gạt được thưởng thức ăn, sau đó chủ động nhấn cần gạt liên tục khi đói"
+              ],
+              [
+                "Đối tượng 4 (Ong mật)",
+                "Ong ghi nhớ vị trí các hòn đá, gốc cây quanh tổ để bay thẳng về tổ sau khi kiếm mật"
+              ]
+            ]
+          }
+        ],
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Học tập in vết (imprinting)",
+            "correctAnswer": "B",
+            "explanationVi": "In vết giúp con non nhận biết và đi theo mẹ để được che chở và học kĩ năng sinh tồn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Quen nhờn (habituation)",
+            "correctAnswer": "D",
+            "explanationVi": "Quen nhờn giúp động vật tiết kiệm năng lượng khi không phản ứng thừa với kích thích vô hại."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Điều kiện hóa hành động",
+            "correctAnswer": "C",
+            "explanationVi": "Hành vi nhấn cần gạt được củng cố tích cực nhờ phần thưởng thức ăn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Học nhận biết không gian",
+            "correctAnswer": "A",
+            "explanationVi": "Ong sử dụng các mốc địa hình xung quanh tổ để định hướng đường bay chính xác."
+          }
+        ],
+        "options": {
+          "A": "Đối tượng 4 (Ong mật): lập bản đồ nhận thức dựa vào các mốc định hướng trong môi trường.",
+          "B": "Đối tượng 1 (Vịt con): hình thành sự gắn kết bền vững trong giai đoạn nhạy cảm đầu đời.",
+          "C": "Đối tượng 3 (Chuột): liên kết một hành vi tự phát (thử và sai) với phần thưởng hoặc hình phạt.",
+          "D": "Đối tượng 2 (Ốc sên): bỏ qua kích thích lặp lại nhiều lần mà không kèm phần thưởng hay nguy hiểm.",
+          "E": "Học xã hội: quan sát và bắt chước kĩ thuật đập vỏ hạt của cá thể đầu đàn.",
+          "F": "Điều kiện hóa đáp ứng (kiểu Pavlov): liên kết phản xạ tự nhiên với tín hiệu chuông báo."
+        },
+        "distractors": "E (không có mô tả học tập bắt chước đồng loại trong bảng) và F (không tương ứng với các tình huống mô tả trong bảng) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e002_04",
+        "id": "sinh-hoc-002-p3-q19",
+        "examId": "sinh-hoc-002",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi tỉ lệ phân li kiểu hình đời con từ phép lai hai cặp gene dị hợp ở cột trái với quy luật di truyền tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 9 : 3 : 3 : 1",
+            "correctAnswer": "B",
+            "explanationVi": "9 A-B- : 3 A-bb : 3 aaB- : 1 aabb là tỉ lệ đặc trưng của quy luật phân li độc lập Mendel."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 9 : 7",
+            "correctAnswer": "F",
+            "explanationVi": "Cần cả A và B cùng có mặt (9/16 A-B-) mới tạo sắc tố; thiếu A hoặc B hoặc cả hai đều cho màu trắng (7/16)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 12 : 3 : 1",
+            "correctAnswer": "C",
+            "explanationVi": "12/16 A--- có cùng một kiểu hình do allele A át chế; 3/16 aaB- và 1/16 aabb."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 1 : 4 : 6 : 4 : 1",
+            "correctAnswer": "D",
+            "explanationVi": "Số allele trội trong kiểu gene (4, 3, 2, 1, 0 allele trội) phân bố theo hệ số nhị thức 1 : 4 : 6 : 4 : 1."
+          }
+        ],
+        "options": {
+          "A": "Di truyền ngoài nhân qua DNA ti thể của mẹ, cho 100% con giống mẹ.",
+          "B": "Hai cặp gene phân li độc lập, mỗi cặp quy định một tính trạng và trội hoàn toàn.",
+          "C": "Tương tác át chế trội, trong đó allele trội của locus này át chế sự biểu hiện của locus kia.",
+          "D": "Tương tác cộng gộp hai cặp gene quy định tính trạng số lượng (chiều cao, khối lượng).",
+          "E": "Liên kết gene hoàn toàn trên cùng 1 NST ở cả hai giới cho tỉ lệ 1 : 1 : 1 : 1 khi tự thụ phấn.",
+          "F": "Tương tác bổ sung hai cặp gene phân li độc lập cùng quy định một tính trạng màu hoa."
+        },
+        "distractors": "A (không tạo ra các tỉ lệ phân li 9:7 hay 12:3:1 ở F₁) và E (liên kết hoàn toàn hai dị hợp tự thụ phấn chỉ cho 3:1 (cis) hoặc 1:2:1 (trans)) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e002_05",
+        "id": "sinh-hoc-002-p3-q20",
+        "examId": "sinh-hoc-002",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi loại enzyme sinh học phân tử ở cột trái với chức năng chính xác ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Enzyme DNA polymerase",
+            "correctAnswer": "F",
+            "explanationVi": "DNA polymerase lắp ghép deoxyribonucleotide vào đầu 3'-OH của đoạn mồi hoặc mạch đang kéo dài."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Enzyme RNA polymerase",
+            "correctAnswer": "B",
+            "explanationVi": "RNA polymerase tự khởi đầu phiên mã trên mạch khuôn 3' → 5' mà không cần đoạn mồi RNA."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Enzyme DNA ligase",
+            "correctAnswer": "E",
+            "explanationVi": "Ligase hàn gắn các điểm đứt gãy trên khung đường–phosphate trong tái bản và tạo DNA tái tổ hợp."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Enzyme phiên mã ngược (Reverse transcriptase)",
+            "correctAnswer": "D",
+            "explanationVi": "Enzyme này phổ biến ở retrovirus và được dùng trong phòng thí nghiệm để tạo thư viện cDNA không chứa intron."
+          }
+        ],
+        "options": {
+          "A": "Thủy phân trực tiếp chuỗi polypeptide thành các amino acid tự do trong ribosome.",
+          "B": "Bám vào vùng promoter, tháo xoắn cục bộ DNA và tổng hợp mạch mRNA theo chiều 5' → 3'.",
+          "C": "Cắt đứt ngẫu nhiên màng sinh chất vi khuẩn bằng cách phân giải phospholipid.",
+          "D": "Tổng hợp mạch cDNA từ khuôn mẫu phân tử mRNA trưởng thành.",
+          "E": "Nối các đoạn Okazaki hoặc nối đoạn gene ngoại lai vào plasmid bằng liên kết phosphodiester.",
+          "F": "Tổng hợp mạch DNA mới theo chiều 5' → 3' dựa trên mạch khuôn và có chức năng sửa sai đọc ngược."
+        },
+        "distractors": "A (ribosome tổng hợp liên kết peptide chứ không thủy phân protein) và C (đây là chức năng của enzyme lipase/phospholipase, không thuộc cơ chế di truyền phân tử) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "sh4_e002_01",
+        "id": "sinh-hoc-002-p4",
+        "examId": "sinh-hoc-002",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài; với câu sắp xếp hoặc chọn ý đúng thì viết liền các chữ số theo thứ tự, không khoảng trắng).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Ở một loài thực vật lưỡng bội, xét hai gene nằm trên hai cặp nhiễm sắc thể thường khác nhau: gene thứ nhất có $5$ allele và gene thứ hai có $3$ allele. Theo lí thuyết, trong quần thể có thể hình thành tối đa bao nhiêu loại kiểu gene khác nhau về hai gene nói trên?",
+            "correctAnswer": "90",
+            "unit": "kiểu gene",
+            "explanationVi": "Số kiểu gene tối đa của gene 1 $= \\frac{5(5+1)}{2} = 15$; của gene 2 $= \\frac{3(3+1)}{2} = 6$. Do hai gene phân li độc lập nên tổng số kiểu gene tối đa $= 15 \\times 6 = 90$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Ở một loài thực vật có bộ NST lưỡng bội $2n = 24$, một tế bào sinh dưỡng thuộc thể ba ($2n + 1$) đang ở kì giữa của quá trình nguyên phân bình thường. Trong tế bào này có tổng cộng bao nhiêu chromatid?",
+            "correctAnswer": "50",
+            "unit": "chromatid",
+            "explanationVi": "Thể ba có bộ NST $2n + 1 = 25$ NST. Tại kì giữa nguyên phân, tất cả các NST đều ở trạng thái kép gồm $2$ chromatid $\\Rightarrow 25 \\times 2 = 50$ chromatid."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Ở một người trưởng thành, mỗi chu kì tim gồm 3 pha với thời gian lần lượt là: pha co tâm nhĩ $0{,}1\\text{ s}$, pha co tâm thất $0{,}3\\text{ s}$ và pha dãn chung $0{,}4\\text{ s}$. Biết thể tích tâm thu (lượng máu tâm thất trái đẩy đi trong một nhịp) là $70\\text{ mL}$. Tính lưu lượng tim (cung lượng tim) của người này theo đơn vị lít/phút? (Làm tròn đến hai chữ số thập phân nếu cần).",
+            "correctAnswer": "5.25",
+            "tolerance": 0.01,
+            "unit": "lít/phút",
+            "explanationVi": "Thời gian một chu kì tim $T = 0{,}1 + 0{,}3 + 0{,}4 = 0{,}8\\text{ s}$. Nhịp tim $= \\frac{60}{0{,}8} = 75$ nhịp/phút. Lưu lượng tim $= 75 \\times 70 = 5250\\text{ mL/phút} = 5{,}25\\text{ L/phút}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Dựa vào bảng hệ số thoát hơi nước (coi khối lượng riêng của nước là $1\\text{ kg/L}$), để tổng hợp được $5\\text{ kg}$ chất khô, cây đậu tương ($\\ce{C3}$) cần lượng nước thoát qua lá nhiều hơn cây ngô ($\\ce{C4}$) bao nhiêu lít?",
+            "correctAnswer": "1750",
+            "unit": "lít",
+            "tables": [
+              {
+                "title": "Hệ số thoát hơi nước (lượng nước cần thiết để tích lũy 1 g chất khô)",
+                "headers": [
+                  "Nhóm cây trồng",
+                  "Hệ số thoát hơi nước (g nước / g chất khô)"
+                ],
+                "rows": [
+                  [
+                    "Cây ngô (thực vật C₄)",
+                    "300"
+                  ],
+                  [
+                    "Cây đậu tương (thực vật C₃)",
+                    "650"
+                  ]
+                ]
+              }
+            ],
+            "explanationVi": "Để tạo $5\\text{ kg}$ chất khô: cây đậu tương cần $5 \\times 650 = 3250\\text{ lít}$; cây ngô cần $5 \\times 300 = 1500\\text{ lít}$. Lượng nước chênh lệch $= 3250 - 1500 = 1750\\text{ lít}$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Sắp xếp các giai đoạn sau theo đúng trình tự con đường tổng hợp và tiết glycoprotein ra khỏi tế bào nhân thực:\n(1) Chuỗi polypeptide đi vào xoang lưới nội chất hạt để cuộn xoắn và gắn sơ bộ nhóm đường.\n(2) Túi vận chuyển tách từ lưới nội chất mang protein đến bộ máy Golgi để hoàn thiện thành glycoprotein.\n(3) Ribosome gắn trên lưới nội chất hạt tổng hợp chuỗi polypeptide từ mRNA.\n(4) Túi tiết từ bộ máy Golgi dung hợp với màng sinh chất để xuất bào glycoprotein ra ngoài tế bào.\nViết liền các chữ số tương ứng theo đúng trình tự (ví dụ: 1234).",
+            "correctAnswer": "3124",
+            "explanationVi": "Trình tự đúng theo chuẩn sinh học phân tử là `3124`."
+          }
+        ]
+      }
+    ]
+  }
+}

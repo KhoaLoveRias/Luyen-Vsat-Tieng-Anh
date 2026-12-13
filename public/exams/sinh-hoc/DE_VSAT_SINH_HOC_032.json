@@ -1,0 +1,932 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sinh-hoc-032",
+  "subjectId": "biology",
+  "subjectSlug": "sinh-hoc",
+  "examNumber": 32,
+  "code": "Đề 032",
+  "title": "Đề thi luyện tập V-SAT Sinh học 032",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "sh1_e032_01",
+        "id": "sinh-hoc-032-p1-q1",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 1,
+        "title": "Định luật Hardy–Weinberg và cấu trúc di truyền quần thể ngẫu phối",
+        "content": "Biểu đồ cột dưới đây so sánh tần số allele $A$ ($p$) và allele $a$ ($q$) của 4 quần thể thực vật ngẫu phối độc lập đang ở trạng thái cân bằng di truyền Hardy–Weinberg.",
+        "image": "/exams/sinh-hoc/assets/population-genetics-bar-sh1_e032_01.svg",
+        "imageCaption": "Tần số allele A và a ở 4 quần thể cân bằng Hardy–Weinberg.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Quần thể 2 có tần số kiểu gene dị hợp $Aa$ lớn nhất trong cả 4 quần thể (đạt $2pq = 0{,}5$) vì có $p(A) = q(a) = 0{,}50$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Giá trị $2pq = 2p(1 - p)$ đạt cực đại bằng $0{,}50$ khi $p = q = 0{,}50$ (ở Quần thể 2)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nếu ở Quần thể 3, chỉ các cá thể có cùng màu hoa mới giao phối với nhau (hoa đỏ chỉ giao phối với hoa đỏ, hoa trắng chỉ giao phối với hoa trắng), tỉ lệ kiểu gene dị hợp $Aa$ qua các thế hệ vẫn giữ nguyên không đổi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Giao phối có chọn lọc (giao phối không ngẫu nhiên) làm tăng tỉ lệ đồng hợp và giảm dần tỉ lệ dị hợp $Aa$ qua các thế hệ."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Quần thể ngẫu phối chỉ duy trì trạng thái cân bằng Hardy–Weinberg khi không có đột biến, không có di–nhập gene, kích thước lớn, ngẫu phối hoàn toàn và không có chọn lọc tự nhiên.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đó là 5 điều kiện nghiệm đúng của định luật Hardy–Weinberg."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ở Quần thể 1 (đang cân bằng di truyền), tỉ lệ cá thể mang kiểu hình trội ($A\\text{-}$) là $91\\%$ và kiểu hình lặn ($aa$) là $9\\%$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Quần thể 1 có $q(a) = 0{,}3 \\Rightarrow aa = q^2 = 0{,}09 = 9\\%$ và $A\\text{-} = 1 - q^2$."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_02",
+        "id": "sinh-hoc-032-p1-q2",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 2,
+        "title": "Liên kết gene và hoán vị gene trên nhiễm sắc thể thường",
+        "content": "Ở một loài thực vật, hai cặp gene $A/a$ và $B/b$ cùng nằm trên một cặp nhiễm sắc thể thường, allele trội là trội hoàn toàn. Xét một cá thể dị hợp tử hai cặp gene có kiểu gene $\\frac{Ab}{aB}$ xảy ra hoán vị gene với tần số $f = 40\\%$.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu đem cơ thể $\\frac{Ab}{aB}$ ($f = 40\\%$) lai phân tích với cá thể đồng hợp lặn $\\frac{ab}{ab}$, tỉ lệ kiểu hình $\\frac{ab}{ab}$ ở đời con là $46\\%$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Khi lai phân tích, tỉ lệ kiểu hình $\\frac{ab}{ab}$ bằng đúng tỉ lệ giao tử $\\underline{ab}$ của cơ thể dị hợp, tức là $20\\%$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tần số hoán vị gene giữa hai locus trên cùng một nhiễm sắc thể có thể đạt giá trị $75\\%$ nếu khoảng cách giữa hai gene đủ xa.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Tần số hoán vị gene luôn nhỏ hơn hoặc bằng $50\\%$ vì trao đổi chéo chỉ xảy ra giữa 2 trong 4 chromatid của cặp NST kép tương đồng tại một điểm."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Cơ thể có kiểu gene $\\frac{Ab}{aB}$ khi giảm phân có hoán vị với tần số $f = 40\\%$ tạo ra giao tử mang hai allele trội $\\underline{AB}$ chiếm tỉ lệ $20\\%$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Giao tử liên kết chiếm $\\frac{1 - f}{2} = 30\\%$, giao tử hoán vị chiếm $\\frac{f}{2} = 20\\%$; với kiểu gene $\\frac{Ab}{aB}$, tỉ lệ giao tử $\\underline{AB}$ là $20\\%$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Liên kết gene hoàn toàn (không có trao đổi chéo) làm hạn chế xuất hiện biến dị tổ hợp và đảm bảo sự di truyền bền vững của các nhóm tính trạng tốt đi kèm nhau.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Khi hai gene liên kết hoàn toàn trên cùng 1 NST, số loại giao tử giảm xuống còn 2 loại liên kết, duy trì ổn định tổ hợp gene quý."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_03",
+        "id": "sinh-hoc-032-p1-q3",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 3,
+        "title": "Cấu trúc gene phân mảnh, phiên mã, cDNA và tiết glycoprotein",
+        "content": "Hình dưới đây minh họa cấu trúc một gene phân mảnh ở sinh vật nhân thực gồm 3 Exon và 2 Intron xen kẽ, mã hóa một loại protein tiết glycoprotein ở tế bào tuyến.",
+        "image": "/exams/sinh-hoc/assets/gene-structure-sh1_e032_03.svg",
+        "imageCaption": "Cấu trúc gene phân mảnh (3 Exon, 2 Intron) ở sinh vật nhân thực.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu sản phẩm của gene là một protein tiết (glycoprotein), chuỗi polypeptide được dịch mã trên ribosome bám màng lưới nội chất hạt, đóng gói qua bộ máy Golgi rồi xuất bào.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Protein tiết đi theo con đường: Ribosome trên lưới nội chất hạt → Túi vận chuyển → Bộ máy Golgi (gắn đường tạo glycoprotein) → Túi tiết → Xuất bào qua màng sinh chất."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Sau khi phiên mã tạo tiền mRNA, tế bào nhân thực cắt bỏ các đoạn Intron và nối các đoạn Exon lại tạo mRNA trưởng thành trước khi ra tế bào chất dịch mã.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Quá trình hoàn thiện tiền mRNA diễn ra trong nhân tế bào (gắn mũ 5', gắn đuôi poly-A 3' và cắt nối Exon–Intron)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Vị trí $+1$ ở đầu vùng mã hóa là nơi enzyme DNA ligase bám vào để cắt bỏ các đoạn Intron ngay trên mạch DNA khuôn.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Vị trí $+1$ là điểm khởi đầu phiên mã; Intron chỉ được cắt bỏ ở mức tiền mRNA chứ không bị cắt khỏi phân tử DNA."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong sơ đồ cấu trúc gene sinh vật nhân thực, vùng mã hóa gồm các đoạn Exon (mã hóa amino acid) nằm xen kẽ với các đoạn Intron (không mã hóa amino acid).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Gene phân mảnh ở sinh vật nhân thực có các đoạn Exon và Intron xen kẽ trong vùng mã hóa."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_04",
+        "id": "sinh-hoc-032-p1-q4",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 4,
+        "title": "Chuyển hóa nitrogen trong đất và đồng hóa nitrogen ở thực vật",
+        "content": "Trong nông nghiệp bền vững, việc cày xới đất tơi xốp (pH khoảng 7,0) kết hợp luân canh cây họ Đậu giúp tối ưu hóa chu trình chuyển hóa nitrogen trong đất và nâng cao hiệu quả sử dụng phân đạm của cây trồng.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Vi khuẩn cố định nitrogen sống cộng sinh trong nốt sần cây họ Đậu (*Rhizobium*) sử dụng enzyme nitrogenase để chuyển hóa $\\ce{NO3-}$ thành khí $\\ce{N2}$ bay hơi.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Vi khuẩn cố định nitrogen sử dụng enzyme nitrogenase chuyển $\\ce{N2}$ khí quyển thành $\\ce{NH3}$ ($\\ce{NH4+}$); quá trình biến $\\ce{NO3-}$ thành $\\ce{N2}$ là phản nitrate hóa."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Thực vật chủ yếu hấp thụ nitrogen khoáng từ đất dưới hai dạng ion hòa tan là ammonium ($\\ce{NH4+}$) và nitrate ($\\ce{NO3-}$).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cây trồng không hấp thụ trực tiếp được phân tử $\\ce{N2}$ tự do hay nitrogen hữu cơ mà hấp thụ chủ yếu dạng $\\ce{NH4+}$ và $\\ce{NO3-}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi đất trồng bị ngập úng lâu ngày, thiếu $\\ce{O2}$ (kị khí), nhóm vi khuẩn phản nitrate hóa phát triển mạnh làm thất thoát đạm đất dưới dạng khí $\\ce{N2}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đất bí khí tạo điều kiện cho vi khuẩn phản nitrate hóa hoạt động, biến $\\ce{NO3-}$ thành $\\ce{N2}$ gây mất đạm; vì vậy cần làm đất tơi xốp và tiêu úng."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong mô thực vật, quá trình khử nitrate diễn ra theo hai bước liên tiếp: $\\ce{NO3- -> NO2- -> NH4+}$ nhờ enzyme nitrate reductase và nitrite reductase.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Ion $\\ce{NO3-}$ được khử thành $\\ce{NO2-}$ ở tế bào chất rồi chuyển vào lục lạp để khử tiếp thành $\\ce{NH4+}$ trước khi đồng hóa."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_05",
+        "id": "sinh-hoc-032-p1-q5",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 5,
+        "title": "Thích nghi thiếu oxygen và các hình thức trao đổi khí ở động vật",
+        "content": "Để tìm hiểu khả năng thích nghi với môi trường thiếu $\\ce{O2}$ (tương tự vùng núi cao), một nhóm nhà khoa học nuôi chuột thí nghiệm trong buồng khí chỉ chứa $10\\%$ $\\ce{O2}$ suốt 6 tuần và so sánh với nhóm đối chứng ($21\\%$ $\\ce{O2}$).",
+        "tables": [
+          {
+            "title": "Chỉ số sinh lí của chuột nhắt sau 6 tuần sống ở buồng thiếu oxygen (10% O₂)",
+            "headers": [
+              "Chỉ tiêu theo dõi",
+              "Nhóm đối chứng (21% O₂)",
+              "Nhóm thiếu O₂ 6 tuần (10% O₂)"
+            ],
+            "rows": [
+              [
+                "Tỉ lệ hồng cầu / thể tích máu — Hematocrit (%)",
+                "45",
+                "59"
+              ],
+              [
+                "Khối lượng cơ tâm thất phải (mg)",
+                "34",
+                "50"
+              ],
+              [
+                "Thời gian duy trì co cơ hoành đến mỏi (phút)",
+                "18",
+                "29"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Ở châu chấu và côn trùng, hệ thống ống khí phân nhánh trực tiếp đến từng tế bào cơ thể để trao đổi khí nên máu không đóng vai trò vận chuyển O₂.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Côn trùng trao đổi khí qua hệ thống ống khí tiếp xúc trực tiếp với tế bào, không phụ thuộc sắc tố hô hấp trong máu."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Phổi của chim có thêm hệ thống túi khí giúp không khí giàu O₂ đi qua các ống khí theo một chiều liên tục ở cả thì hít vào và thì thở ra.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Dòng khí một chiều qua phổi chim không bị trộn lẫn khí cặn, cho hiệu suất trao đổi khí cao nhất trong động vật có xương sống trên cạn."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Sau 6 tuần sống trong môi trường thiếu $\\ce{O2}$, chuột tăng tỉ lệ hồng cầu từ 45% lên 59% nhằm nâng cao khả năng gắn và vận chuyển $\\ce{O2}$ của máu.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Thiếu $\\ce{O2}$ kích thích thận tăng tiết erythropoietin (EPO), thúc đẩy tủy xương sinh nhiều hồng cầu giúp bù đắp áp suất riêng phần $\\ce{O2}$ thấp."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Cá xương trao đổi khí hiệu quả cao nhờ dòng máu trong mao mạch mang chảy cùng chiều (song song) với dòng nước đi qua khe mang.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Cá xương sử dụng cơ chế trao đổi khí ngược chiều (dòng máu chảy ngược chiều dòng nước), giúp duy trì chênh lệch phân áp O₂ suốt chiều dài phiến mang và thu hồi tới ~80% O₂ hòa tan."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_06",
+        "id": "sinh-hoc-032-p1-q6",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 6,
+        "title": "Bốn giai đoạn hô hấp hiếu khí và hô hấp kị khí ở thực vật",
+        "content": "Hô hấp tế bào ở thực vật là quá trình phân giải các hợp chất hữu cơ thành các chất đơn giản, đồng thời giải phóng năng lượng dưới dạng ATP và nhiệt phục vụ cho mọi hoạt động sống của cơ thể.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Khi phân giải hoàn toàn 4 phân tử glucose theo con đường hô hấp hiếu khí, tế bào thu được tối đa 24 phân tử $\\ce{CO2}$ và khoảng 128 phân tử ATP.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Mỗi phân tử glucose qua hô hấp hiếu khí tạo 6 $\\ce{CO2}$ (2 ở oxi hóa pyruvate + 4 ở chu trình Krebs) và khoảng 30–32 ATP (với 32 ATP/glucose cho 128 ATP)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong bảo quản nông sản (hạt giống khô), tăng độ ẩm hạt lên cao và tăng nhiệt độ kho giúp kìm hãm cường độ hô hấp, kéo dài thời gian bảo quản.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Độ ẩm và nhiệt độ cao kích thích hô hấp mạnh làm tiêu hao chất khô và nảy mầm sớm; bảo quản hạt giống cần phơi khô, hạ nhiệt độ và giảm O₂."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Giai đoạn đường phân diễn ra tại chất nền ti thể và đòi hỏi phải có mặt phân tử O₂ mới phân giải được glucose thành pyruvate.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Đường phân xảy ra ở tế bào chất và không cần O₂ (là giai đoạn chung của cả hô hấp hiếu khí và lên men)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Giai đoạn oxi hóa pyruvate và chu trình Krebs trực tiếp giải phóng H₂O nhưng hoàn toàn không tạo ra khí CO₂.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Khí CO₂ được giải phóng ở giai đoạn oxi hóa pyruvate (2 CO₂/glucose) và chu trình Krebs (4 CO₂/glucose); H₂O tạo ra ở cuối chuỗi truyền electron."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_07",
+        "id": "sinh-hoc-032-p1-q7",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 7,
+        "title": "Điều hòa biểu hiện gene ở Operon lac của vi khuẩn E. coli",
+        "content": "Trong mô hình Operon lac của *Escherichia coli*, người ta phân lập được một số chủng đột biến và kiểm tra khả năng tổng hợp enzyme $\\beta$-galactosidase trong môi trường có hoặc không có đường lactose như bảng kết quả dưới đây.",
+        "tables": [
+          {
+            "title": "Biểu hiện enzyme β-galactosidase ở các chủng đột biến Operon lac",
+            "headers": [
+              "Chủng vi khuẩn E. coli",
+              "Không có lactose",
+              "Có lactose"
+            ],
+            "rows": [
+              [
+                "Chủng A (Kiểu dại)",
+                "Không tổng hợp",
+                "Tổng hợp bình thường"
+              ],
+              [
+                "Chủng B (Đột biến protein ức chế không gắn được với lactose)",
+                "Không tổng hợp",
+                "Không tổng hợp"
+              ],
+              [
+                "Chủng C (Đột biến vùng O không gắn được protein ức chế)",
+                "Tổng hợp liên tục",
+                "Tổng hợp liên tục"
+              ],
+              [
+                "Chủng D (Đột biến mất đoạn gene lacI)",
+                "Tổng hợp liên tục",
+                "Tổng hợp liên tục"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu đột biến làm protein ức chế luôn bám chặt vào vùng $O$ và không thể gắn với chất cảm ứng lactose (đột biến siêu ức chế), Operon lac sẽ tổng hợp enzyme liên tục kể cả khi không có lactose.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Protein ức chế không tách được khỏi $O$ khi có lactose nên Operon lac luôn bị khóa (không tổng hợp enzyme trong cả hai môi trường)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Khi môi trường có lactose, một lượng nhỏ lactose chuyển thành đồng phân allolactose bám vào protein ức chế làm biến đổi cấu hình không gian của nó, khiến protein ức chế tách khỏi vùng $O$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Allolactose là chất cảm ứng làm bất hoạt protein ức chế, giải phóng vùng $O$ để RNA polymerase tiến hành phiên mã."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Các gene *lacZ, lacY, lacA* của Operon lac phiên mã tạo ra một phân tử mRNA polycistronic chung nhưng lại dịch mã đồng thời tạo ra các chuỗi polypeptide khác nhau.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Ở sinh vật nhân sơ, một mRNA chung của Operon lac mang thông tin dịch mã cho cả 3 enzyme phân giải và vận chuyển lactose."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ở chủng kiểu dại khi môi trường không có lactose, protein ức chế do gene điều hòa *lacI* mã hóa bám vào vùng vận hành $O$, ngăn cản RNA polymerase phiên mã các gene cấu trúc *lacZ, lacY, lacA*.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Khi vắng mặt chất cảm ứng allolactose, protein ức chế gắn chặt vào operator $O$ giữ Operon lac ở trạng thái tắt."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_08",
+        "id": "sinh-hoc-032-p1-q8",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 8,
+        "title": "Quan hệ giữa các loài, loài chủ chốt và ứng dụng ổ sinh thái",
+        "content": "Trong quần xã sinh vật, các loài tương tác với nhau thông qua mạng lưới các mối quan hệ hỗ trợ và đối kháng, cùng với sự phân hóa ổ sinh thái tạo nên cấu trúc ổn định và độ đa dạng sinh học đặc trưng.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Quan hệ giữa vi khuẩn *Rhizobium* trong nốt sần và cây họ Đậu là quan hệ cộng sinh, trong đó cả hai loài đều có lợi và gắn bó chặt chẽ với nhau.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Vi khuẩn cung cấp nitrogen cố định được cho cây đậu, còn cây đậu cung cấp chất hữu cơ và môi trường sống cho vi khuẩn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tảo giáp nở hoa tiết độc tố làm cá và tôm chết hàng loạt trong ao nuôi là ví dụ về quan hệ ức chế – cảm nhiễm (một loài vô tình gây hại cho loài khác).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Tảo không thu lợi trực tiếp từ việc giết cá tôm nhưng chất tiết của nó gây hại nghiêm trọng cho loài khác (ức chế – cảm nhiễm)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Hai loài có ổ sinh thái trùng nhau hoàn toàn sống chung lâu dài trong một môi trường hạn chế nguồn sống sẽ cùng phát triển cực đại đồng thời mà không bao giờ cạnh tranh.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Theo nguyên lí cạnh tranh loại trừ (Gause), hai loài trùng hoàn toàn ổ sinh thái cạnh tranh gay gắt dẫn đến một loài thắng thế và loài kia bị loại bỏ hoặc phải phân hóa ổ sinh thái."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Loài chủ chốt (keystone species) dù có sinh khối không lớn nhất nhưng lại kiểm soát cấu trúc và duy trì độ đa dạng loài của cả quần xã; nếu mất đi sẽ làm suy giảm mạnh đa dạng sinh học.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Ví dụ sao biển ăn thịt hay rái cá biển giữ cho một loài cạnh tranh ưu thế không loại trừ hết các loài khác, bảo vệ đa dạng quần xã."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e032_09",
+        "id": "sinh-hoc-032-p1-q9",
+        "examId": "sinh-hoc-032",
+        "kind": "problem",
+        "number": 9,
+        "title": "Đột biến gene và công nghệ DNA tái tổ hợp",
+        "content": "Đột biến gene ở mức độ phân tử có thể phát sinh tự phát (do base dạng hiếm) hoặc cảm ứng bởi tác nhân vật lí, hóa học; trong khi đó công nghệ DNA tái tổ hợp chủ động cắt ghép gene để biểu hiện protein tái tổ hợp trong tế bào nhận.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Trong sàng lọc tế bào vi khuẩn nhận DNA tái tổ hợp, người ta thường sử dụng plasmid mang các gene kháng kháng sinh (như $amp^R$, $tet^R$) làm gene đánh dấu.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Nuôi cấy vi khuẩn trên môi trường chứa kháng sinh chọn lọc giúp loại bỏ tế bào không nhận plasmid và nhận diện tế bào mang vector tái tổ hợp."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Enzyme DNA ligase xúc tác hình thành liên kết phosphodiester để gắn chặt đoạn gene cần chuyển vào vector plasmid tạo phân tử DNA tái tổ hợp hoàn chỉnh.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Ligase nối liền khung đường–phosphate giữa vector và đoạn gene ngoại lai sau khi các đầu dính bắt cặp bổ sung."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trong quy trình tạo DNA tái tổ hợp, người ta phải sử dụng hai loại enzyme cắt giới hạn (restriction endonuclease) hoàn toàn khác nhau cho plasmid và cho gene cần chuyển để dễ nối bằng DNA ligase.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Để tạo ra các đầu dính (sticky ends) bổ sung khớp với nhau, cần cắt cả plasmid thể truyền và DNA cho bằng cùng một loại enzyme cắt giới hạn (hoặc hai enzyme tạo đầu dính tương thích)."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Tia tử ngoại (UV) thường gây ra liên kết cộng hóa trị giữa hai phân tử thymine kế nhau trên cùng một mạch DNA (dimer T–T), làm biến dạng xoắn kép và cản trở tái bản.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Dimer thymine gây cản trở DNA polymerase; nếu cơ chế sửa sai không khắc phục kịp sẽ phát sinh đột biến điểm."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "sh2_e032_01",
+        "id": "sinh-hoc-032-p2-c1",
+        "examId": "sinh-hoc-032",
+        "title": "Di truyền đa allele màu lông thỏ và tương tác kiểu gene – môi trường",
+        "instruction": "Đọc thông tin và bảng kết quả phép lai dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Màu lông thỏ nhà do 1 locus gồm 4 allele chi phối theo thứ tự trội hoàn toàn: $C$ (xám) $> c^{\\text{ch}}$ (chinchilla) $> c^{\\text{h}}$ (himalaya) $> c$ (bạch tạng)."
+        ],
+        "tables": [
+          {
+            "title": "Kết quả các phép lai khảo sát tính trạng màu lông thỏ (4 allele: C > cᶜʰ > cʰ > c)",
+            "headers": [
+              "Phép lai",
+              "Tỉ lệ kiểu hình thu được ở đời con"
+            ],
+            "rows": [
+              [
+                "Phép lai 1: Thỏ xám (1) × Thỏ bạch tạng (cc)",
+                "50% lông xám : 50% lông himalaya"
+              ],
+              [
+                "Phép lai 2: Thỏ chinchilla (2) × Thỏ himalaya (3)",
+                "50% chinchilla : 25% himalaya : 25% bạch tạng"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-032-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Từ dữ liệu hai phép lai trong bảng, kiểu gene của Thỏ xám (1), Thỏ chinchilla (2) và Thỏ himalaya (3) lần lượt là:",
+            "options": {
+              "A": "$CC$, $c^{\\text{ch}}c^{\\text{ch}}$ và $c^{\\text{h}}c^{\\text{h}}$.",
+              "B": "$Cc$, $c^{\\text{ch}}c^{\\text{h}}$ và $c^{\\text{h}}c$.",
+              "C": "$Cc^{\\text{h}}$, $c^{\\text{ch}}c$ và $c^{\\text{h}}c$.",
+              "D": "$Cc^{\\text{ch}}$, $c^{\\text{ch}}c$ và $cc$."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Phép lai 1 cho 50% xám : 50% himalaya ⇒ (1) là $Cc^{\\text{h}}$. Phép lai 2 sinh 25% bạch tạng $cc$ ⇒ cả (2) và (3) đều mang $c$, tức là $c^{\\text{ch}}c \\times c^{\\text{h}}c$."
+          },
+          {
+            "id": "sinh-hoc-032-p2-q11",
+            "number": 11,
+            "type": "inference",
+            "question": "Nếu cạo bỏ một chỏm lông trắng trên lưng thỏ himalaya ($c^{\\text{h}}c^{\\text{h}}$) rồi chườm túi nước đá lạnh liên tục trong thời gian lông mọc lại, vùng lông mới mọc sẽ có màu gì và vì sao?",
+            "options": {
+              "A": "Da hoàn toàn không mọc lông trở lại do giảm phân bị chặn.",
+              "B": "Màu đen vì enzyme tyrosinase do allele $c^{\\text{h}}$ mã hóa chỉ giữ được cấu trúc hoạt động tổng hợp sắc tố melanin ở nhiệt độ thấp.",
+              "C": "Màu trắng tuyết vì nhiệt độ lạnh làm allele $c^{\\text{h}}$ đột biến thành $c$.",
+              "D": "Màu xám bạc chinchilla vì túi nước đá truyền allele $c^{\\text{ch}}$ vào tế bào da."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Allele $c^{\\text{h}}$ tạo biến thể enzyme nhạy cảm nhiệt (hoạt động ở vùng lạnh như tai, mũi, chân, hoặc vùng được chườm lạnh)."
+          },
+          {
+            "id": "sinh-hoc-032-p2-q12",
+            "number": 12,
+            "type": "application",
+            "question": "Nếu cho Thỏ xám (1) giao phối với Thỏ chinchilla (2) thu được tổng cộng $200$ thỏ con, theo lí thuyết số thỏ con có kiểu hình lông **chinchilla** là bao nhiêu con?",
+            "options": {
+              "A": "$200$ con.",
+              "B": "$100$ con.",
+              "C": "$50$ con (chiếm $25\\%$).",
+              "D": "$150$ con."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "$Cc^{\\text{h}} \\times c^{\\text{ch}}c \\to 1\\,Cc^{\\text{ch}}$ (xám) : $1\\,Cc$ (xám) : $1\\,c^{\\text{ch}}c^{\\text{h}}$ (chinchilla) : $1\\,c^{\\text{h}}c$ (himalaya). Tỉ lệ chinchilla $= 25\\% \\Rightarrow 200 \\times 25\\% = 50$ con."
+          }
+        ]
+      },
+      {
+        "code": "sh2_e032_02",
+        "id": "sinh-hoc-032-p2-c2",
+        "examId": "sinh-hoc-032",
+        "title": "Ảnh hưởng của thức ăn đến vòng đời sâu bột Tenebrio molitor",
+        "instruction": "Đọc thông tin nghiên cứu và bảng số liệu dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Sâu bột (*Tenebrio molitor*) là loài côn trùng biến thái hoàn toàn được nuôi rộng rãi làm nguồn protein thay thế. Thành phần dinh dưỡng của khẩu phần ảnh hưởng trực tiếp đến tốc độ sinh trưởng, khối lượng nhộng và tỉ lệ sống sót qua quá trình lột xác.",
+          "Các nhà nghiên cứu nuôi 4 lô ấu trùng *T. molitor* trong cùng điều kiện nhiệt độ $28^\\circ\\text{C}$, độ ẩm $70\\%$ trên 4 loại giá thể thức ăn khác nhau."
+        ],
+        "tables": [
+          {
+            "title": "Ảnh hưởng của 4 loại thức ăn đến vòng đời sâu bột Tenebrio molitor (28°C, ẩm độ 70%)",
+            "headers": [
+              "Loại thức ăn",
+              "Thời gian pha ấu trùng (ngày)",
+              "Khối lượng nhộng trung bình (mg)",
+              "Tỉ lệ sống thành bọ trưởng thành (%)"
+            ],
+            "rows": [
+              [
+                "Lô A: Cám mì nguyên chất",
+                "82",
+                "118",
+                "76"
+              ],
+              [
+                "Lô B: Cám mì + 15% bột đậu nành + cà rốt tươi",
+                "65",
+                "158",
+                "90"
+              ],
+              [
+                "Lô C: Bột ngô tinh chế",
+                "101",
+                "96",
+                "62"
+              ],
+              [
+                "Lô D: Mùn cưa trộn 10% tinh bột sắn",
+                "118",
+                "79",
+                "34"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-032-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Khẩu phần thức ăn ở lô nào rút ngắn thời gian pha ấu trùng nhanh nhất đồng thời đạt tỉ lệ sống thành bọ trưởng thành cao nhất?",
+            "options": {
+              "A": "Lô C: bột ngô tinh chế (101 ngày, tỉ lệ sống $62\\%$).",
+              "B": "Lô D: mùn cưa trộn $10\\%$ tinh bột sắn (118 ngày, tỉ lệ sống $34\\%$).",
+              "C": "Lô A: cám mì nguyên chất (82 ngày, tỉ lệ sống $76\\%$).",
+              "D": "Lô B: cám mì + $15\\%$ bột đậu nành + cà rốt tươi (65 ngày, tỉ lệ sống $90\\%$)."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Ở Lô B, sâu bột phát triển nhanh nhất (65 ngày), khối lượng nhộng lớn nhất (158 mg) và tỉ lệ sống cao nhất (90%)."
+          },
+          {
+            "id": "sinh-hoc-032-p2-q14",
+            "number": 14,
+            "type": "inference",
+            "question": "Vì sao việc bổ sung bột đậu nành và cà rốt tươi ở Lô B cải thiện vượt trội sinh trưởng và biến thái của ấu trùng *Tenebrio molitor*?",
+            "options": {
+              "A": "Cà rốt cung cấp diệp lục giúp ấu trùng tự quang hợp không cần tiêu hóa thức ăn.",
+              "B": "Bột đậu nành cung cấp giàu protein và amino acid thiết yếu để lột xác tạo mô mới, còn cà rốt cung cấp nước và vitamin (tiền vitamin A).",
+              "C": "Mùn cưa ở Lô D chứa quá nhiều protein động vật khiến sâu bị ngộ độc thừa đạm.",
+              "D": "Đậu nành chứa chất độc ức chế hoàn toàn sự lột xác nên ấu trùng bỏ qua giai đoạn nhộng."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Sâu bột biến thái hoàn toàn (trứng → ấu trùng → nhộng → trưởng thành) cần nguồn đạm, nước và vitamin cân đối để tổng hợp chitin và ecdysone lột xác."
+          },
+          {
+            "id": "sinh-hoc-032-p2-q15",
+            "number": 15,
+            "type": "application",
+            "question": "Nếu bắt đầu nuôi $500$ ấu trùng mới nở ở mỗi lô, số lượng bọ trưởng thành thu được ở Lô B nhiều hơn Lô D bao nhiêu cá thể?",
+            "options": {
+              "A": "$280$ cá thể.",
+              "B": "$170$ cá thể.",
+              "C": "$450$ cá thể.",
+              "D": "$230$ cá thể."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Số bọ trưởng thành: Lô B $= 500 \\times 90\\% = 450$; Lô D $= 500 \\times 34\\% = 170$. Hiệu số $= 450 - 170 = 280$ cá thể."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "sh3_e032_01",
+        "id": "sinh-hoc-032-p3-q16",
+        "examId": "sinh-hoc-032",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi dạng đột biến cấu trúc nhiễm sắc thể ở cột trái với đặc điểm và hệ quả tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Đột biến mất đoạn NST",
+            "correctAnswer": "C",
+            "explanationVi": "Mất đoạn thường gây hại nặng, nhưng mất đoạn nhỏ có thể dùng loại bỏ gene không mong muốn ở cây trồng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Đột biến lặp đoạn NST",
+            "correctAnswer": "F",
+            "explanationVi": "Lặp đoạn làm tăng cường hoặc giảm bớt mức độ biểu hiện của tính trạng (như mắt dẹt ở ruồi giấm)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Đột biến đảo đoạn NST",
+            "correctAnswer": "E",
+            "explanationVi": "Đảo đoạn góp phần tạo sự sai khác giữa các nòi, tạo nguyên liệu cho quá trình hình thành loài mới."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Đột biến chuyển đoạn NST",
+            "correctAnswer": "A",
+            "explanationVi": "Chuyển đoạn làm thay đổi nhóm gene liên kết và thường làm giảm khả năng sinh sản ở thể dị hợp."
+          }
+        ],
+        "options": {
+          "A": "Trao đổi đoạn giữa hai NST không tương đồng; người ta ứng dụng chuyển gene chống chịu sâu bệnh từ loài hoang dại vào cây trồng.",
+          "B": "Thay thế 1 cặp A–T bằng cặp G–C do tác nhân 5-BrU mà không thay đổi cấu trúc hiển vi của NST.",
+          "C": "Làm giảm số lượng gene trên NST; ở người mất đoạn vai ngắn NST số 5 gây hội chứng tiếng mèo kêu.",
+          "D": "Làm tăng gấp đôi toàn bộ số lượng NST trong nhân thành thể tứ bội 4n nhờ colchicine.",
+          "E": "Một đoạn NST đứt ra, quay 180° rồi gắn lại làm thay đổi trình tự sắp xếp các gene nhưng giữ nguyên số lượng gene.",
+          "F": "Làm tăng số bản sao của một số gene trên NST, tạo nguyên liệu tiến hóa gene mới (ví dụ tăng hoạt tính amylase ở đại mạch)."
+        },
+        "distractors": "B (đây là đột biến điểm ở cấp độ phân tử (đột biến gene)) và D (đây là đột biến đa bội (số lượng NST), không phải đột biến cấu trúc NST) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e032_02",
+        "id": "sinh-hoc-032-p3-q17",
+        "examId": "sinh-hoc-032",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Quan sát tháp năng lượng dưới đây và ghép mỗi đại lượng ở cột trái với giá trị chính xác ở cột phải.",
+        "image": "/exams/sinh-hoc/assets/energy-pyramid-sh3_e032_02.svg",
+        "imageCaption": "Tháp năng lượng 4 bậc dinh dưỡng của hệ sinh thái đồng cỏ.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Hiệu suất sinh thái giữa bậc dinh dưỡng 2 và bậc 1",
+            "correctAnswer": "E",
+            "explanationVi": "$H_{2/1} = \\frac{10000}{100000} \\times 100\\% = 10\\%$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Hiệu suất sinh thái giữa bậc dinh dưỡng 3 và bậc 2",
+            "correctAnswer": "D",
+            "explanationVi": "$H_{3/2} = \\frac{1200}{10000} \\times 100\\% = 12\\%$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Hiệu suất sinh thái giữa bậc dinh dưỡng 4 và bậc 3",
+            "correctAnswer": "F",
+            "explanationVi": "$H_{4/3} = \\frac{180}{1200} \\times 100\\% = 15\\%$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Năng lượng mất qua hô hấp và phân giải tại bậc 1",
+            "correctAnswer": "B",
+            "explanationVi": "Bậc 1 tích lũy $100000$ kcal nhưng chỉ truyền $10000$ kcal lên bậc 2, mất đi $90000$ kcal."
+          }
+        ],
+        "options": {
+          "A": "Tất cả nhiệt hô hấp của bậc 4 được tái sử dụng hoàn toàn để tổng hợp đường ở bậc 1.",
+          "B": "Chiếm 90 000 kcal (tức 90% bậc 1).",
+          "C": "Đạt 90,0% năng lượng truyền trực tiếp từ bậc 1 lên bậc 4.",
+          "D": "Đạt 12% (1 200 / 10 000 kcal).",
+          "E": "Đạt 10% (10 000 / 100 000 kcal).",
+          "F": "Đạt 15% (180 / 1 200 kcal)."
+        },
+        "distractors": "A (nhiệt hô hấp tỏa ra môi trường không quay lại thành năng lượng quang hợp cho bậc 1) và C (năng lượng truyền qua mỗi bậc chỉ khoảng 10%, lên tới bậc 4 còn chưa tới 0,2%) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e032_03",
+        "id": "sinh-hoc-032-p3-q18",
+        "examId": "sinh-hoc-032",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi pha hoặc nhóm thực vật quang hợp ở cột trái với đặc điểm sinh lí tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Pha sáng quang hợp tại màng thylakoid",
+            "correctAnswer": "E",
+            "explanationVi": "Pha sáng chuyển hóa năng lượng ánh sáng thành năng lượng hóa học trong ATP và NADPH để cung cấp cho pha tối."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Thực vật $\\ce{C3}$ (lúa, đậu tương)",
+            "correctAnswer": "A",
+            "explanationVi": "Thực vật $\\ce{C3}$ thực hiện chu trình Calvin tại tế bào mô giậu và có hô hấp sáng."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Thực vật $\\ce{C4}$ (ngô, mía, cao lương)",
+            "correctAnswer": "D",
+            "explanationVi": "Thực vật $\\ce{C4}$ tạo OAA (4 carbon) ở mô giậu rồi giải phóng $\\ce{CO2}$ cho chu trình Calvin tại tế bào bao bó mạch."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Thực vật CAM (dứa, xương rồng)",
+            "correctAnswer": "B",
+            "explanationVi": "Thực vật CAM phân tách hai lần cố định CO₂ theo thời gian để thích nghi môi trường khô hạn."
+          }
+        ],
+        "options": {
+          "A": "Cố định $\\ce{CO2}$ một lần bởi RuBisCO tạo hợp chất đầu tiên 3-PGA (3 carbon).",
+          "B": "Mở khí khổng cố định $\\ce{CO2}$ thành malic acid vào ban đêm và chạy chu trình Calvin ban ngày.",
+          "C": "Sử dụng năng lượng từ phân giải ATP để thải ra khí CO₂ tại màng trong ti thể.",
+          "D": "Cố định $\\ce{CO2}$ hai lần theo không gian (tế bào mô giậu và tế bào bao bó mạch).",
+          "E": "Quang phân li nước giải phóng $\\ce{O2}$, tổng hợp ATP và NADPH.",
+          "F": "Hấp thụ hoàn toàn tia sáng lục (vùng 550 nm) làm sắc tố chính để quang phân li nước."
+        },
+        "distractors": "C (đây là chuỗi truyền electron của hô hấp tế bào, không phải quang hợp) và F (diệp lục hấp thụ mạnh ánh sáng đỏ và xanh tím, phản xạ ánh sáng xanh lục) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e032_04",
+        "id": "sinh-hoc-032-p3-q19",
+        "examId": "sinh-hoc-032",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi nhóm động vật ở cột trái với cơ quan và cơ chế trao đổi khí đặc trưng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Giun đất (Annelida)",
+            "correctAnswer": "A",
+            "explanationVi": "Giun đất chưa có cơ quan hô hấp chuyên biệt nên dùng bề mặt cơ thể ẩm mỏng để khuếch tán khí."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Châu chấu (Côn trùng)",
+            "correctAnswer": "C",
+            "explanationVi": "Côn trùng không cần hệ tuần hoàn vận chuyển khí nhờ mạng ống khí phân nhánh sát màng tế bào."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Cá xương (Osteichthyes)",
+            "correctAnswer": "E",
+            "explanationVi": "Dòng chảy ngược chiều giúp cá duy trì gradient phân áp O₂ tối ưu suốt chiều dài phiến mang."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Chim (Aves)",
+            "correctAnswer": "B",
+            "explanationVi": "Hệ thống túi khí giúp phổi chim nhận khí giàu O₂ cả khi hít vào lẫn thở ra, đáp ứng nhu cầu bay lượn."
+          }
+        ],
+        "options": {
+          "A": "Trao đổi khí trực tiếp qua bề mặt da ẩm ướt có mạng lưới mao mạch dày đặc.",
+          "B": "Phổi gồm các ống khí kết hợp hệ thống túi khí tạo dòng khí một chiều liên tục.",
+          "C": "Hệ thống ống khí mở ra ngoài qua lỗ thở, dẫn O₂ trực tiếp đến tận tế bào.",
+          "D": "Hấp thụ O₂ qua lớp vỏ kitin khô cứng dày đặc mà không cần lỗ thở hay da ẩm.",
+          "E": "Trao đổi khí qua mang với cơ chế dòng máu chảy ngược chiều dòng nước.",
+          "F": "Quang phân li nước tại tế bào biểu bì lưng để tự tạo O₂ cho hô hấp tế bào."
+        },
+        "distractors": "D (lớp kitin dày ngăn cản khuếch tán khí nếu không có lỗ thở của hệ ống khí) và F (động vật không có khả năng quang phân li nước tạo O₂) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e032_05",
+        "id": "sinh-hoc-032-p3-q20",
+        "examId": "sinh-hoc-032",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi loại enzyme sinh học phân tử ở cột trái với chức năng chính xác ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Enzyme DNA polymerase",
+            "correctAnswer": "B",
+            "explanationVi": "DNA polymerase lắp ghép deoxyribonucleotide vào đầu 3'-OH của đoạn mồi hoặc mạch đang kéo dài."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Enzyme RNA polymerase",
+            "correctAnswer": "A",
+            "explanationVi": "RNA polymerase tự khởi đầu phiên mã trên mạch khuôn 3' → 5' mà không cần đoạn mồi RNA."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Enzyme DNA ligase",
+            "correctAnswer": "E",
+            "explanationVi": "Ligase hàn gắn các điểm đứt gãy trên khung đường–phosphate trong tái bản và tạo DNA tái tổ hợp."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Enzyme phiên mã ngược (Reverse transcriptase)",
+            "correctAnswer": "F",
+            "explanationVi": "Enzyme này phổ biến ở retrovirus và được dùng trong phòng thí nghiệm để tạo thư viện cDNA không chứa intron."
+          }
+        ],
+        "options": {
+          "A": "Bám vào vùng promoter, tháo xoắn cục bộ DNA và tổng hợp mạch mRNA theo chiều 5' → 3'.",
+          "B": "Tổng hợp mạch DNA mới theo chiều 5' → 3' dựa trên mạch khuôn và có chức năng sửa sai đọc ngược.",
+          "C": "Cắt đứt ngẫu nhiên màng sinh chất vi khuẩn bằng cách phân giải phospholipid.",
+          "D": "Thủy phân trực tiếp chuỗi polypeptide thành các amino acid tự do trong ribosome.",
+          "E": "Nối các đoạn Okazaki hoặc nối đoạn gene ngoại lai vào plasmid bằng liên kết phosphodiester.",
+          "F": "Tổng hợp mạch cDNA từ khuôn mẫu phân tử mRNA trưởng thành."
+        },
+        "distractors": "C (đây là chức năng của enzyme lipase/phospholipase, không thuộc cơ chế di truyền phân tử) và D (ribosome tổng hợp liên kết peptide chứ không thủy phân protein) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "sh4_e032_01",
+        "id": "sinh-hoc-032-p4",
+        "examId": "sinh-hoc-032",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài; với câu sắp xếp hoặc chọn ý đúng thì viết liền các chữ số theo thứ tự, không khoảng trắng).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Một loài thực vật có bộ nhiễm sắc thể lưỡng bội $2n = 20$. Xử lí các hợp tử $2n$ bằng colchicine ở kì đầu của lần nguyên phân thứ nhất tạo ra các thể tứ bội ($4n$) phát triển thành cây trưởng thành. Ở kì sau của quá trình nguyên phân bình thường, một tế bào soma của cây tứ bội này chứa bao nhiêu nhiễm sắc thể đơn?",
+            "correctAnswer": "80",
+            "unit": "NST",
+            "explanationVi": "Cây tứ bội có bộ NST $4n = 40$ NST đơn ở pha $G_1$. Khi bước vào kì sau nguyên phân, các NST kép nhân đôi tách nhau ở tâm động nên tế bào tạm thời chứa $8n = 80$ NST đơn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Một đoạn phân tử DNA mạch kép có chiều dài $4080\\text{ \\AA}$ và tỉ lệ nucleotide loại $A$ chiếm $25\\%$ tổng số nucleotide. Khi đoạn DNA này tái bản liên tiếp $4$ lần, tổng số liên kết hydrogen bị phá vỡ trong toàn bộ quá trình là bao nhiêu?",
+            "correctAnswer": "45000",
+            "unit": "liên kết",
+            "explanationVi": "Tổng số nucleotide $N = \\frac{2 \\times 4080}{3{,}4} = 2400$; $A = 600$, $G = 600$. Số liên kết hydrogen của 1 phân tử DNA: $H = 2A + 3G = 2(600) + 3(600) = 3000$. Tổng số liên kết hydrogen bị phá vỡ sau $4$ lần tái bản $= H \\cdot (2^{4} - 1) = 3000 \\times 15 = 45000$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Ở một quần thể người đang ở trạng thái cân bằng di truyền Hardy–Weinberg, tỉ lệ người mắc một bệnh di truyền do allele lặn nằm trên nhiễm sắc thể thường quy định là $1/400$ (tức $0{,}25\\%$). Một cặp vợ chồng đều có kiểu hình bình thường ở quần thể này kết hôn với nhau. Xác suất họ sinh được đứa con đầu lòng mắc bệnh nói trên là bao nhiêu phần trăm? (Làm tròn kết quả đến hai chữ số thập phân).",
+            "correctAnswer": "0.23",
+            "tolerance": 0.01,
+            "unit": "%",
+            "explanationVi": "Tần số allele lặn $q = \\sqrt{\\frac{1}{400}} = 0{,}05$ $\\Rightarrow p = 1 - 0{,}05 = 0{,}95$. Xác suất một người bình thường trong quần thể mang kiểu gene dị hợp $Aa$ là $\\frac{2pq}{p^2 + 2pq} = \\frac{2q}{1 + q} = \\frac{2}{21}$. Xác suất cặp vợ chồng bình thường sinh con mắc bệnh ($aa$) là $\\frac{1}{4} \\times \\left(\\frac{2}{21}\\right)^2 = \\frac{1}{441} \\approx 0{,}23\\%$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Một người đàn ông nặng $65\\text{ kg}$ (hệ số phân bố dịch cơ thể $r = 0{,}68$) uống $660\\text{ mL}$ đồ uống có độ cồn $5\\%$ (tính theo thể tích; khối lượng riêng của ethanol nguyên chất là $0{,}8\\text{ g/mL}$). Giả sử toàn bộ lượng ethanol hấp thụ ngay vào cơ thể tạo nồng độ ban đầu $C_0 = \\frac{m_{\\text{ethanol (mg)}}}{10 \\cdot M_{\\text{cơ thể (kg)}} \\cdot r}$ (mg/100 mL máu) và gan chuyển hóa ethanol với tốc độ không đổi $15\\text{ mg/100 mL}$ máu mỗi giờ. Sau $3$ giờ, nồng độ ethanol còn lại trong máu người này là bao nhiêu $\\text{mg/100 mL}$? (Làm tròn kết quả đến một chữ số thập phân).",
+            "correctAnswer": "14.7",
+            "tolerance": 0.1,
+            "unit": "mg/100 mL",
+            "explanationVi": "Khối lượng ethanol nguyên chất $= 660 \\times 0{,}05 \\times 0{,}8 = 26{,}4\\text{ g} = 26400\\text{ mg}$. Nồng độ ban đầu $C_0 = \\frac{26400}{10 \\times 65 \\times 0{,}68} \\approx 59{,}73\\text{ mg/100 mL}$. Sau $3$ giờ gan chuyển hóa hết $3 \\times 15 = 45\\text{ mg/100 mL}$, còn lại $59{,}73 - 45 \\approx 14{,}7\\text{ mg/100 mL}$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Sắp xếp các sự kiện sau theo đúng trình tự cơ chế phản ứng hướng sáng dương ở thân cây non:\n(1) Bao lá mầm và thân non uốn cong về phía nguồn sáng.\n(2) Auxin (IAA) di chuyển ngang từ phía được chiếu sáng sang phía khuất sáng.\n(3) Nồng độ auxin cao ở phía tối kích thích tế bào phía tối dãn dài nhanh hơn phía sáng.\n(4) Đỉnh bao lá mầm tiếp nhận ánh sáng chiếu từ một phía.\nViết liền các chữ số tương ứng theo đúng trình tự (ví dụ: 1234).",
+            "correctAnswer": "4231",
+            "explanationVi": "Trình tự đúng từ bước đầu đến bước cuối là `4231`."
+          }
+        ]
+      }
+    ]
+  }
+}

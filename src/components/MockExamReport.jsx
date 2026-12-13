@@ -436,6 +436,58 @@ export default function MockExamReport({
                 </div>
               </div>
             </div>
+
+            {Array.isArray(analysis.topicStats) && analysis.topicStats.length > 0 && (
+              <div className="rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900/60">
+                <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                  Phân bổ hiệu suất theo chuyên đề ({analysis.topicStats.length} chuyên đề)
+                </p>
+                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {analysis.topicStats.map((t) => {
+                    const topicBarCls =
+                      t.pct >= 75
+                        ? 'bg-emerald-500'
+                        : t.pct >= 60
+                          ? 'bg-blue-600'
+                          : 'bg-rose-500';
+                    const topicBadgeCls =
+                      t.pct >= 75
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                        : t.pct >= 60
+                          ? 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-300'
+                          : 'border-rose-200 bg-rose-50 text-rose-600 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-400';
+                    return (
+                      <div
+                        key={t.topic}
+                        className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-2.5 dark:border-slate-800 dark:bg-slate-800/40"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="truncate text-xs font-bold text-slate-900 dark:text-slate-100">
+                              {t.topic}
+                            </p>
+                            <p className="mt-0.5 text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
+                              {formatScore(t.earned)}/{formatScore(t.max)}đ · Câu {t.questionNumbers.join(', ')}
+                            </p>
+                          </div>
+                          <span
+                            className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-bold tabular-nums ${topicBadgeCls}`}
+                          >
+                            {t.pct}%
+                          </span>
+                        </div>
+                        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${topicBarCls}`}
+                            style={{ width: `${Math.min(100, Math.max(0, t.pct))}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 2B. Strengths & Weaknesses Side-by-Side */}

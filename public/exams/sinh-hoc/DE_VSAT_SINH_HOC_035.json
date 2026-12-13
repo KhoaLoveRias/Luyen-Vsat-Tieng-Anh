@@ -1,0 +1,994 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sinh-hoc-035",
+  "subjectId": "biology",
+  "subjectSlug": "sinh-hoc",
+  "examNumber": 35,
+  "code": "Đề 035",
+  "title": "Đề thi luyện tập V-SAT Sinh học 035",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "sh1_e035_01",
+        "id": "sinh-hoc-035-p1-q1",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 1,
+        "title": "Đột biến số lượng và cấu trúc nhiễm sắc thể",
+        "content": "Ở một loài thực vật lưỡng bội có bộ NST $2n = 24$, bằng các tác nhân gây đột biến và lai tạo, người ta thu được một số thể đột biến với số lượng NST trong tế bào soma được thống kê như bảng dưới đây.",
+        "tables": [
+          {
+            "title": "Số lượng nhiễm sắc thể ở tế bào soma của các dạng đột biến thuộc một loài thực vật (2n = 24)",
+            "headers": [
+              "Thể đột biến",
+              "Số lượng NST trong tế bào soma",
+              "Cơ chế phát sinh điển hình"
+            ],
+            "rows": [
+              [
+                "Thể một (2n - 1)",
+                "23",
+                "Không phân li 1 cặp NST trong giảm phân tạo giao tử (n - 1) thụ tinh với (n)"
+              ],
+              [
+                "Thể ba (2n + 1)",
+                "25",
+                "Không phân li 1 cặp NST trong giảm phân tạo giao tử (n + 1) thụ tinh với (n)"
+              ],
+              [
+                "Thể tam bội (3n)",
+                "36",
+                "Giao tử lưỡng bội (2n) kết hợp với giao tử đơn bội (n)"
+              ],
+              [
+                "Thể tứ bội (4n)",
+                "48",
+                "Xử lí colchicine ức chế thoi phân bào ở lần nguyên phân đầu của hợp tử 2n"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Người mang hội chứng Turner có bộ NST giới tính dạng XXY (47 NST) và biểu hiện kiểu hình nam giới.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Hội chứng Turner có kiểu NST giới tính XO (45 NST, thể một $2n - 1$) là nữ giới; kiểu XXY (47 NST) là hội chứng Klinefelter."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Thể tam bội ($3n = 36$) thường không có khả năng sinh giao tử bình thường (bất thụ) nên được ứng dụng tạo các giống cây ăn quả không hạt như dưa hấu, nho tam bội.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Trong giảm phân của thể tam bội, bộ ba NST tương đồng khó bắt cặp và phân li đồng đều nên giao tử tạo thành hầu hết lệch bội bất thụ, cho quả không hạt."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Đột biến đảo đoạn NST làm thay đổi số lượng nucleotide trên phân tử DNA nhưng không bao giờ ảnh hưởng đến khả năng sinh sản của thể dị hợp.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Đảo đoạn chỉ thay đổi trình tự sắp xếp gene mà không làm thay đổi số lượng gene; ở thể dị hợp đảo đoạn, trao đổi chéo trong vòng đảo đoạn có thể tạo giao tử mất/lặp đoạn làm giảm khả năng sinh sản."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Thể song nhị bội (dị đa bội $2n_A + 2n_B$) hình thành từ lai xa kèm đa bội hóa thường hoàn toàn bất thụ vì các NST không có cặp tương đồng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Sau khi đa bội hóa con lai xa bất thụ ($n_A + n_B$), mỗi NST đều có bản sao tương đồng ($2n_A + 2n_B$) nên thể song nhị bội giảm phân bình thường và hữu thụ."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_02",
+        "id": "sinh-hoc-035-p1-q2",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 2,
+        "title": "Tháp năng lượng, hiệu suất sinh thái và dòng năng lượng",
+        "content": "Sơ đồ dưới đây biểu diễn tháp năng lượng qua 4 bậc dinh dưỡng của một hệ sinh thái đồng cỏ tự nhiên (đơn vị: kcal/m²·năm).",
+        "image": "/exams/sinh-hoc/assets/energy-pyramid-sh1_e035_02.svg",
+        "imageCaption": "Tháp năng lượng 4 bậc dinh dưỡng và lượng năng lượng thất thoát qua hô hấp, phân giải.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Phần lớn năng lượng (khoảng 85–90%) bị thất thoát qua mỗi bậc dinh dưỡng dưới dạng nhiệt hô hấp, chất thải và phần sinh vật không được tiêu thụ hết.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Do thất thoát lớn ở mỗi mắt xích nên tháp năng lượng luôn có dạng đáy rộng đỉnh hẹp chuẩn mực và số bậc dinh dưỡng thường chỉ từ 4 đến 5 bậc."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Tháp sinh khối ở hệ sinh thái thủy vực (hồ, đại dương) đôi khi có thể đảo ngược (sinh khối động vật phù du lớn hơn thực vật phù du tại một thời điểm) do tảo sinh sản và bị ăn thịt rất nhanh, nhưng tháp năng lượng không bao giờ đảo ngược.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Theo định luật II nhiệt động lực học, năng lượng tích lũy theo thời gian ở bậc dưới luôn lớn hơn bậc trên nên tháp năng lượng luôn chuẩn (không bao giờ đảo ngược)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Năng lượng trong hệ sinh thái được tuần hoàn khép kín liên tục từ sinh vật phân giải quay trở lại cung cấp cho sinh vật sản xuất như chu trình vật chất.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Vật chất tuần hoàn trong hệ sinh thái, nhưng dòng năng lượng truyền một chiều từ Mặt Trời qua các bậc dinh dưỡng rồi bức xạ ra môi trường dưới dạng nhiệt, không tái tuần hoàn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong một lưới thức ăn ở đồng cỏ, một loài sinh vật tiêu thụ luôn chỉ có thể đứng ở duy nhất một bậc dinh dưỡng cố định.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Một loài ăn tạp hoặc ăn nhiều loại mồi có thể tham gia nhiều chuỗi thức ăn khác nhau và giữ các bậc dinh dưỡng khác nhau."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_03",
+        "id": "sinh-hoc-035-p1-q3",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 3,
+        "title": "Phân tích bản điện di gel mRNA và protein của các chủng đột biến",
+        "content": "Để xác định bản chất đột biến ở ba chủng vi khuẩn độc lập ($M_1, M_2, M_3$) so với chủng đối chứng (ĐC), nhà nghiên cứu tiến hành điện di Northern blot (mRNA) và Western blot (protein) như hình minh họa.",
+        "image": "/exams/sinh-hoc/assets/gel-electrophoresis-sh1_e035_03.svg",
+        "imageCaption": "Bản điện di mRNA và protein của chủng đối chứng (ĐC) và 3 chủng đột biến.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Chủng $M_3$ vẫn phiên mã tạo mRNA $1{,}8\\text{ kb}$ nhưng không phát hiện được băng protein nào, có thể do đột biến làm mất bộ ba mở đầu AUG hoặc hỏng trình tự bám ribosome.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Quá trình phiên mã không bị chặn nhưng quá trình dịch mã không thể khởi đầu nên không tổng hợp được polypeptide."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nếu một chủng đột biến bị hỏng hoàn toàn trình tự promoter khiến RNA polymerase không bám được, kết quả điện di của chủng đó sẽ giống hệt chủng $M_3$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Nếu promoter hỏng hoàn toàn thì không có phiên mã, tức là không có cả băng mRNA $1{,}8\\text{ kb}$ lẫn băng protein."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Nếu xảy ra đột biến đồng nghĩa (thay thế 1 cặp nucleotide làm codon cũ đổi sang codon mới nhưng vẫn mã hóa cùng amino acid), kích thước mRNA và protein đều giữ nguyên như chủng ĐC.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đột biến đồng nghĩa không làm thay đổi chiều dài mRNA lẫn trình tự và khối lượng phân tử protein."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong điện di trên gel, các phân tử mRNA và protein có kích thước lớn di chuyển nhanh hơn nên nằm gần cực dương $(+)$ hơn so với phân tử nhỏ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Mạng lưới lỗ gel cản trở mạnh các phân tử lớn nên phân tử càng nhỏ di chuyển càng nhanh và đi xa nhất về phía cực dương $(+)$."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_04",
+        "id": "sinh-hoc-035-p1-q4",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 4,
+        "title": "Các con đường hình thành loài và cơ chế cách li sinh sản",
+        "content": "Hình thành loài mới là quá trình lịch sử cải biến thành phần kiểu gene của quần thể ban đầu theo hướng thích nghi, tạo ra hệ gene mới cách li sinh sản với quần thể gốc thông qua các cơ chế cách li trước hợp tử và sau hợp tử.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu dỡ bỏ hoàn toàn hàng rào địa lí trước khi xuất hiện cách li sinh sản, hai quần thể vẫn không bao giờ có thể giao phối lại với nhau.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Nếu chưa hình thành cách li sinh sản, khi gặp lại nhau các cá thể hai quần thể vẫn giao phối tự do và hòa nhập vốn gene trở lại thành một loài."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Sự xuất hiện trở ngại địa lí trực tiếp làm thay đổi đồng loạt kiểu gene của các cá thể, đảm bảo chắc chắn 100% sẽ tạo thành loài mới ngay khi vừa bị chia cắt.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Cách li địa lí chỉ ngăn cản giao phối tự do; loài mới chỉ hình thành khi các quần thể tích lũy đủ biến dị di truyền dẫn tới cách li sinh sản."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Ở động vật, hình thành loài bằng con đường lai xa kèm đa bội hóa xảy ra phổ biến hơn nhiều so với cách li địa lí.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Đa bội hóa ở động vật thường gây rối loạn cơ chế xác định giới tính và phôi thai nên rất hiếm gặp; con đường phổ biến ở động vật là cách li địa lí, sinh thái và tập tính."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hình thành loài mới bằng con đường cách li địa lí thường diễn ra chậm chạp qua nhiều giai đoạn trung gian và phổ biến ở các loài động vật, thực vật có khả năng phát tán rộng.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Trở ngại địa lí (biển, núi, sông) ngăn cản dòng gene giữa các quần thể; dưới chọn lọc tự nhiên và phiêu bạt di truyền khác nhau, chúng dần tích lũy sai khác đến mức cách li sinh sản."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_05",
+        "id": "sinh-hoc-035-p1-q5",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 5,
+        "title": "Quan hệ giữa các loài, loài chủ chốt và ứng dụng ổ sinh thái",
+        "content": "Trong quần xã sinh vật, các loài tương tác với nhau thông qua mạng lưới các mối quan hệ hỗ trợ và đối kháng, cùng với sự phân hóa ổ sinh thái tạo nên cấu trúc ổn định và độ đa dạng sinh học đặc trưng.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Loài chủ chốt (keystone species) dù có sinh khối không lớn nhất nhưng lại kiểm soát cấu trúc và duy trì độ đa dạng loài của cả quần xã; nếu mất đi sẽ làm suy giảm mạnh đa dạng sinh học.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Ví dụ sao biển ăn thịt hay rái cá biển giữ cho một loài cạnh tranh ưu thế không loại trừ hết các loài khác, bảo vệ đa dạng quần xã."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong quan hệ hội sinh (như cá ép bám vào cá lớn hoặc phong lan bám trên thân cây gỗ), cả hai loài đều bắt buộc phải sống chung mới tồn tại được.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Trong hội sinh, một loài có lợi còn loài kia không có lợi cũng không bị hại (không phải hai bên đều bắt buộc như cộng sinh chặt chẽ)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Sử dụng thiên địch (như ong mắt đỏ diệt sâu đục thân hoặc bọ rùa diệt rệp) là biện pháp kiểm soát sinh học dựa trên quan hệ đối kháng, giúp giảm ô nhiễm thuốc bảo vệ thực vật.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Thiên địch khống chế sinh học mật độ sâu hại an toàn, thân thiện môi trường."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hai loài có ổ sinh thái trùng nhau hoàn toàn sống chung lâu dài trong một môi trường hạn chế nguồn sống sẽ cùng phát triển cực đại đồng thời mà không bao giờ cạnh tranh.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Theo nguyên lí cạnh tranh loại trừ (Gause), hai loài trùng hoàn toàn ổ sinh thái cạnh tranh gay gắt dẫn đến một loài thắng thế và loài kia bị loại bỏ hoặc phải phân hóa ổ sinh thái."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_06",
+        "id": "sinh-hoc-035-p1-q6",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 6,
+        "title": "Cấu trúc 4 buồng tim và sinh lí hệ tuần hoàn",
+        "content": "Khảo sát giải phẫu cơ tim và hoạt động bơm máu ở người trưởng thành khỏe mạnh cho thấy sự khác biệt rõ rệt về độ dày thành cơ giữa các buồng tim như bảng số liệu dưới đây.",
+        "tables": [
+          {
+            "title": "Độ dày thành cơ 4 buồng tim ở người trưởng thành khỏe mạnh",
+            "headers": [
+              "Buồng tim",
+              "Độ dày trung bình thành cơ (mm)",
+              "Chức năng bơm máu trực tiếp"
+            ],
+            "rows": [
+              [
+                "Tâm nhĩ phải",
+                "2",
+                "Đẩy máu xuống tâm thất phải"
+              ],
+              [
+                "Tâm nhĩ trái",
+                "2",
+                "Đẩy máu xuống tâm thất trái"
+              ],
+              [
+                "Tâm thất phải",
+                "5",
+                "Bơm máu lên vòng tuần hoàn phổi"
+              ],
+              [
+                "Tâm thất trái",
+                "12",
+                "Bơm máu vào động mạch chủ đi khắp cơ thể"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Cá xương có hệ tuần hoàn đơn với tim 2 ngăn (1 tâm nhĩ, 1 tâm thất), máu đi nuôi cơ thể là máu đỏ tươi giàu O₂ sau khi qua mao mạch mang.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Ở cá xương, tim bơm máu nghèo O₂ lên mang để trao đổi khí thành máu giàu O₂ rồi theo động mạch lưng đi thẳng tới các cơ quan."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Huyết áp trong hệ mạch tăng dần liên tục từ động mạch chủ qua mao mạch rồi đạt giá trị cực đại ở tĩnh mạch chủ trước khi đổ về tâm nhĩ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Huyết áp giảm dần suốt chiều dài hệ mạch do ma sát từ động mạch (cao nhất) qua mao mạch đến tĩnh mạch (thấp nhất)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi tâm thất co (pha thất co), van nhĩ–thất (van ba lá và van hai lá) mở rộng hoàn toàn còn van động mạch chủ đóng chặt để giữ máu.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Khi tâm thất co, áp suất tâm thất tăng cao làm đóng van nhĩ–thất (tránh máu trào ngược lên nhĩ) và mở van động mạch đẩy máu ra động mạch."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Hai tâm nhĩ có thành cơ mỏng nhất (khoảng 2 mm) vì chỉ cần đẩy máu qua van nhĩ–thất đi quãng đường rất ngắn xuống tâm thất ngay bên dưới.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Tâm nhĩ co nhẹ hỗ trợ dồn lượng máu còn lại xuống tâm thất đang dãn nên không đòi hỏi thành cơ dày như tâm thất."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_07",
+        "id": "sinh-hoc-035-p1-q7",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 7,
+        "title": "Bằng chứng tiến hóa và cây phát sinh loài phân tử",
+        "content": "Để dựng cây phát sinh loài và xác định mức độ thân thuộc giữa 4 loài động vật có vú (A, B, C, D), các nhà sinh học phân tử giải trình tự gene X (gồm các đoạn Exon và Intron) rồi tính tỉ lệ tương đồng như bảng dưới đây.",
+        "tables": [
+          {
+            "title": "Phần trăm tương đồng trình tự nucleotide vùng Intron và Exon của gene X ở 4 loài thú (so với loài A)",
+            "headers": [
+              "Cặp loài so sánh",
+              "% tương đồng vùng Exon",
+              "% tương đồng vùng Intron"
+            ],
+            "rows": [
+              [
+                "Loài A và Loài B",
+                "99%",
+                "97,2%"
+              ],
+              [
+                "Loài A và Loài C",
+                "95,1%",
+                "92%"
+              ],
+              [
+                "Loài A và Loài D",
+                "89,7%",
+                "84,5%"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Dựa vào dữ liệu sinh học phân tử trong bảng, loài A có quan hệ họ hàng gần nhất với loài B và xa nhất với loài D trong 4 loài khảo sát.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Hai loài có mức tương đồng trình tự DNA càng cao (A–B đạt ~97,2–99%) thì mới tách nhánh tiến hóa gần đây hơn và có quan hệ họ hàng gần hơn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Cơ quan tương đồng (như chi trước người, cánh dơi, vây cá voi, chi trước mèo) có cùng nguồn gốc phôi thai nhưng thực hiện các chức năng khác nhau do tiến hóa phân li.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cơ quan tương đồng phản ánh sự tiến hóa phân li từ một tổ tiên chung để thích nghi với các điều kiện sống khác nhau."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tỉ lệ phần trăm tương đồng ở vùng Exon luôn cao hơn vùng Intron ở tất cả các cặp loài vì Exon chịu áp lực chọn lọc bảo tồn chức năng protein mạnh hơn.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đột biến ở Exon thường làm thay đổi amino acid gây hại nên bị chọn lọc tự nhiên loại bỏ, còn đột biến trung tính ở Intron tích lũy nhanh hơn theo thời gian."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Tất cả các loài sinh vật đều sử dụng chung một bảng mã di truyền (trừ một vài ngoại lệ rất nhỏ) và cấu tạo từ DNA, 20 loại amino acid — đây là bằng chứng giải phẫu so sánh.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Tính thống nhất về mã di truyền, DNA và protein là bằng chứng sinh học phân tử chứng minh nguồn gốc chung của sinh giới."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_08",
+        "id": "sinh-hoc-035-p1-q8",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 8,
+        "title": "Đồ thị cường độ quang hợp theo nồng độ CO₂ ở thực vật C₃ và C₄",
+        "content": "Đồ thị dưới đây ghi nhận sự biến thiên cường độ quang hợp thuần theo nồng độ $\\ce{CO2}$ (ppm) ở một loài thực vật $\\ce{C3}$ và một loài thực vật $\\ce{C4}$ trong điều kiện ánh sáng bão hòa và nhiệt độ tối ưu.",
+        "image": "/exams/sinh-hoc/assets/photosynthesis-co2-sh1_e035_08.svg",
+        "imageCaption": "Cường độ quang hợp của thực vật C₃ và C₄ theo nồng độ CO₂.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Tại nồng độ $\\ce{CO2}$ bằng $0\\text{ ppm}$, giá trị cường độ trao đổi khí âm ($-6\\text{ mg CO}_2/\\text{dm}^2\\cdot\\text{h}$) phản ánh quá trình thải $\\ce{CO2}$ do hô hấp.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Khi không có $\\ce{CO2}$ đầu vào, quang hợp bằng 0 nên hệ chỉ thải $\\ce{CO2}$ từ hô hấp tế bào."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Điểm bù $\\ce{CO2}$ của thực vật $\\ce{C4}$ (4 ppm) thấp hơn rõ rệt so với thực vật $\\ce{C3}$ (60 ppm).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Trên đồ thị, đường cong $\\ce{C4}$ cắt trục hoành tại 4 ppm, nhỏ hơn điểm bù 60 ppm của $\\ce{C3}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Thực vật $\\ce{C3}$ có hô hấp sáng do hoạt tính oxygenase của enzyme RuBisCO nên điểm bão hòa $\\ce{CO2}$ (750 ppm) cao hơn $\\ce{C4}$ (400 ppm).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Hô hấp sáng cạnh tranh với cố định $\\ce{CO2}$ ở $\\ce{C3}$, nên $\\ce{C3}$ đòi hỏi nồng độ $\\ce{CO2}$ cao hơn mới ức chế được hô hấp sáng và bão hòa."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Trong điều kiện ánh sáng mạnh và nhiệt độ cao, thực vật $\\ce{C3}$ có năng suất sinh học cao hơn hẳn thực vật $\\ce{C4}$ nhờ không tiêu tốn ATP cho bơm PEP carboxylase.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Tuy $\\ce{C4}$ tốn thêm ATP tái tạo PEP nhưng tránh được hô hấp sáng nên ở nhiệt độ cao và ánh sáng mạnh, $\\ce{C4}$ cho năng suất vượt trội $\\ce{C3}$."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e035_09",
+        "id": "sinh-hoc-035-p1-q9",
+        "examId": "sinh-hoc-035",
+        "kind": "problem",
+        "number": 9,
+        "title": "Cấu tạo khí khổng và cơ chế thoát hơi nước ở thực vật",
+        "content": "Khảo sát phân bố khí khổng và cường độ thoát hơi nước của loài cây trên cạn (đậu tương) và loài cây thủy sinh lá nổi (súng nước), nhóm nghiên cứu thu được bảng số liệu sau đây.",
+        "tables": [
+          {
+            "title": "Mật độ khí khổng và cường độ thoát hơi nước ở hai loài thực vật",
+            "headers": [
+              "Đối tượng thực vật",
+              "Khí khổng mặt trên (chiếc/mm²)",
+              "Khí khổng mặt dưới (chiếc/mm²)",
+              "Thoát hơi nước ban ngày (mg/dm²·h)",
+              "Thoát hơi nước ban đêm (mg/dm²·h)"
+            ],
+            "rows": [
+              [
+                "Cây trên cạn (đậu tương)",
+                "40",
+                "280",
+                "180",
+                "28"
+              ],
+              [
+                "Cây lá nổi (súng nước)",
+                "360",
+                "0",
+                "245",
+                "36"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Thoát hơi nước qua khí khổng chỉ gây lãng phí nước cho cây trồng mà hoàn toàn không có vai trò gì đối với trao đổi khí hay điều hòa nhiệt độ lá.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Thoát hơi nước tạo động lực đầu trên kéo dòng mạch gỗ, mở đường cho CO₂ khuếch tán vào quang hợp và giúp hạ nhiệt bề mặt lá."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong điều kiện cây bị hạn hán kéo dài, rễ tổng hợp hormone abscisic acid (ABA) kích thích bơm K⁺ đi vào tế bào khí khổng để duy trì mở rộng khí khổng suốt ngày đêm.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Khi thiếu nước, ABA kích thích đóng khí khổng bằng cách thúc đẩy giải phóng ion K⁺ và nước ra khỏi tế bào bảo vệ nhằm giảm thoát hơi nước."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Ở cây súng lá nổi trên mặt nước, toàn bộ khí khổng phân bố ở biểu bì mặt trên (360 chiếc/mm²) để tiếp xúc trực tiếp với không khí trao đổi khí và thoát hơi nước.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Mặt dưới lá súng áp sát mặt nước nên không có khí khổng; mặt trên tiếp xúc không khí tập trung toàn bộ khí khổng."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Cây thủy sinh sống chìm hoàn toàn trong nước thường có rất nhiều khí khổng hoạt động mạnh ở cả hai mặt lá để hút khoáng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Thực vật chìm hoàn toàn trong nước hấp thụ trực tiếp khí hòa tan và muối khoáng qua bề mặt biểu bì nên tiêu giảm khí khổng và lớp cutin."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "sh2_e035_01",
+        "id": "sinh-hoc-035-p2-c1",
+        "examId": "sinh-hoc-035",
+        "title": "Thí nghiệm giấy tẩm parafin xác định con đường vận chuyển ion khoáng",
+        "instruction": "Đọc mô tả thí nghiệm và bảng số liệu dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Để xác định xem ion khoáng hấp thụ từ đất được vận chuyển lên ngọn theo mạch gỗ hay mạch rây, người ta tách một đoạn vỏ dài $22\\text{ cm}$ khỏi lõi gỗ ở giữa thân cây liễu (giữ nguyên sự liên tục của vỏ ở đầu trên và đầu dưới), chèn lá giấy tẩm parafin không thấm nước vào khe tách rồi nhúng rễ vào dung dịch chứa $\\ce{K+}$ phóng xạ trong 5 giờ."
+        ],
+        "tables": [
+          {
+            "title": "Hàm lượng K⁺ phóng xạ (đếm/phút·mg khô) trên đoạn thân cây liễu sau 5 giờ cung cấp ở rễ",
+            "headers": [
+              "Đoạn thân đo đạc",
+              "Đối chứng (không chèn): Gỗ",
+              "Đối chứng (không chèn): Vỏ",
+              "Thí nghiệm (có chèn parafin): Gỗ",
+              "Thí nghiệm (có chèn parafin): Vỏ"
+            ],
+            "rows": [
+              [
+                "Dưới đoạn tách vỏ",
+                "62",
+                "98",
+                "64",
+                "94"
+              ],
+              [
+                "Tại đoạn tách vỏ (giữa)",
+                "48",
+                "66",
+                "56",
+                "16"
+              ],
+              [
+                "Trên đoạn tách vỏ",
+                "46",
+                "54",
+                "51",
+                "3"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-035-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Khi chèn giấy tẩm parafin giữa vỏ và gỗ ở đoạn giữa thân, hàm lượng ion $\\ce{K+}$ trong phần vỏ tại đoạn chèn thay đổi như thế nào so với đối chứng?",
+            "options": {
+              "A": "Tăng vọt từ $66$ lên $98$ đơn vị ở phần vỏ.",
+              "B": "Cả phần gỗ và phần vỏ tại đoạn chèn đều giảm xuống 0 đơn vị.",
+              "C": "Ion K⁺ chỉ đi trong phần vỏ phía trên và không đi vào phần gỗ.",
+              "D": "Giảm mạnh từ $66$ xuống còn $16$ đơn vị, trong khi phần gỗ vẫn giữ mức cao ($56$ đơn vị)."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Giấy parafin không thấm nước đã ngăn không cho ion K⁺ từ mạch gỗ khuếch tán ngang sang phần vỏ (mạch rây) tại vị trí tách."
+          },
+          {
+            "id": "sinh-hoc-035-p2-q11",
+            "number": 11,
+            "type": "inference",
+            "question": "Thí nghiệm kinh điển của Stout và Hoagland này chứng minh điều gì về con đường vận chuyển ion khoáng từ rễ lên thân?",
+            "options": {
+              "A": "Mạch gỗ nằm ở lớp vỏ ngoài cùng còn mạch rây nằm ở lõi gỗ trung tâm.",
+              "B": "Ion khoáng từ rễ được vận chuyển chủ yếu đi lên theo dòng mạch gỗ, sau đó có thể vận chuyển ngang sang mạch rây ở phần vỏ.",
+              "C": "Ion khoáng từ rễ chỉ đi lên theo mạch rây ở vỏ mà hoàn toàn không đi qua mạch gỗ.",
+              "D": "Giấy parafin có chức năng như bơm ion chủ động đẩy nước xuống rễ."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Nếu khoáng đi lên hoàn toàn bằng mạch rây thì đoạn vỏ phía trên và tại chỗ chèn vẫn phải có hàm lượng cao (vì hai đầu vỏ vẫn nối liền); thực tế bị chặn chứng tỏ K⁺ đi theo mạch gỗ rồi mới sang vỏ."
+          },
+          {
+            "id": "sinh-hoc-035-p2-q12",
+            "number": 12,
+            "type": "application",
+            "question": "Tại vị trí đoạn giữa, việc chèn giấy parafin làm hàm lượng $\\ce{K+}$ trong phần vỏ giảm đi bao nhiêu phần trăm so với cây đối chứng? (Làm tròn đến một chữ số thập phân).",
+            "options": {
+              "A": "$24{,}2\\%$.",
+              "B": "$75{,}8\\%$.",
+              "C": "$95\\%$.",
+              "D": "$61{,}3\\%$."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Mức giảm $= \\frac{66 - 16}{66} \\times 100\\% \\approx 75{,}8\\%$."
+          }
+        ]
+      },
+      {
+        "code": "sh2_e035_02",
+        "id": "sinh-hoc-035-p2-c2",
+        "examId": "sinh-hoc-035",
+        "title": "Cấu trúc gene phân mảnh, hoàn thiện mRNA và tổng hợp cDNA",
+        "instruction": "Quan sát sơ đồ và đọc thông tin dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Cấu trúc gene phân mảnh ở sinh vật nhân thực cho phép điều chỉnh linh hoạt biểu hiện gene thông qua quá trình cắt bỏ Intron và nối Exon."
+        ],
+        "image": "/exams/sinh-hoc/assets/gene-structure-sh2_e035_02.svg",
+        "imageCaption": "Cấu trúc gene phân mảnh sinh vật nhân thực (Promoter, Exon/Intron, Terminator).",
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-035-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "Xét một gene nhân thực gồm 3 Exon (dài lần lượt $270, 390, 330$ nucleotide trên mạch khuôn) và 2 Intron xen kẽ (dài $480, 540$ nucleotide). Sau khi cắt bỏ Intron và nối Exon, vùng mã hóa trên mRNA trưởng thành dài bao nhiêu nucleotide?",
+            "options": {
+              "A": "$990$ nucleotide.",
+              "B": "$2010$ nucleotide.",
+              "C": "$1020$ nucleotide.",
+              "D": "$1290$ nucleotide."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "mRNA trưởng thành giữ lại các Exon $= 270 + 390 + 330 = 990$ nucleotide."
+          },
+          {
+            "id": "sinh-hoc-035-p2-q14",
+            "number": 14,
+            "type": "inference",
+            "question": "Để chuyển gene nhân thực trên vào vi khuẩn *E. coli* biểu hiện protein có hoạt tính, tại sao nhà khoa học phải tạo phân tử cDNA bằng enzyme phiên mã ngược từ mRNA trưởng thành thay vì dùng thẳng DNA từ nhân tế bào người?",
+            "options": {
+              "A": "Vì cDNA chứa toàn bộ vùng Intron giúp tăng tốc độ dịch mã ở vi khuẩn.",
+              "B": "Vì tế bào vi khuẩn *E. coli* không có bộ máy cắt bỏ các đoạn Intron nên cần cDNA chỉ chứa các Exon nối liền nhau.",
+              "C": "Vì DNA nhân tế bào người không chứa các nucleotide loại A, T, G, C.",
+              "D": "Vì vi khuẩn *E. coli* chỉ phiên mã được phân tử RNA mạch kép chứ không phiên mã DNA."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Gene nhân sơ không phân mảnh; vi khuẩn thiếu hệ spliceosome cắt Intron nên không thể tạo đúng protein từ DNA nguyên bản có Intron."
+          },
+          {
+            "id": "sinh-hoc-035-p2-q15",
+            "number": 15,
+            "type": "application",
+            "question": "Nếu toàn bộ $990$ nucleotide của mRNA trưởng thành gồm các bộ ba mã hóa liên tiếp từ bộ ba mở đầu AUG đến hết 1 bộ ba kết thúc, chuỗi polypeptide mới tổng hợp (tính cả amino acid mở đầu) có bao nhiêu amino acid?",
+            "options": {
+              "A": "$328$ amino acid.",
+              "B": "$990$ amino acid.",
+              "C": "$330$ amino acid.",
+              "D": "$329$ amino acid."
+            },
+            "correctAnswer": "D",
+            "explanationVi": "Số codon $= \\frac{990}{3} = 330$; trừ 1 bộ ba kết thúc $\\Rightarrow 330 - 1 = 329$ amino acid."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "sh3_e035_01",
+        "id": "sinh-hoc-035-p3-q16",
+        "examId": "sinh-hoc-035",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi hiện tượng miễn dịch ở cột trái với cơ chế sinh học tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Phản ứng viêm không đặc hiệu",
+            "correctAnswer": "A",
+            "explanationVi": "Viêm là hàng rào bảo vệ không đặc hiệu gây sưng, nóng, đỏ, đau tại vị trí tổn thương."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Sốc phản vệ",
+            "correctAnswer": "D",
+            "explanationVi": "Sốc phản vệ đe dọa tính mạng ngay sau khi tiếp xúc dị nguyên, cần cấp cứu bằng adrenaline."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Bệnh tự miễn",
+            "correctAnswer": "F",
+            "explanationVi": "Ví dụ điển hình là đái tháo đường type 1 (tấn công tế bào β tụy) hoặc lupus ban đỏ."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Đáp ứng miễn dịch thứ phát",
+            "correctAnswer": "B",
+            "explanationVi": "Đây là cơ sở sinh học của việc tiêm vaccine phòng bệnh truyền nhiễm."
+          }
+        ],
+        "options": {
+          "A": "Dãn mạch, tăng tính thấm thành mạch và huy động đại thực bào đến tiêu diệt mầm bệnh tại vết thương.",
+          "B": "Tế bào B và T nhớ được hoạt hóa nhanh chóng khi gặp lại cùng kháng nguyên, tạo lượng kháng thể cao gấp nhiều lần.",
+          "C": "Giảm số lượng bạch cầu trung tính về 0 ngay khi vi khuẩn xâm nhập vào máu.",
+          "D": "Dị ứng cấp tính nghiêm trọng do histamine giải phóng ồ ạt gây tụt huyết áp và co thắt đường thở.",
+          "E": "Tăng tiết dịch mật từ túi mật để trung hòa độc tố của virus trong ống tiêu hóa.",
+          "F": "Hệ miễn dịch sản sinh kháng thể hoặc tế bào T tấn công nhầm chính các tế bào khỏe mạnh của cơ thể."
+        },
+        "distractors": "C (khi nhiễm khuẩn, cơ thể tăng huy động và sản sinh bạch cầu chứ không giảm về 0) và E (dịch mật dùng để nhũ tương hóa lipid, không phải cơ chế miễn dịch đặc hiệu) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e035_02",
+        "id": "sinh-hoc-035-p3-q17",
+        "examId": "sinh-hoc-035",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi nhân tố tiến hóa ở cột trái với đặc điểm tác động lên vốn gene quần thể ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Đột biến",
+            "correctAnswer": "C",
+            "explanationVi": "Đột biến cung cấp nguyên liệu sơ cấp ban đầu cho mọi quá trình tiến hóa."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Chọn lọc tự nhiên",
+            "correctAnswer": "E",
+            "explanationVi": "Chọn lọc tự nhiên tác động trực tiếp lên kiểu hình, làm thay đổi tần số allele theo một hướng xác định."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Phiêu bạt di truyền",
+            "correctAnswer": "B",
+            "explanationVi": "Thiên tai hoặc hiệu ứng kẻ sáng lập có thể xóa bỏ ngẫu nhiên cả allele có lợi."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Giao phối không ngẫu nhiên",
+            "correctAnswer": "F",
+            "explanationVi": "Tự thụ phấn hoặc giao phối gần làm bộc lộ các allele lặn gây hại ở trạng thái đồng hợp."
+          }
+        ],
+        "options": {
+          "A": "Làm tăng gấp đôi số lượng cá thể ngay lập tức mà không liên quan đến kiểu gene hay allele.",
+          "B": "Làm thay đổi tần số allele đột ngột, vô hướng và làm giảm đa dạng di truyền, đặc biệt mạnh ở quần thể nhỏ.",
+          "C": "Tạo ra các allele mới làm phong phú vốn gene (nguồn nguyên liệu sơ cấp), làm thay đổi tần số allele rất chậm.",
+          "D": "Truyền trực tiếp 100% tính trạng tập nhiễm cơ học (như cắt đuôi chuột) vào DNA giao tử.",
+          "E": "Quy định chiều hướng tiến hóa bằng cách giữ lại kiểu hình thích nghi và đào thải kiểu hình kém thích nghi.",
+          "F": "Không làm thay đổi tần số allele nhưng làm tăng tỉ lệ đồng hợp tử và giảm tỉ lệ dị hợp tử qua các thế hệ."
+        },
+        "distractors": "A (không phải tác động tiến hóa lên vốn gene) và D (di truyền tính trạng tập nhiễm kiểu Lamarck không được thừa nhận trong tiến hóa hiện đại) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e035_03",
+        "id": "sinh-hoc-035-p3-q18",
+        "examId": "sinh-hoc-035",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi khái niệm bảo tồn hoặc khu sinh học ở cột trái với mô tả đặc trưng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Bảo tồn nguyên vị (in situ)",
+            "correctAnswer": "F",
+            "explanationVi": "Giúp loài duy trì thích nghi trong môi trường và hệ sinh thái bản địa."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Bảo tồn chuyển vị (ex situ)",
+            "correctAnswer": "E",
+            "explanationVi": "Giải pháp cứu hộ khẩn cấp khi sinh cảnh tự nhiên bị phá hủy nặng nề."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Rạn san hô vùng biển nông nhiệt đới",
+            "correctAnswer": "C",
+            "explanationVi": "Rạn san hô cung cấp nơi cư trú và sinh sản cho hàng nghìn loài sinh vật biển."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Phú dưỡng hóa ở hồ nước ngọt",
+            "correctAnswer": "B",
+            "explanationVi": "Cần kiểm soát nước thải nông nghiệp, sinh hoạt và xử lí sinh học để phục hồi hồ."
+          }
+        ],
+        "options": {
+          "A": "Đưa thêm các loài ngoại lai xâm hại khỏe mạnh vào rừng đặc dụng để tăng cạnh tranh loại trừ.",
+          "B": "Hiện tượng tích tụ dư thừa nitrat, phosphat làm tảo bùng phát và suy kiệt oxygen hòa tan tầng đáy.",
+          "C": "Khu sinh học dưới nước có độ đa dạng sinh học cao hàng đầu đại dương, giàu ánh sáng và cộng sinh tảo–san hô.",
+          "D": "Xây đập chắn ngang cửa sông để ngăn toàn bộ dòng chảy dinh dưỡng từ đất liền ra vùng triều.",
+          "E": "Nhân nuôi động vật có nguy cơ tuyệt chủng trong vườn thú hoặc lưu trữ hạt giống tại ngân hàng gene.",
+          "F": "Bảo vệ quần thể loài quý hiếm ngay trong vườn quốc gia hoặc khu dự trữ sinh quyển tự nhiên."
+        },
+        "distractors": "A (loài ngoại lai xâm hại là nguyên nhân hàng đầu làm suy giảm đa dạng sinh học bản địa) và D (ngăn dòng chảy tự nhiên gây suy thoái hệ sinh thái cửa sông và rừng ngập mặn) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e035_04",
+        "id": "sinh-hoc-035-p3-q19",
+        "examId": "sinh-hoc-035",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi nhóm động vật ở cột trái với cơ quan và cơ chế trao đổi khí đặc trưng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Giun đất (Annelida)",
+            "correctAnswer": "B",
+            "explanationVi": "Giun đất chưa có cơ quan hô hấp chuyên biệt nên dùng bề mặt cơ thể ẩm mỏng để khuếch tán khí."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Châu chấu (Côn trùng)",
+            "correctAnswer": "C",
+            "explanationVi": "Côn trùng không cần hệ tuần hoàn vận chuyển khí nhờ mạng ống khí phân nhánh sát màng tế bào."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Cá xương (Osteichthyes)",
+            "correctAnswer": "A",
+            "explanationVi": "Dòng chảy ngược chiều giúp cá duy trì gradient phân áp O₂ tối ưu suốt chiều dài phiến mang."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Chim (Aves)",
+            "correctAnswer": "E",
+            "explanationVi": "Hệ thống túi khí giúp phổi chim nhận khí giàu O₂ cả khi hít vào lẫn thở ra, đáp ứng nhu cầu bay lượn."
+          }
+        ],
+        "options": {
+          "A": "Trao đổi khí qua mang với cơ chế dòng máu chảy ngược chiều dòng nước.",
+          "B": "Trao đổi khí trực tiếp qua bề mặt da ẩm ướt có mạng lưới mao mạch dày đặc.",
+          "C": "Hệ thống ống khí mở ra ngoài qua lỗ thở, dẫn O₂ trực tiếp đến tận tế bào.",
+          "D": "Quang phân li nước tại tế bào biểu bì lưng để tự tạo O₂ cho hô hấp tế bào.",
+          "E": "Phổi gồm các ống khí kết hợp hệ thống túi khí tạo dòng khí một chiều liên tục.",
+          "F": "Hấp thụ O₂ qua lớp vỏ kitin khô cứng dày đặc mà không cần lỗ thở hay da ẩm."
+        },
+        "distractors": "D (động vật không có khả năng quang phân li nước tạo O₂) và F (lớp kitin dày ngăn cản khuếch tán khí nếu không có lỗ thở của hệ ống khí) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e035_05",
+        "id": "sinh-hoc-035-p3-q20",
+        "examId": "sinh-hoc-035",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Dựa vào dữ kiện loài có 2n = 12, ghép mỗi kì phân bào ở cột trái với trạng thái NST và số lượng chromatid đúng ở cột phải.",
+        "tables": [
+          {
+            "title": "Xét một loài sinh vật có bộ nhiễm sắc thể lưỡng bội 2n = 12",
+            "headers": [
+              "Thông số",
+              "Giá trị bình thường của loài"
+            ],
+            "rows": [
+              [
+                "Số NST trong tế bào soma pha G₁",
+                "12 NST đơn"
+              ],
+              [
+                "Số NST trong giao tử bình thường",
+                "6 NST đơn"
+              ]
+            ]
+          }
+        ],
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Kì giữa của nguyên phân",
+            "correctAnswer": "E",
+            "explanationVi": "Ở kì giữa nguyên phân, bộ 12 NST kép đạt độ co xoắn cực đại và xếp 1 hàng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Kì sau của nguyên phân",
+            "correctAnswer": "D",
+            "explanationVi": "Các chromatid tách nhau ở tâm động thành 24 NST đơn di chuyển về hai cực."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Kì sau của giảm phân I",
+            "correctAnswer": "C",
+            "explanationVi": "Giảm phân I phân li các NST kép tương đồng nên tâm động chưa tách, vẫn có 12 NST kép."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Kì sau của giảm phân II",
+            "correctAnswer": "F",
+            "explanationVi": "Mỗi tế bào bước vào giảm phân II có 6 NST kép; khi tách tâm động ở kì sau sẽ tạo 12 NST đơn."
+          }
+        ],
+        "options": {
+          "A": "Có 6 NST đơn (0 chromatid) đang xếp thành 2 hàng trên mặt phẳng xích đạo.",
+          "B": "Có 48 NST kép (96 chromatid) do không hình thành thoi phân bào qua 3 chu kì.",
+          "C": "Có 12 NST kép (24 chromatid) phân li theo từng cặp tương đồng về hai cực.",
+          "D": "Có 24 NST đơn (0 chromatid) đang phân li về hai cực của tế bào.",
+          "E": "Có 12 NST kép (24 chromatid) xếp thành 1 hàng trên mặt phẳng xích đạo.",
+          "F": "Có 12 NST đơn (0 chromatid) tách từ các NST kép của tế bào con đơn bội kép."
+        },
+        "distractors": "A (NST đơn không xếp thành 2 hàng kép trên mặt phẳng xích đạo) và B (không tương ứng với các kì phân bào bình thường của tế bào 2n) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "sh4_e035_01",
+        "id": "sinh-hoc-035-p4",
+        "examId": "sinh-hoc-035",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài; với câu sắp xếp hoặc chọn ý đúng thì viết liền các chữ số theo thứ tự, không khoảng trắng).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Ở một người trưởng thành, tốc độ lọc cầu thận (lượng dịch lọc đầu vào nang Bowman ở cả hai thận) là $125\\text{ mL/phút}$. Trong quá trình đi qua các đoạn ống thận, khoảng $98{,}5\\%$ lượng nước trong dịch lọc được tái hấp thu trở lại máu. Tính thể tích nước tiểu chính thức người này tạo ra trong một ngày ($24$ giờ) theo đơn vị lít? (Làm tròn đến hàng phần trăm).",
+            "correctAnswer": "2.7",
+            "acceptedAnswers": [
+              "2.7",
+              "2.70"
+            ],
+            "tolerance": 0.01,
+            "unit": "lít",
+            "explanationVi": "Tổng lượng dịch lọc cầu thận trong $24$ giờ $= 125 \\times 60 \\times 24 = 180000\\text{ mL} = 180\\text{ lít}$. Tỉ lệ nước thải ra nước tiểu $= 100\\% - 98{,}5\\% = 1{,}5\\%$. Thể tích nước tiểu chính thức $= 180 \\times 0{,}015 = 2{,}7\\text{ lít}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Sắp xếp các bước sau theo đúng quy trình kĩ thuật tạo DNA tái tổ hợp và chuyển gene vào vi khuẩn:\n(1) Dùng enzyme DNA ligase nối đoạn gene cần chuyển vào plasmid tạo DNA tái tổ hợp.\n(2) Biến nạp DNA tái tổ hợp vào tế bào vi khuẩn nhận và nuôi cấy trên môi trường kháng sinh để sàng lọc.\n(3) Cắt cả DNA cho và plasmid bằng cùng một loại enzyme cắt giới hạn (restriction enzyme) tạo đầu dính tương thích.\n(4) Tách chiết DNA mang gene cần chuyển của tế bào cho và plasmid thể truyền từ vi khuẩn.\nViết liền các chữ số tương ứng theo đúng trình tự (ví dụ: 1234).",
+            "correctAnswer": "4312",
+            "explanationVi": "Trình tự đúng theo chuẩn sinh học phân tử là `4312`."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Xét một lưới thức ăn tự nhiên gồm các mối quan hệ dinh dưỡng sau: Cỏ làm thức ăn cho Châu chấu, Thỏ, Chuột đồng; Châu chấu làm thức ăn cho Ếch, Chim sẻ; Thỏ làm thức ăn cho Cáo, Đại bàng; Chuột đồng làm thức ăn cho Rắn, Cáo, Đại bàng; Ếch làm thức ăn cho Rắn; Chim sẻ làm thức ăn cho Rắn, Đại bàng; Rắn làm thức ăn cho Đại bàng; Cáo làm thức ăn cho Đại bàng. Tổng số chuỗi thức ăn hoàn chỉnh đi từ cỏ đến đại bàng trong lưới thức ăn này là bao nhiêu?",
+            "correctAnswer": "8",
+            "unit": "chuỗi",
+            "explanationVi": "Liệt kê đầy đủ các đường đi từ Cỏ đến Đại bàng theo sơ đồ quan hệ dinh dưỡng trên thu được đúng $8$ chuỗi thức ăn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Một phân tử DNA mạch kép có chiều dài $3060\\text{ \\AA}$ và có tỉ lệ nucleotide loại $A$ chiếm $25\\%$ tổng số nucleotide của DNA. Khi phân tử DNA này tái bản liên tiếp $3$ lần trong môi trường nội bào, số nucleotide loại $G$ môi trường cần cung cấp là bao nhiêu?",
+            "correctAnswer": "3150",
+            "unit": "nucleotide",
+            "explanationVi": "Tổng số nucleotide của DNA: $N = \\frac{2L}{3{,}4} = \\frac{2 \\times 3060}{3{,}4} = 1800$. Vì $\\%A = 25\\% \\Rightarrow \\%G = 50\\% - 25\\% = 25\\% \\Rightarrow G = 450$. Qua $3$ lần tái bản, số $G$ môi trường cung cấp $= G \\cdot (2^{3} - 1) = 450 \\times 7 = 3150$."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Trong một thí nghiệm nghiên cứu hô hấp ở mô thực vật, tổng cộng $10$ phân tử glucose được tế bào phân giải, trong đó có $2$ phân tử đi theo con đường hô hấp hiếu khí (thu được $32$ ATP/glucose) và số phân tử còn lại đi theo con đường lên men (thu được $2$ ATP/glucose). Tổng số phân tử ATP mà tế bào thu được là bao nhiêu?",
+            "correctAnswer": "80",
+            "unit": "ATP",
+            "explanationVi": "Số phân tử glucose lên men là $10 - 2 = 8$. Tổng số ATP thu được $= 2 \\times 32 + 8 \\times 2 = 64 + 16 = 80$ ATP."
+          }
+        ]
+      }
+    ]
+  }
+}

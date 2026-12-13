@@ -365,7 +365,10 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
   // 2. Validate Part 1 (T/F statements)
   const isNguVan = subjectSlug === 'ngu-van';
   const isStemScience =
-    subjectSlug === 'vat-ly' || subjectSlug === 'toan' || subjectSlug === 'hoa-hoc';
+    subjectSlug === 'vat-ly' ||
+    subjectSlug === 'toan' ||
+    subjectSlug === 'hoa-hoc' ||
+    subjectSlug === 'sinh-hoc';
   (Array.isArray(part1) ? part1 : []).forEach((item, idx) => {
     const qLabel = `Part 1 Câu ${item?.number ?? idx + 1}`;
     trackQuestionId(errors, seenQuestionIds, item?.id, qLabel);
@@ -971,12 +974,21 @@ export function validateExamRecord(exam, { fileName = 'unknown.json', subjectSlu
   }
 
   if (
-    (subjectSlug === 'vat-ly' || subjectSlug === 'toan' || subjectSlug === 'hoa-hoc') &&
+    (subjectSlug === 'vat-ly' ||
+      subjectSlug === 'toan' ||
+      subjectSlug === 'hoa-hoc' ||
+      subjectSlug === 'sinh-hoc') &&
     Array.isArray(part4) &&
     !part4.some((p4) => p4?.type === 'short-answer')
   ) {
     const subjLabel =
-      subjectSlug === 'toan' ? 'Toán học' : subjectSlug === 'hoa-hoc' ? 'Hóa học' : 'Vật lí';
+      subjectSlug === 'toan'
+        ? 'Toán học'
+        : subjectSlug === 'hoa-hoc'
+          ? 'Hóa học'
+          : subjectSlug === 'sinh-hoc'
+            ? 'Sinh học'
+            : 'Vật lí';
     errors.push({
       rule: 'MISSING_SHORT_ANSWER_PART4',
       location: 'Part 4',

@@ -1,0 +1,1010 @@
+{
+  "schemaVersion": "2.0",
+  "id": "sinh-hoc-030",
+  "subjectId": "biology",
+  "subjectSlug": "sinh-hoc",
+  "examNumber": 30,
+  "code": "Đề 030",
+  "title": "Đề thi luyện tập V-SAT Sinh học 030",
+  "duration": "60 phút • 150 điểm",
+  "durationSeconds": 3600,
+  "totalQuestions": 25,
+  "parts": {
+    "part1": [
+      {
+        "code": "sh1_e030_01",
+        "id": "sinh-hoc-030-p1-q1",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 1,
+        "title": "Biến đổi cấu trúc di truyền quần thể tự thụ phấn",
+        "content": "Một quần thể thực vật tự thụ phấn bắt buộc có cấu trúc di truyền ở thế hệ xuất phát $P$ là $0{,}3\\,AA + 0{,}6\\,Aa + 0{,}1\\,aa = 1$. Biểu đồ bên dưới theo dõi sự biến đổi tần số các kiểu gene qua các thế hệ $P, F_1, F_2, F_3$.",
+        "image": "/exams/sinh-hoc/assets/population-genetics-line-sh1_e030_01.svg",
+        "imageCaption": "Biến đổi tần số kiểu gene AA, Aa, aa qua các thế hệ tự thụ phấn P → F₃.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu quần thể chuyển sang ngẫu phối ở thế hệ $F_3$ (không chịu tác động của các nhân tố tiến hóa khác), cấu trúc di truyền ở thế hệ tiếp theo sẽ đạt cân bằng Hardy–Weinberg là $0{,}36\\,AA : 0{,}48\\,Aa : 0{,}16\\,aa$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Tự thụ phấn không làm thay đổi tần số allele ($p = 0{,}6, q = 0{,}4$), nên chỉ cần 1 thế hệ ngẫu phối sẽ đạt cân bằng $p^2\\,AA : 2pq\\,Aa : q^2\\,aa$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Nếu ở thế hệ $F_3$, toàn bộ các cây có kiểu gene $aa$ bị chết ở giai đoạn hạt nảy mầm, thì tần số allele $a$ trong số cây trưởng thành còn lại là $\\frac{1}{17}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Số cây sống sót gồm $0{,}56\\,AA + 0{,}07\\,Aa$ (tổng $0{,}64$), nên $q(a) = \\frac{0{,}04}{0{,}64} = \\frac{1}{17}$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Tại thế hệ $F_3$, hiệu số giữa tần số kiểu gene đồng hợp trội $AA$ và đồng hợp lặn $aa$ bằng $0{,}2$, không bằng $p(A) - q(a)$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Ở mọi thế hệ tự thụ phấn, ta luôn có $AA - aa = p(A) - q(a) = 0{,}6 - 0{,}4 = 0{,}2$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Quá trình tự thụ phấn bắt buộc qua nhiều thế hệ làm tăng mạnh tần số allele lặn $a$ và làm giảm tần số allele trội $A$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Tự thụ phấn chỉ làm thay đổi thành phần kiểu gene (tăng đồng hợp, giảm dị hợp) mà không làm thay đổi tần số các allele trong quần thể."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_02",
+        "id": "sinh-hoc-030-p1-q2",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 2,
+        "title": "Cấu tạo khí khổng và cơ chế thoát hơi nước ở thực vật",
+        "content": "Khảo sát phân bố khí khổng và cường độ thoát hơi nước của loài cây trên cạn (đậu tương) và loài cây thủy sinh lá nổi (súng nước), nhóm nghiên cứu thu được bảng số liệu sau đây.",
+        "tables": [
+          {
+            "title": "Mật độ khí khổng và cường độ thoát hơi nước ở hai loài thực vật",
+            "headers": [
+              "Đối tượng thực vật",
+              "Khí khổng mặt trên (chiếc/mm²)",
+              "Khí khổng mặt dưới (chiếc/mm²)",
+              "Thoát hơi nước ban ngày (mg/dm²·h)",
+              "Thoát hơi nước ban đêm (mg/dm²·h)"
+            ],
+            "rows": [
+              [
+                "Cây trên cạn (đậu tương)",
+                "40",
+                "320",
+                "180",
+                "22"
+              ],
+              [
+                "Cây lá nổi (súng nước)",
+                "360",
+                "0",
+                "245",
+                "30"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Vào ban đêm, cây đậu tương vẫn mất nước nhẹ (22 mg/dm²·h) chủ yếu qua lớp cutin mỏng trên bề mặt biểu bì lá vì phần lớn khí khổng đã đóng.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Thực vật có hai con đường thoát hơi nước là qua khí khổng (chủ yếu, có điều tiết) và qua lớp cutin (lượng nhỏ, không điều tiết)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong điều kiện cây bị hạn hán kéo dài, rễ tổng hợp hormone abscisic acid (ABA) kích thích bơm K⁺ đi vào tế bào khí khổng để duy trì mở rộng khí khổng suốt ngày đêm.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Khi thiếu nước, ABA kích thích đóng khí khổng bằng cách thúc đẩy giải phóng ion K⁺ và nước ra khỏi tế bào bảo vệ nhằm giảm thoát hơi nước."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Thoát hơi nước qua khí khổng chỉ gây lãng phí nước cho cây trồng mà hoàn toàn không có vai trò gì đối với trao đổi khí hay điều hòa nhiệt độ lá.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Thoát hơi nước tạo động lực đầu trên kéo dòng mạch gỗ, mở đường cho CO₂ khuếch tán vào quang hợp và giúp hạ nhiệt bề mặt lá."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Cây thủy sinh sống chìm hoàn toàn trong nước thường có rất nhiều khí khổng hoạt động mạnh ở cả hai mặt lá để hút khoáng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Thực vật chìm hoàn toàn trong nước hấp thụ trực tiếp khí hòa tan và muối khoáng qua bề mặt biểu bì nên tiêu giảm khí khổng và lớp cutin."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_03",
+        "id": "sinh-hoc-030-p1-q3",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 3,
+        "title": "Học thuyết tiến hóa Darwin và các nhân tố tiến hóa hiện đại",
+        "content": "Thuyết tiến hóa tổng hợp hiện đại kết hợp học thuyết chọn lọc tự nhiên của Charles Darwin với di truyền học quần thể, làm rõ vai trò của các nhân tố tiến hóa trong việc làm biến đổi vốn gene của quần thể qua các thế hệ.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Hạn chế lịch sử trong học thuyết Darwin là ông chưa giải thích được nguyên nhân phát sinh biến dị và cơ chế di truyền các biến dị do chưa biết đến gene và NST.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Phải đến khi di truyền học Mendel và sinh học phân tử ra đời, thuyết tiến hóa tổng hợp hiện đại mới bổ sung đầy đủ cơ chế này."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Đột biến tự nhiên luôn làm thay đổi tần số allele của quần thể rất nhanh chỉ sau 1–2 thế hệ vì tần số đột biến trên từng gene rất cao.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Tần số đột biến tự nhiên ở từng gene rất thấp (khoảng $10^{-6} - 10^{-4}$), nên áp lực làm thay đổi tần số allele của đột biến rất chậm, nhưng đột biến tạo ra allele mới (nguyên liệu sơ cấp)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Theo quan niệm của Darwin, biến dị cá thể phát sinh vô hướng ở từng cá thể trong sinh sản là nguồn nguyên liệu chủ yếu cho chọn lọc tự nhiên và chọn lọc nhân tạo.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Darwin nhận thấy các biến dị cá thể xuất hiện ngẫu nhiên giúp cá thể có ưu thế sống sót và sinh sản nhiều hơn trong đấu tranh sinh tồn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Giao phối không ngẫu nhiên (tự thụ phấn, giao phối gần) làm thay đổi nhanh chóng tần số allele trội và lặn theo hướng tăng dần allele trội.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Giao phối không ngẫu nhiên không làm thay đổi tần số allele mà chỉ làm thay đổi thành phần kiểu gene (tăng đồng hợp, giảm dị hợp)."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_04",
+        "id": "sinh-hoc-030-p1-q4",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 4,
+        "title": "Cấu trúc gene phân mảnh, phiên mã, cDNA và tiết glycoprotein",
+        "content": "Hình dưới đây minh họa cấu trúc một gene phân mảnh ở sinh vật nhân thực gồm 3 Exon và 2 Intron xen kẽ, mã hóa một loại protein tiết glycoprotein ở tế bào tuyến.",
+        "image": "/exams/sinh-hoc/assets/gene-structure-sh1_e030_04.svg",
+        "imageCaption": "Cấu trúc gene phân mảnh (3 Exon, 2 Intron) ở sinh vật nhân thực.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nhờ cơ chế cắt nối thay thế (alternative splicing), từ một gene phân mảnh chứa nhiều Exon có thể tạo ra nhiều phân tử mRNA trưởng thành khác nhau quy định các biến thể protein khác nhau.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Cắt nối thay thế giúp sinh vật nhân thực tạo ra đa dạng proteome từ một số lượng gene hữu hạn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Vị trí $+1$ ở đầu vùng mã hóa là nơi enzyme DNA ligase bám vào để cắt bỏ các đoạn Intron ngay trên mạch DNA khuôn.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Vị trí $+1$ là điểm khởi đầu phiên mã; Intron chỉ được cắt bỏ ở mức tiền mRNA chứ không bị cắt khỏi phân tử DNA."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Mạch khuôn được RNA polymerase sử dụng để phiên mã có chiều $5' \\to 3'$, nên phân tử tiền mRNA được kéo dài theo chiều $3' \\to 5'$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. RNA polymerase trượt trên mạch khuôn chiều $3' \\to 5'$ và tổng hợp mạch RNA mới theo chiều $5' \\to 3'$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Nếu sản phẩm của gene là một protein tiết (glycoprotein), chuỗi polypeptide được dịch mã trên ribosome bám màng lưới nội chất hạt, đóng gói qua bộ máy Golgi rồi xuất bào.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Protein tiết đi theo con đường: Ribosome trên lưới nội chất hạt → Túi vận chuyển → Bộ máy Golgi (gắn đường tạo glycoprotein) → Túi tiết → Xuất bào qua màng sinh chất."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_05",
+        "id": "sinh-hoc-030-p1-q5",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 5,
+        "title": "Biến động số lượng cá thể của quần thể và khống chế sinh học",
+        "content": "Biểu đồ dưới đây ghi nhận sự biến động kích thước quần thể Thỏ rừng (con mồi) và quần thể Linh miêu (vật ăn thịt) tại một khu bảo tồn thiên nhiên ôn đới trong giai đoạn 1990–2020.",
+        "image": "/exams/sinh-hoc/assets/predator-prey-sh1_e030_05.svg",
+        "imageCaption": "Biến động số lượng quần thể Thỏ rừng (con mồi) và Linh miêu (vật ăn thịt).",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Quan hệ vật ăn thịt – con mồi là nhân tố sinh thái hữu sinh phụ thuộc mật độ, góp phần điều chỉnh kích thước hai quần thể quanh trạng thái cân bằng.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đây là cơ chế khống chế sinh học giúp loại bỏ cá thể yếu, bệnh và ngăn quần thể con mồi bùng phát vượt sức chứa môi trường."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Biến động số lượng tảo biển bùng phát vào mùa hè rồi suy giảm vào mùa đông là ví dụ về biến động không theo chu kì.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Sự thay đổi theo mùa (xuân–hè–thu–đông) là biến động theo chu kì mùa; biến động không theo chu kì xảy ra do thiên tai, cháy rừng, lũ lụt đột ngột."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Đỉnh cực đại của quần thể Linh miêu (vật ăn thịt) luôn xuất hiện chậm pha hơn đỉnh cực đại của quần thể Thỏ rừng (con mồi).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Khi nguồn thức ăn (con mồi) đạt đỉnh, vật ăn thịt có điều kiện sinh sản tăng số lượng và đạt đỉnh sau một khoảng thời gian trễ pha."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Sự di chuyển lên xuống theo thủy triều của các loài động vật vùng triều thuộc kiểu biến động theo chu kì tuần trăng (hoặc ngày đêm).",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Thủy triều chịu ảnh hưởng trực tiếp của chu kì Mặt Trăng, tạo nên biến động hoạt động và mật độ sinh vật vùng triều theo chu kì."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_06",
+        "id": "sinh-hoc-030-p1-q6",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 6,
+        "title": "Tốc độ hô hấp ở động vật hằng nhiệt và động vật biến nhiệt",
+        "content": "Một thí nghiệm đo tốc độ tiêu thụ $\\ce{O2}$ (chỉ thị cho tốc độ hô hấp hiếu khí) của chuột đồng và thằn lằn ở các mức nhiệt độ môi trường khác nhau thu được bảng số liệu sau.",
+        "tables": [
+          {
+            "title": "Tốc độ tiêu thụ O₂ (mL O₂/g khối lượng cơ thể·giờ) theo nhiệt độ môi trường",
+            "headers": [
+              "Nhiệt độ môi trường (°C)",
+              "Chuột đồng (động vật hằng nhiệt)",
+              "Thằn lằn (động vật biến nhiệt)"
+            ],
+            "rows": [
+              [
+                "10°C",
+                "4,6",
+                "0,18"
+              ],
+              [
+                "25°C (vùng trung hòa nhiệt của chuột)",
+                "2,2",
+                "0,54"
+              ],
+              [
+                "35°C",
+                "2,7",
+                "0,9"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Ngược lại với chuột, khi nhiệt độ giảm xuống $10^\\circ\\text{C}$, tốc độ hô hấp của thằn lằn giảm mạnh (từ 0,54 xuống 0,18) vì thân nhiệt và hoạt tính enzyme giảm theo môi trường.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Thân nhiệt của động vật biến nhiệt phụ thuộc nhiệt độ môi trường; khi lạnh, tốc độ phản ứng sinh hóa và nhu cầu O₂ giảm rõ rệt."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong điều kiện giá rét mùa đông, động vật biến nhiệt cần ăn lượng thức ăn tính trên mỗi gam cơ thể nhiều gấp nhiều lần thú nhỏ để duy trì nhiệt độ cơ thể $37^\\circ\\text{{C}}$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Động vật biến nhiệt không duy trì thân nhiệt cố định $37^\\circ\\text{{C}}$ nên tiêu tốn rất ít năng lượng mùa lạnh, trái lại thú nhỏ hằng nhiệt mới cần rất nhiều thức ăn."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Khi nhiệt độ môi trường hạ từ $25^\\circ\\text{C}$ xuống $10^\\circ\\text{C}$, tốc độ tiêu thụ $\\ce{O2}$ của chuột đồng tăng mạnh (từ 2,2 lên 4,6) để sinh nhiệt giữ thân nhiệt ổn định.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Động vật hằng nhiệt phải tăng cường chuyển hóa hiếu khí khi trời lạnh nhằm bù đắp lượng nhiệt mất ra môi trường."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Ở cùng nhiệt độ trung hòa $25^\\circ\\text{{C}}$, tốc độ tiêu thụ O₂ trên một gam khối lượng của chuột đồng cao hơn nhiều lần so với thằn lằn.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Động vật hằng nhiệt duy trì mức chuyển hóa cơ bản cao hơn hẳn động vật biến nhiệt có cùng kích thước (2,2 so với 0,54 mL O₂/g·h)."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_07",
+        "id": "sinh-hoc-030-p1-q7",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 7,
+        "title": "Tương tác gene không allele theo chuỗi chuyển hóa enzyme",
+        "content": "Ở một loài bí ngô, màu sắc vỏ quả do hai cặp gene phân li độc lập $A/a$ và $B/b$ tương tác át chế trội quy định: allele trội $A$ ức chế sự biểu hiện của locus $B$ làm quả có màu trắng ($A\\text{-}\\text{--}$); khi không có $A$ ($aa$), $B\\text{-}$ quy định quả vàng và $aabb$ quy định quả xanh.",
+        "image": "/exams/sinh-hoc/assets/metabolic-pathway-sh1_e030_07.svg",
+        "imageCaption": "Sơ đồ chuỗi chuyển hóa và tương tác giữa hai cặp gene A/a và B/b.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Nếu đem hai cây quả vàng $aaBb$ tự thụ phấn, đời con sẽ xuất hiện kiểu hình quả trắng chiếm $25\\%$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. $aaBb \\times aaBb$ toàn bộ là $aa$ nên không có allele $A$, đời con cho $75\\%$ quả vàng ($aaB\\text{-}$) và $25\\%$ quả xanh ($aabb$)."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Mọi cây quả trắng đều có kiểu gene đồng hợp trội $AABB$.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Chỉ cần có ít nhất một allele $A$ ($AA$ hoặc $Aa$) đi kèm bất kì tổ hợp $BB, Bb, bb$ nào đều cho quả trắng (tổng cộng 6 kiểu gene khác nhau)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Trong tổng số cây quả trắng ở đời $F_1$ của phép lai $AaBb \\times AaBb$, cây thuần chủng ($AABB$ và $AAbb$) chiếm tỉ lệ $\\frac{1}{6}$.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Trong $12$ phần quả trắng có $1\\,AABB + 1\\,AAbb = 2$ phần thuần chủng, chiếm $\\frac{2}{12} = \\frac{1}{6}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Cho cây quả trắng dị hợp hai cặp gene ($AaBb$) tự thụ phấn, đời con $F_1$ thu được tỉ lệ kiểu hình $12$ quả trắng : $3$ quả vàng : $1$ quả xanh.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. $A\\text{-}\\text{--}$ chiếm $\\frac{12}{16}$ (trắng); $aaB\\text{-}$ chiếm $\\frac{3}{16}$ (vàng); $aabb$ chiếm $\\frac{1}{16}$ (xanh)."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_08",
+        "id": "sinh-hoc-030-p1-q8",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 8,
+        "title": "Phân tích bản điện di gel mRNA và protein của các chủng đột biến",
+        "content": "Để xác định bản chất đột biến ở ba chủng vi khuẩn độc lập ($M_1, M_2, M_3$) so với chủng đối chứng (ĐC), nhà nghiên cứu tiến hành điện di Northern blot (mRNA) và Western blot (protein) như hình minh họa.",
+        "image": "/exams/sinh-hoc/assets/gel-electrophoresis-sh1_e030_08.svg",
+        "imageCaption": "Bản điện di mRNA và protein của chủng đối chứng (ĐC) và 3 chủng đột biến.",
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Chủng $M_3$ vẫn phiên mã tạo mRNA $1{,}8\\text{ kb}$ nhưng không phát hiện được băng protein nào, có thể do đột biến làm mất bộ ba mở đầu AUG hoặc hỏng trình tự bám ribosome.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Quá trình phiên mã không bị chặn nhưng quá trình dịch mã không thể khởi đầu nên không tổng hợp được polypeptide."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Trong điện di trên gel, các phân tử mRNA và protein có kích thước lớn di chuyển nhanh hơn nên nằm gần cực dương $(+)$ hơn so với phân tử nhỏ.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Mạng lưới lỗ gel cản trở mạnh các phân tử lớn nên phân tử càng nhỏ di chuyển càng nhanh và đi xa nhất về phía cực dương $(+)$."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Chủng $M_2$ có băng mRNA ngắn hơn hẳn ($1{,}3\\text{ kb}$ so với $1{,}8\\text{ kb}$), nhiều khả năng do đột biến mất một đoạn DNA lớn trong vùng mã hóa của gene.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Mất đoạn trong vùng phiên mã làm chiều dài phân tử mRNA giảm từ $1{,}8\\text{ kb}$ xuống $1{,}3\\text{ kb}$, kéo theo protein rút ngắn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Chủng đột biến $M_1$ vẫn tạo mRNA có chiều dài bình thường ($1{,}8\\text{ kb}$) nhưng protein ngắn hơn chỉ còn $34\\text{ kDa}$, phù hợp với đột biến vô nghĩa tạo bộ ba kết thúc sớm.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Đột biến vô nghĩa không làm thay đổi kích thước mRNA ($1{,}8\\text{ kb}$) nhưng làm dịch mã dừng sớm nên chuỗi polypeptide ngắn hơn ĐC ($34$ so với $52\\text{ kDa}$)."
+          }
+        ]
+      },
+      {
+        "code": "sh1_e030_09",
+        "id": "sinh-hoc-030-p1-q9",
+        "examId": "sinh-hoc-030",
+        "kind": "problem",
+        "number": 9,
+        "title": "Thí nghiệm hướng sáng, hướng trọng lực và vai trò hormone thực vật",
+        "content": "Một nhóm học sinh thực hiện loạt thí nghiệm khảo sát tính hướng sáng (dùng hộp tối đục lỗ ở các vị trí khác nhau) và tính hướng trọng lực (dùng máy hồi chuyển clinostat và xử lí cắt chóp rễ) trên cây đậu non như bảng dưới đây.",
+        "tables": [
+          {
+            "title": "Kết quả thí nghiệm về tính hướng sáng và hướng trọng lực ở cây non",
+            "headers": [
+              "Lô thí nghiệm",
+              "Điều kiện xử lí",
+              "Phản ứng sinh trưởng quan sát được"
+            ],
+            "rows": [
+              [
+                "Lô 1 (Hộp đục lỗ đỉnh)",
+                "Chiếu sáng 1 hướng từ lỗ phía đỉnh hộp",
+                "Bao lá mầm uốn cong mạnh về phía lỗ sáng"
+              ],
+              [
+                "Lô 2 (Hộp đục lỗ gốc)",
+                "Chiếu sáng 1 hướng ở ngang phần gốc, đỉnh bị che tối",
+                "Cây mọc thẳng đứng, không uốn cong về phía ánh sáng"
+              ],
+              [
+                "Lô 3 (Clinostat quay chậm)",
+                "Đặt cây mầm nằm ngang trên máy hồi chuyển clinostat quay đều",
+                "Thân và rễ mọc thẳng theo trục nằm ngang, không cong lên/xuống"
+              ],
+              [
+                "Lô 4 (Cắt chóp rễ)",
+                "Đặt cây mầm nằm ngang sau khi cắt bỏ 1 mm chóp rễ",
+                "Rễ mọc thẳng ngang, mất phản ứng hướng trọng lực dương"
+              ]
+            ]
+          }
+        ],
+        "statements": [
+          {
+            "id": 1,
+            "index": 1,
+            "label": "a",
+            "text": "Từ kết quả Lô 1 và Lô 2, có thể kết luận vùng tiếp nhận kích thích ánh sáng là đỉnh bao lá mầm chứ không phải phần thân hay phần gốc.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Khi ánh sáng chiếu vào đỉnh (Lô 1), cây uốn cong; khi che đỉnh và chỉ chiếu sáng vùng gốc (Lô 2), cây không có phản ứng hướng sáng."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "label": "b",
+            "text": "Cơ chế uốn cong ở Lô 1 là do hormone auxin (IAA) vận chuyển từ phía được chiếu sáng sang phía tối, kích thích tế bào phía tối dãn dài nhanh hơn.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Auxin tập trung nhiều ở phía khuất sáng của thân làm tế bào phía tối kéo dài nhanh hơn phía sáng, đẩy ngọn cây uốn cong về nguồn sáng."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "label": "c",
+            "text": "Hormone auxin là chất ức chế sinh trưởng chuyên biệt gây rụng lá hàng loạt khi nồng độ thấp ở đỉnh sinh trưởng.",
+            "correctAnswer": "FALSE",
+            "explanationVi": "Sai. Auxin là hormone kích thích sinh trưởng (ưu thế ngọn, kéo dài tế bào, ra rễ phụ); hormone thúc đẩy rụng lá và chín quả là abscisic acid và ethylene."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "label": "d",
+            "text": "Phun gibberellin (GA) nồng độ 75 ppm lên cây hoa hồng lùn hoặc nho trước khi thụ phấn có thể kích thích kéo dài lóng thân và tạo quả không hạt.",
+            "correctAnswer": "TRUE",
+            "explanationVi": "Đúng. Gibberellin kích thích mạnh sự phân chia và dãn dài tế bào ở lóng thân, phá vỡ trạng thái ngủ của hạt và thúc đẩy phát triển bầu nhụy thành quả không hạt."
+          }
+        ]
+      }
+    ],
+    "part2": [
+      {
+        "code": "sh2_e030_01",
+        "id": "sinh-hoc-030-p2-c1",
+        "examId": "sinh-hoc-030",
+        "title": "Tháp năng lượng 4 bậc dinh dưỡng và hiệu suất sinh thái đồng cỏ",
+        "instruction": "Quan sát tháp năng lượng và đọc thông tin dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Tháp năng lượng phản ánh tổng năng lượng tích lũy theo đơn vị diện tích và thời gian (kcal/m²·năm) qua các bậc dinh dưỡng của hệ sinh thái đồng cỏ."
+        ],
+        "image": "/exams/sinh-hoc/assets/energy-pyramid-sh2_e030_01.svg",
+        "imageCaption": "Tháp năng lượng 4 bậc dinh dưỡng của hệ sinh thái đồng cỏ.",
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-030-p2-q10",
+            "number": 10,
+            "type": "detail",
+            "question": "Quan sát tháp năng lượng đồng cỏ, năng lượng tích lũy của sinh vật tiêu thụ bậc 2 (Bậc 3) và phần năng lượng mất đi qua hô hấp/phân giải tại bậc này lần lượt là:",
+            "options": {
+              "A": "Tích lũy $15 000$ kcal và thất thoát $135 000$ kcal.",
+              "B": "Tích lũy $225$ kcal và thất thoát $0$ kcal.",
+              "C": "Tích lũy $1 800$ kcal và thất thoát $1 575$ kcal.",
+              "D": "Tích lũy $150 000$ kcal và thất thoát $1 800$ kcal."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Trên tầng bậc 3 của tháp ghi rõ năng lượng tích lũy 1800 kcal và mũi tên thất thoát 1575 kcal."
+          },
+          {
+            "id": "sinh-hoc-030-p2-q11",
+            "number": 11,
+            "type": "inference",
+            "question": "Vì sao trong các hệ sinh thái tự nhiên, chuỗi thức ăn hiếm khi kéo dài quá 4 đến 5 bậc dinh dưỡng?",
+            "options": {
+              "A": "Vì động vật ăn thịt đầu bảng có kích thước nhỏ hơn thực vật phù du.",
+              "B": "Vì sinh vật sản xuất chỉ tồn tại trong 5 ngày rồi tuyệt chủng.",
+              "C": "Vì hiệu suất sinh thái qua mỗi bậc chỉ khoảng $10\\%$ (khoảng $90\\%$ năng lượng bị mất qua hô hấp, bài tiết và phân giải), nên lên bậc 5–6 năng lượng còn lại không đủ nuôi một quần thể bền vững.",
+              "D": "Vì năng lượng bậc 4 quay ngược 100% về nuôi lại sinh vật bậc 1."
+            },
+            "correctAnswer": "C",
+            "explanationVi": "Sự thất thoát năng lượng rất lớn ở mỗi mắt xích giới hạn độ dài chuỗi thức ăn."
+          },
+          {
+            "id": "sinh-hoc-030-p2-q12",
+            "number": 12,
+            "type": "application",
+            "question": "Hiệu suất sinh thái truyền năng lượng từ Bậc 2 lên Bậc 3 đạt bao nhiêu phần trăm?",
+            "options": {
+              "A": "$12\\%$.",
+              "B": "$10\\%$.",
+              "C": "$12{,}5\\%$.",
+              "D": "$20\\%$."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "$H_{3/2} = \\frac{1800}{15000} \\times 100\\% = 12\\%$."
+          }
+        ]
+      },
+      {
+        "code": "sh2_e030_02",
+        "id": "sinh-hoc-030-p2-c2",
+        "examId": "sinh-hoc-030",
+        "title": "Đáp ứng miễn dịch nguyên phát và thứ phát sau tiêm chủng vaccine",
+        "instruction": "Đọc thông tin và bảng số liệu miễn dịch dưới đây để trả lời các câu hỏi.",
+        "paragraphs": [
+          "Tiêm vaccine là biện pháp tạo miễn dịch chủ động nhân tạo giúp cơ thể làm quen với kháng nguyên suy yếu hoặc bất hoạt trước khi gặp mầm bệnh thật."
+        ],
+        "tables": [
+          {
+            "title": "Đáp ứng kháng thể đặc hiệu sau tiêm mũi 1 (ngày 0) và mũi nhắc lại (ngày 28) của một loại vaccine",
+            "headers": [
+              "Thông số miễn dịch",
+              "Mũi 1 (Đáp ứng nguyên phát)",
+              "Mũi 2 (Đáp ứng thứ phát)"
+            ],
+            "rows": [
+              [
+                "Thời gian tiềm tàng để phát hiện kháng thể (ngày)",
+                "7",
+                "2"
+              ],
+              [
+                "Nồng độ kháng thể đỉnh trong huyết thanh (đơn vị/mL)",
+                "22",
+                "330"
+              ],
+              [
+                "Loại kháng thể chiếm ưu thế",
+                "IgM (giai đoạn đầu), sau đó IgG",
+                "IgG có ái lực rất cao"
+              ]
+            ]
+          }
+        ],
+        "tfGroups": [],
+        "mcq": [
+          {
+            "id": "sinh-hoc-030-p2-q13",
+            "number": 13,
+            "type": "detail",
+            "question": "So với mũi tiêm 1, đáp ứng miễn dịch sau mũi nhắc lại (mũi 2) có đặc điểm nào?",
+            "options": {
+              "A": "Thời gian khởi phát nhanh hơn ($2$ ngày so với $7$ ngày) và nồng độ kháng thể đỉnh cao gấp 15 lần.",
+              "B": "Cơ thể mất hoàn toàn khả năng tạo kháng thể sau mũi 2.",
+              "C": "Thời gian tiềm tàng kéo dài hơn (14 ngày) và không tạo ra kháng thể IgG.",
+              "D": "Nồng độ kháng thể đỉnh ở mũi 2 thấp hơn mũi 1 một nửa."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Đáp ứng thứ phát diễn ra nhanh, mạnh và bền vững hơn nhiều so với đáp ứng nguyên phát."
+          },
+          {
+            "id": "sinh-hoc-030-p2-q14",
+            "number": 14,
+            "type": "inference",
+            "question": "Cơ sở tế bào học tạo nên sự vượt trội của đáp ứng miễn dịch thứ phát sau tiêm nhắc lại vaccine là gì?",
+            "options": {
+              "A": "Vaccine mũi 2 chứa sẵn hàng tỉ hồng cầu mang kháng thể từ người khác truyền vào.",
+              "B": "Các tế bào lympho B nhớ và T nhớ hình thành từ mũi tiêm thứ nhất được hoạt hóa tức thì, tăng sinh mạnh thành tương bào tiết lượng lớn kháng thể IgG.",
+              "C": "Các đại thực bào biến đổi trực tiếp thành tế bào biểu mô phổi chặn virus.",
+              "D": "Mũi 2 kích thích phản ứng sốc phản vệ phá hủy toàn bộ tế bào lympho T."
+            },
+            "correctAnswer": "B",
+            "explanationVi": "Trí nhớ miễn dịch (tế bào B và T nhớ) là nền tảng hiệu quả của chương trình tiêm chủng mở rộng."
+          },
+          {
+            "id": "sinh-hoc-030-p2-q15",
+            "number": 15,
+            "type": "application",
+            "question": "Nồng độ kháng thể đỉnh sau mũi tiêm nhắc lại gấp bao nhiêu lần nồng độ đỉnh sau mũi tiêm thứ nhất?",
+            "options": {
+              "A": "$15$ lần.",
+              "B": "$8$ lần.",
+              "C": "$4$ lần.",
+              "D": "$25$ lần."
+            },
+            "correctAnswer": "A",
+            "explanationVi": "Tỉ số $= \\frac{330}{22} = 15$ lần."
+          }
+        ]
+      }
+    ],
+    "part3": [
+      {
+        "code": "sh3_e030_01",
+        "id": "sinh-hoc-030-p3-q16",
+        "examId": "sinh-hoc-030",
+        "number": 16,
+        "category": "reading-match",
+        "instruction": "Dựa vào bảng quan sát hành vi, ghép mỗi hình thức học tập ở cột trái với đối tượng và cơ chế tương ứng ở cột phải.",
+        "tables": [
+          {
+            "title": "Quan sát hành vi của 4 loài động vật trong phòng thí nghiệm và tự nhiên",
+            "headers": [
+              "Đối tượng",
+              "Bối cảnh quan sát hành vi"
+            ],
+            "rows": [
+              [
+                "Đối tượng 1 (Vịt con)",
+                "Sau khi nở, vịt con bám sát và đi theo quả bóng lăn đầu tiên nó nhìn thấy"
+              ],
+              [
+                "Đối tượng 2 (Ốc sên)",
+                "Khi chạm tay nhẹ lên vỏ nhiều lần không gây hại, ốc sên không còn rụt đầu vào vỏ nữa"
+              ],
+              [
+                "Đối tượng 3 (Chuột)",
+                "Chuột tình cờ nhấn cần gạt được thưởng thức ăn, sau đó chủ động nhấn cần gạt liên tục khi đói"
+              ],
+              [
+                "Đối tượng 4 (Ong mật)",
+                "Ong ghi nhớ vị trí các hòn đá, gốc cây quanh tổ để bay thẳng về tổ sau khi kiếm mật"
+              ]
+            ]
+          }
+        ],
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Học tập in vết (imprinting)",
+            "correctAnswer": "E",
+            "explanationVi": "In vết giúp con non nhận biết và đi theo mẹ để được che chở và học kĩ năng sinh tồn."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Quen nhờn (habituation)",
+            "correctAnswer": "C",
+            "explanationVi": "Quen nhờn giúp động vật tiết kiệm năng lượng khi không phản ứng thừa với kích thích vô hại."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Điều kiện hóa hành động",
+            "correctAnswer": "D",
+            "explanationVi": "Hành vi nhấn cần gạt được củng cố tích cực nhờ phần thưởng thức ăn."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Học nhận biết không gian",
+            "correctAnswer": "A",
+            "explanationVi": "Ong sử dụng các mốc địa hình xung quanh tổ để định hướng đường bay chính xác."
+          }
+        ],
+        "options": {
+          "A": "Đối tượng 4 (Ong mật): lập bản đồ nhận thức dựa vào các mốc định hướng trong môi trường.",
+          "B": "Học xã hội: quan sát và bắt chước kĩ thuật đập vỏ hạt của cá thể đầu đàn.",
+          "C": "Đối tượng 2 (Ốc sên): bỏ qua kích thích lặp lại nhiều lần mà không kèm phần thưởng hay nguy hiểm.",
+          "D": "Đối tượng 3 (Chuột): liên kết một hành vi tự phát (thử và sai) với phần thưởng hoặc hình phạt.",
+          "E": "Đối tượng 1 (Vịt con): hình thành sự gắn kết bền vững trong giai đoạn nhạy cảm đầu đời.",
+          "F": "Điều kiện hóa đáp ứng (kiểu Pavlov): liên kết phản xạ tự nhiên với tín hiệu chuông báo."
+        },
+        "distractors": "B (không có mô tả học tập bắt chước đồng loại trong bảng) và F (không tương ứng với các tình huống mô tả trong bảng) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e030_02",
+        "id": "sinh-hoc-030-p3-q17",
+        "examId": "sinh-hoc-030",
+        "number": 17,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi tỉ lệ phân li kiểu hình đời con từ phép lai hai cặp gene dị hợp ở cột trái với quy luật di truyền tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 9 : 3 : 3 : 1",
+            "correctAnswer": "A",
+            "explanationVi": "9 A-B- : 3 A-bb : 3 aaB- : 1 aabb là tỉ lệ đặc trưng của quy luật phân li độc lập Mendel."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 9 : 7",
+            "correctAnswer": "B",
+            "explanationVi": "Cần cả A và B cùng có mặt (9/16 A-B-) mới tạo sắc tố; thiếu A hoặc B hoặc cả hai đều cho màu trắng (7/16)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 12 : 3 : 1",
+            "correctAnswer": "F",
+            "explanationVi": "12/16 A--- có cùng một kiểu hình do allele A át chế; 3/16 aaB- và 1/16 aabb."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Phép lai AaBb × AaBb cho F₁ tỉ lệ 1 : 4 : 6 : 4 : 1",
+            "correctAnswer": "C",
+            "explanationVi": "Số allele trội trong kiểu gene (4, 3, 2, 1, 0 allele trội) phân bố theo hệ số nhị thức 1 : 4 : 6 : 4 : 1."
+          }
+        ],
+        "options": {
+          "A": "Hai cặp gene phân li độc lập, mỗi cặp quy định một tính trạng và trội hoàn toàn.",
+          "B": "Tương tác bổ sung hai cặp gene phân li độc lập cùng quy định một tính trạng màu hoa.",
+          "C": "Tương tác cộng gộp hai cặp gene quy định tính trạng số lượng (chiều cao, khối lượng).",
+          "D": "Liên kết gene hoàn toàn trên cùng 1 NST ở cả hai giới cho tỉ lệ 1 : 1 : 1 : 1 khi tự thụ phấn.",
+          "E": "Di truyền ngoài nhân qua DNA ti thể của mẹ, cho 100% con giống mẹ.",
+          "F": "Tương tác át chế trội, trong đó allele trội của locus này át chế sự biểu hiện của locus kia."
+        },
+        "distractors": "D (liên kết hoàn toàn hai dị hợp tự thụ phấn chỉ cho 3:1 (cis) hoặc 1:2:1 (trans)) và E (không tạo ra các tỉ lệ phân li 9:7 hay 12:3:1 ở F₁) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e030_03",
+        "id": "sinh-hoc-030-p3-q18",
+        "examId": "sinh-hoc-030",
+        "number": 18,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi con đường hình thành loài ở cột trái với cơ chế tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Hình thành loài bằng cách li địa lí",
+            "correctAnswer": "E",
+            "explanationVi": "Điển hình là sự phân hóa các loài chim sẻ Darwin trên các đảo thuộc quần đảo Galápagos."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Hình thành loài bằng cách li sinh thái",
+            "correctAnswer": "A",
+            "explanationVi": "Hạn chế giao phối giữa các nhóm sinh thái dẫn đến phân hóa vốn gene và hình thành loài mới."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Hình thành loài bằng cách li tập tính",
+            "correctAnswer": "B",
+            "explanationVi": "Cách li tập tính phổ biến ở cá rô phi hồ Victoria và các loài chim, ếch nhái."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Hình thành loài bằng lai xa kèm đa bội hóa",
+            "correctAnswer": "C",
+            "explanationVi": "Đây là con đường hình thành loài nhanh, rất phổ biến ở các loài thực vật có hoa."
+          }
+        ],
+        "options": {
+          "A": "Các quần thể sống cùng khu vực địa lí nhưng chiếm giữ các ổ sinh thái hoặc mùa sinh sản khác nhau.",
+          "B": "Biến dị về tiếng kêu, màu sắc hoặc vũ điệu giao phối khiến các nhóm cá thể không còn giao phối với nhau.",
+          "C": "Lai hai loài khác nhau rồi đa bội hóa bộ NST con lai tạo thể song nhị bội hữu thụ ngay lập tức.",
+          "D": "Cắt ghép một plasmid kháng ampicillin vào vi khuẩn *E. coli* để sản xuất insulin.",
+          "E": "Các quần thể bị ngăn cách bởi núi, sông, biển tích lũy sai khác di truyền lâu dài tạo loài mới.",
+          "F": "Học tập quen nhờn ở ốc sên làm mất phản xạ rụt đầu khi chạm vào vỏ."
+        },
+        "distractors": "D (đây là công nghệ DNA tái tổ hợp tạo chủng vi khuẩn chuyển gene, không phải hình thành loài) và F (đây là biến đổi tập tính cá thể trong đời sống, không hình thành loài mới) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e030_04",
+        "id": "sinh-hoc-030-p3-q19",
+        "examId": "sinh-hoc-030",
+        "number": 19,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi quá trình chuyển hóa nitrogen ở cột trái với bản chất phản ứng tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Cố định nitrogen sinh học",
+            "correctAnswer": "D",
+            "explanationVi": "Vi khuẩn *Rhizobium* hoặc *Azotobacter* khử $\\ce{N2}$ thành $\\ce{NH3}$ cung cấp đạm tự nhiên cho đất."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Quá trình nitrate hóa",
+            "correctAnswer": "A",
+            "explanationVi": "Vi khuẩn *Nitrosomonas* và *Nitrobacter* chuyển $\\ce{NH4+}$ thành $\\ce{NO3-}$ dễ hấp thụ cho cây."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Quá trình phản nitrate hóa",
+            "correctAnswer": "F",
+            "explanationVi": "Xảy ra khi đất thiếu $\\ce{O2}$, vi khuẩn kị khí biến nitrate thành $\\ce{N2}$ bay lên khí quyển."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Quá trình khử nitrate trong cây",
+            "correctAnswer": "C",
+            "explanationVi": "Diễn ra tại tế bào chất và lục lạp của cây trước khi đồng hóa $\\ce{NH4+}$ thành amino acid."
+          }
+        ],
+        "options": {
+          "A": "Oxi hóa hiếu khí $\\ce{NH4+}$ qua $\\ce{NO2-}$ thành $\\ce{NO3-}$ trong đất thoáng khí.",
+          "B": "Thủy phân trực tiếp cellulose thành glucose bằng enzyme cellulase ở rễ cây.",
+          "C": "Chuyển hóa $\\ce{NO3- -> NO2- -> NH4+}$ nhờ nitrate reductase và nitrite reductase.",
+          "D": "Chuyển hóa $\\ce{N2}$ khí quyển thành $\\ce{NH3}$ ($\\ce{NH4+}$) nhờ enzyme nitrogenase.",
+          "E": "Vận chuyển chủ động khí $\\ce{N2}$ tự do qua khí khổng lá vào lục lạp để tổng hợp tinh bột.",
+          "F": "Khử kị khí $\\ce{NO3-}$ thành khí $\\ce{N2}$ gây thất thoát đạm khi đất ngập úng."
+        },
+        "distractors": "B (quá trình phân giải chất xơ, không phải chuyển hóa nitrogen) và E (lá cây không cố định trực tiếp khí N₂ trong quang hợp) là 2 phương án nhiễu."
+      },
+      {
+        "code": "sh3_e030_05",
+        "id": "sinh-hoc-030-p3-q20",
+        "examId": "sinh-hoc-030",
+        "number": 20,
+        "category": "reading-match",
+        "instruction": "Ghép mỗi thành phần liên quan đến Operon lac ở cột trái với vai trò tương ứng ở cột phải.",
+        "prompts": [
+          {
+            "id": 1,
+            "index": 1,
+            "text": "Vùng khởi động P (Promoter)",
+            "correctAnswer": "D",
+            "explanationVi": "Nếu vùng P bị đột biến mất chức năng, RNA polymerase không bám được nên toàn bộ Operon lac không phiên mã."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "text": "Vùng vận hành O (Operator)",
+            "correctAnswer": "A",
+            "explanationVi": "Khi protein ức chế bám vào O, đường trượt của RNA polymerase bị chặn lại."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "text": "Cụm gene cấu trúc lacZ, lacY, lacA",
+            "correctAnswer": "E",
+            "explanationVi": "Cả 3 gene này được phiên mã chung thành một phân tử mRNA dưới sự điều khiển của cùng một promoter P."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "text": "Gene điều hòa lacI",
+            "correctAnswer": "F",
+            "explanationVi": "Gene lacI biểu hiện thường xuyên để duy trì lượng protein ức chế kiểm soát Operon lac."
+          }
+        ],
+        "options": {
+          "A": "Vị trí liên kết của protein ức chế để đóng hoặc mở quá trình phiên mã nhóm gene cấu trúc.",
+          "B": "Vùng tâm động giúp phân chia đồng đều các nhiễm sắc thể về hai cực tế bào.",
+          "C": "Đoạn Intron không mã hóa bị cắt bỏ khỏi mRNA trưởng thành của vi khuẩn E. coli.",
+          "D": "Vị trí đặc hiệu để enzyme RNA polymerase nhận biết, bám vào và khởi đầu phiên mã.",
+          "E": "Mã hóa các enzyme tham gia vận chuyển và phân giải đường lactose trong tế bào vi khuẩn.",
+          "F": "Nằm ngoài Operon lac, mã hóa protein ức chế có khả năng liên kết với vùng O hoặc allolactose."
+        },
+        "distractors": "B (tâm động thuộc cấu trúc nhiễm sắc thể nhân thực khi phân bào) và C (Operon lac ở vi khuẩn E. coli không chứa đoạn Intron như gene nhân thực) là 2 phương án nhiễu."
+      }
+    ],
+    "part4": [
+      {
+        "code": "sh4_e030_01",
+        "id": "sinh-hoc-030-p4",
+        "examId": "sinh-hoc-030",
+        "type": "short-answer",
+        "title": "Phần IV: Trả lời ngắn (Câu 21–25)",
+        "instruction": "Tính toán và nhập kết quả số vào từng ô (chấp nhận dấu chấm `.` hoặc dấu phẩy `,`, làm tròn theo yêu cầu đề bài; với câu sắp xếp hoặc chọn ý đúng thì viết liền các chữ số theo thứ tự, không khoảng trắng).",
+        "blanks": [
+          {
+            "id": 1,
+            "index": 1,
+            "number": 21,
+            "prompt": "Ở một người trưởng thành, tốc độ lọc cầu thận (lượng dịch lọc đầu vào nang Bowman ở cả hai thận) là $125\\text{ mL/phút}$. Trong quá trình đi qua các đoạn ống thận, khoảng $99\\%$ lượng nước trong dịch lọc được tái hấp thu trở lại máu. Tính thể tích nước tiểu chính thức người này tạo ra trong một ngày ($24$ giờ) theo đơn vị lít? (Làm tròn đến hàng phần trăm).",
+            "correctAnswer": "1.8",
+            "acceptedAnswers": [
+              "1.8",
+              "1.80"
+            ],
+            "tolerance": 0.01,
+            "unit": "lít",
+            "explanationVi": "Tổng lượng dịch lọc cầu thận trong $24$ giờ $= 125 \\times 60 \\times 24 = 180000\\text{ mL} = 180\\text{ lít}$. Tỉ lệ nước thải ra nước tiểu $= 100\\% - 99\\% = 1\\%$. Thể tích nước tiểu chính thức $= 180 \\times 0{,}01 = 1{,}8\\text{ lít}$."
+          },
+          {
+            "id": 2,
+            "index": 2,
+            "number": 22,
+            "prompt": "Ở một loài thực vật, hai cặp gene $A/a$ và $B/b$ cùng nằm trên một cặp nhiễm sắc thể thường, allele trội là trội hoàn toàn và quá trình giảm phân ở hai giới diễn ra giống nhau. Cho hai cây có cùng kiểu gene $\\frac{AB}{ab}$ giao phấn với nhau, thu được đời con $F_1$ có kiểu hình lặn về cả hai tính trạng ($\\frac{ab}{ab}$) chiếm tỉ lệ $12{,}25\\%$. Tỉ lệ kiểu hình mang cả hai tính trạng trội ($A\\text{-}B\\text{-}$) ở đời $F_1$ là bao nhiêu phần trăm? (Làm tròn đến hai chữ số thập phân nếu cần).",
+            "correctAnswer": "62.25",
+            "tolerance": 0.01,
+            "unit": "%",
+            "explanationVi": "Do $\\%(A\\text{-}B\\text{-}) = 50\\% + \\%\\frac{ab}{ab}$ (vì cả hai cặp dị hợp cùng nằm trên 1 cặp NST), ta có $\\%(A\\text{-}B\\text{-}) = 50\\% + 12{,}25\\% = 62{,}25\\%$ (tương ứng tần số hoán vị $f = 30\\%$)."
+          },
+          {
+            "id": 3,
+            "index": 3,
+            "number": 23,
+            "prompt": "Ở điều kiện nồng độ $\\ce{CO2}$ bão hòa ($900\\text{ ppm}$) và ánh sáng mạnh, cường độ quang hợp thuần cực đại của lá cây ngô ($\\ce{C4}$) đạt $42\\text{ mg CO}_2/\\text{dm}^2\\cdot\\text{h}$ và của lá cây lúa ($\\ce{C3}$) đạt $30\\text{ mg CO}_2/\\text{dm}^2\\cdot\\text{h}$. Trên cùng diện tích lá $20\\text{ dm}^2$ trong thời gian $5$ giờ, cây ngô hấp thụ được nhiều hơn cây lúa bao nhiêu gam $\\ce{CO2}$? (Làm tròn kết quả đến hàng phần trăm).",
+            "correctAnswer": "1.2",
+            "acceptedAnswers": [
+              "1.2",
+              "1.20"
+            ],
+            "tolerance": 0.01,
+            "unit": "g",
+            "explanationVi": "Lượng $\\ce{CO2}$ chênh lệch $= (42 - 30) \\times 20 \\times 5 = 1200\\text{ mg} = 1{,}2\\text{ g}$."
+          },
+          {
+            "id": 4,
+            "index": 4,
+            "number": 24,
+            "prompt": "Xét vùng mã hóa cho một đoạn gồm 5 amino acid theo đúng thứ tự **Met – Trp – Gly – Val – Lys** trên phân tử mRNA (không tính bộ ba kết thúc). Dựa vào bảng mã di truyền dưới đây, theo lí thuyết có tối đa bao nhiêu trình tự nucleotide trên đoạn mRNA có thể mã hóa đúng chuỗi 5 amino acid nói trên?",
+            "correctAnswer": "32",
+            "unit": "trình tự",
+            "tables": [
+              {
+                "title": "Các bộ ba (codon) mã hóa một số amino acid và bộ ba kết thúc trên mRNA",
+                "headers": [
+                  "Đối tượng",
+                  "Các bộ ba trên mRNA (5' → 3')",
+                  "Số lượng bộ ba"
+                ],
+                "rows": [
+                  [
+                    "Met",
+                    "AUG",
+                    "1"
+                  ],
+                  [
+                    "Trp",
+                    "UGG",
+                    "1"
+                  ],
+                  [
+                    "Gly",
+                    "GGU, GGC, GGA, GGG",
+                    "4"
+                  ],
+                  [
+                    "Val",
+                    "GUU, GUC, GUA, GUG",
+                    "4"
+                  ],
+                  [
+                    "Lys",
+                    "AAA, AAG",
+                    "2"
+                  ]
+                ]
+              }
+            ],
+            "explanationVi": "Áp dụng quy tắc nhân theo số bộ ba thoái hóa của từng vị trí: $1 \\times 1 \\times 4 \\times 4 \\times 2 = 32$ trình tự mRNA."
+          },
+          {
+            "id": 5,
+            "index": 5,
+            "number": 25,
+            "prompt": "Một phân tử mRNA trưởng thành bình thường dài $240$ bộ ba (tính từ bộ ba mở đầu AUG ở vị trí số 1 đến bộ ba kết thúc ở vị trí số $240$). Một đột biến điểm vô nghĩa xảy ra trong vùng mã hóa làm biến đổi bộ ba ở vị trí thứ $95$ trên mRNA (tính từ đầu $5'$) thành bộ ba kết thúc UAG. Chuỗi polypeptide vừa được tổng hợp từ mRNA đột biến (chưa cắt amino acid mở đầu) có bao nhiêu amino acid?",
+            "correctAnswer": "94",
+            "unit": "amino acid",
+            "explanationVi": "Ribosome bắt đầu dịch mã từ bộ ba mở đầu số $1$ và dừng lại ngay khi gặp bộ ba kết thúc UAG tại vị trí thứ $95$ (vị trí này không gắn amino acid). Do đó chuỗi polypeptide đột biến chứa $95 - 1 = 94$ amino acid."
+          }
+        ]
+      }
+    ]
+  }
+}

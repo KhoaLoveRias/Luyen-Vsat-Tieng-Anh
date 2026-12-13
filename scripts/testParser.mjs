@@ -599,17 +599,20 @@ function testRealRepoDataIntegrity() {
   const phyDir = path.join(process.cwd(), 'public', 'exams', 'vat-ly');
   const mathDir = path.join(process.cwd(), 'public', 'exams', 'toan');
   const chemDir = path.join(process.cwd(), 'public', 'exams', 'hoa-hoc');
+  const bioDir = path.join(process.cwd(), 'public', 'exams', 'sinh-hoc');
 
   const engFiles = fs.readdirSync(engDir).filter((f) => f.endsWith('.json')).sort();
   const litFiles = fs.readdirSync(litDir).filter((f) => f.endsWith('.json')).sort();
   const phyFiles = fs.readdirSync(phyDir).filter((f) => f.endsWith('.json')).sort();
   const mathFiles = fs.readdirSync(mathDir).filter((f) => f.endsWith('.json')).sort();
   const chemFiles = fs.readdirSync(chemDir).filter((f) => f.endsWith('.json')).sort();
+  const bioFiles = fs.readdirSync(bioDir).filter((f) => f.endsWith('.json')).sort();
   assert.equal(engFiles.length, 50, `Expected 50 English JSONs, got ${engFiles.length}`);
   assert.equal(litFiles.length, 20, `Expected 20 Literature JSONs, got ${litFiles.length}`);
   assert.equal(phyFiles.length, 50, `Expected 50 Physics JSONs, got ${phyFiles.length}`);
   assert.equal(mathFiles.length, 50, `Expected 50 Math JSONs, got ${mathFiles.length}`);
   assert.equal(chemFiles.length, 50, `Expected 50 Chemistry JSONs, got ${chemFiles.length}`);
+  assert.ok(bioFiles.length >= 1, `Expected >= 1 Biology JSON, got ${bioFiles.length}`);
 
   const assertNoFalseMath = (value, ctx) => {
     if (typeof value === 'string' && value.includes('$')) {
@@ -901,6 +904,79 @@ function testRealRepoDataIntegrity() {
     assert.equal(orphanChemSvgs.length, 0, `Orphan Chemistry SVG files found: ${orphanChemSvgs.join(', ')}`);
   }
 
+  // Verify Biology exam(s) + SVG assets + 60-min / 150-point matrix + strict KaTeX + mhchem render
+  const referencedBioSvgs = new Set();
+  let totalBioPart4Blanks = 0;
+
+  for (const f of bioFiles) {
+    const raw = JSON.parse(fs.readFileSync(path.join(bioDir, f), 'utf8'));
+    const norm = normalizeExamJsonRecord(raw, { fileName: f, subjectDir: bioDir });
+    const rep = validateExamRecord(norm, { fileName: f, subjectSlug: 'sinh-hoc' });
+    assert.equal(rep.valid, true, `${f} failed: ${JSON.stringify(rep.errors)}`);
+    assert.equal(rep.warnings.length, 0, `${f} has warnings: ${JSON.stringify(rep.warnings)}`);
+    assert.equal(norm.durationSeconds, 3600, `${f} durationSeconds should be 3600 (60 min)`);
+    assert.equal(norm.totalQuestions, 25, `${f} totalQuestions should be 25`);
+    assert.equal(norm.parts.part1.length, 9, `${f} Part 1 should have 9 T/F questions`);
+    assert.equal(norm.parts.part2.length, 2, `${f} Part 2 should have 2 clusters`);
+    assert.equal(
+      norm.parts.part2.reduce((sum, c) => sum + (c.mcq?.length || 0), 0),
+      6,
+      `${f} Part 2 should have 6 MCQs`
+    );
+    assert.equal(norm.parts.part3.length, 5, `${f} Part 3 should have 5 matching questions`);
+    assert.equal(norm.parts.part4[0]?.type, 'short-answer');
+    assert.equal(norm.parts.part4[0]?.blanks?.length, 5, `${f} Part 4 should have 5 short-answer questions`);
+
+    const checkBioImagesExist = (obj) => {
+      if (!obj || typeof obj !== 'object') return;
+      if (typeof obj.image === 'string' && obj.image.startsWith('/')) {
+        const diskPath = path.join(process.cwd(), 'public', obj.image.replace(/^\/+/, ''));
+        assert.ok(fs.existsSync(diskPath), `Missing Biology SVG asset referenced by ${f}: ${obj.image}`);
+        referencedBioSvgs.add(path.basename(diskPath));
+      }
+      if (Array.isArray(obj.images)) {
+        obj.images.forEach((im) => {
+          if (typeof im?.url === 'string' && im.url.startsWith('/')) {
+            const diskPath = path.join(process.cwd(), 'public', im.url.replace(/^\/+/, ''));
+            assert.ok(fs.existsSync(diskPath), `Missing Biology SVG asset referenced by ${f}: ${im.url}`);
+            referencedBioSvgs.add(path.basename(diskPath));
+          }
+        });
+      }
+    };
+    norm.parts.part1.forEach(checkBioImagesExist);
+    norm.parts.part2.forEach((c) => {
+      checkBioImagesExist(c);
+      (c.mcq || []).forEach(checkBioImagesExist);
+    });
+    norm.parts.part3.forEach(checkBioImagesExist);
+    norm.parts.part4.forEach((p4) => {
+      checkBioImagesExist(p4);
+      (p4.blanks || []).forEach((b) => {
+        checkBioImagesExist(b);
+        const dotRes = gradeShortAnswer(String(b.correctAnswer), b);
+        const commaRes = gradeShortAnswer(String(b.correctAnswer).replace('.', ','), b);
+        assert.equal(dotRes.isCorrect, true, `${f} Q${b.number} dot grade failed for ${b.correctAnswer}`);
+        assert.equal(commaRes.isCorrect, true, `${f} Q${b.number} comma grade failed for ${b.correctAnswer}`);
+        totalBioPart4Blanks += 1;
+      });
+    });
+
+    assertAllKatexValid(norm, f);
+  }
+  assert.equal(
+    totalBioPart4Blanks,
+    bioFiles.length * 5,
+    `Expected ${bioFiles.length * 5} Biology Part 4 blanks graded, got ${totalBioPart4Blanks}`
+  );
+  const bioAssetsDir = path.join(bioDir, 'assets');
+  if (fs.existsSync(bioAssetsDir)) {
+    const bioAssetDiskFiles = fs.readdirSync(bioAssetsDir).filter((x) => x.endsWith('.svg'));
+    assert.ok(bioAssetDiskFiles.length >= 12, `Expected >= 12 Biology SVG assets, got ${bioAssetDiskFiles.length}`);
+    const orphanBioSvgs = bioAssetDiskFiles.filter((x) => !referencedBioSvgs.has(x));
+    assert.equal(orphanBioSvgs.length, 0, `Orphan Biology SVG files found: ${orphanBioSvgs.join(', ')}`);
+  }
+
   const lit001 = JSON.parse(fs.readFileSync(path.join(litDir, 'DE_VSAT_NGU_VAN_001.json'), 'utf8'));
   const q1 = lit001.parts.part1[0];
   assert.ok(String(q1.content || '').trim().length > 50);
@@ -931,7 +1007,7 @@ function testRealRepoDataIntegrity() {
   assert.equal(totalPdfCount, 220, `Expected 220 paired PDFs, got ${totalPdfCount}`);
 
   console.log(
-    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON + ${chemFiles.length} Chemistry JSON with strict KaTeX/mhchem & ${totalChemPart4Blanks}/${chemFiles.length * 5} Part IV shortAnswerGrader + 220/220 vector PDFs)`
+    `PASS Test 6: Real repo data (50 English JSONs with 0 false math matches + 20 Literature JSONs / 420 Qs + ${phyFiles.length} Physics JSON + ${mathFiles.length} Math JSON + ${chemFiles.length} Chemistry JSON + ${bioFiles.length} Biology JSON with strict KaTeX/mhchem & ${totalBioPart4Blanks}/${bioFiles.length * 5} Part IV shortAnswerGrader + 220/220 vector PDFs)`
   );
 }
 
@@ -1132,7 +1208,46 @@ function testShortAnswerGraderAndPhysicsScoring() {
   assert.equal(chemGraded.partBreakdown[2].maxScore, 30);
   assert.equal(chemGraded.partBreakdown[3].maxScore, 30);
 
-  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics/Math/Chemistry scoring');
+  // End-to-end 60-min / 150-point Biology mock exam grading on DE_VSAT_SINH_HOC_001.json
+  const bio001 = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), 'public', 'exams', 'sinh-hoc', 'DE_VSAT_SINH_HOC_001.json'), 'utf8')
+  );
+  const bioMock = pickFullMockExam([bio001], bio001.id);
+  assert.equal(bioMock.durationSeconds, 3600, 'Biology mock exam must be 60 minutes (3600s)');
+  const bioPerfectAnswers = {
+    part1: Object.fromEntries(
+      bioMock.part1Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.statements.map((st) => [st.id, st.correctAnswer === 'TRUE' ? 'T' : 'F'])),
+      ])
+    ),
+    part2Clusters: bioMock.part2Clusters.map((c) => ({
+      tf: {},
+      mcq: Object.fromEntries(c.mcq.map((q) => [q.id, q.correctAnswer])),
+    })),
+    part3: Object.fromEntries(
+      bioMock.part3Items.map((it, idx) => [
+        idx,
+        Object.fromEntries(it.prompts.map((p) => [p.id, p.correctAnswer])),
+      ])
+    ),
+    part4: Object.fromEntries(
+      (bioMock.part4Item?.blanks || bio001.parts.part4[0].blanks).map((b, idx) => {
+        const raw = String(b.correctAnswer);
+        const formatted = idx % 2 === 0 ? ` ${raw.replace('.', ',')} ` : raw;
+        return [b.id, formatted];
+      })
+    ),
+  };
+  const bioGraded = gradeMockExam(bioMock, bioPerfectAnswers);
+  assert.equal(bioGraded.maxScore, 150);
+  assert.equal(bioGraded.totalScore, 150);
+  assert.equal(bioGraded.partBreakdown[0].maxScore, 54);
+  assert.equal(bioGraded.partBreakdown[1].maxScore, 36);
+  assert.equal(bioGraded.partBreakdown[2].maxScore, 30);
+  assert.equal(bioGraded.partBreakdown[3].maxScore, 30);
+
+  console.log('PASS Test 8: shortAnswerGrader (comma/dot, spaces, negative, tolerance, integer) & 150pt Physics/Math/Chemistry/Biology scoring');
 }
 
 function testMathParserCurrencySafetyAndLatex() {
@@ -1215,11 +1330,12 @@ function testMathParserCurrencySafetyAndLatex() {
 
 function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
   const subjectsToTest = [
-    { id: 'english', expectedQuestions: 25, expectedDuration: 3600 },
-    { id: 'literature', expectedQuestions: 21, expectedDuration: 5400 },
-    { id: 'math', expectedQuestions: 25, expectedDuration: 5400 },
-    { id: 'physics', expectedQuestions: 25, expectedDuration: 3600 },
-    { id: 'chemistry', expectedQuestions: 25, expectedDuration: 3600 },
+    { id: 'english', expectedQuestions: 25, expectedDuration: 3600, minExams: 20, minDistinctSources: 4 },
+    { id: 'literature', expectedQuestions: 21, expectedDuration: 5400, minExams: 20, minDistinctSources: 4 },
+    { id: 'math', expectedQuestions: 25, expectedDuration: 5400, minExams: 20, minDistinctSources: 4 },
+    { id: 'physics', expectedQuestions: 25, expectedDuration: 3600, minExams: 20, minDistinctSources: 4 },
+    { id: 'chemistry', expectedQuestions: 25, expectedDuration: 3600, minExams: 20, minDistinctSources: 4 },
+    { id: 'biology', expectedQuestions: 25, expectedDuration: 3600, minExams: 1, minDistinctSources: 1, minTopics: 4 },
   ];
 
   // Deterministic LCG RNG for reproducible testing
@@ -1233,7 +1349,7 @@ function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
     const genPath = path.join(process.cwd(), 'public', 'generated', 'exams', `${spec.id}.json`);
     const payload = JSON.parse(fs.readFileSync(genPath, 'utf8'));
     const subjectConfig = SUBJECT_MAP[spec.id];
-    assert.ok(payload.exams.length >= 20, `${spec.id} should have >= 20 exams`);
+    assert.ok(payload.exams.length >= spec.minExams, `${spec.id} should have >= ${spec.minExams} exams`);
 
     const assembled = assembleUniqueMockExam(payload.exams, subjectConfig, { rng });
     assert.ok(assembled, `assembleUniqueMockExam returned null for ${spec.id}`);
@@ -1242,8 +1358,8 @@ function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
     assert.equal(assembled.totalQuestions, spec.expectedQuestions, `${spec.id} totalQuestions mismatch`);
     assert.equal(assembled.durationSeconds, spec.expectedDuration, `${spec.id} durationSeconds mismatch`);
     assert.ok(
-      assembled.distinctSourceCount >= 4,
-      `${spec.id} should combine at least 4 distinct source exams, got ${assembled.distinctSourceCount}`
+      assembled.distinctSourceCount >= spec.minDistinctSources,
+      `${spec.id} should combine at least ${spec.minDistinctSources} distinct source exams, got ${assembled.distinctSourceCount}`
     );
 
     // Verify 100% deterministic reconstruction from assemblyRecipe
@@ -1351,13 +1467,16 @@ function testMockExamAssemblerAndAnalyzerAcrossAll5Subjects() {
     assert.equal(analysis.maxScore, 150);
     assert.equal(analysis.part1Distribution.full4, 3, `${spec.id} should detect 3 full 4/4 Part 1 items`);
     assert.equal(analysis.part1Distribution.threeOf4, 2, `${spec.id} should detect 2 three-of-4 Part 1 items`);
-    assert.ok(analysis.topicStats.length >= 2, `${spec.id} should classify >= 2 distinct topics`);
+    assert.ok(
+      analysis.topicStats.length >= (spec.minTopics || 2),
+      `${spec.id} should classify >= ${spec.minTopics || 2} distinct topics, got ${analysis.topicStats.length}`
+    );
     assert.ok(analysis.strengths.length >= 2, `${spec.id} should produce >= 2 specific strengths`);
     assert.ok(analysis.weaknesses.length >= 2, `${spec.id} should produce >= 2 specific weaknesses`);
     assert.ok(analysis.recommendations.length >= 3, `${spec.id} should produce >= 3 actionable recommendations`);
   }
 
-  console.log('PASS Test 10: MockExamAssembler (unique 4-part assembly) & ExamAnalyzer verified across all 5 subjects');
+  console.log('PASS Test 10: MockExamAssembler (unique 4-part assembly) & ExamAnalyzer verified across all 6 unlocked subjects');
 }
 
 function testChatMarkdownRendererAndKatexMhchem() {

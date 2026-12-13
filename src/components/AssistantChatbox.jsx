@@ -22,7 +22,7 @@ const SAMPLE_CODES_BY_SUBJECT = {
   toan: ['toan1_e001_01', 'toan2_e001_01', 'toan3_e001_01', 'toan4_e001_01'],
   'vat-ly': ['vl1_e001_01', 'vl2_e001_01', 'vl3_e001_01', 'vl4_e001_01'],
   'ngu-van': ['vtf_e001_01', 'vrd_e001_01', 'vaf_e001_16', 'vwrt_e001'],
-  'sinh-hoc': ['sh1_e001_01', 'sh2_e001_01'],
+  'sinh-hoc': ['sh1_e001_01', 'sh2_e001_01', 'sh3_e001_01', 'sh4_e001_01'],
   'lich-su': ['ls1_e001_01', 'ls2_e001_01'],
   'dia-li': ['dl1_e001_01', 'dl2_e001_01'],
 };

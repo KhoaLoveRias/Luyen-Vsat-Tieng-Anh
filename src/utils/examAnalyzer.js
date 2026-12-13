@@ -116,6 +116,28 @@ const SUBJECT_TOPIC_RULES = {
       re: /nhiệt phản ứng|enthalpy|nhiệt hóa học|nhiệt tạo thành|cân bằng hóa học|le chatelier|\bph\b|chuẩn độ|tốc độ phản ứng|acid|base|butane/i,
     },
   ],
+  biology: [
+    {
+      topic: 'Sinh thái học & Môi trường',
+      re: /sinh thái|quần xã|hệ sinh thái|tháp năng lượng|bậc dinh dưỡng|hiệu suất sinh thái|chuỗi thức ăn|lưới thức ăn|vật ăn thịt|con mồi|mật độ quần thể|tháp tuổi|nhóm tuổi|ổ sinh thái|diễn thế|chu trình sinh địa hóa|sinh quyển|giới hạn sinh thái|cộng sinh|kí sinh|hội sinh|ức chế.{0,10}cảm nhiễm|tăng trưởng quần thể/i,
+    },
+    {
+      topic: 'Di truyền quần thể & Tiến hóa',
+      re: /hardy.?weinberg|cân bằng di truyền|tần số allele|tần số kiểu gene|cấu trúc di truyền|tự thụ phấn|giao phối gần|ngẫu phối|chọn lọc tự nhiên|chọn lọc nhân tạo|phiêu bạt di truyền|dòng gene|tiến hóa|darwin|bằng chứng tiến hóa|cơ quan tương đồng|cơ quan thoái hóa|hình thành loài|cách li sinh sản|cách li địa lí|nhân tố tiến hóa/i,
+    },
+    {
+      topic: 'Quy luật di truyền & Di truyền người',
+      re: /phả hệ|mendel|phân li độc lập|tương tác gene|chuỗi chuyển hóa|hoán vị gene|liên kết gene|liên kết giới tính|di truyền ngoài nhân|lai phân tích|phép lai|di truyền người|di truyền y học|bệnh di truyền|cặp vợ chồng|xác suất sinh con|sơ đồ lai|trội không hoàn toàn|đồng trội|nhóm máu/i,
+    },
+    {
+      topic: 'Di truyền phân tử & Biến dị',
+      re: /operon lac|điện di|exon|intron|vùng điều hòa|vùng mã hóa|vùng kết thúc|\bdna\b|\brna\b|mrna|trna|rrna|nucleotide|liên kết hydrogen|nhân đôi|phiên mã|dịch mã|mã di truyền|codon|anticodon|đột biến gene|đột biến điểm|đột biến nhiễm sắc thể|đột biến nst|lệch bội|đa bội|công nghệ gene|plasmid|chu kì tế bào|pha g1|pha s|pha g2|nguyên phân|giảm phân/i,
+    },
+    {
+      topic: 'Sinh học cơ thể thực vật & động vật',
+      re: /quang hợp|điểm bù|điểm bão hòa|thực vật c3|thực vật c4|thực vật cam|hô hấp tế bào|hô hấp thực vật|hô hấp động vật|trao đổi nước|thoát hơi nước|mạch gỗ|mạch rây|tiêu hóa|tuần hoàn|huyết áp|nhịp tim|chu kì tim|insulin|glucagon|glucose máu|đường huyết|cân bằng nội môi|miễn dịch|kháng nguyên|kháng thể|kháng sinh|vòng vô khuẩn|đĩa thạch|bài tiết|thận|thần kinh|synapse|cảm ứng|sinh trưởng|phytohormone|auxin/i,
+    },
+  ],
   literature: [
     {
       topic: 'Đọc hiểu Thơ ca & Hình tượng thơ',
@@ -269,6 +291,9 @@ function getTimeAllocationAdvice(subjectId, durationSeconds) {
   if (subjectId === 'english') {
     return `Phân bổ thời gian chuẩn ${mins} phút: Part 1 Thông báo (12–14p) → Part 2 Đọc hiểu (20–22p) → Part 3 Nối câu (10–12p) → Part 4 Open Cloze (10p) → Soát chính tả & câu phân vân (4–5p).`;
   }
+  if (subjectId === 'biology') {
+    return `Phân bổ thời gian chuẩn ${mins} phút: Phần I Đúng/Sai (18–20p) → Phần II Trắc nghiệm cụm (15–16p) → Phần III Ghép nối (10–11p) → Phần IV Trả lời ngắn (10–12p) → Soát xác suất, tỉ lệ & dãy số thứ tự ở Phần IV (3–5p).`;
+  }
   return `Phân bổ thời gian chuẩn ${mins} phút: Phần I Đúng/Sai (18–20p) → Phần II Trắc nghiệm cụm (15–16p) → Phần III Ghép nối (10–11p) → Phần IV Trả lời ngắn (10–12p) → Soát đơn vị & làm tròn (3–5p).`;
 }
 
@@ -281,7 +306,7 @@ function formatMinutesSec(seconds) {
 
 /**
  * Deterministic, data-driven performance analyzer for a completed V-SAT subject mock exam.
- * Works across all 5 subjects (Tiếng Anh, Ngữ văn, Toán học, Vật lí, Hóa học) and always
+ * Works across all 6 unlocked subjects (Tiếng Anh, Ngữ văn, Toán học, Vật lí, Hóa học, Sinh học) and always
  * returns concrete, quantified part metrics, topic stats, strengths, weaknesses, and an actionable plan.
  */
 export function analyzeSubjectMockPerformance({

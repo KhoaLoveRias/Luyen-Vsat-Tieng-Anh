@@ -192,7 +192,7 @@ export default function MobileRadialSubjectPicker({
       return Number(manifestEntry.examCount || 0) === 0;
     }
     if (!hasLoadedCatalog) {
-      return subject.id === 'biology' || subject.id === 'history' || subject.id === 'geography';
+      return subject.id === 'history' || subject.id === 'geography';
     }
     return true;
   };
