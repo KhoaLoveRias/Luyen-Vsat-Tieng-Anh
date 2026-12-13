@@ -73,6 +73,7 @@ export default function MobileRadialSubjectPicker({
   isOpen = false,
   subjects = [],
   examDataBySubject = {},
+  examManifest = null,
   onClose,
   onSelectSubject,
   onLockedSubjectClick,
@@ -176,16 +177,24 @@ export default function MobileRadialSubjectPicker({
     return [...inOrder, ...extras].slice(0, 8);
   }, [subjects]);
 
-  const hasLoadedCatalog = Object.keys(examDataBySubject || {}).length > 0;
+  const hasLoadedCatalog =
+    Boolean(examManifest?.subjects) || Object.keys(examDataBySubject || {}).length > 0;
 
   const isSubjectLocked = (subject) => {
     if (!subject) return true;
     if (subject.locked) return true;
+    const loadedExams = examDataBySubject?.[subject.id]?.exams;
+    if (Array.isArray(loadedExams)) {
+      return loadedExams.length === 0;
+    }
+    const manifestEntry = examManifest?.subjects?.[subject.id];
+    if (manifestEntry) {
+      return Number(manifestEntry.examCount || 0) === 0;
+    }
     if (!hasLoadedCatalog) {
       return subject.id === 'biology' || subject.id === 'history' || subject.id === 'geography';
     }
-    const exams = examDataBySubject?.[subject.id]?.exams;
-    return !Array.isArray(exams) || exams.length === 0;
+    return true;
   };
 
   const handleSubjectTap = (subject) => {

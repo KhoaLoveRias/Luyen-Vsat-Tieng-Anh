@@ -10,6 +10,100 @@ import {
   validateExamRecord,
 } from './validateExams.mjs';
 
+function readJsonIfExists(filePath) {
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  } catch {
+    return null;
+  }
+}
+
+export function writeUnifiedManifest({
+  rootDir = process.cwd(),
+  examsSummary = null,
+  dailySummary = null,
+} = {}) {
+  const generatedRoot = path.join(rootDir, 'public', 'generated');
+  fs.mkdirSync(generatedRoot, { recursive: true });
+
+  const resolvedExams =
+    examsSummary || readJsonIfExists(path.join(generatedRoot, 'exams', 'index.json')) || {};
+  const resolvedDaily =
+    dailySummary || readJsonIfExists(path.join(generatedRoot, 'daily-tasks', 'index.json')) || {};
+
+  const examsSubjects = resolvedExams?.subjects || {};
+  const dailySubjects = resolvedDaily?.subjects || {};
+
+  const manifest = {
+    generatedAt: new Date().toISOString(),
+    subjects: Object.fromEntries(
+      SUBJECTS.map((s) => {
+        const examInfo = examsSubjects[s.id] || {};
+        const dailyInfo = dailySubjects[s.id] || {};
+        const examCount = Number(examInfo.examCount) || 0;
+        const pdfCount = Number(examInfo.pdfCount) || 0;
+        const dailyItemCount = Number(dailyInfo.itemCount) || 0;
+        return [
+          s.id,
+          {
+            slug: s.slug || s.examFolder || s.id,
+            examCount,
+            pdfCount,
+            hasDailyTasks: dailyItemCount > 0,
+            dailyItemCount,
+          },
+        ];
+      })
+    ),
+  };
+
+  fs.writeFileSync(path.join(generatedRoot, 'manifest.json'), JSON.stringify(manifest), 'utf8');
+  return manifest;
+}
+
+export function syncLiteratureEvidenceMeta({ rootDir = process.cwd(), quiet = false } = {}) {
+  const evidencePath = path.join(rootDir, 'src', 'data', 'literatureEvidence.json');
+  if (!fs.existsSync(evidencePath)) {
+    return null;
+  }
+
+  const raw = JSON.parse(fs.readFileSync(evidencePath, 'utf8'));
+  const list = Array.isArray(raw) ? raw : [];
+  const topicSet = new Set();
+  for (const item of list) {
+    if (Array.isArray(item?.tags)) {
+      for (const rawTag of item.tags) {
+        const tag = typeof rawTag === 'string' ? rawTag.trim() : '';
+        if (tag) topicSet.add(tag);
+      }
+    }
+  }
+
+  const nextMeta = {
+    evidenceCount: list.length,
+    topicCount: topicSet.size,
+  };
+
+  const metaPath = path.join(rootDir, 'src', 'data', 'literatureEvidenceMeta.json');
+  const existing = readJsonIfExists(metaPath);
+  if (
+    !existing ||
+    existing.evidenceCount !== nextMeta.evidenceCount ||
+    existing.topicCount !== nextMeta.topicCount
+  ) {
+    fs.mkdirSync(path.dirname(metaPath), { recursive: true });
+    fs.writeFileSync(metaPath, `${JSON.stringify(nextMeta, null, 2)}\n`, 'utf8');
+    if (!quiet) {
+      console.log(
+        `[sync-evidence-meta] Updated literatureEvidenceMeta.json: ${nextMeta.evidenceCount} entries, ${nextMeta.topicCount} topics`
+      );
+    }
+  }
+
+  return nextMeta;
+}
+
 export async function syncAllExams({
   rootDir = process.cwd(),
   quiet = false,
@@ -189,6 +283,8 @@ export async function syncAllExams({
     throw err;
   }
 
+  writeUnifiedManifest({ rootDir, examsSummary: indexSummary });
+
   return indexSummary;
 }
 
@@ -248,6 +344,7 @@ export async function syncAllDailyTasks({ rootDir = process.cwd(), quiet = false
   }
 
   fs.writeFileSync(path.join(outRoot, 'index.json'), JSON.stringify(indexSummary, null, 2), 'utf8');
+  writeUnifiedManifest({ rootDir, dailySummary: indexSummary });
   return indexSummary;
 }
 
@@ -258,6 +355,7 @@ if (isDirectRun) {
   (async () => {
     await syncAllExams({ strict: true });
     await syncAllDailyTasks();
+    syncLiteratureEvidenceMeta();
   })().catch((err) => {
     console.error('[sync-exams] Fatal error:', err?.message || err);
     process.exitCode = 1;

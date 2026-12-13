@@ -16,6 +16,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "push": "node scripts/release-push.mjs",
+    "push:silent": "node tools/telegram-bridge/src/silent-push-cli.js",
     "version:bump": "node scripts/bump-version.mjs",
     "hooks:install": "node scripts/setup-git-hooks.mjs"
   },

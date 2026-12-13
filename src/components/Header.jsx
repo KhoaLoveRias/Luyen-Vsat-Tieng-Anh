@@ -27,7 +27,7 @@ import { getSubjectMockDurationMinutes } from '../config/subjects';
 import { PART_THEMES } from '../utils/theme';
 import { getDailyTaskProgress } from '../utils/dailyTask';
 import { playBackSound, playMagicPingSound } from '../utils/sound';
-import { AssistantAvatar } from './AssistantChatbox';
+import AssistantAvatar from './AssistantAvatar';
 import UserAvatar from './UserAvatar';
 
 export const PARTS = [

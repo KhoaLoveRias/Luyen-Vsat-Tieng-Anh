@@ -30,6 +30,7 @@ import { createWhitelistMiddleware, escapeHtml } from './security.js';
 import {
   ALL_MENU_BUTTONS,
   BTN,
+  LEGACY_PUSH_BUTTON,
   buildMainKeyboard,
   buildPromptConfirmKeyboard,
   buildPushConfirmKeyboard,
@@ -40,7 +41,6 @@ const WATCH_INTERVAL_MS = 60_000;
 const WATCH_MAX_SHOTS = 15;
 const MAX_DOCUMENT_BYTES = 1024 * 1024; // 1 MB
 const PENDING_TTL_MS = 30 * 60 * 1000;
-const DEFAULT_COMMIT_MSG = 'chore: remote update via telegram bridge';
 
 loadDotEnv();
 
@@ -62,6 +62,7 @@ const promptBuffer = new PromptBuffer(2500);
 const caffeinate = new CaffeinateManager();
 const pendingPrompts = new Map();
 const pendingPushes = new Map();
+const activePushIds = new Set();
 
 let projectLock = false;
 const watchState = {
@@ -209,7 +210,8 @@ async function sendMenu(ctx) {
     `<code>/ctx</code> · <code>/anti</code> · <code>/ss</code> · <code>/watch</code>\n` +
     `<code>/enter</code> · <code>/cmdenter</code> · <code>/click x y</code>\n` +
     `<code>/setchat</code> · <code>/setnewchat</code> · <code>/setaccept</code> · <code>/mode</code>\n` +
-    `<code>/build</code> · <code>/status</code> · <code>/push [msg]</code> · <code>/awake</code> · <code>/sys</code>\n\n` +
+    `<code>/build</code> · <code>/status</code> · <code>/push [ghi chú]</code> · <code>/update [ghi chú]</code>\n` +
+    `<code>/awake</code> · <code>/sys</code>\n\n` +
     `💡 Gửi tin nhắn văn bản (hỗ trợ prompt dài tự tách nhiều tin) hoặc file <code>.txt</code>/<code>.md</code> để đẩy vào Antigravity.`;
 
   await ctx.reply(msg, {
@@ -355,8 +357,12 @@ async function handleGitStatus(ctx) {
 }
 
 async function handleGitPushRequest(ctx, customMessage = '') {
+  if (projectLock) {
+    await ctx.reply('⏳ Đang có tác vụ Build/Push khác đang chạy. Vui lòng đợi hoàn tất.');
+    return;
+  }
+
   const releaseNotes = customMessage.trim();
-  const commitMessage = releaseNotes || DEFAULT_COMMIT_MSG;
   const status = await getGitStatus(config.projectRoot);
 
   if (!status.scanResult.safe) {
@@ -369,14 +375,18 @@ async function handleGitPushRequest(ctx, customMessage = '') {
     return;
   }
 
-  if (status.scanResult.allFiles.length === 0 && status.aheadCount === 0) {
-    await ctx.reply('ℹ️ Working tree sạch và không có commit nào chưa push.');
+  if (status.changedFileCount === 0 && status.aheadCount === 0) {
+    await ctx.reply('✅ Hiện không có thay đổi nào mới để cập nhật lên remote.');
     return;
   }
 
   let versionPreview = null;
   try {
-    versionPreview = await previewVersionPush(config.projectRoot, releaseNotes);
+    versionPreview = await previewVersionPush(
+      config.projectRoot,
+      releaseNotes,
+      status.unpushedRange
+    );
   } catch (err) {
     await ctx.reply(`❌ Không thể kiểm tra phiên bản cập nhật: <code>${escapeHtml(err.message)}</code>`, {
       parse_mode: 'HTML'
@@ -387,25 +397,36 @@ async function handleGitPushRequest(ctx, customMessage = '') {
   prunePending(pendingPushes);
   const pushId = crypto.randomUUID().slice(0, 8);
   pendingPushes.set(pushId, {
-    commitMessage,
     releaseNotes,
+    currentLabel: versionPreview.currentLabel,
+    nextLabel: versionPreview.nextLabel,
+    transitionLabel: versionPreview.transitionLabel,
     createdAt: Date.now()
   });
 
-  const fileLines = status.shortBranchOutput.split(/\r?\n/).slice(0, 25).join('\n');
-  const moreCount = Math.max(0, status.shortBranchOutput.split(/\r?\n/).length - 25);
-  const moreText = moreCount > 0 ? `\n... (+${moreCount} dòng nữa)` : '';
   const highlightsHtml = (versionPreview.highlights || [])
     .map((h) => `• ${escapeHtml(h)}`)
     .join('\n');
 
+  const previewSource = status.shortStatusOutput || status.unpushedCommits || '';
+  const allPreviewLines = previewSource ? previewSource.split(/\r?\n/) : [];
+  const previewLines = allPreviewLines.slice(0, 15).join('\n');
+  const moreCount = Math.max(0, allPreviewLines.length - 15);
+  const moreText = moreCount > 0 ? `\n... (+${moreCount} dòng nữa)` : '';
+  const previewTitle = status.shortStatusOutput ? 'Thay đổi chưa commit' : 'Commit chờ đẩy';
+  const noteLine = releaseNotes ? `📝 Ghi chú: <code>${escapeHtml(releaseNotes)}</code>\n` : '';
+
   await ctx.reply(
-    `🚀 <b>Chuẩn bị Push lên Vercel</b>\n` +
-      `🏷 Phiên bản sắp lên: <b>${escapeHtml(versionPreview.transitionLabel)}</b>\n` +
-      `Commit message: <code>${escapeHtml(commitMessage)}</code>\n\n` +
-      `✨ <b>Nội dung hiện lên pop-up cho user:</b>\n` +
-      `${highlightsHtml}\n\n` +
-      `<b>Thay đổi hiện tại:</b>\n<pre>${escapeHtml(fileLines + moreText)}</pre>`,
+    `🚀 <b>Chọn chế độ cập nhật lên remote</b>\n` +
+      `📂 Trạng thái: <b>${status.changedFileCount}</b> file đang thay đổi · <b>${status.aheadCount}</b> commit chờ đẩy\n` +
+      `🏷 Phiên bản hiện tại: <b>${escapeHtml(versionPreview.currentLabel)}</b>\n` +
+      `🔔 Nếu có thông báo: <b>${escapeHtml(versionPreview.transitionLabel)}</b> (bật pop-up)\n` +
+      `🔕 Nếu không thông báo: giữ nguyên <b>${escapeHtml(versionPreview.currentLabel)}</b> (không pop-up)\n` +
+      `${noteLine}\n` +
+      `✨ <b>Highlight dự kiến nếu bật thông báo:</b>\n${highlightsHtml}\n\n` +
+      (previewLines
+        ? `<b>${previewTitle}:</b>\n<pre>${escapeHtml(previewLines + moreText)}</pre>`
+        : ''),
     {
       parse_mode: 'HTML',
       reply_markup: buildPushConfirmKeyboard(pushId)
@@ -480,7 +501,7 @@ bot.command('click', async (ctx) => {
   await sendScreenshot(ctx.api, ctx.chat.id, `🖱 Đã click tại (${x}, ${y})`);
 });
 
-bot.command('push', async (ctx) => {
+bot.command(['push', 'update'], async (ctx) => {
   await handleGitPushRequest(ctx, ctx.match || '');
 });
 
@@ -492,7 +513,7 @@ bot.hears(BTN.OPEN_ANTI, handleBringAntiToFront);
 bot.hears(BTN.ENTER, (ctx) => handlePressEnter(ctx, config.submitKey === 'cmd+enter'));
 bot.hears(BTN.ACCEPT, handleAcceptClick);
 bot.hears(BTN.BUILD, handleBuild);
-bot.hears(BTN.PUSH, (ctx) => handleGitPushRequest(ctx, ''));
+bot.hears([BTN.PUSH, LEGACY_PUSH_BUTTON], (ctx) => handleGitPushRequest(ctx, ''));
 bot.hears(BTN.STATUS, handleGitStatus);
 bot.hears(BTN.AWAKE, handleAwakeToggle);
 bot.hears(BTN.SYS, handleSystemStatus);
@@ -560,60 +581,120 @@ bot.callbackQuery('watch:stop', async (ctx) => {
   }
 });
 
-bot.callbackQuery(/^push:(confirm|cancel):([a-f0-9-]+)$/, async (ctx) => {
+async function editPushMessage(ctx, htmlText) {
+  try {
+    await ctx.editMessageText(htmlText, {
+      parse_mode: 'HTML',
+      reply_markup: undefined
+    });
+  } catch {
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+    await ctx.reply(htmlText, { parse_mode: 'HTML' });
+  }
+}
+
+bot.callbackQuery(/^push:(notify|silent|cancel):([a-f0-9-]+)$/, async (ctx) => {
   const action = ctx.match[1];
   const pushId = ctx.match[2];
+
+  if (activePushIds.has(pushId)) {
+    await ctx.answerCallbackQuery({ text: '⏳ Đang xử lý yêu cầu cập nhật này...' }).catch(() => {});
+    return;
+  }
+
   const item = pendingPushes.get(pushId);
   pendingPushes.delete(pushId);
 
-  await ctx.answerCallbackQuery();
-  await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
-
   if (!item) {
-    await ctx.reply('⚠️ Phiên xác nhận push này đã hết hạn hoặc đã được xử lý.');
+    await ctx.answerCallbackQuery().catch(() => {});
+    await ctx.editMessageReplyMarkup({ reply_markup: undefined }).catch(() => {});
+    await ctx.reply('⚠️ Phiên xác nhận cập nhật này đã hết hạn hoặc đã được xử lý.');
     return;
   }
 
   if (action === 'cancel') {
-    await ctx.reply('❌ Đã hủy Git Push.');
+    await ctx.answerCallbackQuery({ text: 'Đã hủy' }).catch(() => {});
+    await editPushMessage(ctx, 'Đã hủy thao tác cập nhật.');
     return;
   }
 
   if (projectLock) {
-    await ctx.reply('⏳ Đang có tác vụ Build/Push khác đang chạy. Vui lòng thử lại sau.');
+    await ctx.answerCallbackQuery({ text: 'Đang có tác vụ khác chạy' }).catch(() => {});
+    await editPushMessage(
+      ctx,
+      '⏳ Đang có tác vụ Build/Push khác đang chạy. Vui lòng gõ <code>/push</code> hoặc <code>/update</code> lại sau khi hoàn tất.'
+    );
     return;
   }
 
   projectLock = true;
+  activePushIds.add(pushId);
   try {
-    await ctx.reply('🚀 Đang cập nhật phiên bản & chạy `git add . && git commit && git push`...', {
-      parse_mode: 'Markdown'
+    const modeTitle =
+      action === 'notify'
+        ? `⏳ <b>Đang cập nhật có thông báo</b> (${escapeHtml(item.transitionLabel)})...\n• Tăng phiên bản <code>src/data/changelog.json</code>\n• Commit &amp; đẩy lên remote...`
+        : `⏳ <b>Đang cập nhật không thông báo</b> (giữ nguyên <b>${escapeHtml(item.currentLabel)}</b>)...\n• Commit thay đổi (nếu có) &amp; đẩy im lặng lên remote...`;
+
+    await ctx.answerCallbackQuery({
+      text: action === 'notify' ? 'Đang cập nhật có thông báo...' : 'Đang cập nhật không thông báo...'
+    }).catch(() => {});
+    await editPushMessage(ctx, modeTitle);
+
+    const res = await executeGitPush(config.projectRoot, {
+      mode: action,
+      releaseNotes: item.releaseNotes
     });
-    const res = await executeGitPush(config.projectRoot, item.commitMessage, item.releaseNotes);
-    if (res.ok) {
-      const verSuffix = res.versionLabel ? ` (<b>${escapeHtml(res.versionLabel)}</b>)` : '';
+
+    if (!res.ok) {
+      if (res.reason === 'sensitive_files') {
+        await ctx.reply(
+          `🛑 <b>Đã chặn Push vì phát hiện file nhạy cảm:</b>\n<pre>${escapeHtml(
+            res.blockedFiles.join('\n')
+          )}</pre>`,
+          { parse_mode: 'HTML' }
+        );
+        return;
+      }
+
       await ctx.reply(
-        `✅ <b>Git Push thành công!</b>${verSuffix}\n<pre>${escapeHtml(res.output)}</pre>`,
+        `❌ <b>Cập nhật thất bại:</b>\n<pre>${escapeHtml(res.output || 'Lỗi không xác định')}</pre>`,
         { parse_mode: 'HTML' }
       );
       return;
     }
 
-    if (res.reason === 'sensitive_files') {
+    if (res.nothingToPush) {
+      await ctx.reply(res.output);
+      return;
+    }
+
+    const summaryBlock = res.commitSummary
+      ? `\n\n<b>Tóm tắt commit vừa push:</b>\n<pre>${escapeHtml(res.commitSummary)}</pre>`
+      : '';
+
+    if (action === 'silent') {
       await ctx.reply(
-        `🛑 <b>Đã chặn Push vì phát hiện file nhạy cảm:</b>\n<pre>${escapeHtml(
-          res.blockedFiles.join('\n')
-        )}</pre>`,
+        `✅ Đã cập nhật không thông báo thành công (giữ nguyên phiên bản ${escapeHtml(
+          res.versionLabel
+        )}, không hiện pop-up cho người dùng).${summaryBlock}`,
         { parse_mode: 'HTML' }
       );
       return;
     }
+
+    const highlightsHtml = (res.highlights || [])
+      .map((h) => `• ${escapeHtml(h)}`)
+      .join('\n');
 
     await ctx.reply(
-      `❌ <b>Git Push thất bại:</b>\n<pre>${escapeHtml(res.output || 'Lỗi không xác định')}</pre>`,
+      `✅ <b>Đã cập nhật có thông báo thành công!</b>\n` +
+        `🏷 Phiên bản mới: <b>${escapeHtml(res.transitionLabel)}</b>\n\n` +
+        `✨ <b>Highlight hiện trên pop-up cho user:</b>\n${highlightsHtml}` +
+        `${summaryBlock}`,
       { parse_mode: 'HTML' }
     );
   } finally {
+    activePushIds.delete(pushId);
     projectLock = false;
   }
 });

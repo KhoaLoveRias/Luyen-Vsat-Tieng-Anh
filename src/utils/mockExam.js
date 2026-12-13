@@ -318,6 +318,7 @@ export function gradeMockExam(exam, answers, options = {}) {
   if (hasClusters) {
     part2ClusterGrades = exam.part2Clusters.map((cluster, cIdx) => {
       const cGrade = gradePart2(cluster, answers?.part2Clusters?.[cIdx] || { tf: {}, mcq: {} });
+      const mcqResById = new Map((cGrade?.mcqResults || []).map((r) => [r.id, r]));
       (cluster?.tfGroups || []).forEach((grp) => {
         part2Max += 6;
         const list = cGrade?.tfResults?.[grp.id] || [];
@@ -329,7 +330,7 @@ export function gradeMockExam(exam, answers, options = {}) {
       });
       (cluster?.mcq || []).forEach((q, mIdx) => {
         part2Max += 6;
-        const r = cGrade?.mcqResults?.[mIdx];
+        const r = mcqResById.get(q.id) ?? cGrade?.mcqResults?.[mIdx];
         const pts = r?.isCorrect ? 6 : 0;
         part2Score += pts;
         questionScores[q.number] = pts;
@@ -338,6 +339,7 @@ export function gradeMockExam(exam, answers, options = {}) {
     });
   } else if (exam?.part2Item) {
     part2Grade = gradePart2(exam.part2Item, answers?.part2 || {});
+    const mcqResById = new Map((part2Grade?.mcqResults || []).map((r) => [r.id, r]));
     (exam.part2Item.tfGroups || []).forEach((grp) => {
       part2Max += 6;
       const list = part2Grade?.tfResults?.[grp.id] || [];
@@ -349,7 +351,7 @@ export function gradeMockExam(exam, answers, options = {}) {
     });
     (exam.part2Item.mcq || []).forEach((q, idx) => {
       part2Max += 6;
-      const r = part2Grade?.mcqResults?.[idx];
+      const r = mcqResById.get(q.id) ?? part2Grade?.mcqResults?.[idx];
       const pts = r?.isCorrect ? 6 : 0;
       part2Score += pts;
       questionScores[q.number] = pts;

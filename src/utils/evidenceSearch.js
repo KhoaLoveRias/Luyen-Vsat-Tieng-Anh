@@ -1,4 +1,4 @@
-import literatureEvidenceData from '../data/literatureEvidence.json' with { type: 'json' };
+import literatureEvidenceMeta from '../data/literatureEvidenceMeta.json' with { type: 'json' };
 
 export const EVIDENCE_TAGS = [
   'Nghị lực & Vượt khó',
@@ -30,7 +30,7 @@ export const EVIDENCE_TAGS = [
 /**
  * Compute dynamic total evidence entries and unique topic tags from dataset.
  */
-export function getLiteratureEvidenceStats(items = literatureEvidenceData) {
+export function getLiteratureEvidenceStats(items = []) {
   const list = Array.isArray(items) ? items : [];
   const topicSet = new Set();
   for (const item of list) {
@@ -47,7 +47,10 @@ export function getLiteratureEvidenceStats(items = literatureEvidenceData) {
   };
 }
 
-export const LITERATURE_EVIDENCE_STATS = getLiteratureEvidenceStats(literatureEvidenceData);
+export const LITERATURE_EVIDENCE_STATS = {
+  evidenceCount: Number(literatureEvidenceMeta?.evidenceCount) || 0,
+  topicCount: Number(literatureEvidenceMeta?.topicCount) || 0,
+};
 export const LITERATURE_EVIDENCE_COUNT = LITERATURE_EVIDENCE_STATS.evidenceCount;
 export const LITERATURE_EVIDENCE_TOPIC_COUNT = LITERATURE_EVIDENCE_STATS.topicCount;
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Award, CheckCircle2, Flame, RotateCw } from 'lucide-react';
+import { Award, CheckCircle2, Flame, Loader2, RotateCw } from 'lucide-react';
 import ExerciseToolbar from './ExerciseToolbar';
 import ActionFooter from './ActionFooter';
 import Part1View from './Part1View';
@@ -35,6 +35,7 @@ export default function WrongReviewView({
   subject,
   db,
   activeBank = null,
+  isLoadingExams = false,
   onToggleSave,
   onAskAssistant,
   onRevealWrong,
@@ -183,6 +184,19 @@ export default function WrongReviewView({
         (c) => normalizeExerciseCode(c) === normalizeExerciseCode(activeEntry.code)
       )
   );
+
+  if (isLoadingExams && (!activeEntry || !currentItem)) {
+    return (
+      <section className="card-3d flex flex-col items-center justify-center rounded-2xl border-t-4 border-t-[#F43F5E] p-8 text-center sm:p-10">
+        <div className="icon-3d mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border-[#FDA4AF] bg-[#FFF1F2] text-[#E11D48]">
+          <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+        </div>
+        <p className="text-sm font-black text-[#3C3C3C]">
+          Đang tải dữ liệu câu sai môn {subject?.name || ''}...
+        </p>
+      </section>
+    );
+  }
 
   if (!activeEntry || !currentItem) {
     return (

@@ -58,6 +58,7 @@ export default function MockExamView({
   essayGradingStatus = '',
   isRetryingEssay = false,
   availableExams = [],
+  isLoadingExams = false,
   selectedExamId = '',
   onSelectExamId = null,
   onStart,
@@ -157,6 +158,22 @@ export default function MockExamView({
       </span>
     );
   };
+
+  if (isLoadingExams && !hasBankData) {
+    return (
+      <div className="card-3d mx-auto flex max-w-xl flex-col items-center justify-center rounded-3xl p-8 text-center sm:p-10">
+        <div className="icon-3d mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+          <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+        </div>
+        <p className="text-sm font-black text-[#3C3C3C]">
+          Đang tải danh sách đề tự luyện môn {subjectName}...
+        </p>
+        <p className="mt-1 text-xs font-semibold text-[#777777]">
+          Vui lòng đợi trong giây lát
+        </p>
+      </div>
+    );
+  }
 
   if (!hasBankData || (isExamStarted && status !== 'idle' && !hasExamItems)) {
     const handleFallbackBack = onBack || onExit;

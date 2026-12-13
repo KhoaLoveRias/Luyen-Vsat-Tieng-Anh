@@ -44,6 +44,7 @@ export default function MockExamSetupModal({
   isOpen = false,
   subjects = [],
   examDataBySubject = {},
+  examManifest = null,
   onClose,
   onStartSession,
 }) {
@@ -80,7 +81,9 @@ export default function MockExamSetupModal({
   const isSubjectAvailable = (subject) => {
     if (!subject || subject.locked) return false;
     const exams = examDataBySubject?.[subject.id]?.exams;
-    return Array.isArray(exams) && exams.length > 0;
+    if (Array.isArray(exams)) return exams.length > 0;
+    const manifestCount = examManifest?.subjects?.[subject.id]?.examCount;
+    return Number.isFinite(Number(manifestCount)) && Number(manifestCount) > 0;
   };
 
   const toggleSubject = (subject) => {

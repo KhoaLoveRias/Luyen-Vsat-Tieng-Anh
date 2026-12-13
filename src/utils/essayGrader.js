@@ -1,3 +1,5 @@
+import { AUTH_EXPIRED_MESSAGE_VI, fetchWithFirebaseAuth } from './apiAuth.js';
+
 const MAX_ESSAY_SCORE = 30;
 
 export function formatRubricToText(rubric) {
@@ -1256,7 +1258,8 @@ export function buildCompactRubricPayload(rubric) {
 
 function defaultReasonForStatus(status) {
   if (status === 400) return 'Dữ liệu hoặc cấu hình gửi tới AI không hợp lệ (400).';
-  if (status === 401 || status === 403) return `API key AI không hợp lệ hoặc bị từ chối (${status}).`;
+  if (status === 401) return AUTH_EXPIRED_MESSAGE_VI;
+  if (status === 403) return `API key AI không hợp lệ hoặc bị từ chối (${status}).`;
   if (status === 429) return 'Hệ thống AI tạm hết hạn mức lượt chấm (429).';
   if (status === 502) return 'Máy chủ trung gian AI gặp sự cố kết nối (502).';
   if (status === 503) return 'Dịch vụ AI tạm thời quá tải hoặc chưa cấu hình (503).';
@@ -1302,7 +1305,7 @@ export async function gradeEssay({
     }
 
     try {
-      const res = await fetch('/api/grade-essay', {
+      const authRes = await fetchWithFirebaseAuth('/api/grade-essay', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(CLIENT_AI_TIMEOUT_MS),
@@ -1315,6 +1318,14 @@ export async function gradeEssay({
           paragraphCount,
         }),
       });
+
+      if (authRes.authFailed || !authRes.response) {
+        fallbackReasonCode = 'UNAUTHORIZED';
+        fallbackReasonVi = authRes.errorMessageVi || AUTH_EXPIRED_MESSAGE_VI;
+        break;
+      }
+
+      const res = authRes.response;
 
       if (res.ok) {
         const data = await res.json().catch(() => null);

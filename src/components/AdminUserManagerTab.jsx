@@ -61,7 +61,7 @@ async function callAdminUserApi(payload) {
     };
   }
 
-  const res = await fetch('/api/admin-user', {
+  let res = await fetch('/api/admin-user', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -69,6 +69,24 @@ async function callAdminUserApi(payload) {
     },
     body: JSON.stringify(payload),
   });
+
+  if (res.status === 401) {
+    try {
+      const refreshedToken = await currentUser.getIdToken(true);
+      if (refreshedToken) {
+        res = await fetch('/api/admin-user', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${refreshedToken}`,
+          },
+          body: JSON.stringify(payload),
+        });
+      }
+    } catch {
+      // Keep original 401 response
+    }
+  }
 
   const data = await res.json().catch(() => ({}));
   return {

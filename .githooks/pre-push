@@ -1,4 +1,7 @@
 #!/usr/bin/env sh
+if [ "${SKIP_VERSION_BUMP:-}" = "1" ]; then
+  exit 0
+fi
 export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 exec node "$REPO_ROOT/scripts/pre-push-hook.mjs" "$@"

@@ -6,6 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { handleChatRequest } from './api/chat.js';
 import { handleGradeEssayRequest } from './api/grade-essay.js';
 import { handleAdminUserRequest } from './api/admin-user.js';
+import { checkUidRateLimit, verifyFirebaseIdToken } from './api/_lib/auth.js';
 import { syncAllDailyTasks, syncAllExams } from './scripts/syncExams.mjs';
 
 dns.setDefaultResultOrder('ipv4first');
@@ -43,11 +44,15 @@ function readJsonBody(req, maxBytes = 128 * 1024) {
 }
 
 function attachChatMiddleware(middlewares, env) {
+  const mergedEnv = { ...process.env, ...env };
+
   middlewares.use('/api/chat', async (req, res, next) => {
     if (req.url && req.url !== '/' && !req.url.startsWith('/?')) {
       next();
       return;
     }
+
+    res.setHeader('Cache-Control', 'no-store');
 
     if (req.method === 'OPTIONS') {
       res.statusCode = 204;
@@ -59,6 +64,38 @@ function attachChatMiddleware(middlewares, env) {
       res.statusCode = 405;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify({ error: 'Method Not Allowed. Chỉ hỗ trợ POST.' }));
+      return;
+    }
+
+    const authResult = await verifyFirebaseIdToken(req.headers?.authorization || '', {
+      env: mergedEnv,
+      allowLocalFileFallback: true,
+    });
+    if (!authResult.ok) {
+      res.statusCode = authResult.status;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(
+        JSON.stringify({
+          error: authResult.status === 401 ? 'Unauthorized' : authResult.error,
+        })
+      );
+      return;
+    }
+
+    const rate = checkUidRateLimit(authResult.uid, {
+      bucket: 'chat',
+      maxRequests: 20,
+      windowMs: 60_000,
+    });
+    if (!rate.allowed) {
+      res.statusCode = 429;
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(
+        JSON.stringify({
+          error: 'Bạn đang gửi yêu cầu quá nhanh. Vui lòng đợi ít giây rồi thử lại nhé.',
+        })
+      );
       return;
     }
 
@@ -103,6 +140,8 @@ function attachChatMiddleware(middlewares, env) {
       return;
     }
 
+    res.setHeader('Cache-Control', 'no-store');
+
     if (req.method === 'OPTIONS') {
       res.statusCode = 204;
       res.end();
@@ -113,6 +152,49 @@ function attachChatMiddleware(middlewares, env) {
       res.statusCode = 405;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
       res.end(JSON.stringify({ error: 'Method Not Allowed. Chỉ hỗ trợ POST.' }));
+      return;
+    }
+
+    const authResult = await verifyFirebaseIdToken(req.headers?.authorization || '', {
+      env: mergedEnv,
+      allowLocalFileFallback: true,
+    });
+    if (!authResult.ok) {
+      const msg =
+        authResult.status === 401
+          ? 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
+          : authResult.error;
+      res.statusCode = authResult.status;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(
+        JSON.stringify({
+          error: authResult.status === 401 ? 'Unauthorized' : authResult.error,
+          errorCode: authResult.code || 'UNAUTHORIZED',
+          upstreamStatus: null,
+          messageVi: msg,
+        })
+      );
+      return;
+    }
+
+    const rate = checkUidRateLimit(authResult.uid, {
+      bucket: 'grade-essay',
+      maxRequests: 20,
+      windowMs: 60_000,
+    });
+    if (!rate.allowed) {
+      const msg = 'Bạn đang gửi yêu cầu chấm bài quá nhanh. Vui lòng đợi ít giây rồi thử lại.';
+      res.statusCode = 429;
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(
+        JSON.stringify({
+          error: msg,
+          errorCode: 'RATE_LIMITED',
+          upstreamStatus: null,
+          messageVi: msg,
+        })
+      );
       return;
     }
 
@@ -165,6 +247,8 @@ function attachChatMiddleware(middlewares, env) {
       return;
     }
 
+    res.setHeader('Cache-Control', 'no-store');
+
     if (req.method === 'OPTIONS') {
       res.statusCode = 204;
       res.end();
@@ -174,8 +258,27 @@ function attachChatMiddleware(middlewares, env) {
     if (req.method !== 'POST') {
       res.statusCode = 405;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-store');
       res.end(JSON.stringify({ ok: false, error: 'Method Not Allowed. Chỉ hỗ trợ POST.' }));
+      return;
+    }
+
+    const authResult = await verifyFirebaseIdToken(req.headers?.authorization || '', {
+      env: mergedEnv,
+      allowLocalFileFallback: true,
+    });
+    if (!authResult.ok) {
+      res.statusCode = authResult.status;
+      res.setHeader('Content-Type', 'application/json; charset=utf-8');
+      res.end(
+        JSON.stringify({
+          ok: false,
+          code: authResult.code,
+          error:
+            authResult.status === 401
+              ? 'Thiếu hoặc sai token xác thực quản trị viên.'
+              : authResult.error,
+        })
+      );
       return;
     }
 
@@ -185,7 +288,6 @@ function attachChatMiddleware(middlewares, env) {
     } catch (err) {
       res.statusCode = err?.statusCode === 413 ? 413 : 400;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-store');
       res.end(
         JSON.stringify({
           ok: false,
@@ -201,17 +303,15 @@ function attachChatMiddleware(middlewares, env) {
     try {
       const result = await handleAdminUserRequest(body, {
         authorizationHeader: req.headers?.authorization || '',
-        env: { ...process.env, ...env },
+        env: mergedEnv,
         allowLocalFileFallback: true,
       });
       res.statusCode = result.status;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-store');
       res.end(JSON.stringify(result.data));
     } catch {
       res.statusCode = 500;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Cache-Control', 'no-store');
       res.end(
         JSON.stringify({
           ok: false,
@@ -312,5 +412,34 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
     plugins: [react(), tailwindcss(), localApiChatPlugin(env), examSyncWatcherPlugin()],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return undefined;
+            if (
+              id.includes('/node_modules/react/') ||
+              id.includes('/node_modules/react-dom/') ||
+              id.includes('/node_modules/scheduler/')
+            ) {
+              return 'vendor-react';
+            }
+            if (
+              id.includes('/node_modules/firebase/') ||
+              id.includes('/node_modules/@firebase/')
+            ) {
+              return 'vendor-firebase';
+            }
+            if (id.includes('/node_modules/katex/')) {
+              return 'vendor-katex';
+            }
+            if (id.includes('/node_modules/lucide-react/')) {
+              return 'vendor-icons';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
   };
 });

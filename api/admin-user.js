@@ -1,169 +1,24 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { parseJsonRequestBody, verifyFirebaseIdToken } from './_lib/auth.js';
 
-const ADMIN_APP_NAME = 'vsat-admin-api';
 const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
-const NOT_CONFIGURED_ERROR =
-  'Chưa cấu hình Firebase Admin SDK trên máy chủ. Hãy thêm biến môi trường FIREBASE_SERVICE_ACCOUNT_JSON (hoặc bộ 3 FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL, FIREBASE_PRIVATE_KEY) trong Vercel Environment Variables rồi deploy lại.';
 
-function normalizePrivateKey(value) {
-  if (typeof value !== 'string') return '';
-  let trimmed = value.trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
-    trimmed = trimmed.slice(1, -1);
-  }
-  return trimmed.replace(/\\n/g, '\n');
-}
-
-function parseServiceAccountJson(rawValue) {
-  const raw = String(rawValue || '').trim();
-  if (!raw) return null;
-
-  let jsonText = raw;
-  if (!raw.startsWith('{')) {
-    jsonText = Buffer.from(raw, 'base64').toString('utf8').trim();
-  }
-  if (!jsonText.startsWith('{')) {
-    throw new Error('Invalid service account JSON');
-  }
-
-  const parsed = JSON.parse(jsonText);
-  if (!parsed || typeof parsed !== 'object') {
-    throw new Error('Invalid service account object');
-  }
-  if (typeof parsed.private_key === 'string') {
-    parsed.private_key = normalizePrivateKey(parsed.private_key);
-  }
-  if (!parsed.project_id || !parsed.client_email || !parsed.private_key) {
-    throw new Error('Missing required service account fields');
-  }
-  return parsed;
-}
-
-function resolveServiceAccountCredential({ env = process.env, allowLocalFileFallback = false } = {}) {
-  const readEnv = (key) => {
-    const val = env?.[key] ?? process.env[key];
-    return typeof val === 'string' ? val.trim() : '';
-  };
-
-  const jsonEnv = readEnv('FIREBASE_SERVICE_ACCOUNT_JSON');
-  if (jsonEnv) {
-    return parseServiceAccountJson(jsonEnv);
-  }
-
-  const projectId = readEnv('FIREBASE_PROJECT_ID');
-  const clientEmail = readEnv('FIREBASE_CLIENT_EMAIL');
-  const privateKey = normalizePrivateKey(readEnv('FIREBASE_PRIVATE_KEY'));
-  if (projectId && clientEmail && privateKey) {
-    return {
-      project_id: projectId,
-      client_email: clientEmail,
-      private_key: privateKey,
-    };
-  }
-
-  const isVercel = Boolean(readEnv('VERCEL') || process.env.VERCEL);
-  if (allowLocalFileFallback && !isVercel) {
-    const localKeyPath = path.resolve(process.cwd(), 'tools/key-generator/serviceAccountKey.json');
-    if (fs.existsSync(localKeyPath)) {
-      const content = fs.readFileSync(localKeyPath, 'utf8');
-      return parseServiceAccountJson(content);
-    }
-  }
-
-  return null;
-}
-
-function getAdminServices({ env = process.env, allowLocalFileFallback = false } = {}) {
-  let existingApp = getApps().find((a) => a.name === ADMIN_APP_NAME) || null;
-  let projectId = existingApp?.options?.projectId || null;
-
-  if (!existingApp) {
-    let serviceAccount = null;
-    try {
-      serviceAccount = resolveServiceAccountCredential({ env, allowLocalFileFallback });
-    } catch {
-      return {
-        ok: false,
-        status: 503,
-        code: 'ADMIN_SDK_NOT_CONFIGURED',
-        error: NOT_CONFIGURED_ERROR,
-      };
-    }
-
-    if (!serviceAccount) {
-      return {
-        ok: false,
-        status: 503,
-        code: 'ADMIN_SDK_NOT_CONFIGURED',
-        error: NOT_CONFIGURED_ERROR,
-      };
-    }
-
-    projectId = serviceAccount.project_id || null;
-    existingApp = initializeApp(
-      {
-        credential: cert(serviceAccount),
-        projectId: serviceAccount.project_id,
-      },
-      ADMIN_APP_NAME
-    );
-  }
-
-  return {
-    ok: true,
-    app: existingApp,
-    auth: getAuth(existingApp),
-    db: getFirestore(existingApp),
-    projectId: projectId || existingApp?.options?.credential?.projectId || null,
-  };
-}
-
-async function verifyAdminCaller(adminAuth, adminDb, authorizationHeader) {
-  const header = String(authorizationHeader || '').trim();
-  const match = header.match(/^Bearer\s+(.+)$/i);
-  const token = match?.[1]?.trim();
-
-  if (!token) {
-    return {
-      ok: false,
-      status: 401,
-      code: 'UNAUTHORIZED',
-      error: 'Thiếu token xác thực quản trị viên.',
-    };
-  }
-
-  let decoded;
-  try {
-    decoded = await adminAuth.verifyIdToken(token);
-  } catch {
-    return {
-      ok: false,
-      status: 401,
-      code: 'INVALID_TOKEN',
-      error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng tải lại trang.',
-    };
-  }
-
+async function verifyAdminPrivilege(decoded, adminDb) {
   const callerEmail = String(decoded?.email || '').trim().toLowerCase();
   if (callerEmail === 'khoa@vsat.local') {
-    return { ok: true, decoded };
+    return { ok: true };
   }
 
-  try {
-    const userSnap = await adminDb.collection('users').doc(decoded.uid).get();
-    const userData = userSnap.exists ? userSnap.data() || {} : {};
-    if (userData?.isAdmin === true || userData?.profile?.isAdmin === true) {
-      return { ok: true, decoded };
+  if (adminDb && decoded?.uid) {
+    try {
+      const userSnap = await adminDb.collection('users').doc(decoded.uid).get();
+      const userData = userSnap.exists ? userSnap.data() || {} : {};
+      if (userData?.isAdmin === true || userData?.profile?.isAdmin === true) {
+        return { ok: true };
+      }
+    } catch {
+      // Fall through to 403
     }
-  } catch {
-    // Fall through to 403
   }
 
   return {
@@ -186,37 +41,76 @@ function formatVnDateTimeNow() {
 
 export async function handleAdminUserRequest(
   body,
-  { authorizationHeader = '', env = process.env, allowLocalFileFallback = false } = {}
+  {
+    authorizationHeader = '',
+    env = process.env,
+    allowLocalFileFallback = false,
+    verifyTokenFn = null,
+    adminAuthOverride = null,
+    adminDbOverride = null,
+    preverifiedContext = null,
+  } = {}
 ) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+  let decoded;
+  let adminAuth = adminAuthOverride;
+  let adminDb = adminDbOverride;
+  let projectId = preverifiedContext?.projectId ?? null;
+  let adminApp = preverifiedContext?.app ?? null;
+
+  if (preverifiedContext) {
+    decoded = preverifiedContext.decoded;
+    adminAuth = adminAuth || preverifiedContext.auth || null;
+    adminDb = adminDb || preverifiedContext.db || null;
+  } else {
+    const authResult = await verifyFirebaseIdToken(authorizationHeader, {
+      env,
+      allowLocalFileFallback,
+      verifyTokenFn,
+    });
+    if (!authResult.ok) {
+      return {
+        status: authResult.status,
+        data: {
+          ok: false,
+          code: authResult.code,
+          error:
+            authResult.status === 401
+              ? 'Thiếu hoặc sai token xác thực quản trị viên.'
+              : authResult.error,
+        },
+      };
+    }
+
+    decoded = authResult.decoded;
+    adminApp = authResult.app || null;
+    adminAuth = adminAuth || authResult.auth || null;
+    projectId = authResult.projectId ?? null;
+
+    if (!adminDb && adminApp && String(decoded?.email || '').trim().toLowerCase() !== 'khoa@vsat.local') {
+      try {
+        adminDb = getFirestore(adminApp);
+      } catch {
+        adminDb = null;
+      }
+    }
+
+    const adminCheck = await verifyAdminPrivilege(decoded, adminDb);
+    if (!adminCheck.ok) {
+      return {
+        status: adminCheck.status,
+        data: {
+          ok: false,
+          code: adminCheck.code,
+          error: adminCheck.error,
+        },
+      };
+    }
+  }
+
+  if (!body || typeof body !== 'object' || Array.isArray(body) || Object.keys(body).length === 0) {
     return {
       status: 400,
-      data: { ok: false, error: 'Dữ liệu gửi lên không hợp lệ.' },
-    };
-  }
-
-  const services = getAdminServices({ env, allowLocalFileFallback });
-  if (!services.ok) {
-    return {
-      status: services.status,
-      data: {
-        ok: false,
-        code: services.code,
-        error: services.error,
-      },
-    };
-  }
-
-  const { auth: adminAuth, db: adminDb, projectId } = services;
-  const authResult = await verifyAdminCaller(adminAuth, adminDb, authorizationHeader);
-  if (!authResult.ok) {
-    return {
-      status: authResult.status,
-      data: {
-        ok: false,
-        code: authResult.code,
-        error: authResult.error,
-      },
+      data: { ok: false, code: 'INVALID_BODY', error: 'Dữ liệu gửi lên không hợp lệ.' },
     };
   }
 
@@ -229,6 +123,17 @@ export async function handleAdminUserRequest(
         ok: true,
         configured: true,
         projectId,
+      },
+    };
+  }
+
+  if (!adminAuth) {
+    return {
+      status: 503,
+      data: {
+        ok: false,
+        code: 'ADMIN_SDK_NOT_CONFIGURED',
+        error: 'Firebase Admin Auth chưa sẵn sàng trên máy chủ.',
       },
     };
   }
@@ -273,19 +178,28 @@ export async function handleAdminUserRequest(
 
     let username = '';
     const email = String(authUser?.email || '').trim();
-    try {
-      const snap = await adminDb.collection('users').doc(uid).get();
-      if (snap.exists) {
-        const fsData = snap.data() || {};
-        const profile = fsData.profile && typeof fsData.profile === 'object' ? fsData.profile : {};
-        username = String(
-          profile.username || fsData.username || (email.includes('@') ? email.split('@')[0] : '')
-        )
-          .trim()
-          .toLowerCase();
+    if (!adminDb && adminApp) {
+      try {
+        adminDb = getFirestore(adminApp);
+      } catch {
+        adminDb = null;
       }
-    } catch {
-      username = email.includes('@') ? email.split('@')[0].trim().toLowerCase() : '';
+    }
+    if (adminDb) {
+      try {
+        const snap = await adminDb.collection('users').doc(uid).get();
+        if (snap.exists) {
+          const fsData = snap.data() || {};
+          const profile = fsData.profile && typeof fsData.profile === 'object' ? fsData.profile : {};
+          username = String(
+            profile.username || fsData.username || (email.includes('@') ? email.split('@')[0] : '')
+          )
+            .trim()
+            .toLowerCase();
+        }
+      } catch {
+        username = email.includes('@') ? email.split('@')[0].trim().toLowerCase() : '';
+      }
     }
     if (!username && email.includes('@')) {
       username = email.split('@')[0].trim().toLowerCase();
@@ -393,20 +307,62 @@ export default async function handler(req, res) {
       return;
     }
 
-    let body = req.body;
-    if (typeof body === 'string') {
+    const authResult = await verifyFirebaseIdToken(req.headers?.authorization || '', {
+      env: process.env,
+      allowLocalFileFallback: !process.env.VERCEL,
+    });
+    if (!authResult.ok) {
+      res.status(authResult.status).json({
+        ok: false,
+        code: authResult.code,
+        error:
+          authResult.status === 401
+            ? 'Thiếu hoặc sai token xác thực quản trị viên.'
+            : authResult.error,
+      });
+      return;
+    }
+
+    let adminDb = null;
+    if (authResult.app && String(authResult.decoded?.email || '').trim().toLowerCase() !== 'khoa@vsat.local') {
       try {
-        body = JSON.parse(body);
+        adminDb = getFirestore(authResult.app);
       } catch {
-        res.status(400).json({ ok: false, error: 'JSON body không hợp lệ.' });
-        return;
+        adminDb = null;
       }
     }
 
-    const result = await handleAdminUserRequest(body || {}, {
-      authorizationHeader: req.headers?.authorization || '',
-      env: process.env,
-      allowLocalFileFallback: !process.env.VERCEL,
+    const adminCheck = await verifyAdminPrivilege(authResult.decoded, adminDb);
+    if (!adminCheck.ok) {
+      res.status(adminCheck.status).json({
+        ok: false,
+        code: adminCheck.code,
+        error: adminCheck.error,
+      });
+      return;
+    }
+
+    const parsed = await parseJsonRequestBody(req, {
+      maxBytes: 64 * 1024,
+      requireNonEmptyObject: true,
+    });
+    if (!parsed.ok) {
+      res.status(parsed.status).json({
+        ok: false,
+        code: parsed.code,
+        error: parsed.error,
+      });
+      return;
+    }
+
+    const result = await handleAdminUserRequest(parsed.body, {
+      preverifiedContext: {
+        decoded: authResult.decoded,
+        app: authResult.app,
+        auth: authResult.auth,
+        db: adminDb,
+        projectId: authResult.projectId,
+      },
     });
     res.status(result.status).json(result.data);
   } catch {

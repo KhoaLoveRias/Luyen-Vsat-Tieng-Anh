@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { execFile as execFileCb } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { promisify } from 'node:util';
 import { PromptBuffer, formatPromptPreview } from '../src/buffer.js';
 import { BRIDGE_ROOT, loadEnvConfig, loadLocalConfig, saveLocalConfig } from '../src/config.js';
 import {
@@ -20,9 +22,23 @@ import {
   parseBatteryOutput,
   sleep
 } from '../src/macos.js';
-import { tailLines } from '../src/project.js';
+import {
+  executeGitPush,
+  getGitStatus,
+  previewVersionPush,
+  tailLines
+} from '../src/project.js';
 import { createWhitelistMiddleware, isAllowedUser, scanSensitiveFiles } from '../src/security.js';
-import { BTN, buildMainKeyboard, buildPromptConfirmKeyboard } from '../src/ui.js';
+import {
+  ALL_MENU_BUTTONS,
+  BTN,
+  LEGACY_PUSH_BUTTON,
+  buildMainKeyboard,
+  buildPromptConfirmKeyboard,
+  buildPushConfirmKeyboard
+} from '../src/ui.js';
+
+const execFile = promisify(execFileCb);
 
 test('isAllowedUser enforces strict numeric match', () => {
   assert.equal(isAllowedUser(123456789, '123456789'), true);
@@ -330,5 +346,176 @@ test('saveLocalConfig persists newChatPoint and hasValidCoords validates it', as
     assert.equal(loaded.confirmMode, true);
   } finally {
     await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('UI push keyboard renders 3 rows and supports legacy button text', () => {
+  assert.equal(BTN.PUSH, '🚀 Update / Push');
+  assert.equal(ALL_MENU_BUTTONS.has(BTN.PUSH), true);
+  assert.equal(ALL_MENU_BUTTONS.has(LEGACY_PUSH_BUTTON), true);
+
+  const mainBuilt = buildMainKeyboard().build();
+  const flatMain = mainBuilt.flat().map((b) => b.text);
+  assert.ok(flatMain.includes(BTN.PUSH));
+
+  const pushRows = buildPushConfirmKeyboard('abcd1234').inline_keyboard;
+  assert.equal(pushRows.length, 3);
+  assert.deepEqual(
+    pushRows.map((row) => row.map((b) => [b.text, b.callback_data])),
+    [
+      [['🔔 Cập nhật có thông báo', 'push:notify:abcd1234']],
+      [['🔕 Cập nhật không thông báo', 'push:silent:abcd1234']],
+      [['❌ Hủy', 'push:cancel:abcd1234']]
+    ]
+  );
+});
+
+test('pre-push hook exits 0 cleanly when SKIP_VERSION_BUMP=1', async () => {
+  const repoRoot = path.resolve(BRIDGE_ROOT, '../..');
+  const hookPath = path.join(repoRoot, '.githooks', 'pre-push');
+  const res = await execFile(hookPath, ['origin', 'https://example.com'], {
+    cwd: repoRoot,
+    env: { ...process.env, SKIP_VERSION_BUMP: '1' }
+  });
+  assert.equal(typeof res.stdout, 'string');
+});
+
+test('git push flow handles clean, dirty, unpushed-only states and notify/silent modes with hooks active', async () => {
+  const repoRoot = path.resolve(BRIDGE_ROOT, '../..');
+  const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'tg-push-e2e-'));
+  const bareDir = path.join(tmpRoot, 'remote.git');
+  const workDir = path.join(tmpRoot, 'work');
+
+  const git = (args, cwd = workDir) => execFile('git', args, { cwd });
+
+  try {
+    await execFile('git', ['init', '--bare', '--initial-branch=main', bareDir]);
+    await execFile('git', ['init', '--initial-branch=main', workDir]);
+    await git(['config', 'user.name', 'Test Bot']);
+    await git(['config', 'user.email', 'test@example.com']);
+    await git(['remote', 'add', 'origin', bareDir]);
+
+    await fs.mkdir(path.join(workDir, '.githooks'), { recursive: true });
+    await fs.mkdir(path.join(workDir, 'scripts'), { recursive: true });
+    await fs.mkdir(path.join(workDir, 'src', 'data'), { recursive: true });
+
+    await fs.copyFile(
+      path.join(repoRoot, '.githooks', 'pre-push'),
+      path.join(workDir, '.githooks', 'pre-push')
+    );
+    await fs.chmod(path.join(workDir, '.githooks', 'pre-push'), 0o755);
+    await fs.copyFile(
+      path.join(repoRoot, 'scripts', 'pre-push-hook.mjs'),
+      path.join(workDir, 'scripts', 'pre-push-hook.mjs')
+    );
+    await fs.copyFile(
+      path.join(repoRoot, 'scripts', 'bump-version.mjs'),
+      path.join(workDir, 'scripts', 'bump-version.mjs')
+    );
+
+    const initialChangelog = {
+      currentVersion: '1.01',
+      releases: [
+        {
+          version: '1.01',
+          date: '2026-12-12',
+          highlights: ['Initial test release']
+        }
+      ]
+    };
+    await fs.writeFile(
+      path.join(workDir, 'src', 'data', 'changelog.json'),
+      `${JSON.stringify(initialChangelog, null, 2)}\n`,
+      'utf8'
+    );
+    await fs.writeFile(path.join(workDir, 'README.md'), 'hello\n', 'utf8');
+
+    await git(['config', 'core.hooksPath', '.githooks']);
+    await git(['add', '-A']);
+    await git(['commit', '-m', 'chore: initial commit']);
+    await execFile('git', ['push', '-u', 'origin', 'main'], {
+      cwd: workDir,
+      env: { ...process.env, SKIP_VERSION_BUMP: '1' }
+    });
+
+    const readLocalChangelog = async () =>
+      JSON.parse(await fs.readFile(path.join(workDir, 'src', 'data', 'changelog.json'), 'utf8'));
+    const readRemoteChangelog = async () => {
+      const { stdout } = await git(['show', 'refs/heads/main:src/data/changelog.json'], bareDir);
+      return JSON.parse(stdout);
+    };
+
+    // 1. Clean repo -> nothing to push
+    const cleanStatus = await getGitStatus(workDir);
+    assert.equal(cleanStatus.changedFileCount, 0);
+    assert.equal(cleanStatus.aheadCount, 0);
+    const cleanPush = await executeGitPush(workDir, { mode: 'notify' });
+    assert.equal(cleanPush.ok, true);
+    assert.equal(cleanPush.nothingToPush, true);
+
+    // 2a. Dirty working tree + silent mode -> commits & pushes without changing changelog.json
+    await fs.writeFile(path.join(workDir, 'README.md'), 'hello silent dirty\n', 'utf8');
+    const silentDirty = await executeGitPush(workDir, { mode: 'silent' });
+    assert.equal(silentDirty.ok, true);
+    assert.equal(silentDirty.mode, 'silent');
+    assert.equal(silentDirty.versionLabel, 'V1.01');
+    assert.equal(silentDirty.didCommit, true);
+    assert.equal((await readLocalChangelog()).currentVersion, '1.01');
+    assert.equal((await readRemoteChangelog()).currentVersion, '1.01');
+
+    // 3a. Unpushed commit only (clean working tree) + silent mode -> pushes without commit error, keeps V1.01
+    await fs.writeFile(path.join(workDir, 'README.md'), 'hello silent unpushed\n', 'utf8');
+    await git(['add', '-A']);
+    await git(['commit', '-m', 'fix: local unpushed commit']);
+    const unpushedStatus = await getGitStatus(workDir);
+    assert.equal(unpushedStatus.changedFileCount, 0);
+    assert.equal(unpushedStatus.aheadCount, 1);
+
+    const silentUnpushed = await executeGitPush(workDir, { mode: 'silent' });
+    assert.equal(silentUnpushed.ok, true);
+    assert.equal(silentUnpushed.didCommit, false);
+    assert.equal(silentUnpushed.versionLabel, 'V1.01');
+    assert.equal((await readRemoteChangelog()).currentVersion, '1.01');
+
+    // 2b. Dirty working tree + notify mode (with notes) -> bumps to V1.02, no double bump from hook
+    await fs.writeFile(path.join(workDir, 'README.md'), 'hello notify dirty\n', 'utf8');
+    const dirtyStatus = await getGitStatus(workDir);
+    const preview = await previewVersionPush(workDir, 'Thêm đề mới', dirtyStatus.unpushedRange);
+    assert.equal(preview.transitionLabel, 'V1.01 → V1.02');
+    assert.deepEqual(preview.highlights, ['Thêm đề mới']);
+
+    const notifyDirty = await executeGitPush(workDir, {
+      mode: 'notify',
+      releaseNotes: 'Thêm đề mới'
+    });
+    assert.equal(notifyDirty.ok, true);
+    assert.equal(notifyDirty.transitionLabel, 'V1.01 → V1.02');
+    assert.equal((await readLocalChangelog()).currentVersion, '1.02');
+    assert.equal((await readRemoteChangelog()).currentVersion, '1.02');
+
+    // 3b. Unpushed commit only (clean working tree) + notify mode -> bumps to V1.03 & pushes both
+    await fs.writeFile(path.join(workDir, 'README.md'), 'hello notify unpushed\n', 'utf8');
+    await git(['add', '-A']);
+    await git(['commit', '-m', 'feat: add interactive quiz timer']);
+    const notifyUnpushedStatus = await getGitStatus(workDir);
+    assert.equal(notifyUnpushedStatus.changedFileCount, 0);
+    assert.equal(notifyUnpushedStatus.aheadCount, 1);
+
+    const notifyUnpushed = await executeGitPush(workDir, { mode: 'notify' });
+    assert.equal(notifyUnpushed.ok, true);
+    assert.equal(notifyUnpushed.transitionLabel, 'V1.02 → V1.03');
+    assert.equal((await readLocalChangelog()).currentVersion, '1.03');
+    assert.equal((await readRemoteChangelog()).currentVersion, '1.03');
+
+    // 4. Direct path/URL branch.main.remote (without @{u}) -> ls-remote fallback detects aheadCount === 1
+    await git(['config', 'branch.main.remote', bareDir]);
+    await fs.writeFile(path.join(workDir, 'README.md'), 'hello direct remote\n', 'utf8');
+    await git(['add', '-A']);
+    await git(['commit', '-m', 'chore: direct remote test']);
+    const directRemoteStatus = await getGitStatus(workDir);
+    assert.equal(directRemoteStatus.changedFileCount, 0);
+    assert.equal(directRemoteStatus.aheadCount, 1);
+  } finally {
+    await fs.rm(tmpRoot, { recursive: true, force: true });
   }
 });

@@ -1,3 +1,5 @@
+import { getOrderedPart2Entries } from './examStore.js';
+
 export function isTypingElement(el) {
   if (!el) return false;
   const tag = String(el.tagName || '').toUpperCase();
@@ -46,37 +48,44 @@ export function applyPracticeAnswerShortcut(partKey, item, answers = {}, rawKey 
   if (partKey === 'part2') {
     const tfAns = answers?.tf || {};
     const mcqAns = answers?.mcq || {};
+    const ordered = getOrderedPart2Entries(item);
 
-    for (const group of item.tfGroups || []) {
-      const gMap = tfAns[group.id] || {};
-      const nextSt = (group.statements || []).find((st) => !gMap[st.id]);
-      if (nextSt) {
-        if (idx > 1) return null;
-        const val = idx === 0 ? 'T' : 'F';
-        return {
-          ...answers,
-          tf: {
-            ...tfAns,
-            [group.id]: {
-              ...gMap,
-              [nextSt.id]: val,
+    for (const entry of ordered) {
+      if (entry.kind === 'tf') {
+        const group = entry.item;
+        const gMap = tfAns[group.id] || {};
+        const nextSt = (group.statements || []).find((st) => !gMap[st.id]);
+        if (nextSt) {
+          if (idx > 1) return null;
+          const val = idx === 0 ? 'T' : 'F';
+          return {
+            ...answers,
+            tf: {
+              ...tfAns,
+              [group.id]: {
+                ...gMap,
+                [nextSt.id]: val,
+              },
             },
-          },
-        };
+          };
+        }
+      } else {
+        const q = entry.item;
+        if (!mcqAns[q.id]) {
+          if (idx > 3) return null;
+          const letter = LETTERS[idx];
+          return {
+            ...answers,
+            mcq: {
+              ...mcqAns,
+              [q.id]: letter,
+            },
+          };
+        }
       }
     }
 
-    if (idx > 3) return null;
-    const letter = LETTERS[idx];
-    const nextMcq = (item.mcq || []).find((q) => !mcqAns[q.id]);
-    if (!nextMcq) return null;
-    return {
-      ...answers,
-      mcq: {
-        ...mcqAns,
-        [nextMcq.id]: letter,
-      },
-    };
+    return null;
   }
 
   if (partKey === 'part3') {

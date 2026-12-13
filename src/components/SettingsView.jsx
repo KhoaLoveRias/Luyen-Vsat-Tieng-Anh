@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   AlertCircle,
   Bell,
@@ -34,10 +34,20 @@ import {
   getLatestChangelogVersion,
   useUpdatePreferences,
 } from '../utils/updatePreferences';
-import AccountInfoView from './AccountInfoView';
-import AdminPanelView from './AdminPanelView';
-import ExamBankView from './ExamBankView';
 import UserAvatar from './UserAvatar';
+
+const AccountInfoView = lazy(() => import('./AccountInfoView'));
+const AdminPanelView = lazy(() => import('./AdminPanelView'));
+const ExamBankView = lazy(() => import('./ExamBankView'));
+
+function SubViewLoadingFallback({ label = 'Đang tải...' }) {
+  return (
+    <div className="mx-auto flex w-full max-w-4xl items-center justify-center rounded-2xl border border-slate-200 bg-white py-14 text-sm font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#2563EB]" />
+      <span>{label}</span>
+    </div>
+  );
+}
 
 function Toggle3D({ checked, onToggle, label }) {
   return (
@@ -137,44 +147,50 @@ export default function SettingsView({
 
   if (activeSubView === 'account') {
     return (
-      <AccountInfoView
-        userProfile={userProfile}
-        onSaveProfile={onSaveProfile}
-        onExit={() => {
-          setActiveSubView('main');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        subjectConfig={subjectConfig}
-      />
+      <Suspense fallback={<SubViewLoadingFallback label="Đang tải thông tin tài khoản..." />}>
+        <AccountInfoView
+          userProfile={userProfile}
+          onSaveProfile={onSaveProfile}
+          onExit={() => {
+            setActiveSubView('main');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          subjectConfig={subjectConfig}
+        />
+      </Suspense>
     );
   }
 
   if (activeSubView === 'exam-bank') {
     return (
-      <ExamBankView
-        onBack={() => {
-          setActiveSubView('main');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        subjectConfig={subjectConfig}
-      />
+      <Suspense fallback={<SubViewLoadingFallback label="Đang tải kho đề..." />}>
+        <ExamBankView
+          onBack={() => {
+            setActiveSubView('main');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          subjectConfig={subjectConfig}
+        />
+      </Suspense>
     );
   }
 
   if (activeSubView === 'admin' && isAdmin) {
     return (
-      <AdminPanelView
-        maintenanceConfig={maintenanceConfig}
-        onUpdateMaintenance={onUpdateMaintenance}
-        vsatRounds={vsatRounds}
-        onUpdateVsatRounds={onUpdateVsatRounds}
-        onBack={() => {
-          setActiveSubView('main');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }}
-        subjectConfig={subjectConfig}
-        userProfile={userProfile}
-      />
+      <Suspense fallback={<SubViewLoadingFallback label="Đang tải Admin Panel..." />}>
+        <AdminPanelView
+          maintenanceConfig={maintenanceConfig}
+          onUpdateMaintenance={onUpdateMaintenance}
+          vsatRounds={vsatRounds}
+          onUpdateVsatRounds={onUpdateVsatRounds}
+          onBack={() => {
+            setActiveSubView('main');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          subjectConfig={subjectConfig}
+          userProfile={userProfile}
+        />
+      </Suspense>
     );
   }
 

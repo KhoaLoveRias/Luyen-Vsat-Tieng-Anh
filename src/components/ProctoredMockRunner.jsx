@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { getSubjectById, getSubjectMockDurationMinutes } from '../config/subjects';
 import { gradeEssay } from '../utils/essayGrader';
+import { loadSubjectExamData } from '../utils/examStore';
 import {
   MOCK_DURATION_SECONDS,
   createEmptyMockAnswers,
@@ -108,6 +109,7 @@ export default function ProctoredMockRunner({
   sessionId = '',
   subjectIds = [],
   examDataBySubject = {},
+  onSubjectsLoaded = null,
   displayName = 'Bạn',
   soundEnabled = true,
   onSessionCompleted,
@@ -122,16 +124,27 @@ export default function ProctoredMockRunner({
     [subjectIds]
   );
 
-  // Build first subject's unique 4-part exam synchronously on mount
+  const loadedDataRef = useRef({ ...(examDataBySubject || {}) });
+  useEffect(() => {
+    loadedDataRef.current = { ...loadedDataRef.current, ...(examDataBySubject || {}) };
+  }, [examDataBySubject]);
+
+  // Build first subject's unique 4-part exam synchronously on mount if already cached
   const initialExam = useMemo(() => {
     const first = orderedSubjects[0];
     if (!first) return null;
-    const bankExams = examDataBySubject?.[first.id]?.exams || [];
+    const bankExams = examDataBySubject?.[first.id]?.exams;
+    if (!Array.isArray(bankExams) || bankExams.length === 0) return null;
     return assembleUniqueMockExam(bankExams, first);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [phase, setPhase] = useState(() => (initialExam ? 'exam' : 'disqualified')); // 'exam' | 'grading' | 'break' | 'disqualified' | 'report'
+  const [phase, setPhase] = useState(() => {
+    if (initialExam) return 'exam';
+    const first = orderedSubjects[0];
+    const hasLoadedFirst = first && Array.isArray(examDataBySubject?.[first.id]?.exams);
+    return hasLoadedFirst ? 'disqualified' : 'loading';
+  }); // 'loading' | 'exam' | 'grading' | 'break' | 'disqualified' | 'report'
   const [currentIndex, setCurrentIndex] = useState(0);
   const [currentExam, setCurrentExam] = useState(initialExam);
   const [answers, setAnswers] = useState(() =>
@@ -188,6 +201,61 @@ export default function ProctoredMockRunner({
     () => Array.from({ length: totalQuestions }, (_, i) => i + 1),
     [totalQuestions]
   );
+
+  // Lazy-load missing subject exam catalogs on mount (both first subject and preloading subsequent ones)
+  useEffect(() => {
+    let active = true;
+    const missingIds = orderedSubjects
+      .map((s) => s.id)
+      .filter((id) => !Array.isArray(loadedDataRef.current?.[id]?.exams));
+
+    if (missingIds.length === 0) {
+      return undefined;
+    }
+
+    Promise.all(missingIds.map((id) => loadSubjectExamData(id)))
+      .then((results) => {
+        if (!active) return;
+        const newlyLoaded = {};
+        for (const data of results) {
+          if (data?.subjectId) {
+            newlyLoaded[data.subjectId] = data;
+          }
+        }
+        loadedDataRef.current = { ...loadedDataRef.current, ...newlyLoaded };
+        onSubjectsLoaded?.(newlyLoaded);
+
+        if (phaseRef.current === 'loading') {
+          const first = orderedSubjects[0];
+          const bankExams = first ? loadedDataRef.current?.[first.id]?.exams || [] : [];
+          const assembled = first ? assembleUniqueMockExam(bankExams, first) : null;
+          if (!assembled) {
+            phaseRef.current = 'disqualified';
+            setPhase('disqualified');
+            return;
+          }
+          const dur = assembled.durationSeconds || first.mockDurationSeconds || MOCK_DURATION_SECONDS;
+          graceUntilRef.current = Date.now() + FULLSCREEN_GRACE_MS;
+          examEndAtRef.current = Date.now() + dur * 1000;
+          setCurrentExam(assembled);
+          setAnswers(createEmptyMockAnswers(assembled.subjectId, assembled));
+          setSecondsLeft(dur);
+          phaseRef.current = 'exam';
+          setPhase('exam');
+        }
+      })
+      .catch(() => {
+        if (active && phaseRef.current === 'loading') {
+          phaseRef.current = 'disqualified';
+          setPhase('disqualified');
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Request Fullscreen immediately on entering exam
   useEffect(() => {
@@ -511,7 +579,15 @@ export default function ProctoredMockRunner({
     const targetSubject = orderedSubjects[nextIdx];
     if (!targetSubject) return;
 
-    const bankExams = examDataBySubject?.[targetSubject.id]?.exams || [];
+    let bankExams = loadedDataRef.current?.[targetSubject.id]?.exams;
+    if (!Array.isArray(bankExams)) {
+      const data = await loadSubjectExamData(targetSubject.id);
+      if (data?.subjectId) {
+        loadedDataRef.current = { ...loadedDataRef.current, [data.subjectId]: data };
+        onSubjectsLoaded?.({ [data.subjectId]: data });
+      }
+      bankExams = data?.exams || [];
+    }
     const assembled = assembleUniqueMockExam(bankExams, targetSubject);
     if (!assembled) return;
 
@@ -572,6 +648,35 @@ export default function ProctoredMockRunner({
       setEssayGradingStatus('');
     }
   };
+
+  // =========================================================================
+  // RENDER: LOADING EXAM DATA
+  // =========================================================================
+  if (phase === 'loading') {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#F8FAFC] p-4 dark:bg-slate-950">
+        <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-lg dark:border-slate-800 dark:bg-slate-900">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-200 bg-blue-50 text-blue-600 dark:border-blue-800 dark:bg-blue-950/60 dark:text-blue-400">
+            <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+          </div>
+          <h2 className="mt-3 text-base font-bold text-slate-900 dark:text-slate-100">
+            Đang chuẩn bị đề thi thử V-SAT...
+          </h2>
+          <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            Đang tải dữ liệu môn {orderedSubjects[0]?.name || 'đầu tiên'}
+          </p>
+          <button
+            type="button"
+            data-sound="back"
+            onClick={() => onCloseSession?.()}
+            className="mt-4 inline-flex h-9 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 cursor-pointer"
+          >
+            Thoát về Trang chủ
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // =========================================================================
   // RENDER: FINAL REPORT

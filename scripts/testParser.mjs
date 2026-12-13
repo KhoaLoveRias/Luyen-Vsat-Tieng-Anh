@@ -10,7 +10,14 @@ import {
   countVietnameseWords,
   formatRubricToText,
 } from '../src/utils/essayGrader.js';
-import { normalizeAiGrade } from '../api/grade-essay.js';
+import { normalizeAiGrade, handleGradeEssayRequest } from '../api/grade-essay.js';
+import chatHandler, { handleChatRequest } from '../api/chat.js';
+import gradeEssayHandler from '../api/grade-essay.js';
+import adminUserHandler, { handleAdminUserRequest } from '../api/admin-user.js';
+import { checkUidRateLimit, resetRateLimitStore } from '../api/_lib/auth.js';
+import { AUTH_EXPIRED_MESSAGE_VI, fetchWithFirebaseAuth, registerFirebaseAuth } from '../src/utils/apiAuth.js';
+import { buildExamPreviewSections, getOrderedPart2Entries } from '../src/utils/examStore.js';
+import { gradePart2 } from '../src/utils/grading.js';
 import { gradeShortAnswer } from '../src/utils/shortAnswerGrader.js';
 import { parseMathSegments } from '../src/utils/mathParser.js';
 import { createEmptyMockAnswers, gradeMockExam, pickFullMockExam } from '../src/utils/mockExam.js';
@@ -2249,6 +2256,339 @@ function testUpdateNoticePopupOnceAndNoAccumulation() {
   }
 }
 
+async function testApiEndpointsAuthRateLimitAndValidation() {
+  const createMockRes = () => {
+    const res = {
+      statusCode: 200,
+      headers: {},
+      body: null,
+      ended: false,
+      setHeader(k, v) {
+        this.headers[String(k).toLowerCase()] = String(v);
+      },
+      status(code) {
+        this.statusCode = code;
+        return this;
+      },
+      json(payload) {
+        this.body = payload;
+        this.ended = true;
+        return this;
+      },
+      end() {
+        this.ended = true;
+        return this;
+      },
+    };
+    return res;
+  };
+
+  const makeThrowingBodyReq = (method = 'POST', headers = {}) => {
+    const req = { method, headers };
+    Object.defineProperty(req, 'body', {
+      enumerable: true,
+      get() {
+        throw new SyntaxError('Unexpected end of JSON input');
+      },
+    });
+    return req;
+  };
+
+  const endpoints = [
+    { name: '/api/chat', handler: chatHandler },
+    { name: '/api/grade-essay', handler: gradeEssayHandler },
+    { name: '/api/admin-user', handler: adminUserHandler },
+  ];
+
+  // 1. All 3 endpoints reject missing / malformed / fake tokens with 401 before touching req.body
+  const badHeaders = [
+    {},
+    { authorization: '' },
+    { authorization: 'Basic dXNlcjpwYXNz' },
+    { authorization: 'Bearer   ' },
+    { authorization: 'Bearer fake-token' },
+    { authorization: 'Bearer a.b.c' },
+  ];
+
+  for (const ep of endpoints) {
+    // OPTIONS -> 204
+    const optRes = createMockRes();
+    await ep.handler({ method: 'OPTIONS', headers: {} }, optRes);
+    assert.equal(optRes.statusCode, 204, `${ep.name} OPTIONS should return 204`);
+
+    // GET -> 405
+    const getRes = createMockRes();
+    await ep.handler({ method: 'GET', headers: {} }, getRes);
+    assert.equal(getRes.statusCode, 405, `${ep.name} GET should return 405`);
+
+    for (const headers of badHeaders) {
+      // Empty body
+      const rEmpty = createMockRes();
+      await ep.handler({ method: 'POST', headers, body: undefined }, rEmpty);
+      assert.equal(rEmpty.statusCode, 401, `${ep.name} missing/bad auth (empty body) must return 401`);
+
+      // Valid body
+      const rValid = createMockRes();
+      await ep.handler({ method: 'POST', headers, body: { action: 'status' } }, rValid);
+      assert.equal(rValid.statusCode, 401, `${ep.name} missing/bad auth (valid body) must return 401`);
+
+      // Throwing req.body getter (simulates Vercel @vercel/node crash on empty/invalid JSON)
+      const rThrow = createMockRes();
+      await ep.handler(makeThrowingBodyReq('POST', headers), rThrow);
+      assert.equal(rThrow.statusCode, 401, `${ep.name} missing/bad auth (throwing req.body) must return 401, not 500`);
+    }
+  }
+
+  // 2. /api/admin-user role & body checks via mocked verifyTokenFn
+  const nonAdminRes = await handleAdminUserRequest(
+    { action: 'status' },
+    {
+      authorizationHeader: 'Bearer valid-student-tok',
+      verifyTokenFn: async () => ({ uid: 'student-1', email: 'student@vsat.local' }),
+      adminDbOverride: {
+        collection: () => ({
+          doc: () => ({
+            get: async () => ({ exists: true, data: () => ({ isAdmin: false }) }),
+          }),
+        }),
+      },
+    }
+  );
+  assert.equal(nonAdminRes.status, 403, 'Non-admin user must receive 403 Forbidden');
+
+  const emptyBodyAdminRes = await handleAdminUserRequest(
+    {},
+    {
+      authorizationHeader: 'Bearer valid-admin-tok',
+      verifyTokenFn: async () => ({ uid: 'admin-1', email: 'khoa@vsat.local' }),
+    }
+  );
+  assert.equal(emptyBodyAdminRes.status, 400, 'Admin with empty body must receive 400');
+
+  const okAdminRes = await handleAdminUserRequest(
+    { action: 'status' },
+    {
+      authorizationHeader: 'Bearer valid-admin-tok',
+      verifyTokenFn: async () => ({ uid: 'admin-1', email: 'khoa@vsat.local' }),
+    }
+  );
+  assert.equal(okAdminRes.status, 200);
+  assert.equal(okAdminRes.data.ok, true);
+  assert.equal(okAdminRes.data.configured, true);
+
+  // 3. In-memory UID rate limiter (20/min)
+  resetRateLimitStore();
+  try {
+    const baseNow = 1_700_000_000_000;
+    for (let i = 0; i < 20; i += 1) {
+      const check = checkUidRateLimit('uid-spam-test', {
+        bucket: 'chat',
+        maxRequests: 20,
+        windowMs: 60_000,
+        now: baseNow + i,
+      });
+      assert.equal(check.allowed, true, `Request #${i + 1} should be allowed`);
+    }
+    const blocked = checkUidRateLimit('uid-spam-test', {
+      bucket: 'chat',
+      maxRequests: 20,
+      windowMs: 60_000,
+      now: baseNow + 25,
+    });
+    assert.equal(blocked.allowed, false, '21st request within 60s must be rate-limited');
+    assert.ok(blocked.retryAfterSeconds >= 1);
+
+    const otherUser = checkUidRateLimit('uid-other-user', {
+      bucket: 'chat',
+      maxRequests: 20,
+      windowMs: 60_000,
+      now: baseNow + 25,
+    });
+    assert.equal(otherUser.allowed, true, 'Different UID should remain unaffected');
+  } finally {
+    resetRateLimitStore();
+  }
+
+  // 4. Input size/empty validation on handleChatRequest & handleGradeEssayRequest
+  const emptyChatRes = await handleChatRequest({ messages: [] }, { geminiApiKey: 'dummy' });
+  assert.equal(emptyChatRes.status, 400);
+
+  const longChatRes = await handleChatRequest(
+    { messages: [{ role: 'user', content: 'a'.repeat(4500) }] },
+    { geminiApiKey: 'dummy' }
+  );
+  assert.equal(longChatRes.status, 400);
+
+  const emptyEssayRes = await handleGradeEssayRequest({ essayText: '   ' }, { geminiApiKey: 'dummy' });
+  assert.equal(emptyEssayRes.status, 400);
+
+  const hugeEssayRes = await handleGradeEssayRequest(
+    { essayText: 'x'.repeat(13000) },
+    { geminiApiKey: 'dummy' }
+  );
+  assert.equal(hugeEssayRes.status, 400);
+
+  console.log('PASS Test 19: API endpoint auth (401/403/400), rate limit (429), and input validation verified');
+}
+
+async function testClientAuthFetchRetry() {
+  const prevFetch = globalThis.fetch;
+  try {
+    // 1. No logged-in user -> authFailed without firing network call
+    registerFirebaseAuth({ currentUser: null });
+    let fetchCalls = 0;
+    globalThis.fetch = async () => {
+      fetchCalls += 1;
+      return new Response('{}', { status: 200 });
+    };
+    const noUserRes = await fetchWithFirebaseAuth('/api/chat', { method: 'POST' });
+    assert.equal(noUserRes.authFailed, true);
+    assert.equal(noUserRes.status, 401);
+    assert.equal(noUserRes.errorMessageVi, AUTH_EXPIRED_MESSAGE_VI);
+    assert.equal(fetchCalls, 0);
+
+    // 2. Normal token attached + 401 once triggers getIdToken(true) and retries once -> 200
+    const tokenCalls = [];
+    const authHeadersSeen = [];
+    registerFirebaseAuth({
+      currentUser: {
+        async getIdToken(forceRefresh) {
+          tokenCalls.push(Boolean(forceRefresh));
+          return forceRefresh ? 'fresh-token-2' : 'stale-token-1';
+        },
+      },
+    });
+
+    let attempt = 0;
+    globalThis.fetch = async (_url, init) => {
+      attempt += 1;
+      authHeadersSeen.push(init?.headers?.Authorization || '');
+      if (attempt === 1) {
+        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+      }
+      return new Response(JSON.stringify({ reply: 'OK' }), { status: 200 });
+    };
+
+    const retryOk = await fetchWithFirebaseAuth('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{}',
+    });
+    assert.equal(retryOk.ok, true);
+    assert.equal(retryOk.authFailed, false);
+    assert.equal(retryOk.status, 200);
+    assert.deepEqual(tokenCalls, [false, true]);
+    assert.deepEqual(authHeadersSeen, ['Bearer stale-token-1', 'Bearer fresh-token-2']);
+
+    // 3. Double 401 stops after 1 refresh retry and returns friendly errorMessageVi
+    let double401Calls = 0;
+    globalThis.fetch = async () => {
+      double401Calls += 1;
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
+    };
+    const doubleFail = await fetchWithFirebaseAuth('/api/grade-essay', { method: 'POST' });
+    assert.equal(doubleFail.authFailed, true);
+    assert.equal(doubleFail.status, 401);
+    assert.equal(doubleFail.errorMessageVi, AUTH_EXPIRED_MESSAGE_VI);
+    assert.equal(double401Calls, 2);
+
+    console.log('PASS Test 20: Client Firebase ID Token attachment & single 401 refresh-retry verified');
+  } finally {
+    registerFirebaseAuth(null);
+    globalThis.fetch = prevFetch;
+  }
+}
+
+function testEnglishPart2AscendingOrder() {
+  // 1. All 50 generated English exams must have strictly sequential Part 2 numbers [8..15]
+  const genEng = JSON.parse(
+    fs.readFileSync(path.join(process.cwd(), 'public', 'generated', 'exams', 'english.json'), 'utf8')
+  );
+  for (const ex of genEng.exams) {
+    const nums = [];
+    for (const c of ex.parts?.part2 || []) {
+      for (const g of c.tfGroups || []) nums.push(Number(g.number));
+      for (const q of c.mcq || []) nums.push(Number(q.number));
+    }
+    assert.deepEqual(nums, [8, 9, 10, 11, 12, 13, 14, 15], `${ex.id} Part 2 numbers out of order: ${nums}`);
+  }
+
+  // 2. Intentionally scrambled Part 2 order is sorted at normalize, preview, UI entry, and grading layers
+  const scrambledExam = {
+    id: 'tieng-anh-scrambled',
+    subjectId: 'english',
+    subjectSlug: 'tieng-anh',
+    title: 'Scrambled Part 2 Test',
+    parts: {
+      part1: [],
+      part2: [
+        {
+          id: 'p2-scrambled',
+          paragraphs: ['Passage'],
+          tfGroups: [
+            {
+              id: 'q11',
+              number: 11,
+              paragraph: 2,
+              statements: [{ id: 1, index: 1, text: 'S1', correctAnswer: 'TRUE', explanationVi: 'OK' }],
+            },
+            {
+              id: 'q10',
+              number: 10,
+              paragraph: 1,
+              statements: [{ id: 1, index: 1, text: 'S2', correctAnswer: 'FALSE', explanationVi: 'OK' }],
+            },
+          ],
+          mcq: [
+            { id: 'q15', number: 15, type: 'detail', question: 'Q15', options: { A: 'A', B: 'B', C: 'C', D: 'D' }, correctAnswer: 'D', explanationVi: 'OK' },
+            { id: 'q8', number: 8, type: 'detail', question: 'Q8', options: { A: 'A', B: 'B', C: 'C', D: 'D' }, correctAnswer: 'A', explanationVi: 'OK' },
+            { id: 'q12', number: 12, type: 'detail', question: 'Q12', options: { A: 'A', B: 'B', C: 'C', D: 'D' }, correctAnswer: 'B', explanationVi: 'OK' },
+            { id: 'q9', number: 9, type: 'detail', question: 'Q9', options: { A: 'A', B: 'B', C: 'C', D: 'D' }, correctAnswer: 'C', explanationVi: 'OK' },
+          ],
+        },
+      ],
+      part3: [],
+      part4: [],
+    },
+  };
+
+  // Raw UI ordered entries on un-normalized scrambled cluster
+  const rawEntries = getOrderedPart2Entries(scrambledExam.parts.part2[0]);
+  assert.deepEqual(
+    rawEntries.map((e) => Number(e.number)),
+    [8, 9, 10, 11, 12, 15]
+  );
+
+  // Preview sections sorted ascending
+  const previewSections = buildExamPreviewSections(scrambledExam, SUBJECT_MAP.english);
+  const p2PreviewSection = previewSections.find((s) => s.title.includes('PART 2'));
+  assert.deepEqual(
+    p2PreviewSection.questions.map((q) => Number(q.number)),
+    [8, 9, 10, 11, 12, 15]
+  );
+
+  // normalizeExamJsonRecord sorts tfGroups and mcq ascending
+  const normalized = normalizeExamJsonRecord(scrambledExam, { fileName: 'DE_VSAT_TIENG_ANH_999.json' });
+  assert.deepEqual(
+    normalized.parts.part2[0].tfGroups.map((g) => g.number),
+    [10, 11]
+  );
+  assert.deepEqual(
+    normalized.parts.part2[0].mcq.map((q) => q.number),
+    [8, 9, 12, 15]
+  );
+
+  // Grading remains keyed by id regardless of order
+  const part2Grade = gradePart2(normalized.parts.part2[0], {
+    tf: { q10: { 1: 'F' }, q11: { 1: 'T' } },
+    mcq: { q8: 'A', q9: 'C', q12: 'B', q15: 'D' },
+  });
+  assert.equal(part2Grade.correct, 6);
+  assert.equal(part2Grade.total, 6);
+
+  console.log('PASS Test 21: English Part 2 ascending order & order-safe grading verified');
+}
+
 async function main() {
   testEnglishJsonSchemaAndValidator();
   testScienceJsonWithMediaAndShortAnswer();
@@ -2268,6 +2608,9 @@ async function main() {
   await testDailyVisitTrackerUtc7AndSessionDedupe();
   testAdminOnlineUsersListAndNormalization();
   testUpdateNoticePopupOnceAndNoAccumulation();
+  await testApiEndpointsAuthRateLimitAndValidation();
+  await testClientAuthFetchRetry();
+  testEnglishPart2AscendingOrder();
   console.log('\nALL JSON-FIRST SCHEMA, VALIDATOR & SYNC TESTS PASSED!');
 }
 

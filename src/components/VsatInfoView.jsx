@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   BarChart3,
@@ -22,7 +22,7 @@ import {
   DEFAULT_VSAT_ROUNDS,
   getUpcomingVsatSchedule,
 } from '../utils/vsatSchedule';
-import UniversityCutoffModal from './UniversityCutoffModal';
+const UniversityCutoffModal = lazy(() => import('./UniversityCutoffModal'));
 
 const REGISTRATION_STEPS = [
   {
@@ -517,11 +517,15 @@ export default function VsatInfoView({ onBack, vsatRounds = DEFAULT_VSAT_ROUNDS 
               </div>
             )}
 
-            <UniversityCutoffModal
-              university={selectedUniversity}
-              cutoffData={selectedUniversity ? getUniversityCutoffByCode(selectedUniversity.code) : null}
-              onClose={() => setSelectedUniversity(null)}
-            />
+            {selectedUniversity && (
+              <Suspense fallback={null}>
+                <UniversityCutoffModal
+                  university={selectedUniversity}
+                  cutoffData={getUniversityCutoffByCode(selectedUniversity.code)}
+                  onClose={() => setSelectedUniversity(null)}
+                />
+              </Suspense>
+            )}
           </section>
         )}
 

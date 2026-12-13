@@ -58,15 +58,30 @@ function normalizeSubjectDailyPayload(subjectId, raw) {
   };
 }
 
+export function hasSubjectDailyTasksLoaded(subjectId) {
+  return cacheBySubject.has(subjectId);
+}
+
+export function markSubjectDailyTasksEmpty(subjectId) {
+  if (!subjectId) return createEmptySubjectDailyData('');
+  const empty = createEmptySubjectDailyData(subjectId);
+  cacheBySubject.set(subjectId, empty);
+  return empty;
+}
+
 export function getCachedSubjectDailyTasks(subjectId) {
   return cacheBySubject.get(subjectId) || createEmptySubjectDailyData(subjectId);
 }
 
-export async function loadSubjectDailyTasks(subjectId, { force = false } = {}) {
+export async function loadSubjectDailyTasks(subjectId, { force = false, knownEmpty = false } = {}) {
   if (!subjectId) return createEmptySubjectDailyData('');
 
   if (!force && cacheBySubject.has(subjectId)) {
     return cacheBySubject.get(subjectId);
+  }
+
+  if (!force && knownEmpty) {
+    return markSubjectDailyTasksEmpty(subjectId);
   }
 
   if (!force && inflightBySubject.has(subjectId)) {

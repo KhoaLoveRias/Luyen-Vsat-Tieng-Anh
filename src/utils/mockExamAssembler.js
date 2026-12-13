@@ -1,4 +1,5 @@
 import { LITERATURE_MOCK_DURATION_SECONDS, MOCK_DURATION_SECONDS } from './mockExam.js';
+import { sortByQuestionNumber } from './examStore.js';
 
 const SUBJECT_CODE_MAP = {
   english: 'ANH',
@@ -128,7 +129,7 @@ function assembleFromSelectedParts({
   // Part 2: Renumber tfGroups + mcq sequentially & assign unique IDs
   const selectedPart2Clusters = part2ClusterEntries.map((entry) => deepClone(entry.cluster));
   const renumberedPart2 = selectedPart2Clusters.map((cluster, cIdx) => {
-    const tfGroups = (cluster.tfGroups || []).map((grp, gIdx) => {
+    const tfGroups = sortByQuestionNumber(cluster.tfGroups || []).map((grp, gIdx) => {
       const number = qNum;
       qNum += 1;
       return {
@@ -143,7 +144,7 @@ function assembleFromSelectedParts({
       };
     });
 
-    const mcq = (cluster.mcq || []).map((q, mIdx) => {
+    const mcq = sortByQuestionNumber(cluster.mcq || []).map((q, mIdx) => {
       const number = qNum;
       qNum += 1;
       return {

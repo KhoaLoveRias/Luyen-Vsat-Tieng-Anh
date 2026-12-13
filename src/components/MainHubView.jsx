@@ -89,6 +89,7 @@ const DEFAULT_SUBJECT_CARD_STYLE = {
 export default function MainHubView({
   subjects = [],
   examDataBySubject = {},
+  examManifest = null,
   vsatRounds = DEFAULT_VSAT_ROUNDS,
   proctoredHistoryCount = 0,
   onSelectSubject,
@@ -141,10 +142,14 @@ export default function MainHubView({
 
   const readySubjectsCount = useMemo(
     () =>
-      subjects.filter(
-        (s) => !s.locked && (examDataBySubject?.[s.id]?.exams?.length || 0) > 0
-      ).length,
-    [subjects, examDataBySubject]
+      subjects.filter((s) => {
+        if (s.locked) return false;
+        const loadedExams = examDataBySubject?.[s.id]?.exams;
+        if (Array.isArray(loadedExams)) return loadedExams.length > 0;
+        const manifestCount = examManifest?.subjects?.[s.id]?.examCount;
+        return Number.isFinite(Number(manifestCount)) && Number(manifestCount) > 0;
+      }).length,
+    [subjects, examDataBySubject, examManifest]
   );
 
   const { activeRound, isAllFinished, isExamOngoing, daysRemaining } = schedule;
@@ -558,6 +563,7 @@ export default function MainHubView({
         isOpen={isMobileRadialOpen}
         subjects={subjects}
         examDataBySubject={examDataBySubject}
+        examManifest={examManifest}
         onClose={() => setIsMobileRadialOpen(false)}
         onSelectSubject={(id) => onSelectSubject?.(id)}
         onLockedSubjectClick={(subj) => onLockedSubjectAttempt?.(subj)}

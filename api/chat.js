@@ -5,6 +5,7 @@ import {
   callGroqFallback,
   resolveSubjectId,
 } from '../src/utils/tutorPrompt.js';
+import { checkUidRateLimit, parseJsonRequestBody, verifyFirebaseIdToken } from './_lib/auth.js';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -16,6 +17,12 @@ const GROQ_RESERVE_MS = 9000;
 const MAX_MODEL_ATTEMPTS = 3;
 const MAX_BODY_BYTES = 128 * 1024;
 const MAX_CHAT_MSG_CHARS = 4000;
+const MAX_CHAT_MESSAGES = 40;
+const MAX_CHAT_TOTAL_CHARS = 32000;
+const MAX_DISPLAY_NAME_CHARS = 120;
+const MAX_EXERCISE_BYTES = 40 * 1024;
+const CHAT_RATE_LIMIT_MAX = 20;
+const CHAT_RATE_LIMIT_WINDOW_MS = 60_000;
 
 const STATIC_FALLBACK_MODELS = [
   'gemini-flash-latest',
@@ -165,22 +172,6 @@ function buildGeminiContents(messages, exercise, subjectId = null) {
 }
 
 export async function handleChatRequest(body, apiKeyOrConfig) {
-  const isConfigObj =
-    apiKeyOrConfig && typeof apiKeyOrConfig === 'object' && !Array.isArray(apiKeyOrConfig);
-  const cleanGeminiKey = String(
-    isConfigObj ? apiKeyOrConfig.geminiApiKey || '' : apiKeyOrConfig || ''
-  ).trim();
-  const cleanGroqKey = String(isConfigObj ? apiKeyOrConfig.groqApiKey || '' : '').trim();
-
-  if (!cleanGeminiKey && !cleanGroqKey) {
-    return {
-      status: 500,
-      data: {
-        error: 'Hệ thống Trợ lý ảo chưa được cấu hình khóa truy cập trên máy chủ.',
-      },
-    };
-  }
-
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return {
       status: 400,
@@ -188,9 +179,18 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     };
   }
 
-  if (Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES) {
+  let serializedBodyBytes = 0;
+  try {
+    serializedBodyBytes = Buffer.byteLength(JSON.stringify(body), 'utf8');
+  } catch {
     return {
-      status: 413,
+      status: 400,
+      data: { error: 'Dữ liệu gửi lên không hợp lệ.' },
+    };
+  }
+  if (serializedBodyBytes > MAX_BODY_BYTES) {
+    return {
+      status: 400,
       data: { error: 'Nội dung gửi lên vượt quá giới hạn dung lượng cho phép.' },
     };
   }
@@ -204,11 +204,78 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
     };
   }
 
+  if (Array.isArray(messages)) {
+    if (messages.length > MAX_CHAT_MESSAGES) {
+      return {
+        status: 400,
+        data: { error: 'Số lượng tin nhắn vượt quá giới hạn cho phép.' },
+      };
+    }
+
+    let totalChars = 0;
+    for (const msg of messages) {
+      if (typeof msg?.content === 'string') {
+        const len = msg.content.trim().length;
+        if (len > MAX_CHAT_MSG_CHARS) {
+          return {
+            status: 400,
+            data: { error: `Mỗi tin nhắn không được vượt quá ${MAX_CHAT_MSG_CHARS} ký tự.` },
+          };
+        }
+        totalChars += len;
+      }
+    }
+    if (totalChars > MAX_CHAT_TOTAL_CHARS) {
+      return {
+        status: 400,
+        data: { error: 'Tổng độ dài hội thoại vượt quá giới hạn cho phép.' },
+      };
+    }
+  }
+
+  if (typeof displayName === 'string' && displayName.length > MAX_DISPLAY_NAME_CHARS) {
+    return {
+      status: 400,
+      data: { error: 'Tên hiển thị vượt quá độ dài cho phép.' },
+    };
+  }
+
+  if (exercise !== null && exercise !== undefined) {
+    if (typeof exercise !== 'object' || Array.isArray(exercise)) {
+      return {
+        status: 400,
+        data: { error: 'Thông tin bài tập không hợp lệ.' },
+      };
+    }
+    if (Buffer.byteLength(JSON.stringify(exercise), 'utf8') > MAX_EXERCISE_BYTES) {
+      return {
+        status: 400,
+        data: { error: 'Dữ liệu bài tập vượt quá giới hạn cho phép.' },
+      };
+    }
+  }
+
   const contents = buildGeminiContents(messages, exercise, subjectId);
   if (contents.length === 0) {
     return {
       status: 400,
       data: { error: 'Thiếu nội dung tin nhắn hoặc mã bài cần giải.' },
+    };
+  }
+
+  const isConfigObj =
+    apiKeyOrConfig && typeof apiKeyOrConfig === 'object' && !Array.isArray(apiKeyOrConfig);
+  const cleanGeminiKey = String(
+    isConfigObj ? apiKeyOrConfig.geminiApiKey || '' : apiKeyOrConfig || ''
+  ).trim();
+  const cleanGroqKey = String(isConfigObj ? apiKeyOrConfig.groqApiKey || '' : '').trim();
+
+  if (!cleanGeminiKey && !cleanGroqKey) {
+    return {
+      status: 500,
+      data: {
+        error: 'Hệ thống Trợ lý ảo chưa được cấu hình khóa truy cập trên máy chủ.',
+      },
     };
   }
 
@@ -365,6 +432,8 @@ export async function handleChatRequest(body, apiKeyOrConfig) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   try {
     if (req.method === 'OPTIONS') {
       res.status(204).end();
@@ -376,17 +445,40 @@ export default async function handler(req, res) {
       return;
     }
 
-    let body = req.body;
-    if (typeof body === 'string') {
-      try {
-        body = JSON.parse(body);
-      } catch {
-        res.status(400).json({ error: 'JSON body không hợp lệ.' });
-        return;
-      }
+    const authResult = await verifyFirebaseIdToken(req.headers?.authorization || '', {
+      env: process.env,
+      allowLocalFileFallback: !process.env.VERCEL,
+    });
+    if (!authResult.ok) {
+      res.status(authResult.status).json({
+        error: authResult.status === 401 ? 'Unauthorized' : authResult.error,
+      });
+      return;
     }
 
-    const result = await handleChatRequest(body, {
+    const rate = checkUidRateLimit(authResult.uid, {
+      bucket: 'chat',
+      maxRequests: CHAT_RATE_LIMIT_MAX,
+      windowMs: CHAT_RATE_LIMIT_WINDOW_MS,
+    });
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      res.status(429).json({
+        error: 'Bạn đang gửi yêu cầu quá nhanh. Vui lòng đợi ít giây rồi thử lại nhé.',
+      });
+      return;
+    }
+
+    const parsed = await parseJsonRequestBody(req, {
+      maxBytes: MAX_BODY_BYTES,
+      requireNonEmptyObject: true,
+    });
+    if (!parsed.ok) {
+      res.status(parsed.status).json({ error: parsed.error });
+      return;
+    }
+
+    const result = await handleChatRequest(parsed.body, {
       geminiApiKey: process.env.GEMINI_API_KEY,
       groqApiKey: process.env.GROQ_API_KEY,
     });

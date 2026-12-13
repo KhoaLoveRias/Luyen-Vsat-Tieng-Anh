@@ -12,6 +12,8 @@ export const EXAM_STORE_EVENT = 'vsat-exams-store-updated';
 
 const cacheBySubject = new Map();
 const inflightBySubject = new Map();
+let manifestCache = null;
+let manifestInflight = null;
 
 export function normalizeTfValue(val) {
   if (val === true) return 'T';
@@ -33,6 +35,103 @@ export function getExplanationVi(obj) {
 
 export function getPassageBodyText(item) {
   return item?.content ?? item?.text ?? item?.passage ?? '';
+}
+
+export function sortByQuestionNumber(items = []) {
+  if (!Array.isArray(items) || items.length <= 1) {
+    return Array.isArray(items) ? [...items] : [];
+  }
+  return items
+    .map((item, idx) => ({ item, idx }))
+    .sort((a, b) => {
+      const na = Number(a.item?.number);
+      const nb = Number(b.item?.number);
+      const aValid = Number.isFinite(na);
+      const bValid = Number.isFinite(nb);
+      if (aValid && bValid && na !== nb) return na - nb;
+      if (aValid !== bValid) return aValid ? -1 : 1;
+      return a.idx - b.idx;
+    })
+    .map((entry) => entry.item);
+}
+
+function getPart2ClusterMinNumber(cluster) {
+  const nums = [
+    ...(Array.isArray(cluster?.tfGroups) ? cluster.tfGroups : []),
+    ...(Array.isArray(cluster?.mcq) ? cluster.mcq : []),
+  ]
+    .map((q) => Number(q?.number))
+    .filter((n) => Number.isFinite(n));
+  return nums.length > 0 ? Math.min(...nums) : null;
+}
+
+function sortPart2ClusterList(part2List = []) {
+  if (!Array.isArray(part2List)) return [];
+  return part2List
+    .map((cluster, idx) => {
+      if (!cluster || typeof cluster !== 'object') return { cluster, idx, minNum: null };
+      const sortedCluster = {
+        ...cluster,
+        paragraphs: cleanPart2Paragraphs(cluster?.paragraphs, cluster?.content),
+        ...(Array.isArray(cluster.tfGroups)
+          ? { tfGroups: sortByQuestionNumber(cluster.tfGroups) }
+          : {}),
+        ...(Array.isArray(cluster.mcq) ? { mcq: sortByQuestionNumber(cluster.mcq) } : {}),
+      };
+      return {
+        cluster: sortedCluster,
+        idx,
+        minNum: getPart2ClusterMinNumber(sortedCluster),
+      };
+    })
+    .sort((a, b) => {
+      if (a.minNum !== null && b.minNum !== null && a.minNum !== b.minNum) {
+        return a.minNum - b.minNum;
+      }
+      if ((a.minNum !== null) !== (b.minNum !== null)) {
+        return a.minNum !== null ? -1 : 1;
+      }
+      return a.idx - b.idx;
+    })
+    .map((entry) => entry.cluster);
+}
+
+export function getOrderedPart2Entries(cluster) {
+  if (!cluster || typeof cluster !== 'object') return [];
+  const entries = [];
+  let tieOrder = 0;
+
+  for (const grp of Array.isArray(cluster.tfGroups) ? cluster.tfGroups : []) {
+    if (!grp) continue;
+    entries.push({
+      kind: 'tf',
+      item: grp,
+      number: grp.number,
+      tieOrder,
+    });
+    tieOrder += 1;
+  }
+
+  for (const q of Array.isArray(cluster.mcq) ? cluster.mcq : []) {
+    if (!q) continue;
+    entries.push({
+      kind: 'mcq',
+      item: q,
+      number: q.number,
+      tieOrder,
+    });
+    tieOrder += 1;
+  }
+
+  return entries.sort((a, b) => {
+    const na = Number(a.number);
+    const nb = Number(b.number);
+    const aValid = Number.isFinite(na);
+    const bValid = Number.isFinite(nb);
+    if (aValid && bValid && na !== nb) return na - nb;
+    if (aValid !== bValid) return aValid ? -1 : 1;
+    return a.tieOrder - b.tieOrder;
+  });
 }
 
 const PART2_CLUSTER_LABEL_RE =
@@ -201,7 +300,7 @@ export function buildExamPreviewSections(exam, subject = null) {
       description: pm.part2?.subtitle || '',
       passage: passageJoined,
       passages: passageEntries,
-      questions: p2Questions,
+      questions: sortByQuestionNumber(p2Questions),
     });
   }
 
@@ -323,10 +422,7 @@ function normalizeExamPart2(exam) {
     ...exam,
     parts: {
       ...exam.parts,
-      part2: exam.parts.part2.map((cluster) => ({
-        ...cluster,
-        paragraphs: cleanPart2Paragraphs(cluster?.paragraphs, cluster?.content),
-      })),
+      part2: sortPart2ClusterList(exam.parts.part2),
     },
   };
 }
@@ -342,12 +438,7 @@ function normalizeSubjectPayload(subjectId, raw) {
     ? derivePracticeFromExams(exams)
     : {
         part1: Array.isArray(rawPractice.part1) ? rawPractice.part1 : [],
-        part2: Array.isArray(rawPractice.part2)
-          ? rawPractice.part2.map((cluster) => ({
-              ...cluster,
-              paragraphs: cleanPart2Paragraphs(cluster?.paragraphs, cluster?.content),
-            }))
-          : [],
+        part2: sortPart2ClusterList(rawPractice.part2),
         part3: Array.isArray(rawPractice.part3) ? rawPractice.part3 : [],
         part4: Array.isArray(rawPractice.part4) ? rawPractice.part4 : [],
       };
@@ -358,6 +449,46 @@ function normalizeSubjectPayload(subjectId, raw) {
     exams,
     practice,
   };
+}
+
+export function getCachedExamManifest() {
+  return manifestCache;
+}
+
+export function hasSubjectExamDataLoaded(subjectId) {
+  return cacheBySubject.has(subjectId);
+}
+
+export async function loadExamManifest({ force = false } = {}) {
+  if (!force && manifestCache) {
+    return manifestCache;
+  }
+
+  if (!force && manifestInflight) {
+    return manifestInflight;
+  }
+
+  const promise = (async () => {
+    try {
+      const res = await fetch('/generated/manifest.json', { cache: 'no-store' });
+      if (!res.ok) {
+        return manifestCache;
+      }
+      const json = await res.json().catch(() => null);
+      if (!json || typeof json !== 'object' || !json.subjects || typeof json.subjects !== 'object') {
+        return manifestCache;
+      }
+      manifestCache = json;
+      return manifestCache;
+    } catch {
+      return manifestCache;
+    } finally {
+      manifestInflight = null;
+    }
+  })();
+
+  manifestInflight = promise;
+  return promise;
 }
 
 export function getCachedSubjectExamData(subjectId) {
@@ -373,6 +504,17 @@ export async function loadSubjectExamData(subjectId, { force = false } = {}) {
 
   if (!force && inflightBySubject.has(subjectId)) {
     return inflightBySubject.get(subjectId);
+  }
+
+  if (
+    !force &&
+    manifestCache?.subjects?.[subjectId] &&
+    Number(manifestCache.subjects[subjectId].examCount) === 0
+  ) {
+    const empty = createEmptySubjectData(subjectId);
+    cacheBySubject.set(subjectId, empty);
+    registerDynamicExercises(subjectId, empty.practice, { replace: true });
+    return empty;
   }
 
   const promise = (async () => {
@@ -428,6 +570,7 @@ export function subscribeExamsUpdated(callback) {
   if (import.meta?.hot) {
     hmrHandler = () => {
       cacheBySubject.clear();
+      manifestCache = null;
       callback();
     };
     import.meta.hot.on('vsat:exams-updated', hmrHandler);

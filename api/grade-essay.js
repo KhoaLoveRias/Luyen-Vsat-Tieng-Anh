@@ -1,4 +1,5 @@
 import dns from 'node:dns';
+import { checkUidRateLimit, parseJsonRequestBody, verifyFirebaseIdToken } from './_lib/auth.js';
 
 dns.setDefaultResultOrder('ipv4first');
 
@@ -12,6 +13,9 @@ const MAX_BODY_BYTES = 128 * 1024;
 const MAX_ESSAY_CHARS = 12000;
 const MAX_PROMPT_CHARS = 4000;
 const MAX_RUBRIC_CHARS = 15000;
+const MAX_RUBRIC_DATA_BYTES = 25 * 1024;
+const ESSAY_RATE_LIMIT_MAX = 20;
+const ESSAY_RATE_LIMIT_WINDOW_MS = 60_000;
 
 const DEFAULT_GEMINI_MODELS = [
   'gemini-3.5-flash-lite',
@@ -814,19 +818,6 @@ export function normalizeAiGrade(
 }
 
 export async function handleGradeEssayRequest(body, apiConfig = {}) {
-  const geminiKeys = parseApiKeys(apiConfig.geminiApiKey, apiConfig.geminiApiKeyBackup);
-  const cleanGroqKey = String(apiConfig.groqApiKey || '').trim();
-
-  if (geminiKeys.length === 0 && !cleanGroqKey) {
-    console.error('[grade-essay] Missing AI API keys');
-    return buildErrorResponse({
-      httpStatus: 503,
-      errorCode: 'MISSING_API_KEY',
-      upstreamStatus: null,
-      messageVi: 'Chưa cấu hình API key AI trên máy chủ.',
-    });
-  }
-
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     return buildErrorResponse({
       httpStatus: 400,
@@ -842,7 +833,8 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
     rubricData = null,
     essayText = '',
   } = body;
-  if (!String(essayText).trim()) {
+
+  if (typeof essayText !== 'string' || !essayText.trim()) {
     return buildErrorResponse({
       httpStatus: 400,
       errorCode: 'INVALID_PAYLOAD',
@@ -851,17 +843,54 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
     });
   }
 
+  if (typeof prompt !== 'string' || typeof rubric !== 'string') {
+    return buildErrorResponse({
+      httpStatus: 400,
+      errorCode: 'INVALID_PAYLOAD',
+      upstreamStatus: null,
+      messageVi: 'Payload không hợp lệ.',
+    });
+  }
+
+  let bodyBytes = 0;
+  let rubricDataBytes = 0;
+  try {
+    bodyBytes = Buffer.byteLength(JSON.stringify(body), 'utf8');
+    rubricDataBytes = rubricData ? Buffer.byteLength(JSON.stringify(rubricData), 'utf8') : 0;
+  } catch {
+    return buildErrorResponse({
+      httpStatus: 400,
+      errorCode: 'INVALID_PAYLOAD',
+      upstreamStatus: null,
+      messageVi: 'Payload không hợp lệ.',
+    });
+  }
+
   if (
-    Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_BODY_BYTES ||
-    String(essayText).length > MAX_ESSAY_CHARS ||
-    String(prompt).length > MAX_PROMPT_CHARS ||
-    String(rubric).length > MAX_RUBRIC_CHARS
+    bodyBytes > MAX_BODY_BYTES ||
+    essayText.length > MAX_ESSAY_CHARS ||
+    prompt.length > MAX_PROMPT_CHARS ||
+    rubric.length > MAX_RUBRIC_CHARS ||
+    rubricDataBytes > MAX_RUBRIC_DATA_BYTES
   ) {
     return buildErrorResponse({
-      httpStatus: 413,
+      httpStatus: 400,
       errorCode: 'PAYLOAD_TOO_LARGE',
       upstreamStatus: null,
-      messageVi: 'Dữ liệu gửi lên vượt quá giới hạn dung lượng cho phép.',
+      messageVi: 'Nội dung bài viết hoặc dữ liệu gửi lên vượt quá giới hạn cho phép.',
+    });
+  }
+
+  const geminiKeys = parseApiKeys(apiConfig.geminiApiKey, apiConfig.geminiApiKeyBackup);
+  const cleanGroqKey = String(apiConfig.groqApiKey || '').trim();
+
+  if (geminiKeys.length === 0 && !cleanGroqKey) {
+    console.error('[grade-essay] Missing AI API keys');
+    return buildErrorResponse({
+      httpStatus: 503,
+      errorCode: 'MISSING_API_KEY',
+      upstreamStatus: null,
+      messageVi: 'Chưa cấu hình API key AI trên máy chủ.',
     });
   }
 
@@ -1166,6 +1195,8 @@ export async function handleGradeEssayRequest(body, apiConfig = {}) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store');
+
   try {
     if (req.method === 'OPTIONS') {
       res.status(204).end();
@@ -1175,21 +1206,55 @@ export default async function handler(req, res) {
       res.status(405).json({ error: 'Method Not Allowed. Chỉ hỗ trợ POST.' });
       return;
     }
-    let body = req.body;
-    if (typeof body === 'string') {
-      try {
-        body = JSON.parse(body);
-      } catch {
-        res.status(400).json({
-          error: 'JSON body không hợp lệ.',
-          errorCode: 'INVALID_PAYLOAD',
-          upstreamStatus: null,
-          messageVi: 'JSON body không hợp lệ.',
-        });
-        return;
-      }
+
+    const authResult = await verifyFirebaseIdToken(req.headers?.authorization || '', {
+      env: process.env,
+      allowLocalFileFallback: !process.env.VERCEL,
+    });
+    if (!authResult.ok) {
+      res.status(authResult.status).json({
+        error: authResult.status === 401 ? 'Unauthorized' : authResult.error,
+        errorCode: authResult.code || 'UNAUTHORIZED',
+        upstreamStatus: null,
+        messageVi:
+          authResult.status === 401
+            ? 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn. Vui lòng đăng nhập lại.'
+            : authResult.error,
+      });
+      return;
     }
-    const result = await handleGradeEssayRequest(body, {
+
+    const rate = checkUidRateLimit(authResult.uid, {
+      bucket: 'grade-essay',
+      maxRequests: ESSAY_RATE_LIMIT_MAX,
+      windowMs: ESSAY_RATE_LIMIT_WINDOW_MS,
+    });
+    if (!rate.allowed) {
+      res.setHeader('Retry-After', String(rate.retryAfterSeconds));
+      res.status(429).json({
+        error: 'Bạn đang gửi yêu cầu chấm bài quá nhanh. Vui lòng đợi ít giây rồi thử lại.',
+        errorCode: 'RATE_LIMITED',
+        upstreamStatus: null,
+        messageVi: 'Bạn đang gửi yêu cầu chấm bài quá nhanh. Vui lòng đợi ít giây rồi thử lại.',
+      });
+      return;
+    }
+
+    const parsed = await parseJsonRequestBody(req, {
+      maxBytes: MAX_BODY_BYTES,
+      requireNonEmptyObject: true,
+    });
+    if (!parsed.ok) {
+      res.status(parsed.status).json({
+        error: parsed.error,
+        errorCode: parsed.status === 413 ? 'PAYLOAD_TOO_LARGE' : 'INVALID_PAYLOAD',
+        upstreamStatus: null,
+        messageVi: parsed.error,
+      });
+      return;
+    }
+
+    const result = await handleGradeEssayRequest(parsed.body, {
       geminiApiKey: process.env.GEMINI_API_KEY,
       geminiApiKeyBackup: process.env.GEMINI_API_KEY_BACKUP,
       geminiEssayModel: process.env.GEMINI_ESSAY_MODEL || process.env.GEMINI_MODEL,

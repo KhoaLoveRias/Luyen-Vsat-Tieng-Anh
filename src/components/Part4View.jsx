@@ -1,7 +1,8 @@
-import { useRef } from 'react';
-import { BookOpenCheck, Check, PenLine, X } from 'lucide-react';
-import LiteratureEssayView from './LiteratureEssayView';
+import { Suspense, lazy, useRef } from 'react';
+import { BookOpenCheck, Check, Loader2, PenLine, X } from 'lucide-react';
 import ShortAnswerView from './ShortAnswerView';
+
+const LiteratureEssayView = lazy(() => import('./LiteratureEssayView'));
 import MathText from './MathText';
 import QuestionMedia from './QuestionMedia';
 import { PassageIntro, PassageNotesSection } from './PassageMetaBlocks';
@@ -446,24 +447,33 @@ export default function Part4View(props) {
       ) : null;
 
     return (
-      <LiteratureEssayView
-        item={item}
-        answers={props.answers}
-        isRevealed={props.isRevealed}
-        gradeResult={props.gradeResult}
-        isGrading={props.isGrading}
-        gradingStatus={props.gradingStatus}
-        isRetryingAi={props.isRetryingAi}
-        onChange={props.onChange}
-        onGradeEssay={props.onGradeEssay}
-        onRetryAiGrade={props.onRetryAiGrade}
-        embedded={embedded}
-        embeddedInMock={embeddedInMock}
-        examLargeDesktop={examLargeDesktop}
-        anchorId={anchorPrefix ? `${anchorPrefix}${qNum}` : null}
-        scoreBadge={scoreBadge}
-        questionNumber={embeddedInMock ? qNum : 1}
-      />
+      <Suspense
+        fallback={
+          <div className="card-3d flex flex-col items-center justify-center rounded-2xl p-8 text-center">
+            <Loader2 className="h-6 w-6 animate-spin text-[#A55EEA]" strokeWidth={2.5} />
+            <p className="mt-2 text-xs font-bold text-[#777777]">Đang tải khung viết tự luận...</p>
+          </div>
+        }
+      >
+        <LiteratureEssayView
+          item={item}
+          answers={props.answers}
+          isRevealed={props.isRevealed}
+          gradeResult={props.gradeResult}
+          isGrading={props.isGrading}
+          gradingStatus={props.gradingStatus}
+          isRetryingAi={props.isRetryingAi}
+          onChange={props.onChange}
+          onGradeEssay={props.onGradeEssay}
+          onRetryAiGrade={props.onRetryAiGrade}
+          embedded={embedded}
+          embeddedInMock={embeddedInMock}
+          examLargeDesktop={examLargeDesktop}
+          anchorId={anchorPrefix ? `${anchorPrefix}${qNum}` : null}
+          scoreBadge={scoreBadge}
+          questionNumber={embeddedInMock ? qNum : 1}
+        />
+      </Suspense>
     );
   }
 

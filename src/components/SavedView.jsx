@@ -7,6 +7,7 @@ import {
   Clock,
   Copy,
   Hash,
+  Loader2,
   Play,
   Search,
   X,
@@ -66,6 +67,7 @@ export default function SavedView({
   subjectId = 'english',
   subjectConfig = null,
   activeBank = null,
+  isLoadingExams = false,
 }) {
   const [filterPart, setFilterPart] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -226,7 +228,14 @@ export default function SavedView({
       </div>
 
       {/* Saved List or Empty States */}
-      {savedEntries.length === 0 ? (
+      {isLoadingExams && (db?.savedCodes?.length || 0) > 0 && savedEntries.length === 0 ? (
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-[#E5E5E5] bg-white p-8 text-center">
+          <Loader2 className="h-6 w-6 animate-spin text-[#1CB0F6]" strokeWidth={2.5} />
+          <p className="mt-2 text-xs font-bold text-[#777777] sm:text-sm">
+            Đang tải danh sách bài tập đã lưu...
+          </p>
+        </div>
+      ) : savedEntries.length === 0 ? (
         <div className="rounded-2xl border-2 border-dashed border-[#D4D4D4] bg-white p-6 text-center">
           <div className="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#64DFD3] bg-[#D7F7F4] text-[#00897B]">
             <Bookmark className="h-5 w-5" />

@@ -1,6 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
+import { registerFirebaseAuth } from './utils/apiAuth';
 
 /**
  * Cấu hình Firebase cho ứng dụng V-SAT Practice.
@@ -31,6 +32,7 @@ export const isFirebaseConfigured = Boolean(
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
+registerFirebaseAuth(auth);
 export const db = getFirestore(app);
 
 export function usernameToEmail(username) {

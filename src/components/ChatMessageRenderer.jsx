@@ -1,4 +1,5 @@
 import { Fragment, useMemo } from 'react';
+import 'katex/dist/katex.min.css';
 import {
   isWideInlineMath,
   parseChatBlocks,

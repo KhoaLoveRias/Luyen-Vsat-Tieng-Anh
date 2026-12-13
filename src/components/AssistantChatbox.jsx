@@ -10,7 +10,11 @@ import {
 } from 'lucide-react';
 import { findExerciseByCode, getExercisePreview } from '../utils/exerciseLookup';
 import { buildDefaultExplainUserMessage, getSubjectDisplayName, normalizeSubjectKey } from '../utils/tutorPrompt';
+import { AUTH_EXPIRED_MESSAGE_VI, fetchWithFirebaseAuth } from '../utils/apiAuth';
+import AssistantAvatar from './AssistantAvatar';
 import ChatMessageRenderer from './ChatMessageRenderer';
+
+export { AssistantAvatar };
 
 const SAMPLE_CODES_BY_SUBJECT = {
   'tieng-anh': ['tf_e001_01', 'rd_e001_01', 'af_e001_16', 'wrt_e001_01'],
@@ -52,26 +56,6 @@ function getWelcomeMessage(subjectId = 'english', subjectName = '', displayName 
 
 function createMsgId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-}
-
-export function AssistantAvatar({
-  sizeClass = 'h-9 w-9',
-  iconClass = 'h-4 w-4',
-  variant = 'solid',
-}) {
-  const surfaceClass =
-    variant === 'inverted'
-      ? 'bg-white text-blue-600 shadow-xs'
-      : 'bg-blue-600 text-white';
-
-  return (
-    <div
-      aria-hidden="true"
-      className={`${sizeClass} ${surfaceClass} flex items-center justify-center rounded-full`}
-    >
-      <Bot className={iconClass} strokeWidth={2.1} />
-    </div>
-  );
 }
 
 function analyzeUserInputForCode(rawText, subjectId = null) {
@@ -232,7 +216,7 @@ export default function AssistantChatbox({
         let serverError = '';
 
         try {
-          const response = await fetch('/api/chat', {
+          const authRes = await fetchWithFirebaseAuth('/api/chat', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -247,15 +231,21 @@ export default function AssistantChatbox({
             }),
           });
 
-          const data = await response.json().catch(() => ({}));
-          if (response.ok) {
-            const candidateReply = String(data?.reply || '').trim();
-            if (candidateReply) {
-              replyText = candidateReply;
-            }
+          if (authRes.authFailed || authRes.status === 401) {
+            serverError = authRes.errorMessageVi || AUTH_EXPIRED_MESSAGE_VI;
+            console.debug('[Assistant Chat] /api/chat unauthorized:', authRes.status);
           } else {
-            serverError = String(data?.error || '').trim();
-            console.debug('[Assistant Chat] /api/chat failed:', response.status);
+            const response = authRes.response;
+            const data = await response.json().catch(() => ({}));
+            if (response.ok) {
+              const candidateReply = String(data?.reply || '').trim();
+              if (candidateReply) {
+                replyText = candidateReply;
+              }
+            } else {
+              serverError = String(data?.error || '').trim();
+              console.debug('[Assistant Chat] /api/chat failed:', response.status);
+            }
           }
         } catch (primaryErr) {
           if (primaryErr?.name === 'AbortError') throw primaryErr;

@@ -30,33 +30,9 @@ import {
 import AuthView from './components/AuthView';
 import Header, { PARTS } from './components/Header';
 import MobileBottomNav from './components/MobileBottomNav';
-import MainHubView from './components/MainHubView';
-import VsatInfoView from './components/VsatInfoView';
-import SubjectHubView from './components/SubjectHubView';
-import ExamBankView from './components/ExamBankView';
 import ExerciseToolbar from './components/ExerciseToolbar';
 import ActionFooter from './components/ActionFooter';
-import Part1View from './components/Part1View';
-import Part2View from './components/Part2View';
-import Part3View from './components/Part3View';
-import Part4View from './components/Part4View';
 import ExamConstantsBanner from './components/ExamConstantsBanner';
-import SavedView from './components/SavedView';
-import DailyTaskView from './components/DailyTaskView';
-import StatsView from './components/StatsView';
-import MockExamView from './components/MockExamView';
-import MockExamReport from './components/MockExamReport';
-import MockExamSetupModal from './components/MockExamSetupModal';
-import ProctoredMockRunner from './components/ProctoredMockRunner';
-import ExamHistoryView from './components/ExamHistoryView';
-import WrongReviewView from './components/WrongReviewView';
-import SettingsView from './components/SettingsView';
-import IosInstallGuideModal from './components/IosInstallGuideModal';
-import LicenseGateView from './components/LicenseGateView';
-import MaintenanceOverlay from './components/MaintenanceOverlay';
-import OnboardingTour from './components/OnboardingTour';
-import AssistantChatbox from './components/AssistantChatbox';
-import UpdateNoticeModal from './components/UpdateNoticeModal';
 import changelogData from './data/changelog.json';
 import {
   formatVersionLabel,
@@ -66,6 +42,30 @@ import {
   shouldAutoShowUpdatePopup,
 } from './utils/updatePreferences';
 
+const MainHubView = lazy(() => import('./components/MainHubView'));
+const VsatInfoView = lazy(() => import('./components/VsatInfoView'));
+const SubjectHubView = lazy(() => import('./components/SubjectHubView'));
+const ExamBankView = lazy(() => import('./components/ExamBankView'));
+const Part1View = lazy(() => import('./components/Part1View'));
+const Part2View = lazy(() => import('./components/Part2View'));
+const Part3View = lazy(() => import('./components/Part3View'));
+const Part4View = lazy(() => import('./components/Part4View'));
+const SavedView = lazy(() => import('./components/SavedView'));
+const DailyTaskView = lazy(() => import('./components/DailyTaskView'));
+const StatsView = lazy(() => import('./components/StatsView'));
+const MockExamView = lazy(() => import('./components/MockExamView'));
+const MockExamReport = lazy(() => import('./components/MockExamReport'));
+const MockExamSetupModal = lazy(() => import('./components/MockExamSetupModal'));
+const ProctoredMockRunner = lazy(() => import('./components/ProctoredMockRunner'));
+const ExamHistoryView = lazy(() => import('./components/ExamHistoryView'));
+const WrongReviewView = lazy(() => import('./components/WrongReviewView'));
+const SettingsView = lazy(() => import('./components/SettingsView'));
+const IosInstallGuideModal = lazy(() => import('./components/IosInstallGuideModal'));
+const LicenseGateView = lazy(() => import('./components/LicenseGateView'));
+const MaintenanceOverlay = lazy(() => import('./components/MaintenanceOverlay'));
+const OnboardingTour = lazy(() => import('./components/OnboardingTour'));
+const AssistantChatbox = lazy(() => import('./components/AssistantChatbox'));
+const UpdateNoticeModal = lazy(() => import('./components/UpdateNoticeModal'));
 const LiteratureEvidenceView = lazy(() => import('./components/LiteratureEvidenceView'));
 import { usePwaInstall } from './utils/usePwaInstall';
 import {
@@ -80,7 +80,8 @@ import {
 import { isSubjectCatalogLoaded, SOLO_PART_KEYS } from './utils/exerciseLookup';
 import { PART_THEMES } from './utils/theme';
 import {
-  loadAllActiveDailyTasks,
+  loadSubjectDailyTasks,
+  markSubjectDailyTasksEmpty,
   subscribeDailyTasksUpdated,
 } from './utils/dailyTaskStore';
 import {
@@ -159,10 +160,12 @@ import {
   pickFullMockExam,
 } from './utils/mockExam';
 import { buildMockExamFromRecipe } from './utils/mockExamAssembler';
-import { countVietnameseWords, formatRubricToText, gradeEssay } from './utils/essayGrader';
+import { countVietnameseWords, gradeEssay } from './utils/essayGrader';
 import {
   EMPTY_PRACTICE_BANK,
-  loadAllActiveSubjectsData,
+  hasSubjectExamDataLoaded,
+  loadExamManifest,
+  loadSubjectExamData,
   subscribeExamsUpdated,
 } from './utils/examStore';
 import {
@@ -247,6 +250,15 @@ function createInitialPartState(bank) {
   return state;
 }
 
+function ViewLoadingFallback({ label = 'Đang tải...' }) {
+  return (
+    <div className="mx-auto flex w-full max-w-4xl items-center justify-center rounded-2xl border border-slate-200 bg-white py-14 text-sm font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+      <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#2563EB]" />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 export default function App() {
   const [user, setUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -266,6 +278,28 @@ export default function App() {
   const [userLicense, setUserLicense] = useState(null);
   const [licenseLoaded, setLicenseLoaded] = useState(!isFirebaseConfigured);
   const [licenseClock, setLicenseClock] = useState(() => Date.now());
+  const [isActivatingTransition, setIsActivatingTransition] = useState(false);
+
+  const isAdminUserFlag = useMemo(
+    () => Boolean(user) && isAdminUser(userProfile, user),
+    [user, userProfile]
+  );
+  const isAdmin = isAdminUserFlag;
+  const isMaintenanceBlocked =
+    Boolean(user) && !authLoading && maintenanceConfig.isMaintenance && !isAdminUserFlag;
+  const showMaintenanceOverlay = isMaintenanceBlocked;
+  const licenseStatus = useMemo(
+    () => getLicenseStatus(userLicense, new Date(licenseClock)),
+    [userLicense, licenseClock]
+  );
+  const isAppUnlocked =
+    Boolean(user?.uid) &&
+    !authLoading &&
+    (isAdminUserFlag || (maintenanceConfigLoaded && licenseLoaded)) &&
+    !isMaintenanceBlocked &&
+    (!isFirebaseConfigured ||
+      isAdminUserFlag ||
+      (licenseStatus.isActive && !isActivatingTransition));
 
   const [activeSubjectId, setActiveSubjectId] = useState(null); // null = Main Hub (Menu tổng)
   const [proctoredModalOpen, setProctoredModalOpen] = useState(false);
@@ -338,9 +372,13 @@ export default function App() {
   const isEvidenceTab = currentView === 'evidence';
   const isSettingsTab = currentView === 'settings';
   const isSoloPart = SOLO_PART_KEYS.includes(currentView);
+  const [examManifest, setExamManifest] = useState(null);
+  const [manifestLoaded, setManifestLoaded] = useState(false);
   const [examDataBySubject, setExamDataBySubject] = useState({});
+  const [loadingExamSubjects, setLoadingExamSubjects] = useState({});
   const [dailyBankBySubject, setDailyBankBySubject] = useState({});
-  const [dailyBanksLoaded, setDailyBanksLoaded] = useState(false);
+  const [dailyLoadedBySubject, setDailyLoadedBySubject] = useState({});
+  const [chatMounted, setChatMounted] = useState(false);
   const [selectedMockExamId, setSelectedMockExamId] = useState('');
   const [isGradingEssay, setIsGradingEssay] = useState(false);
   const [essayGradingStatus, setEssayGradingStatus] = useState('');
@@ -351,6 +389,12 @@ export default function App() {
   const activeSubjectData = examDataBySubject[effectiveSubjectId] || null;
   const activeBank = activeSubjectData?.practice || EMPTY_PRACTICE_BANK;
   const activeSubjectExams = activeSubjectData?.exams || [];
+  const isActiveSubjectExamsLoading = Boolean(
+    activeSubjectId &&
+      !examDataBySubject[activeSubjectId] &&
+      (!manifestLoaded || loadingExamSubjects[activeSubjectId])
+  );
+  const isActiveDailyLoaded = Boolean(dailyLoadedBySubject[effectiveSubjectId]);
 
   const [db, setDb] = useState(() => loadDatabase(DEFAULT_SUBJECT_ID));
   const [partStates, setPartStates] = useState(() =>
@@ -445,44 +489,129 @@ export default function App() {
     trackDailyVisit();
   }, []);
 
-  // Hydrate unified folder-based exam data for all active subjects
+  const examDataBySubjectRef = useRef(examDataBySubject);
+  examDataBySubjectRef.current = examDataBySubject;
+  const dailyBankBySubjectRef = useRef(dailyBankBySubject);
+  dailyBankBySubjectRef.current = dailyBankBySubject;
+  const dailyLoadedBySubjectRef = useRef(dailyLoadedBySubject);
+  dailyLoadedBySubjectRef.current = dailyLoadedBySubject;
+  const examManifestRef = useRef(examManifest);
+  examManifestRef.current = examManifest;
+  const activeSubjectIdRef = useRef(activeSubjectId);
+  activeSubjectIdRef.current = activeSubjectId;
+  const lastAuthedUidRef = useRef(null);
+
+  const ensureSubjectExamLoaded = useCallback(async (subjectId, { force = false } = {}) => {
+    if (!subjectId) return null;
+    if (!force && hasSubjectExamDataLoaded(subjectId) && examDataBySubjectRef.current[subjectId]) {
+      return examDataBySubjectRef.current[subjectId];
+    }
+
+    setLoadingExamSubjects((prev) => (prev[subjectId] ? prev : { ...prev, [subjectId]: true }));
+    try {
+      const data = await loadSubjectExamData(subjectId, { force });
+      setExamDataBySubject((prev) => ({
+        ...prev,
+        [subjectId]: data,
+      }));
+      return data;
+    } finally {
+      setLoadingExamSubjects((prev) => {
+        if (!prev[subjectId]) return prev;
+        const next = { ...prev };
+        delete next[subjectId];
+        return next;
+      });
+    }
+  }, []);
+
+  const ensureSubjectDailyLoaded = useCallback(
+    async (subjectId, { force = false, manifestOverride = null } = {}) => {
+      if (!subjectId) return null;
+      const subj = getSubjectById(subjectId);
+      const manifest = manifestOverride ?? examManifestRef.current;
+      const manifestEntry = manifest?.subjects?.[subjectId];
+      const knownEmpty =
+        !subj?.hasDailyTask ||
+        (!force && Boolean(manifestEntry) && !manifestEntry.hasDailyTasks);
+
+      if (knownEmpty) {
+        const empty = markSubjectDailyTasksEmpty(subjectId);
+        setDailyBankBySubject((prev) => ({ ...prev, [subjectId]: empty }));
+        setDailyLoadedBySubject((prev) =>
+          prev[subjectId] ? prev : { ...prev, [subjectId]: true }
+        );
+        return empty;
+      }
+
+      const data = await loadSubjectDailyTasks(subjectId, { force });
+      setDailyBankBySubject((prev) => ({ ...prev, [subjectId]: data }));
+      setDailyLoadedBySubject((prev) =>
+        prev[subjectId] ? prev : { ...prev, [subjectId]: true }
+      );
+      return data;
+    },
+    []
+  );
+
   useEffect(() => {
+    if (chatOpen) {
+      setChatMounted(true);
+    }
+  }, [chatOpen]);
+
+  // Hydrate ultra-lightweight manifest ONLY after auth & license unlock
+  useEffect(() => {
+    if (!isAppUnlocked) return undefined;
     let active = true;
 
-    const refreshAllExams = async (force = false) => {
-      const map = await loadAllActiveSubjectsData({ force });
-      if (!active) return;
-      setExamDataBySubject(map);
+    const refreshManifest = async (force = false) => {
+      const manifest = await loadExamManifest({ force });
+      if (!active) return null;
+      setExamManifest(manifest);
+      setManifestLoaded(true);
+      return manifest;
     };
 
-    refreshAllExams(false);
-    const unsubscribe = subscribeExamsUpdated(() => refreshAllExams(true));
+    refreshManifest(false);
+
+    const unsubExams = subscribeExamsUpdated(async () => {
+      await refreshManifest(true);
+      const currentSid = activeSubjectIdRef.current;
+      if (active && currentSid) {
+        await ensureSubjectExamLoaded(currentSid, { force: true });
+      }
+    });
+
+    const unsubDaily = subscribeDailyTasksUpdated(async () => {
+      const nextManifest = await refreshManifest(true);
+      const currentSid = activeSubjectIdRef.current;
+      if (active && currentSid) {
+        await ensureSubjectDailyLoaded(currentSid, {
+          force: true,
+          manifestOverride: nextManifest,
+        });
+      }
+    });
 
     return () => {
       active = false;
-      unsubscribe();
+      unsubExams();
+      unsubDaily();
     };
-  }, []);
+  }, [isAppUnlocked, ensureSubjectExamLoaded, ensureSubjectDailyLoaded]);
 
-  // Hydrate folder-based Daily Task data for all active subjects
+  // Lazy-load exam JSON strictly for the currently opened subject
   useEffect(() => {
-    let active = true;
+    if (!isAppUnlocked || !activeSubjectId || !manifestLoaded) return;
+    ensureSubjectExamLoaded(activeSubjectId);
+  }, [isAppUnlocked, activeSubjectId, manifestLoaded, ensureSubjectExamLoaded]);
 
-    const refreshAllDailyTasks = async (force = false) => {
-      const map = await loadAllActiveDailyTasks({ force });
-      if (!active) return;
-      setDailyBankBySubject(map);
-      setDailyBanksLoaded(true);
-    };
-
-    refreshAllDailyTasks(false);
-    const unsubscribe = subscribeDailyTasksUpdated(() => refreshAllDailyTasks(true));
-
-    return () => {
-      active = false;
-      unsubscribe();
-    };
-  }, []);
+  // Lazy-load daily-tasks JSON strictly for the currently opened subject (skipping empty ones)
+  useEffect(() => {
+    if (!isAppUnlocked || !activeSubjectId || !manifestLoaded) return;
+    ensureSubjectDailyLoaded(activeSubjectId, { manifestOverride: examManifest });
+  }, [isAppUnlocked, activeSubjectId, manifestLoaded, examManifest, ensureSubjectDailyLoaded]);
 
   // Roll over todayKey automatically at midnight
   useEffect(() => {
@@ -500,7 +629,7 @@ export default function App() {
 
   // Synchronize today's Daily Task batch from dynamic PDF bank
   useEffect(() => {
-    if (!dailyBanksLoaded) return;
+    if (!isAppUnlocked || !activeSubjectId || !isActiveDailyLoaded) return;
     if (!activeSubject?.hasDailyTask) {
       setDailyTask(null);
       setDailyStats(getDailyBankStats(effectiveSubjectId, []));
@@ -524,7 +653,15 @@ export default function App() {
     });
     setDailyTask(nextTask);
     saveDailyTask(nextTask, effectiveSubjectId);
-  }, [dailyBanksLoaded, dailyBankBySubject, effectiveSubjectId, activeSubject, todayKey]);
+  }, [
+    isAppUnlocked,
+    activeSubjectId,
+    isActiveDailyLoaded,
+    dailyBankBySubject,
+    effectiveSubjectId,
+    activeSubject,
+    todayKey,
+  ]);
 
   // Keep practice partStates synchronized when exam catalog loads or updates
   useEffect(() => {
@@ -701,14 +838,6 @@ export default function App() {
     };
   }, []);
 
-  const examDataBySubjectRef = useRef(examDataBySubject);
-  examDataBySubjectRef.current = examDataBySubject;
-  const dailyBankBySubjectRef = useRef(dailyBankBySubject);
-  dailyBankBySubjectRef.current = dailyBankBySubject;
-  const dailyBanksLoadedRef = useRef(dailyBanksLoaded);
-  dailyBanksLoadedRef.current = dailyBanksLoaded;
-  const lastAuthedUidRef = useRef(null);
-
   const reloadSubjectStateFromStorage = useCallback((subjectId = DEFAULT_SUBJECT_ID) => {
     const subj = getSubjectById(subjectId);
     const nextDb = loadDatabase(subj.id);
@@ -719,7 +848,7 @@ export default function App() {
     loadedSubjectRef.current = subj.id;
     setDb(nextDb);
     setPartStates(createInitialPartState(bankForSubject));
-    if (dailyBanksLoadedRef.current && subj.hasDailyTask) {
+    if (dailyLoadedBySubjectRef.current[subj.id] && subj.hasDailyTask) {
       const nextTask = buildDailyTaskForDate(bankItems, subj, {
         dateKey: getLocalDateKey(),
         previousTask: loadDailyTask(subj.id),
@@ -806,6 +935,7 @@ export default function App() {
         setSubjectNavHistory([]);
         setConfirmExitToSubjectHub(false);
         setChatOpen(false);
+        setChatMounted(false);
         setDailyPopoverOpen(false);
         setUpdateModalOpen(false);
         setIsExamStarted(false);
@@ -839,6 +969,7 @@ export default function App() {
         setSubjectNavHistory([]);
         setConfirmExitToSubjectHub(false);
         setChatOpen(false);
+        setChatMounted(false);
         setDailyPopoverOpen(false);
         setUpdateModalOpen(false);
         setIsExamStarted(false);
@@ -886,13 +1017,6 @@ export default function App() {
     setWrongIds(loadWrongIds(effectiveSubjectId));
     setDb(loadDatabase(effectiveSubjectId));
   }, [examDataBySubject, effectiveSubjectId]);
-
-  const isAdminUserFlag = useMemo(
-    () => Boolean(user) && isAdminUser(userProfile, user),
-    [user, userProfile]
-  );
-  const isMaintenanceBlocked =
-    Boolean(user) && !authLoading && maintenanceConfig.isMaintenance && !isAdminUserFlag;
 
   // Real-time background study timer (batched every 10s on active study/exam views to avoid 1Hz full-App re-renders)
   const isActiveStudyView =
@@ -1654,7 +1778,7 @@ export default function App() {
       const bankForSubject = examDataBySubject[nextSubject.id]?.practice || EMPTY_PRACTICE_BANK;
       setDb(nextDb);
       setPartStates(createInitialPartState(bankForSubject));
-      if (dailyBanksLoaded) {
+      if (dailyLoadedBySubject[nextSubject.id]) {
         const nextTask = nextSubject.hasDailyTask
           ? buildDailyTaskForDate(bankItems, nextSubject, {
               dateKey: getLocalDateKey(),
@@ -1688,7 +1812,7 @@ export default function App() {
       setHubSettingsView(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [isExamLocked, examDataBySubject, dailyBankBySubject, dailyBanksLoaded, showToast]
+    [isExamLocked, examDataBySubject, dailyBankBySubject, dailyLoadedBySubject, showToast]
   );
 
   const handleOpenHub = useCallback(() => {
@@ -1699,6 +1823,7 @@ export default function App() {
     }
     setDailyPopoverOpen(false);
     setChatOpen(false);
+    setChatMounted(false);
     setChatRequest(null);
     soloGradingTokenRef.current += 1;
     mockEndAtRef.current = null;
@@ -2363,6 +2488,7 @@ export default function App() {
     setSubjectSettingsSubView('main');
     setConfirmExitToSubjectHub(false);
     setChatOpen(false);
+    setChatMounted(false);
     setChatRequest(null);
     setDailyPopoverOpen(false);
     setUpdateModalOpen(false);
@@ -2485,13 +2611,17 @@ export default function App() {
   }, []);
 
   const handleReviewSelfStudyEntry = useCallback(
-    (entry) => {
+    async (entry) => {
       if (!entry?.examId || !entry?.userAnswers) {
         showToast('error', 'Bản ghi cũ chỉ lưu điểm số, chưa có chi tiết đáp án.');
         return;
       }
       const subjectConfig = getSubjectById(entry.subjectId || effectiveSubjectId);
-      const bankExams = examDataBySubject?.[subjectConfig.id]?.exams || [];
+      let bankExams = examDataBySubjectRef.current?.[subjectConfig.id]?.exams;
+      if (!Array.isArray(bankExams)) {
+        const loaded = await ensureSubjectExamLoaded(subjectConfig.id);
+        bankExams = loaded?.exams || [];
+      }
       const matched = bankExams.find((e) => e.id === entry.examId);
       if (!matched) {
         showToast('error', 'Không tìm thấy đề gốc trong kho đề để mở lại bài làm này.');
@@ -2518,19 +2648,36 @@ export default function App() {
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [activeSubjectId, effectiveSubjectId, examDataBySubject, showToast]
+    [activeSubjectId, effectiveSubjectId, ensureSubjectExamLoaded, showToast]
   );
 
   const handleReviewProctoredSession = useCallback(
-    (session) => {
+    async (session) => {
       if (!session || session.status !== 'completed' || !Array.isArray(session.subjects) || session.subjects.length === 0) {
         showToast('error', 'Phiên thi này không có dữ liệu chi tiết để xem lại.');
         return;
       }
+      const missingIds = [
+        ...new Set(
+          session.subjects
+            .map((s) => s.subjectId)
+            .filter((id) => id && !Array.isArray(examDataBySubjectRef.current?.[id]?.exams))
+        ),
+      ];
+      const loadedMap = { ...(examDataBySubjectRef.current || {}) };
+      if (missingIds.length > 0) {
+        const results = await Promise.all(missingIds.map((id) => ensureSubjectExamLoaded(id)));
+        for (const data of results) {
+          if (data?.subjectId) {
+            loadedMap[data.subjectId] = data;
+          }
+        }
+      }
+
       const rebuiltSubjects = [];
       for (const subjEntry of session.subjects) {
         const subjectConfig = getSubjectById(subjEntry.subjectId);
-        const bankExams = examDataBySubject?.[subjectConfig.id]?.exams || [];
+        const bankExams = loadedMap?.[subjectConfig.id]?.exams || [];
         const rebuiltExam = buildMockExamFromRecipe(
           bankExams,
           subjectConfig,
@@ -2565,7 +2712,7 @@ export default function App() {
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [examDataBySubject, showToast]
+    [ensureSubjectExamLoaded, showToast]
   );
 
   const handleRetryReviewAiEssay = useCallback(
@@ -2651,16 +2798,6 @@ export default function App() {
     setMockStatus('idle');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
-
-  const isAdmin = isAdminUserFlag;
-  const showMaintenanceOverlay = isMaintenanceBlocked;
-
-  const licenseStatus = useMemo(
-    () => getLicenseStatus(userLicense, new Date(licenseClock)),
-    [userLicense, licenseClock]
-  );
-
-  const [isActivatingTransition, setIsActivatingTransition] = useState(false);
 
   const handleRedeemLicense = useCallback(
     async (rawCode) => {
@@ -2936,10 +3073,12 @@ export default function App() {
 
   if (showMaintenanceOverlay) {
     return (
-      <MaintenanceOverlay
-        message={maintenanceConfig.maintenanceMessage}
-        onLogout={() => handleLogout({ force: true })}
-      />
+      <Suspense fallback={<ViewLoadingFallback label="Đang tải..." />}>
+        <MaintenanceOverlay
+          message={maintenanceConfig.maintenanceMessage}
+          onLogout={() => handleLogout({ force: true })}
+        />
+      </Suspense>
     );
   }
 
@@ -2954,95 +3093,106 @@ export default function App() {
       return (
         <div className="min-h-screen bg-study-canvas dark:bg-slate-950">
           {showOnboarding && (
-            <OnboardingTour
-              key={`unlicensed-${user.uid}`}
-              onClose={handleCloseOnboarding}
-            />
+            <Suspense fallback={null}>
+              <OnboardingTour
+                key={`unlicensed-${user.uid}`}
+                onClose={handleCloseOnboarding}
+              />
+            </Suspense>
           )}
         </div>
       );
     }
 
     return (
-      <LicenseGateView
-        userProfile={userProfile}
-        licenseStatus={licenseStatus}
-        onRedeemKey={handleGateRedeemLicense}
-        onLogout={() => handleLogout({ force: true })}
-      />
+      <Suspense fallback={<ViewLoadingFallback label="Đang tải..." />}>
+        <LicenseGateView
+          userProfile={userProfile}
+          licenseStatus={licenseStatus}
+          onRedeemKey={handleGateRedeemLicense}
+          onLogout={() => handleLogout({ force: true })}
+        />
+      </Suspense>
     );
   }
 
   if (proctoredSession) {
     return (
-      <ProctoredMockRunner
-        key={proctoredSession.id}
-        sessionId={proctoredSession.id}
-        subjectIds={proctoredSession.subjectIds}
-        examDataBySubject={examDataBySubject}
-        displayName={userProfile.displayName}
-        soundEnabled={soundEnabled}
-        onSessionCompleted={handleProctoredSessionCompleted}
-        onSessionDisqualified={handleProctoredSessionDisqualified}
-        onSessionEssayUpdated={handleProctoredSessionEssayUpdated}
-        onGoToSelfStudy={(subjId) => {
-          setProctoredSession(null);
-          handleSelectSubject(subjId, { openSubjectHub: true });
-        }}
-        onStartNewSession={() => {
-          setProctoredSession(null);
-          setActiveSubjectId(null);
-          setProctoredModalOpen(true);
-        }}
-        onCloseSession={() => {
-          setProctoredSession(null);
-          setActiveSubjectId(null);
-        }}
-      />
+      <Suspense fallback={<ViewLoadingFallback label="Đang mở phòng thi thử..." />}>
+        <ProctoredMockRunner
+          key={proctoredSession.id}
+          sessionId={proctoredSession.id}
+          subjectIds={proctoredSession.subjectIds}
+          examDataBySubject={examDataBySubject}
+          onSubjectsLoaded={(loadedMap) =>
+            setExamDataBySubject((prev) => ({ ...prev, ...loadedMap }))
+          }
+          displayName={userProfile.displayName}
+          soundEnabled={soundEnabled}
+          onSessionCompleted={handleProctoredSessionCompleted}
+          onSessionDisqualified={handleProctoredSessionDisqualified}
+          onSessionEssayUpdated={handleProctoredSessionEssayUpdated}
+          onGoToSelfStudy={(subjId) => {
+            setProctoredSession(null);
+            handleSelectSubject(subjId, { openSubjectHub: true });
+          }}
+          onStartNewSession={() => {
+            setProctoredSession(null);
+            setActiveSubjectId(null);
+            setProctoredModalOpen(true);
+          }}
+          onCloseSession={() => {
+            setProctoredSession(null);
+            setActiveSubjectId(null);
+          }}
+        />
+      </Suspense>
     );
   }
 
   if (historyReviewState?.type === 'proctored') {
     return (
       <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950">
-        <MockExamReport
-          completedSubjects={historyReviewState.completedSubjects}
-          displayName={userProfile.displayName}
-          isHistoryReview
-          completedAt={historyReviewState.session?.completedAt || ''}
-          retryingSubjectId={
-            reviewRetryingEssay
-              ? historyReviewState.completedSubjects?.find(
-                  (c) => c.subjectConfig?.id === 'literature'
-                )?.subjectConfig?.id || null
-              : null
-          }
-          essayGradingStatus={reviewEssayStatus}
-          onRetryAiEssay={handleRetryReviewAiEssay}
-          onBackToHistory={() => {
-            setHistoryReviewState(null);
-            setActiveSubjectId(null);
-            setIsSubjectHubOpen(false);
-            setActivePart(null);
-            setHistoryInitialTab('proctored');
-            setShowHistoryView(true);
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }}
-          onGoToSelfStudy={(subjId) => {
-            setHistoryReviewState(null);
-            handleSelectSubject(subjId, { openSubjectHub: true });
-          }}
-          onStartNewSession={() => {
-            setHistoryReviewState(null);
-            setActiveSubjectId(null);
-            setShowHistoryView(false);
-            setProctoredModalOpen(true);
-          }}
-          onGoHome={() => {
-            setHistoryReviewState(null);
-            handleOpenHub();
-          }}
-        />
+        <Suspense fallback={<ViewLoadingFallback label="Đang tải báo cáo..." />}>
+          <MockExamReport
+            completedSubjects={historyReviewState.completedSubjects}
+            displayName={userProfile.displayName}
+            isHistoryReview
+            completedAt={historyReviewState.session?.completedAt || ''}
+            retryingSubjectId={
+              reviewRetryingEssay
+                ? historyReviewState.completedSubjects?.find(
+                    (c) => c.subjectConfig?.id === 'literature'
+                  )?.subjectConfig?.id || null
+                : null
+            }
+            essayGradingStatus={reviewEssayStatus}
+            onRetryAiEssay={handleRetryReviewAiEssay}
+            onBackToHistory={() => {
+              setHistoryReviewState(null);
+              setActiveSubjectId(null);
+              setIsSubjectHubOpen(false);
+              setActivePart(null);
+              setHistoryInitialTab('proctored');
+              setShowHistoryView(true);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onGoToSelfStudy={(subjId) => {
+              setHistoryReviewState(null);
+              handleSelectSubject(subjId, { openSubjectHub: true });
+            }}
+            onStartNewSession={() => {
+              setHistoryReviewState(null);
+              setActiveSubjectId(null);
+              setShowHistoryView(false);
+              setProctoredModalOpen(true);
+            }}
+            onGoHome={() => {
+              setHistoryReviewState(null);
+              handleOpenHub();
+            }}
+          />
+        </Suspense>
       </div>
     );
   }
@@ -3051,32 +3201,34 @@ export default function App() {
     return (
       <div className="min-h-screen bg-[#F8FAFC] dark:bg-slate-950">
         <div className="mx-auto w-full max-w-none px-2.5 py-4 sm:px-4 md:px-6 lg:px-6 xl:px-10 lg:py-6">
-          <MockExamView
-            isHistoryReview
-            isExamStarted
-            status="submitted"
-            exam={historyReviewState.exam}
-            attempt={0}
-            answers={historyReviewState.answers}
-            secondsLeft={0}
-            result={historyReviewState.result}
-            autoSubmitted={Boolean(historyReviewState.entry?.autoSubmitted)}
-            isRetryingEssay={reviewRetryingEssay}
-            essayGradingStatus={reviewEssayStatus}
-            onRetryAiEssay={() => handleRetryReviewAiEssay(0)}
-            historyElapsedSeconds={historyReviewState.entry?.timeSpent ?? null}
-            historyCompletedAt={
-              historyReviewState.entry?.completedAt ||
-              historyReviewState.entry?.submittedAt ||
-              ''
-            }
-            onBackToHistory={() => {
-              setHistoryReviewState(null);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            subjectConfig={historyReviewState.subjectConfig}
-            displayName={userProfile.displayName}
-          />
+          <Suspense fallback={<ViewLoadingFallback label="Đang tải bài làm..." />}>
+            <MockExamView
+              isHistoryReview
+              isExamStarted
+              status="submitted"
+              exam={historyReviewState.exam}
+              attempt={0}
+              answers={historyReviewState.answers}
+              secondsLeft={0}
+              result={historyReviewState.result}
+              autoSubmitted={Boolean(historyReviewState.entry?.autoSubmitted)}
+              isRetryingEssay={reviewRetryingEssay}
+              essayGradingStatus={reviewEssayStatus}
+              onRetryAiEssay={() => handleRetryReviewAiEssay(0)}
+              historyElapsedSeconds={historyReviewState.entry?.timeSpent ?? null}
+              historyCompletedAt={
+                historyReviewState.entry?.completedAt ||
+                historyReviewState.entry?.submittedAt ||
+                ''
+              }
+              onBackToHistory={() => {
+                setHistoryReviewState(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              subjectConfig={historyReviewState.subjectConfig}
+              displayName={userProfile.displayName}
+            />
+          </Suspense>
         </div>
       </div>
     );
@@ -3153,6 +3305,7 @@ export default function App() {
           }
         >
         <div key={viewKey} className="animate-view-enter space-y-3">
+        <Suspense fallback={<ViewLoadingFallback label="Đang tải giao diện..." />}>
         {isMainHubView ? (
           hubSettingsView ? (
             <SettingsView
@@ -3200,6 +3353,7 @@ export default function App() {
             <MainHubView
               subjects={SUBJECTS}
               examDataBySubject={examDataBySubject}
+              examManifest={examManifest}
               vsatRounds={vsatRounds}
               proctoredHistoryCount={proctoredHistory.length}
               onSelectSubject={(id) => handleSelectSubject(id, { openSubjectHub: true })}
@@ -3243,16 +3397,7 @@ export default function App() {
             subjectConfig={activeSubject}
           />
         ) : isEvidenceTab ? (
-          <Suspense
-            fallback={
-              <div className="mx-auto flex w-full max-w-5xl items-center justify-center rounded-2xl border border-slate-200 bg-white py-16 text-sm font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#2563EB]" />
-                <span>Đang tải kho dẫn chứng...</span>
-              </div>
-            }
-          >
-            <LiteratureEvidenceView shortcutsBlocked={chatOpen || dailyPopoverOpen} />
-          </Suspense>
+          <LiteratureEvidenceView shortcutsBlocked={chatOpen || dailyPopoverOpen} />
         ) : isMockTab ? (
           <MockExamView
             isExamStarted={isExamStarted}
@@ -3267,6 +3412,7 @@ export default function App() {
             essayGradingStatus={mockEssayGradingStatus}
             isRetryingEssay={isRetryingMockEssay}
             availableExams={activeSubjectExams}
+            isLoadingExams={isActiveSubjectExamsLoading}
             selectedExamId={selectedMockExamId}
             onSelectExamId={setSelectedMockExamId}
             onStart={handleStartNewMock}
@@ -3283,7 +3429,7 @@ export default function App() {
         ) : isDailyTab ? (
           <DailyTaskView
             dailyTask={dailyTask}
-            dailyBanksLoaded={dailyBanksLoaded}
+            dailyBanksLoaded={isActiveDailyLoaded}
             isCompleting={isDailyCompleting}
             subjectConfig={activeSubject}
             shortcutsBlocked={chatOpen || dailyPopoverOpen}
@@ -3296,6 +3442,7 @@ export default function App() {
             subject={activeSubject}
             db={db}
             activeBank={activeBank}
+            isLoadingExams={isActiveSubjectExamsLoading}
             onToggleSave={handleToggleSave}
             onAskAssistant={(code) => {
               setChatRequest({ code, nonce: Date.now() });
@@ -3362,6 +3509,7 @@ export default function App() {
             subjectId={effectiveSubjectId}
             subjectConfig={activeSubject}
             activeBank={activeBank}
+            isLoadingExams={isActiveSubjectExamsLoading}
           />
         ) : (
           <>
@@ -3386,26 +3534,40 @@ export default function App() {
               />
 
               {!currentItem ? (
-                <div className="flex flex-col items-center justify-center px-4 py-10 text-center sm:px-8 sm:py-14">
-                  <div className="icon-3d mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
-                    <FileText className="h-7 w-7" strokeWidth={2.5} />
+                isActiveSubjectExamsLoading ? (
+                  <div className="flex flex-col items-center justify-center px-4 py-12 text-center sm:px-8 sm:py-16">
+                    <div className="icon-3d mb-3.5 flex h-12 w-12 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+                      <Loader2 className="h-6 w-6 animate-spin" strokeWidth={2.5} />
+                    </div>
+                    <h2 className="text-sm font-black text-[#3C3C3C] sm:text-base">
+                      Đang tải kho bài tập môn {activeSubject.name}...
+                    </h2>
+                    <p className="mt-1 text-xs font-semibold text-[#777777]">
+                      Vui lòng đợi trong giây lát
+                    </p>
                   </div>
-                  <h2 className="text-base font-black text-[#3C3C3C] sm:text-lg">
-                    Hiện chưa có đề thi cho môn {activeSubject.name}
-                  </h2>
-                  <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
-                    Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
-                  </p>
-                  <button
-                    type="button"
-                    data-sound="back"
-                    onClick={handleOpenSubjectHub}
-                    className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-4 text-xs font-extrabold text-[#3C3C3C] cursor-pointer"
-                  >
-                    <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
-                    <span>Quay lại</span>
-                  </button>
-                </div>
+                ) : (
+                  <div className="flex flex-col items-center justify-center px-4 py-10 text-center sm:px-8 sm:py-14">
+                    <div className="icon-3d mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl border-[#84D8FF] bg-[#DDF4FF] text-[#1899D6]">
+                      <FileText className="h-7 w-7" strokeWidth={2.5} />
+                    </div>
+                    <h2 className="text-base font-black text-[#3C3C3C] sm:text-lg">
+                      Hiện chưa có đề thi cho môn {activeSubject.name}
+                    </h2>
+                    <p className="mx-auto mt-1.5 max-w-md text-xs font-semibold leading-relaxed text-[#777777] sm:text-sm">
+                      Bộ đề mới sẽ sớm được cập nhật. Bạn hãy quay lại sau nhé!
+                    </p>
+                    <button
+                      type="button"
+                      data-sound="back"
+                      onClick={handleOpenSubjectHub}
+                      className="mt-5 inline-flex h-10 items-center justify-center gap-1.5 rounded-xl btn-3d btn-3d-white px-4 text-xs font-extrabold text-[#3C3C3C] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-4 w-4" strokeWidth={2.5} />
+                      <span>Quay lại</span>
+                    </button>
+                  </div>
+                )
               ) : (
                 <div key={`${activePart}-${currentItem?.code || 'empty'}`} className="animate-question-slide p-3 sm:p-4">
                   {activeSubject?.examConstantsNote && (
@@ -3488,6 +3650,7 @@ export default function App() {
             )}
           </>
         )}
+        </Suspense>
         </div>
         </main>
       </div>
@@ -3557,18 +3720,20 @@ export default function App() {
         </div>
       )}
 
-      {canShowAssistant && (
-        <AssistantChatbox
-          key={user.uid}
-          isOpen={chatOpen}
-          onClose={() => setChatOpen(false)}
-          isExamLocked={isExamLocked}
-          requestedExercise={chatRequest}
-          onConsumeRequest={() => setChatRequest(null)}
-          subjectId={effectiveSubjectId}
-          subjectName={activeSubject.name}
-          displayName={userProfile.displayName}
-        />
+      {canShowAssistant && (chatMounted || chatOpen) && (
+        <Suspense fallback={null}>
+          <AssistantChatbox
+            key={user.uid}
+            isOpen={chatOpen}
+            onClose={() => setChatOpen(false)}
+            isExamLocked={isExamLocked}
+            requestedExercise={chatRequest}
+            onConsumeRequest={() => setChatRequest(null)}
+            subjectId={effectiveSubjectId}
+            subjectName={activeSubject.name}
+            displayName={userProfile.displayName}
+          />
+        </Suspense>
       )}
 
       <MobileBottomNav
@@ -3581,29 +3746,44 @@ export default function App() {
         onOpenHub={handleOpenHub}
       />
 
-      <MockExamSetupModal
-        isOpen={proctoredModalOpen}
-        subjects={SUBJECTS}
-        examDataBySubject={examDataBySubject}
-        onClose={() => setProctoredModalOpen(false)}
-        onStartSession={handleStartProctoredSession}
-      />
-
-      <IosInstallGuideModal
-        isOpen={pwa.showIosInstallGuide && !pwa.isStandalone && !isExamLocked}
-        onClose={pwa.closeIosInstallGuide}
-      />
-
-      {isMobileViewport && showOnboarding && !showMaintenanceOverlay && (
-        <OnboardingTour onClose={handleCloseOnboarding} />
+      {proctoredModalOpen && (
+        <Suspense fallback={null}>
+          <MockExamSetupModal
+            isOpen={proctoredModalOpen}
+            subjects={SUBJECTS}
+            examDataBySubject={examDataBySubject}
+            examManifest={examManifest}
+            onClose={() => setProctoredModalOpen(false)}
+            onStartSession={handleStartProctoredSession}
+          />
+        </Suspense>
       )}
 
-      <UpdateNoticeModal
-        isOpen={updateModalOpen && !isExamLocked}
-        onClose={handleCloseUpdateNotice}
-        changelog={changelogData}
-        userId={user?.uid}
-      />
+      {pwa.showIosInstallGuide && !pwa.isStandalone && !isExamLocked && (
+        <Suspense fallback={null}>
+          <IosInstallGuideModal
+            isOpen={pwa.showIosInstallGuide && !pwa.isStandalone && !isExamLocked}
+            onClose={pwa.closeIosInstallGuide}
+          />
+        </Suspense>
+      )}
+
+      {isMobileViewport && showOnboarding && !showMaintenanceOverlay && (
+        <Suspense fallback={null}>
+          <OnboardingTour onClose={handleCloseOnboarding} />
+        </Suspense>
+      )}
+
+      {updateModalOpen && !isExamLocked && (
+        <Suspense fallback={null}>
+          <UpdateNoticeModal
+            isOpen={updateModalOpen && !isExamLocked}
+            onClose={handleCloseUpdateNotice}
+            changelog={changelogData}
+            userId={user?.uid}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

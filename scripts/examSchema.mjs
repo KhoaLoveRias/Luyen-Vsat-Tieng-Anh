@@ -25,6 +25,64 @@ export function naturalSortFileNames(names = []) {
   );
 }
 
+export function sortByQuestionNumber(items = []) {
+  if (!Array.isArray(items) || items.length <= 1) {
+    return Array.isArray(items) ? [...items] : [];
+  }
+  return items
+    .map((item, idx) => ({ item, idx }))
+    .sort((a, b) => {
+      const na = Number(a.item?.number);
+      const nb = Number(b.item?.number);
+      const aValid = Number.isFinite(na);
+      const bValid = Number.isFinite(nb);
+      if (aValid && bValid && na !== nb) return na - nb;
+      if (aValid !== bValid) return aValid ? -1 : 1;
+      return a.idx - b.idx;
+    })
+    .map((entry) => entry.item);
+}
+
+function getClusterMinQuestionNumber(cluster) {
+  const nums = [
+    ...(Array.isArray(cluster?.tfGroups) ? cluster.tfGroups : []),
+    ...(Array.isArray(cluster?.mcq) ? cluster.mcq : []),
+  ]
+    .map((q) => Number(q?.number))
+    .filter((n) => Number.isFinite(n));
+  return nums.length > 0 ? Math.min(...nums) : null;
+}
+
+export function sortPart2Clusters(part2 = []) {
+  if (!Array.isArray(part2)) return [];
+  return part2
+    .map((cluster, idx) => {
+      if (!cluster || typeof cluster !== 'object') return { cluster, idx, minNum: null };
+      const sortedCluster = {
+        ...cluster,
+        ...(Array.isArray(cluster.tfGroups)
+          ? { tfGroups: sortByQuestionNumber(cluster.tfGroups) }
+          : {}),
+        ...(Array.isArray(cluster.mcq) ? { mcq: sortByQuestionNumber(cluster.mcq) } : {}),
+      };
+      return {
+        cluster: sortedCluster,
+        idx,
+        minNum: getClusterMinQuestionNumber(sortedCluster),
+      };
+    })
+    .sort((a, b) => {
+      if (a.minNum !== null && b.minNum !== null && a.minNum !== b.minNum) {
+        return a.minNum - b.minNum;
+      }
+      if ((a.minNum !== null) !== (b.minNum !== null)) {
+        return a.minNum !== null ? -1 : 1;
+      }
+      return a.idx - b.idx;
+    })
+    .map((entry) => entry.cluster);
+}
+
 export function extractExamNumberFromFileName(fileName = '', fallbackIndex = 1) {
   const match =
     String(fileName).match(/(\d{1,4})(?=\.(?:json|pdf)$|$)/i) ||
@@ -52,6 +110,13 @@ export function normalizeExamJsonRecord(
     ...rawExam,
     examNumber,
   };
+
+  if (Array.isArray(normalized.parts?.part2)) {
+    normalized.parts = {
+      ...normalized.parts,
+      part2: sortPart2Clusters(normalized.parts.part2),
+    };
+  }
 
   if (!normalized.code && Number.isFinite(examNumber)) {
     normalized.code = `Đề ${String(examNumber).padStart(3, '0')}`;
